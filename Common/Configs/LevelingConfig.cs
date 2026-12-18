@@ -1,0 +1,587 @@
+using System.ComponentModel;
+using Newtonsoft.Json;
+using Terraria.ModLoader;
+using Terraria.ModLoader.Config;
+
+namespace RPGLeveling.Common.Configs
+{
+	/// <summary>World/server rules. In multiplayer the host's values are used.</summary>
+	public class LevelingConfig : ModConfig
+	{
+		public override ConfigScope Mode => ConfigScope.ServerSide;
+
+		public static LevelingConfig Instance => ModContent.GetInstance<LevelingConfig>();
+
+		[Header("Experience")]
+		[DefaultValue(1f)]
+		[Range(0.1f, 10f)]
+		[Increment(0.1f)]
+		public float XPMultiplier;
+
+		[DefaultValue(1f)]
+		[Range(0.1f, 10f)]
+		[Increment(0.1f)]
+		public float BossXPMultiplier;
+
+		[DefaultValue(40)]
+		[Range(0, 200)]
+		public int BossMinionXPCapPercent;
+
+		[DefaultValue(60)]
+		[Range(5, 500)]
+		public int BossXPPercentOfLevel;
+
+		[DefaultValue(25)]
+		[Range(0, 200)]
+		public int AnglerQuestPercentOfLevel;
+
+		[DefaultValue(true)]
+		public bool EnableMiningXP;
+
+		[DefaultValue(true)]
+		public bool BossBagGearComesSocketed;
+
+		[DefaultValue(true)]
+		public bool SocketingNeedsGoblinArmy;
+
+		[DefaultValue(3f)]
+		[Range(0f, 50f)]
+		[Increment(0.5f)]
+		public float MiningXPPerOreValue;
+
+		[DefaultValue(10)]
+		[Range(1, 80)]
+		public int MiningFullXPLevelsBelowCap;
+
+		[DefaultValue(10)]
+		[Range(0, 100)]
+		public int MiningMinPercentAtCap;
+
+		[DefaultValue(5f)]
+		[Range(1f, 100f)]
+		[Increment(0.5f)]
+		public float KillsPerLevelBase;
+
+		[DefaultValue(1.9f)]
+		[Range(0f, 10f)]
+		[Increment(0.1f)]
+		public float KillsPerLevelGrowth;
+
+		[DefaultValue(true)]
+		public bool FishingXP;
+
+		[DefaultValue(100)]
+		[Range(10, 500)]
+		public int XPShareRangeTiles;
+
+		[DefaultValue(5)]
+		[Range(0, 50)]
+		public int OverlevelGraceLevels;
+
+		[DefaultValue(10)]
+		[Range(0, 100)]
+		public int OverlevelXPPenaltyPercentPerLevel;
+
+		[DefaultValue(true)]
+		public bool EnableEventXP;
+
+		[DefaultValue(60)]
+		[Range(0, 500)]
+		public int EventRewardPercentOfLevel;
+
+		[DefaultValue(5)]
+		[Range(0, 100)]
+		public int EventBossBonusPercent;
+
+		[DefaultValue(25)]
+		[Range(0, 500)]
+		public int EventBossBonusCapPercent;
+
+		[DefaultValue(10)]
+		[Range(0, 1000)]
+		public int EventMinKillsToQualify;
+
+		[DefaultValue(5)]
+		[Range(0, 100)]
+		public int DeathXPLossPercent;
+
+		[DefaultValue(2f)]
+		[Range(0f, 50f)]
+		[Increment(0.5f)]
+		public float EliteChancePercent;
+
+		[DefaultValue(3)]
+		[Range(0, 20)]
+		public int EliteExtraLevels;
+
+		[DefaultValue(2.5f)]
+		[Range(1f, 10f)]
+		[Increment(0.1f)]
+		public float EliteHealthMultiplier;
+
+		[DefaultValue(1.25f)]
+		[Range(1f, 5f)]
+		[Increment(0.05f)]
+		public float EliteDamageMultiplier;
+
+		[DefaultValue(3f)]
+		[Range(1f, 20f)]
+		[Increment(0.5f)]
+		public float EliteXPMultiplier;
+
+		[DefaultValue(100)]
+		[Range(0, 1000)]
+		public int GemRemovalCostPercent;
+
+		[Header("Abilities")]
+		[DefaultValue(1)]
+		[Range(0, 20)]
+		public int AbilityBaseAP;
+
+		[DefaultValue(5)]
+		[Range(1, 20)]
+		public int AbilityLevelsPerAP;
+
+		[Header("Levels")]
+		[DefaultValue(80)]
+		[Range(10, 200)]
+		public int MaxLevel;
+
+		[DefaultValue(3)]
+		[Range(1, 10)]
+		public int PointsPerLevel;
+
+		[DefaultValue(true)]
+		public bool AllowRespec;
+
+		[DefaultValue(true)]
+		public bool SyncLevelToWorldCap;
+
+		[DefaultValue(100)]
+		[Range(0, 1000)]
+		public int RespecCostPercent;
+
+		[DefaultValue(1f)]
+		[Range(0.25f, 5f)]
+		[Increment(0.05f)]
+		public float StatPowerMultiplier;
+
+		[Header("Progression")]
+		[DefaultValue(true)]
+		public bool ProgressionLevelCap;
+
+		[DefaultValue(5)]
+		[Range(1, 100)]
+		public int StatCapBase;
+
+		[DefaultValue(5)]
+		[Range(0, 100)]
+		public int StatCapPerBossTier;
+
+		[DefaultValue(30)]
+		[Range(0, 90)]
+		public int MaxManaCostReductionPercent;
+
+		[Header("Resonance")]
+		[DefaultValue(25)]
+		[Range(1, 1000)]
+		public int ResonanceMaxPerStat;
+
+		[DefaultValue(2f)]
+		[Range(0.1f, 20f)]
+		[Increment(0.1f)]
+		public float ResonanceXPCost;
+
+		[DefaultValue(15)]
+		[Range(0, 200)]
+		public int ResonanceCostGrowthPercent;
+
+		[Header("Proficiency")]
+		[DefaultValue(1f)]
+		[Range(0.1f, 10f)]
+		[Increment(0.1f)]
+		public float ProficiencyXPMultiplier;
+
+		[DefaultValue(1f)]
+		[Range(0.1f, 5f)]
+		[Increment(0.05f)]
+		public float ProficiencyPower;
+
+		[DefaultValue(5)]
+		[Range(1, 20)]
+		public int ProficiencyRanksPerNode;
+
+		[DefaultValue(5)] [Range(1, 200)] public int ProficiencyTier2Level;
+		[DefaultValue(15)] [Range(1, 200)] public int ProficiencyTier3Level;
+		[DefaultValue(28)] [Range(1, 200)] public int ProficiencyTier4Level;
+		[DefaultValue(40)] [Range(1, 200)] public int ProficiencyTier5Level;
+		[DefaultValue(56)] [Range(1, 200)] public int ProficiencyTier6Level;
+
+		[DefaultValue(11)]
+		[Range(1, 16)]
+		public int ProficiencyMaxNodes;
+
+		[Header("Imbues")]
+		[DefaultValue(1.5f)]
+		[Range(0f, 100f)]
+		[Increment(0.5f)]
+		public float ImbueDropChancePercent;
+
+		[DefaultValue(true)]
+		public bool BossesAlwaysDropImbues;
+
+		[DefaultValue(true)]
+		public bool OneOfEachImbuePerItem;
+
+		[DefaultValue(true)]
+		public bool RestrictGemsByGearType;
+
+		[DefaultValue(3)]
+		[Range(1, 3)]
+		public int MaxSocketsPerItem;
+
+		[DefaultValue(6)]
+		[Range(1, 10)]
+		[ReloadRequired]
+		public int CraftedGemTier;
+
+		public GemDropWeights GemWeights = new();
+
+		[Header("MobLevels")]
+		[DefaultValue(true)]
+		public bool EnableMobLevels;
+
+		[DefaultValue(3)]
+		[Range(0, 50)]
+		public int NightExtraLevels;
+
+
+		[DefaultValue(0.015f)]
+		[Range(0f, 0.2f)]
+		[Increment(0.005f)]
+		public float HealthPerMobLevel;
+
+		[DefaultValue(0.008f)]
+		[Range(0f, 0.2f)]
+		[Increment(0.001f)]
+		public float DamagePerMobLevel;
+
+		[DefaultValue(1f)]
+		[Range(0f, 5f)]
+		[Increment(0.05f)]
+		public float BossHealthScaling;
+
+		[DefaultValue(1f)]
+		[Range(0f, 5f)]
+		[Increment(0.05f)]
+		public float BossDamageScaling;
+
+		[DefaultValue(30)]
+		[Range(0, 500)]
+		public int BossHealthBonusPercent;
+
+		[DefaultValue(15)]
+		[Range(0, 500)]
+		public int BossDamageBonusPercent;
+
+		public PreHardmodeBiomeLevels PreHardmodeBiomes = new();
+
+		public HardmodeBiomeLevels HardmodeBiomes = new();
+
+		public BossLevels Bosses = new();
+
+		public EventLevels Events = new();
+
+		[Header("Underlevel")]
+		[DefaultValue(5)]
+		[Range(0, 50)]
+		public int UnderlevelGraceLevels;
+
+		[DefaultValue(2f)]
+		[Range(0f, 50f)]
+		[Increment(0.5f)]
+		public float UnderlevelGraceDamageTakenPercentPerLevel;
+
+		[DefaultValue(5f)]
+		[Range(0f, 50f)]
+		[Increment(0.5f)]
+		public float UnderlevelDamageTakenPercentPerLevel;
+
+		[DefaultValue(200f)]
+		[Range(0f, 1000f)]
+		[Increment(10f)]
+		public float UnderlevelDamageTakenMaxPercent;
+
+		[DefaultValue(3f)]
+		[Range(0f, 20f)]
+		[Increment(0.5f)]
+		public float UnderlevelDamageDealtPenaltyPercentPerLevel;
+
+		[DefaultValue(75f)]
+		[Range(0f, 95f)]
+		[Increment(5f)]
+		public float UnderlevelDamageDealtMaxPenaltyPercent;
+	}
+
+	public class PreHardmodeBiomeLevels
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is PreHardmodeBiomeLevels other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(1)] [Range(1, 200)] public int ForestMin;
+		[DefaultValue(3)] [Range(1, 200)] public int ForestMax;
+		[DefaultValue(5)] [Range(1, 200)] public int DesertMin;
+		[DefaultValue(8)] [Range(1, 200)] public int DesertMax;
+		[DefaultValue(6)] [Range(1, 200)] public int SnowMin;
+		[DefaultValue(9)] [Range(1, 200)] public int SnowMax;
+		[DefaultValue(6)] [Range(1, 200)] public int OceanMin;
+		[DefaultValue(9)] [Range(1, 200)] public int OceanMax;
+		[DefaultValue(8)] [Range(1, 200)] public int SkyMin;
+		[DefaultValue(11)] [Range(1, 200)] public int SkyMax;
+		[DefaultValue(8)] [Range(1, 200)] public int UndergroundMin;
+		[DefaultValue(11)] [Range(1, 200)] public int UndergroundMax;
+		[DefaultValue(12)] [Range(1, 200)] public int CavernsMin;
+		[DefaultValue(15)] [Range(1, 200)] public int CavernsMax;
+		[DefaultValue(12)] [Range(1, 200)] public int MushroomMin;
+		[DefaultValue(15)] [Range(1, 200)] public int MushroomMax;
+		[DefaultValue(14)] [Range(1, 200)] public int CorruptionMin;
+		[DefaultValue(18)] [Range(1, 200)] public int CorruptionMax;
+		[DefaultValue(14)] [Range(1, 200)] public int CrimsonMin;
+		[DefaultValue(18)] [Range(1, 200)] public int CrimsonMax;
+		[DefaultValue(16)] [Range(1, 200)] public int JungleMin;
+		[DefaultValue(20)] [Range(1, 200)] public int JungleMax;
+		[DefaultValue(19)] [Range(1, 200)] public int UndergroundJungleMin;
+		[DefaultValue(24)] [Range(1, 200)] public int UndergroundJungleMax;
+		[DefaultValue(24)] [Range(1, 200)] public int DungeonMin;
+		[DefaultValue(29)] [Range(1, 200)] public int DungeonMax;
+		[DefaultValue(26)] [Range(1, 200)] public int UnderworldMin;
+		[DefaultValue(31)] [Range(1, 200)] public int UnderworldMax;
+
+		/// <summary>Lowest and highest level for enemies that spawn in this biome.</summary>
+		public (int Min, int Max) Range(global::RPGLeveling.Common.MobLevels.Biome biome) => biome switch
+		{
+			global::RPGLeveling.Common.MobLevels.Biome.Desert => (DesertMin, DesertMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Snow => (SnowMin, SnowMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Ocean => (OceanMin, OceanMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Sky => (SkyMin, SkyMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Underground => (UndergroundMin, UndergroundMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Caverns => (CavernsMin, CavernsMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Mushroom => (MushroomMin, MushroomMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Corruption => (CorruptionMin, CorruptionMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Crimson => (CrimsonMin, CrimsonMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Jungle => (JungleMin, JungleMax),
+			global::RPGLeveling.Common.MobLevels.Biome.UndergroundJungle => (UndergroundJungleMin, UndergroundJungleMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Dungeon => (DungeonMin, DungeonMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Underworld => (UnderworldMin, UnderworldMax),
+			_ => (ForestMin, ForestMax),
+		};
+	}
+
+	public class HardmodeBiomeLevels
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is HardmodeBiomeLevels other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(32)] [Range(1, 200)] public int ForestMin;
+		[DefaultValue(36)] [Range(1, 200)] public int ForestMax;
+		[DefaultValue(36)] [Range(1, 200)] public int DesertMin;
+		[DefaultValue(40)] [Range(1, 200)] public int DesertMax;
+		[DefaultValue(38)] [Range(1, 200)] public int SnowMin;
+		[DefaultValue(42)] [Range(1, 200)] public int SnowMax;
+		[DefaultValue(36)] [Range(1, 200)] public int OceanMin;
+		[DefaultValue(40)] [Range(1, 200)] public int OceanMax;
+		[DefaultValue(38)] [Range(1, 200)] public int SkyMin;
+		[DefaultValue(42)] [Range(1, 200)] public int SkyMax;
+		[DefaultValue(40)] [Range(1, 200)] public int UndergroundMin;
+		[DefaultValue(44)] [Range(1, 200)] public int UndergroundMax;
+		[DefaultValue(42)] [Range(1, 200)] public int CavernsMin;
+		[DefaultValue(47)] [Range(1, 200)] public int CavernsMax;
+		[DefaultValue(44)] [Range(1, 200)] public int MushroomMin;
+		[DefaultValue(48)] [Range(1, 200)] public int MushroomMax;
+		[DefaultValue(46)] [Range(1, 200)] public int CorruptionMin;
+		[DefaultValue(51)] [Range(1, 200)] public int CorruptionMax;
+		[DefaultValue(46)] [Range(1, 200)] public int CrimsonMin;
+		[DefaultValue(51)] [Range(1, 200)] public int CrimsonMax;
+		[DefaultValue(46)] [Range(1, 200)] public int HallowMin;
+		[DefaultValue(51)] [Range(1, 200)] public int HallowMax;
+		[DefaultValue(50)] [Range(1, 200)] public int JungleMin;
+		[DefaultValue(55)] [Range(1, 200)] public int JungleMax;
+		[DefaultValue(54)] [Range(1, 200)] public int UndergroundJungleMin;
+		[DefaultValue(60)] [Range(1, 200)] public int UndergroundJungleMax;
+		[DefaultValue(50)] [Range(1, 200)] public int UnderworldMin;
+		[DefaultValue(55)] [Range(1, 200)] public int UnderworldMax;
+		[DefaultValue(60)] [Range(1, 200)] public int DungeonMin;
+		[DefaultValue(66)] [Range(1, 200)] public int DungeonMax;
+		[DefaultValue(64)] [Range(1, 200)] public int TempleMin;
+		[DefaultValue(70)] [Range(1, 200)] public int TempleMax;
+		[DefaultValue(74)] [Range(1, 200)] public int LunarPillarsMin;
+		[DefaultValue(80)] [Range(1, 200)] public int LunarPillarsMax;
+
+		/// <summary>Lowest and highest level for enemies that spawn in this biome.</summary>
+		public (int Min, int Max) Range(global::RPGLeveling.Common.MobLevels.Biome biome) => biome switch
+		{
+			global::RPGLeveling.Common.MobLevels.Biome.Desert => (DesertMin, DesertMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Snow => (SnowMin, SnowMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Ocean => (OceanMin, OceanMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Sky => (SkyMin, SkyMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Underground => (UndergroundMin, UndergroundMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Caverns => (CavernsMin, CavernsMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Mushroom => (MushroomMin, MushroomMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Corruption => (CorruptionMin, CorruptionMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Crimson => (CrimsonMin, CrimsonMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Hallow => (HallowMin, HallowMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Jungle => (JungleMin, JungleMax),
+			global::RPGLeveling.Common.MobLevels.Biome.UndergroundJungle => (UndergroundJungleMin, UndergroundJungleMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Underworld => (UnderworldMin, UnderworldMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Dungeon => (DungeonMin, DungeonMax),
+			global::RPGLeveling.Common.MobLevels.Biome.Temple => (TempleMin, TempleMax),
+			global::RPGLeveling.Common.MobLevels.Biome.LunarPillars => (LunarPillarsMin, LunarPillarsMax),
+			_ => (ForestMin, ForestMax),
+		};
+	}
+
+	public class EventLevels
+	{
+		public override bool Equals(object obj) => obj is EventLevels other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(16)] [Range(1, 200)] public int GoblinArmy;
+		[DefaultValue(34)] [Range(1, 200)] public int GoblinArmyHardmode;
+		[DefaultValue(34)] [Range(1, 200)] public int FrostLegion;
+		[DefaultValue(38)] [Range(1, 200)] public int Pirates;
+		[DefaultValue(22)] [Range(1, 200)] public int OldOnesArmyTier1;
+		[DefaultValue(46)] [Range(1, 200)] public int OldOnesArmyTier2;
+		[DefaultValue(68)] [Range(1, 200)] public int OldOnesArmyTier3;
+		[DefaultValue(44)] [Range(1, 200)] public int SolarEclipse;
+		[DefaultValue(58)] [Range(1, 200)] public int SolarEclipsePostPlantera;
+		[DefaultValue(60)] [Range(1, 200)] public int PumpkinMoon;
+		[DefaultValue(68)] [Range(1, 200)] public int FrostMoon;
+		[DefaultValue(66)] [Range(1, 200)] public int MartianMadness;
+	}
+
+	public class BossLevels
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is BossLevels other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(8)] [Range(1, 200)] public int KingSlime;
+		[DefaultValue(10)] [Range(1, 200)] public int EyeOfCthulhu;
+		[DefaultValue(15)] [Range(1, 200)] public int EaterOfWorlds;
+		[DefaultValue(15)] [Range(1, 200)] public int BrainOfCthulhu;
+		[DefaultValue(20)] [Range(1, 200)] public int QueenBee;
+		[DefaultValue(22)] [Range(1, 200)] public int Deerclops;
+		[DefaultValue(24)] [Range(1, 200)] public int Skeletron;
+		[DefaultValue(30)] [Range(1, 200)] public int WallOfFlesh;
+		[DefaultValue(36)] [Range(1, 200)] public int QueenSlime;
+		[DefaultValue(40)] [Range(1, 200)] public int TheDestroyer;
+		[DefaultValue(43)] [Range(1, 200)] public int TheTwins;
+		[DefaultValue(46)] [Range(1, 200)] public int SkeletronPrime;
+		[DefaultValue(54)] [Range(1, 200)] public int Plantera;
+		[DefaultValue(62)] [Range(1, 200)] public int Golem;
+		[DefaultValue(66)] [Range(1, 200)] public int DukeFishron;
+		[DefaultValue(70)] [Range(1, 200)] public int EmpressOfLight;
+		[DefaultValue(72)] [Range(1, 200)] public int LunaticCultist;
+		[DefaultValue(80)] [Range(1, 200)] public int MoonLord;
+
+		[DefaultValue(0)]
+		[Range(0, 50)]
+		public int OtherBossLevelBonus;
+	}
+
+	/// <summary>Per-player display settings.</summary>
+	/// <summary>How likely each gem type is to be the one that drops. Higher = more common. 0 = never drops.</summary>
+	public class GemDropWeights
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is GemDropWeights other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(4)] [Range(0, 100)] public int Crit;
+		[DefaultValue(4)] [Range(0, 100)] public int CritDamage;
+		[DefaultValue(8)] [Range(0, 100)] public int FlatDamage;
+		[DefaultValue(4)] [Range(0, 100)] public int Damage;
+		[DefaultValue(6)] [Range(0, 100)] public int DamageReduction;
+		[DefaultValue(12)] [Range(0, 100)] public int Defense;
+		[DefaultValue(7)] [Range(0, 100)] public int AttackSpeed;
+		[DefaultValue(12)] [Range(0, 100)] public int MoveSpeed;
+		[DefaultValue(14)] [Range(0, 100)] public int MaxLife;
+		[DefaultValue(12)] [Range(0, 100)] public int MaxMana;
+		[DefaultValue(10)] [Range(0, 100)] public int LifeRegen;
+		[DefaultValue(3)] [Range(0, 100)] public int Lifesteal;
+		[DefaultValue(8)] [Range(0, 100)] public int HealingReceived;
+		[DefaultValue(10)] [Range(0, 100)] public int Thorns;
+		[DefaultValue(2)] [Range(0, 100)] public int Experience;
+		[DefaultValue(8)] [Range(0, 100)] public int Knockback;
+		[DefaultValue(10)] [Range(0, 100)] public int MiningSpeed;
+		[DefaultValue(6)] [Range(0, 100)] public int Reach;
+		[DefaultValue(6)] [Range(0, 100)] public int FishingPower;
+		[DefaultValue(3)] [Range(0, 100)] public int Luck;
+
+		public int Get(global::RPGLeveling.Content.Imbues.ImbueType type) => type switch
+		{
+			global::RPGLeveling.Content.Imbues.ImbueType.Crit => Crit,
+			global::RPGLeveling.Content.Imbues.ImbueType.CritDamage => CritDamage,
+			global::RPGLeveling.Content.Imbues.ImbueType.FlatDamage => FlatDamage,
+			global::RPGLeveling.Content.Imbues.ImbueType.Damage => Damage,
+			global::RPGLeveling.Content.Imbues.ImbueType.DamageReduction => DamageReduction,
+			global::RPGLeveling.Content.Imbues.ImbueType.Defense => Defense,
+			global::RPGLeveling.Content.Imbues.ImbueType.AttackSpeed => AttackSpeed,
+			global::RPGLeveling.Content.Imbues.ImbueType.MoveSpeed => MoveSpeed,
+			global::RPGLeveling.Content.Imbues.ImbueType.MaxLife => MaxLife,
+			global::RPGLeveling.Content.Imbues.ImbueType.MaxMana => MaxMana,
+			global::RPGLeveling.Content.Imbues.ImbueType.LifeRegen => LifeRegen,
+			global::RPGLeveling.Content.Imbues.ImbueType.Lifesteal => Lifesteal,
+			global::RPGLeveling.Content.Imbues.ImbueType.HealingReceived => HealingReceived,
+			global::RPGLeveling.Content.Imbues.ImbueType.Thorns => Thorns,
+			global::RPGLeveling.Content.Imbues.ImbueType.Experience => Experience,
+			global::RPGLeveling.Content.Imbues.ImbueType.Knockback => Knockback,
+			global::RPGLeveling.Content.Imbues.ImbueType.MiningSpeed => MiningSpeed,
+			global::RPGLeveling.Content.Imbues.ImbueType.Reach => Reach,
+			global::RPGLeveling.Content.Imbues.ImbueType.FishingPower => FishingPower,
+			global::RPGLeveling.Content.Imbues.ImbueType.Luck => Luck,
+			_ => 0,
+		};
+	}
+
+	public class LevelingClientConfig : ModConfig
+	{
+		public override ConfigScope Mode => ConfigScope.ClientSide;
+
+		public static LevelingClientConfig Instance => ModContent.GetInstance<LevelingClientConfig>();
+
+		[DefaultValue(true)]
+		public bool ShowXPBar;
+
+		[DefaultValue(20)]
+		[Range(0, 1000)]
+		public int XPBarOffsetFromBottom;
+
+		[DefaultValue(20)]
+		[Range(0, 1000)]
+		public int ScanOffsetFromBottom;
+
+		/// <summary>Size of the mod's on-screen elements (Scan panel, XP bar), like the game's own UI scale slider.</summary>
+		[DefaultValue(0.85f)]
+		[Range(0.5f, 2f)]
+		[Increment(0.05f)]
+		[Slider]
+		public float HudScale;
+
+		[DefaultValue(true)]
+		public bool LevelUpMessages;
+
+		[DefaultValue(true)]
+		public bool ShowXPPopups;
+
+		[DefaultValue(true)]
+		public bool ShowBiomeBanner;
+	}
+}

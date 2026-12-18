@@ -1,0 +1,100 @@
+using System;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using RPGLeveling.Common.Abilities;
+using RPGLeveling.Common.Players;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.UI;
+
+namespace RPGLeveling.Common.UI
+{
+	/// <summary>
+	/// Pentagon chart of the character's build for the Overview tab (Damar, 17 Dec). Five axes built from every
+	/// progression system (stat points, proficiency webs, gems and equipped abilities). The shape shows what the build
+	/// leans into; its size grows with how much has been invested in total.
+	/// </summary>
+	public class StatPentagon : UIElement
+	{
+		public static readonly string[] Axes = { "Power", "Toughness", "Speed", "Magic", "Support" };
+		private static readonly Color Fill = new(150, 205, 70), Edge = new(205, 255, 120), Grid = new(255, 236, 170);
+
+		public static float[] Values(Player p)
+		{
+			float[] w = BuildTitle.Weights(p);
+			float S(StatType t) => w[(int)t];
+			var v = new float[5];
+			v[0] = S(StatType.Strength) + S(StatType.Finesse) + S(StatType.Dexterity) + S(StatType.Throwing) + S(StatType.Spirit) + 0.5f * S(StatType.Command) + 0.5f * S(StatType.Intelligence);
+			v[1] = S(StatType.Vitality) + S(StatType.Endurance);
+			v[2] = S(StatType.Agility) + 0.5f * S(StatType.Finesse);
+			v[3] = S(StatType.Wisdom) + 0.5f * S(StatType.Intelligence);
+			v[4] = S(StatType.Devotion) + 0.5f * S(StatType.Command);
+			foreach (AbilityId id in p.GetModPlayer<AbilityPlayer>().Equipped)
+			{
+				var def = AbilityData.Get(id);
+				int axis = def.Category switch
+				{
+					AbilityCategory.Combat or AbilityCategory.Class => 0,
+					AbilityCategory.Defense => 1,
+					AbilityCategory.Movement => 2,
+					_ => 4,
+				};
+				v[axis] += def.Cost;
+			}
+			float total = v[0] + v[1] + v[2] + v[3] + v[4];
+			float biggest = Math.Max(1f, Math.Max(Math.Max(v[0], v[1]), Math.Max(Math.Max(v[2], v[3]), v[4])));
+			float size = Math.Clamp(total / 140f, 0.25f, 1f); // grows as you invest more
+			for (int i = 0; i < 5; i++)
+				v[i] = Math.Clamp(v[i] / biggest, 0.08f, 1f) * size;
+			return v;
+		}
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			var dim = GetDimensions();
+			Vector2 c = dim.Center();
+			float r = Math.Min(dim.Width, dim.Height) / 2f - 22f;
+			float[] v = Values(Main.LocalPlayer);
+			Vector2 Pt(int i, float k) { double a = -Math.PI / 2 + i * Math.PI * 2 / 5; return c + new Vector2((float)Math.Cos(a), (float)Math.Sin(a)) * r * k; }
+
+			// Grid rings and spokes.
+			for (int ring = 1; ring <= 4; ring++)
+				for (int i = 0; i < 5; i++)
+					Line(sb, Pt(i, ring / 4f), Pt((i + 1) % 5, ring / 4f), Grid * (ring == 4 ? 0.6f : 0.2f), 1.5f);
+			for (int i = 0; i < 5; i++)
+				Line(sb, c, Pt(i, 1f), Grid * 0.2f, 1f);
+
+			// Filled shape: a fan of thin lines from the centre to each edge.
+			for (int i = 0; i < 5; i++)
+			{
+				Vector2 a = Pt(i, v[i]), b = Pt((i + 1) % 5, v[(i + 1) % 5]);
+				for (int k = 0; k <= 40; k++)
+					Line(sb, c, Vector2.Lerp(a, b, k / 40f), Fill * 0.55f, 2f);
+			}
+			for (int i = 0; i < 5; i++)
+			{
+				Line(sb, Pt(i, v[i]), Pt((i + 1) % 5, v[(i + 1) % 5]), Edge, 2f);
+				Vector2 d = Pt(i, v[i]);
+				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle((int)d.X - 3, (int)d.Y - 3, 6, 6), Edge);
+			}
+
+			// Axis labels just outside the outer ring.
+			var font = FontAssets.MouseText.Value;
+			for (int i = 0; i < 5; i++)
+			{
+				Vector2 at = Pt(i, 1.18f);
+				Vector2 size = font.MeasureString(Axes[i]) * 0.7f;
+				Utils.DrawBorderString(sb, Axes[i], at - size / 2f, UIArt.Gold, 0.7f);
+			}
+		}
+
+		private static void Line(SpriteBatch sb, Vector2 a, Vector2 b, Color col, float width)
+		{
+			Vector2 d = b - a;
+			float len = d.Length();
+			if (len < 0.5f)
+				return;
+			sb.Draw(TextureAssets.MagicPixel.Value, a, new Rectangle(0, 0, 1, 1), col, (float)Math.Atan2(d.Y, d.X), Vector2.Zero, new Vector2(len, width), SpriteEffects.None, 0f);
+		}
+	}
+}

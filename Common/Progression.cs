@@ -1,0 +1,87 @@
+using System;
+using RPGLeveling.Common.Configs;
+using Terraria;
+
+namespace RPGLeveling.Common
+{
+	/// <summary>
+	/// Boss progression milestones. The level cap, stat caps and the highest imbue tier
+	/// that can drop are all driven from here so they line up with each other.
+	/// </summary>
+	public static class Progression
+	{
+		public const int MaxTier = 10;
+
+		// Level cap at each tier when ProgressionLevelCap is on, for MaxLevel = 80.
+		// Each cap is at least the level of the next boss in the default boss table.
+		private static readonly int[] LevelCapByTier = { 10, 16, 22, 30, 40, 48, 56, 64, 72, 80, 80 };
+
+		public static readonly string[] TierNames =
+		{
+			"Start",
+			"Eye of Cthulhu",
+			"Eater of Worlds / Brain of Cthulhu",
+			"Skeletron",
+			"Wall of Flesh",
+			"Any mechanical boss",
+			"All mechanical bosses",
+			"Plantera",
+			"Golem",
+			"Lunatic Cultist",
+			"Moon Lord",
+		};
+
+		/// <summary>Highest milestone the world has reached, 0 to 10. World flags are synced in multiplayer.</summary>
+		public static int CurrentTier
+		{
+			get
+			{
+				if (NPC.downedMoonlord) return 10;
+				if (NPC.downedAncientCultist) return 9;
+				if (NPC.downedGolemBoss) return 8;
+				if (NPC.downedPlantBoss) return 7;
+				if (NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3) return 6;
+				if (NPC.downedMechBossAny) return 5;
+				if (Main.hardMode) return 4;
+				if (NPC.downedBoss3) return 3;
+				if (NPC.downedBoss2) return 2;
+				if (NPC.downedBoss1) return 1;
+				return 0;
+			}
+		}
+
+		public static int LevelCap(int tier)
+		{
+			var cfg = LevelingConfig.Instance;
+			if (!cfg.ProgressionLevelCap || tier >= MaxTier)
+				return cfg.MaxLevel;
+			return Math.Clamp((int)Math.Round(LevelCapByTier[tier] * cfg.MaxLevel / 80.0), 1, cfg.MaxLevel);
+		}
+
+		public static int StatCap(int tier)
+		{
+			var cfg = LevelingConfig.Instance;
+			return cfg.StatCapBase + cfg.StatCapPerBossTier * tier;
+		}
+
+		/// <summary>
+		/// Highest imbue tier unlocked by world progression (also the recipe gates):
+		/// 1-3 from the start, 4 EoC or evil boss, 5 Skeletron, 6 Wall of Flesh,
+		/// 7 all mechs, 8 Plantera, 9 Golem, 10 Moon Lord.
+		/// </summary>
+		public static int MaxImbueTier
+		{
+			get
+			{
+				if (NPC.downedMoonlord) return 10;
+				if (NPC.downedGolemBoss) return 9;
+				if (NPC.downedPlantBoss) return 8;
+				if (NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3) return 7;
+				if (Main.hardMode) return 6;
+				if (NPC.downedBoss3) return 5;
+				if (NPC.downedBoss1 || NPC.downedBoss2) return 4;
+				return 3;
+			}
+		}
+	}
+}

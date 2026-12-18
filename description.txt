@@ -1,0 +1,10 @@
+RPG Leveling adds RPG progression to Terraria.
+
+- Earn XP from kills (bosses give extra) and fishing, and level up.
+- Spend stat points on Vitality, Strength, Dexterity, Intelligence, Spirit, Endurance and Agility.
+- Weapons, armor and accessories have imbue sockets. Socket imbue gems for crit, damage, damage reduction, defense, attack speed, move speed, max life, max mana and life regen.
+- Combine two gems of the same tier with boss-locked materials at a Work Bench to make a stronger gem (up to tier VI).
+- Your level cap and the max points per stat rise as you defeat bosses, so you cannot out-level the early game.
+- Bosses scale up with the extra power players can have at the current progression.
+
+Press K (rebindable) to open the leveling menu. Every number can be adjusted in the mod config.

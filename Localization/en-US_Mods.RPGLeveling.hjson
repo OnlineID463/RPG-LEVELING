@@ -1,0 +1,1053 @@
+Keybinds.OpenMenu.DisplayName: Open Leveling Menu
+
+Items: {
+	SocketChisel: {
+		DisplayName: Socket Chisel
+		Tooltip: ""
+	}
+
+	RunedSocketChisel: {
+		DisplayName: Runed Socket Chisel
+		Tooltip: ""
+	}
+}
+
+Imbues.GemName: "{0} Gem {1}"
+Conditions.EocOrEvil: After defeating the Eye of Cthulhu or the Eater of Worlds/Brain of Cthulhu
+
+Configs: {
+	LevelingConfig: {
+		DisplayName: Leveling: World Settings
+
+		Headers: {
+			Experience: Experience
+			Levels: Levels
+			Progression: Progression
+			Resonance: Ascension
+			Imbues: Socketing
+			Abilities: Abilities
+			MobLevels: Mob Levels
+			Underlevel: Underlevel
+			Proficiency: Proficiency
+		}
+
+		ProficiencyXPMultiplier: {
+			Label: Proficiency XP multiplier
+			Tooltip: ""
+		}
+
+		ProficiencyPower: {
+			Label: Proficiency power
+			Tooltip: Scales every proficiency node's effect.
+		}
+
+		ProficiencyMaxNodes: {
+			Label: Proficiency point cap (in full nodes)
+			Tooltip: Each web can earn at most this many nodes' worth of points. 11 is exactly enough to max one capstone and the nodes leading to it.
+		}
+
+		ProficiencyRanksPerNode: {
+			Label: Ranks per proficiency node
+			Tooltip: Max ranks in each node. Max proficiency level = 6 x this.
+		}
+
+		ProficiencyTier2Level: {
+			Label: Proficiency tier 2 level
+			Tooltip: Player level needed for row 2 of every skill web (first branch nodes).
+		}
+
+		ProficiencyTier3Level: {
+			Label: Proficiency tier 3 level
+			Tooltip: Player level needed for row 3 of every skill web (second row).
+		}
+
+		ProficiencyTier4Level: {
+			Label: Proficiency tier 4 level
+			Tooltip: Player level needed for row 4 of every skill web (third row, including the Guard core).
+		}
+
+		ProficiencyTier5Level: {
+			Label: Proficiency tier 5 level
+			Tooltip: Player level needed for row 5 of every skill web (keystones).
+		}
+
+		ProficiencyTier6Level: {
+			Label: Proficiency tier 6 level
+			Tooltip: Player level needed for row 6 of every skill web (capstones).
+		}
+
+		XPMultiplier: {
+			Label: XP multiplier
+			Tooltip: Multiplies all XP gained.
+		}
+
+		BossXPMultiplier: {
+			Label: Boss XP multiplier
+			Tooltip: Multiplies the XP from bosses.
+		}
+
+		BossMinionXPCapPercent: {
+			Label: Boss minion XP cap %
+			Tooltip: Boss minions (Probes, Leeches, The Hungry, Creepers...) give no XP when killed. Their XP is added to the boss reward instead, up to this % of it.
+		}
+
+		BossXPPercentOfLevel: {
+			Label: Boss XP (% of a level)
+			Tooltip: A boss at its own level gives this much of a level-up.
+		}
+
+		BossHealthBonusPercent: {
+			Label: Boss health bonus %
+			Tooltip: Flat extra health for every boss (on top of level scaling), so socketed gear matters.
+		}
+
+		BossDamageBonusPercent: {
+			Label: Boss damage bonus %
+			Tooltip: Flat extra damage for every boss (on top of level scaling).
+		}
+
+		AnglerQuestPercentOfLevel: {
+			Label: Angler quest XP (% of a level)
+			Tooltip: Finishing an Angler quest gives this much of your current level-up. 0 turns it off.
+		}
+
+		SocketingNeedsGoblinArmy: {
+			Label: Socketing needs the Goblin Army beaten
+			Tooltip: Gems drop from the start, but the socketing window only opens after the Goblin Army is defeated. Treasure Bag gear still comes socketed.
+		}
+
+		BossBagGearComesSocketed: {
+			Label: Treasure Bag gear comes socketed
+			Tooltip: Weapons, armor and accessories from boss Treasure Bags (Expert and Master) arrive with a random gem in their first socket, using the gem drop weights.
+		}
+
+		EnableMiningXP: {
+			Label: XP from mining
+			Tooltip: Mining ores and gems gives a little XP, more for rarer ones.
+		}
+
+		MiningXPPerOreValue: {
+			Label: Mining XP per ore value
+			Tooltip: Copper is worth 1, gold 3, adamantite 14, luminite 25. XP per block = value x this.
+		}
+
+		MiningFullXPLevelsBelowCap: {
+			Label: Mining XP full below cap by
+			Tooltip: Mining gives full XP while you are at least this many levels below your level cap, then less.
+		}
+
+		MiningMinPercentAtCap: {
+			Label: Mining XP % at the cap
+			Tooltip: Share of mining XP you still get at your level cap.
+		}
+
+		KillsPerLevelBase: {
+			Label: Kills per level (base)
+			Tooltip: Same-level kills needed for a level-up = base + growth x level.
+		}
+
+		KillsPerLevelGrowth: {
+			Label: Kills per level (growth)
+			Tooltip: Extra same-level kills needed per level, so later levels take longer.
+		}
+
+		FishingXP: {
+			Label: XP from fishing
+			Tooltip: ""
+		}
+
+		XPShareRangeTiles: {
+			Label: XP share range (tiles)
+			Tooltip: Players this close to a kill, or who hit the enemy, get the XP.
+		}
+
+		OverlevelGraceLevels: {
+			Label: Over-level grace levels
+			Tooltip: How many levels above a mob you can be before its XP drops.
+		}
+
+		OverlevelXPPenaltyPercentPerLevel: {
+			Label: Over-level XP penalty % per level
+			Tooltip: XP lost per level beyond the grace levels (minimum 10% XP).
+		}
+
+		EnableEventXP: {
+			Label: Event XP (invasions, moons, eclipses)
+			Tooltip: Event enemies give no XP when killed. Finishing the event gives everyone who took part XP like a boss of the event's level. Off = event kills give normal XP.
+		}
+
+		EventRewardPercentOfLevel: {
+			Label: Event reward (% of a level)
+			Tooltip: XP for finishing an event, as a share of the XP needed for a level at the event's level. Moons pay out by the wave reached.
+		}
+
+		EventBossBonusPercent: {
+			Label: Event boss bonus % each
+			Tooltip: Extra reward for each event boss (Pumpking, Ice Queen, Flying Dutchman, Mothron, Betsy...) killed during the event.
+		}
+
+		EventBossBonusCapPercent: {
+			Label: Event boss bonus cap %
+			Tooltip: Most the event boss bonus can add.
+		}
+
+		EventMinKillsToQualify: {
+			Label: Event kills to qualify
+			Tooltip: Event enemies a player must help kill to get the reward.
+		}
+
+		DeathXPLossPercent: {
+			Label: XP lost on death %
+			Tooltip: Share of the XP your current level needs that you lose when you die. You never drop below 0 XP in the level, so you can't lose a level. At max level it comes from Ascension progress. 0 = off.
+		}
+
+		EliteChancePercent: {
+			Label: Elite enemy chance %
+			Tooltip: Chance for a normal enemy to spawn as an Elite (gold glow, bigger, tougher, more XP, always drops a gem one tier better).
+		}
+
+		EliteExtraLevels: {
+			Label: Elite extra levels
+			Tooltip: Levels an Elite has above the biome roll.
+		}
+
+		EliteHealthMultiplier: {
+			Label: Elite health multiplier
+			Tooltip: ""
+		}
+
+		EliteDamageMultiplier: {
+			Label: Elite damage multiplier
+			Tooltip: ""
+		}
+
+		EliteXPMultiplier: {
+			Label: Elite XP multiplier
+			Tooltip: ""
+		}
+
+		AbilityBaseAP: {
+			Label: Ability AP at level 0
+			Tooltip: Ability Points (AP) pay for equipped abilities. AP = this + 1 per "levels per AP" (default 1 + level / 5, so 17 at level 80).
+		}
+
+		AbilityLevelsPerAP: {
+			Label: Levels per extra AP
+			Tooltip: How many levels it takes to earn 1 more Ability Point.
+		}
+
+		GemRemovalCostPercent: {
+			Label: Gem removal cost %
+			Tooltip: Coins to take a gem out of a socket, as a % of the base (10 silver x tier squared: tier I 10s, tier X 10g). 0 = free.
+		}
+
+		MaxLevel: {
+			Label: Max level
+			Tooltip: After this level, XP earns Ascension points.
+		}
+
+		PointsPerLevel: {
+			Label: Stat points per level
+			Tooltip: ""
+		}
+
+		RespecCostPercent: {
+			Label: Respec cost %
+			Tooltip: Scales the coin cost of resetting stats or a skill web. 0 makes resets free.
+		}
+
+		AllowRespec: {
+			Label: Allow free respec
+			Tooltip: ""
+		}
+
+		SyncLevelToWorldCap: {
+			Label: Multiplayer level sync
+			Tooltip:
+				'''
+				On: a character above this world's level cap plays at the cap (stats scaled down, no Ascension, no XP)
+				until a boss raises the cap. A shackle icon on the XP bar shows it.
+				Off: high-level characters keep their full level in any world.
+				'''
+		}
+
+		StatPowerMultiplier: {
+			Label: Stat power multiplier
+			Tooltip: Scales the effect of every stat point.
+		}
+
+		ProgressionLevelCap: {
+			Label: Boss-gated level cap
+			Tooltip: Level cap rises as bosses are defeated.
+		}
+
+		StatCapBase: {
+			Label: Stat cap at start
+			Tooltip: Max points in one stat before any boss.
+		}
+
+		MaxManaCostReductionPercent: {
+			Label: Max mana cost reduction from this mod (%)
+			Tooltip: Wisdom, Mana Efficiency and the Magic web together can't cut mana cost by more than this. Vanilla gear is not counted.
+		}
+
+		StatCapPerBossTier: {
+			Label: Stat cap per boss milestone
+			Tooltip: ""
+		}
+
+		ResonanceMaxPerStat: {
+			Label: Ascension max per stat
+			Tooltip: ""
+		}
+
+		ResonanceXPCost: {
+			Label: Ascension point cost
+			Tooltip: Cost of the first Ascension point, in max-level level-ups.
+		}
+
+		ResonanceCostGrowthPercent: {
+			Label: Ascension cost growth %
+			Tooltip: Each Ascension point costs this much more than the first (as a % of its cost).
+		}
+
+		ImbueDropChancePercent: {
+			Label: Gem drop chance %
+			Tooltip: Base chance for an enemy to drop a socket gem (higher-level mobs add a little).
+		}
+
+		BossesAlwaysDropImbues: {
+			Label: Bosses always drop gems
+			Tooltip: ""
+		}
+
+		OneOfEachImbuePerItem: {
+			Label: One gem of each type per item
+			Tooltip: ""
+		}
+
+		MaxSocketsPerItem: {
+			Label: Max sockets per item
+			Tooltip: Most sockets an item can have. Every item starts with 1; a Socket Chisel opens the 2nd and a Runed Socket Chisel the 3rd.
+		}
+
+		CraftedGemTier: {
+			Label: Crafted gem tier
+			Tooltip: Tier of the gems you can craft in Hardmode from a Large Gem, potion materials and souls.
+		}
+
+		RestrictGemsByGearType: {
+			Label: Gems only fit some gear
+			Tooltip: Offensive gems fit weapons, defensive gems fit armor, general gems fit armor and accessories.
+		}
+
+		GemWeights: {
+			Label: Gem drop weights
+			Tooltip: How often each gem type drops compared with the others. Higher = more common, 0 = never.
+		}
+
+		EnableMobLevels: {
+			Label: Enable mob levels
+			Tooltip: ""
+		}
+
+		NightExtraLevels: {
+			Label: Night: extra enemy levels on the surface
+			Tooltip: At night, enemies on the surface (and in the sky) are this many levels higher than the biome's daytime range. Underground is unaffected.
+		}
+
+		HealthPerMobLevel: {
+			Label: Health per mob level
+			Tooltip: 0.015 = +1.5% health per level.
+		}
+
+		DamagePerMobLevel: {
+			Label: Damage per mob level
+			Tooltip: 0.008 = +0.8% damage per level.
+		}
+
+		BossHealthScaling: {
+			Label: Boss health scaling
+			Tooltip: Multiplies the per-level health bonus for bosses.
+		}
+
+		BossDamageScaling: {
+			Label: Boss damage scaling
+			Tooltip: Multiplies the per-level damage bonus for bosses.
+		}
+
+		PreHardmodeBiomes: {
+			Label: Pre-Hardmode biome levels
+			Tooltip: ""
+		}
+
+		HardmodeBiomes: {
+			Label: Hardmode biome levels
+			Tooltip: ""
+		}
+
+		Bosses: {
+			Label: Boss levels (recommended player level)
+			Tooltip: ""
+		}
+
+		Events: {
+			Label: Event levels
+			Tooltip: Level of event enemies, and the level used for the event's XP reward.
+		}
+
+		UnderlevelGraceLevels: {
+			Label: Underlevel: small-gap levels
+			Tooltip: An enemy up to this many levels above you only gets the small bonus below.
+		}
+
+		UnderlevelGraceDamageTakenPercentPerLevel: {
+			Label: Underlevel: extra damage taken % per level (small gap)
+			Tooltip: For each level an enemy is above you, up to the small-gap limit.
+		}
+
+		UnderlevelDamageTakenPercentPerLevel: {
+			Label: Underlevel: extra damage taken % per level (past small gap)
+			Tooltip: For each level past the small-gap limit.
+		}
+
+		UnderlevelDamageTakenMaxPercent: {
+			Label: Underlevel: max extra damage taken %
+			Tooltip: ""
+		}
+
+		UnderlevelDamageDealtPenaltyPercentPerLevel: {
+			Label: Underlevel: damage dealt penalty % per level
+			Tooltip: ""
+		}
+
+		UnderlevelDamageDealtMaxPenaltyPercent: {
+			Label: Underlevel: max damage dealt penalty %
+			Tooltip: ""
+		}
+	}
+
+	PreHardmodeBiomeLevels: {
+		Tooltip: Enemies that spawn in a biome get a random level from its min to its max.
+
+		ForestMin: {
+			Label: Forest min
+			Tooltip: ""
+		}
+
+		ForestMax: {
+			Label: Forest max
+			Tooltip: ""
+		}
+
+		DesertMin: {
+			Label: Desert min
+			Tooltip: ""
+		}
+
+		DesertMax: {
+			Label: Desert max
+			Tooltip: ""
+		}
+
+		SnowMin: {
+			Label: Snow min
+			Tooltip: ""
+		}
+
+		SnowMax: {
+			Label: Snow max
+			Tooltip: ""
+		}
+
+		OceanMin: {
+			Label: Ocean min
+			Tooltip: ""
+		}
+
+		OceanMax: {
+			Label: Ocean max
+			Tooltip: ""
+		}
+
+		SkyMin: {
+			Label: Sky min
+			Tooltip: ""
+		}
+
+		SkyMax: {
+			Label: Sky max
+			Tooltip: ""
+		}
+
+		UndergroundMin: {
+			Label: Underground min
+			Tooltip: ""
+		}
+
+		UndergroundMax: {
+			Label: Underground max
+			Tooltip: ""
+		}
+
+		CavernsMin: {
+			Label: Caverns min
+			Tooltip: ""
+		}
+
+		CavernsMax: {
+			Label: Caverns max
+			Tooltip: ""
+		}
+
+		MushroomMin: {
+			Label: Mushroom min
+			Tooltip: ""
+		}
+
+		MushroomMax: {
+			Label: Mushroom max
+			Tooltip: ""
+		}
+
+		CorruptionMin: {
+			Label: Corruption min
+			Tooltip: ""
+		}
+
+		CorruptionMax: {
+			Label: Corruption max
+			Tooltip: ""
+		}
+
+		CrimsonMin: {
+			Label: Crimson min
+			Tooltip: ""
+		}
+
+		CrimsonMax: {
+			Label: Crimson max
+			Tooltip: ""
+		}
+
+		JungleMin: {
+			Label: Jungle min
+			Tooltip: ""
+		}
+
+		JungleMax: {
+			Label: Jungle max
+			Tooltip: ""
+		}
+
+		UndergroundJungleMin: {
+			Label: Underground Jungle min
+			Tooltip: ""
+		}
+
+		UndergroundJungleMax: {
+			Label: Underground Jungle max
+			Tooltip: ""
+		}
+
+		DungeonMin: {
+			Label: Dungeon min
+			Tooltip: ""
+		}
+
+		DungeonMax: {
+			Label: Dungeon max
+			Tooltip: ""
+		}
+
+		UnderworldMin: {
+			Label: Underworld min
+			Tooltip: ""
+		}
+
+		UnderworldMax: {
+			Label: Underworld max
+			Tooltip: ""
+		}
+	}
+
+	HardmodeBiomeLevels: {
+		Tooltip: Enemies that spawn in a biome get a random level from its min to its max.
+
+		ForestMin: {
+			Label: Forest min
+			Tooltip: ""
+		}
+
+		ForestMax: {
+			Label: Forest max
+			Tooltip: ""
+		}
+
+		DesertMin: {
+			Label: Desert min
+			Tooltip: ""
+		}
+
+		DesertMax: {
+			Label: Desert max
+			Tooltip: ""
+		}
+
+		SnowMin: {
+			Label: Snow min
+			Tooltip: ""
+		}
+
+		SnowMax: {
+			Label: Snow max
+			Tooltip: ""
+		}
+
+		OceanMin: {
+			Label: Ocean min
+			Tooltip: ""
+		}
+
+		OceanMax: {
+			Label: Ocean max
+			Tooltip: ""
+		}
+
+		SkyMin: {
+			Label: Sky min
+			Tooltip: ""
+		}
+
+		SkyMax: {
+			Label: Sky max
+			Tooltip: ""
+		}
+
+		UndergroundMin: {
+			Label: Underground min
+			Tooltip: ""
+		}
+
+		UndergroundMax: {
+			Label: Underground max
+			Tooltip: ""
+		}
+
+		CavernsMin: {
+			Label: Caverns min
+			Tooltip: ""
+		}
+
+		CavernsMax: {
+			Label: Caverns max
+			Tooltip: ""
+		}
+
+		MushroomMin: {
+			Label: Mushroom min
+			Tooltip: ""
+		}
+
+		MushroomMax: {
+			Label: Mushroom max
+			Tooltip: ""
+		}
+
+		CorruptionMin: {
+			Label: Corruption min
+			Tooltip: ""
+		}
+
+		CorruptionMax: {
+			Label: Corruption max
+			Tooltip: ""
+		}
+
+		CrimsonMin: {
+			Label: Crimson min
+			Tooltip: ""
+		}
+
+		CrimsonMax: {
+			Label: Crimson max
+			Tooltip: ""
+		}
+
+		HallowMin: {
+			Label: Hallow min
+			Tooltip: ""
+		}
+
+		HallowMax: {
+			Label: Hallow max
+			Tooltip: ""
+		}
+
+		JungleMin: {
+			Label: Jungle min
+			Tooltip: ""
+		}
+
+		JungleMax: {
+			Label: Jungle max
+			Tooltip: ""
+		}
+
+		UndergroundJungleMin: {
+			Label: Underground Jungle min
+			Tooltip: ""
+		}
+
+		UndergroundJungleMax: {
+			Label: Underground Jungle max
+			Tooltip: ""
+		}
+
+		UnderworldMin: {
+			Label: Underworld min
+			Tooltip: ""
+		}
+
+		UnderworldMax: {
+			Label: Underworld max
+			Tooltip: ""
+		}
+
+		DungeonMin: {
+			Label: Dungeon min
+			Tooltip: ""
+		}
+
+		DungeonMax: {
+			Label: Dungeon max
+			Tooltip: ""
+		}
+
+		TempleMin: {
+			Label: Temple min
+			Tooltip: ""
+		}
+
+		TempleMax: {
+			Label: Temple max
+			Tooltip: ""
+		}
+
+		LunarPillarsMin: {
+			Label: Lunar Pillars min
+			Tooltip: ""
+		}
+
+		LunarPillarsMax: {
+			Label: Lunar Pillars max
+			Tooltip: ""
+		}
+	}
+
+	GemDropWeights: {
+		Tooltip: ""
+
+		Knockback: {
+			Label: Impact (knockback)
+			Tooltip: ""
+		}
+
+		MiningSpeed: {
+			Label: Delving (mining speed)
+			Tooltip: ""
+		}
+
+		Reach: {
+			Label: Reach (tile reach)
+			Tooltip: ""
+		}
+
+		FishingPower: {
+			Label: Lure (fishing power)
+			Tooltip: ""
+		}
+
+		Luck: {
+			Label: Fortune (luck)
+			Tooltip: ""
+		}
+
+		Crit: {
+			Label: Precision (crit chance)
+			Tooltip: ""
+		}
+
+		CritDamage: {
+			Label: Ferocity (crit damage)
+			Tooltip: ""
+		}
+
+		FlatDamage: {
+			Label: Edge (flat damage)
+			Tooltip: ""
+		}
+
+		Damage: {
+			Label: Might (% damage)
+			Tooltip: ""
+		}
+
+		DamageReduction: {
+			Label: Resilience (damage reduction)
+			Tooltip: ""
+		}
+
+		Defense: {
+			Label: Fortitude (defense)
+			Tooltip: ""
+		}
+
+		AttackSpeed: {
+			Label: Haste (attack speed)
+			Tooltip: ""
+		}
+
+		MoveSpeed: {
+			Label: Swiftness (move speed)
+			Tooltip: ""
+		}
+
+		MaxLife: {
+			Label: Vigor (max life)
+			Tooltip: ""
+		}
+
+		MaxMana: {
+			Label: Arcana (max mana)
+			Tooltip: ""
+		}
+
+		LifeRegen: {
+			Label: Renewal (life regen)
+			Tooltip: ""
+		}
+
+		Lifesteal: {
+			Label: Thirst (lifesteal)
+			Tooltip: ""
+		}
+
+		HealingReceived: {
+			Label: Mending (healing received)
+			Tooltip: ""
+		}
+
+		Thorns: {
+			Label: Brambles (thorns)
+			Tooltip: ""
+		}
+
+		Experience: {
+			Label: Insight (experience gain)
+			Tooltip: ""
+		}
+	}
+
+	EventLevels: {
+		Tooltip: ""
+
+		GoblinArmy: {
+			Label: Goblin Army
+			Tooltip: ""
+		}
+
+		GoblinArmyHardmode: {
+			Label: Goblin Army (Hardmode)
+			Tooltip: ""
+		}
+
+		FrostLegion: {
+			Label: Frost Legion
+			Tooltip: ""
+		}
+
+		Pirates: {
+			Label: Pirate Invasion
+			Tooltip: ""
+		}
+
+		OldOnesArmyTier1: {
+			Label: Old One's Army tier 1
+			Tooltip: ""
+		}
+
+		OldOnesArmyTier2: {
+			Label: Old One's Army tier 2
+			Tooltip: ""
+		}
+
+		OldOnesArmyTier3: {
+			Label: Old One's Army tier 3
+			Tooltip: ""
+		}
+
+		SolarEclipse: {
+			Label: Solar Eclipse
+			Tooltip: ""
+		}
+
+		SolarEclipsePostPlantera: {
+			Label: Solar Eclipse (after Plantera)
+			Tooltip: ""
+		}
+
+		PumpkinMoon: {
+			Label: Pumpkin Moon
+			Tooltip: ""
+		}
+
+		FrostMoon: {
+			Label: Frost Moon
+			Tooltip: ""
+		}
+
+		MartianMadness: {
+			Label: Martian Madness
+			Tooltip: ""
+		}
+	}
+
+	BossLevels: {
+		Tooltip: ""
+
+		KingSlime: {
+			Label: King Slime
+			Tooltip: ""
+		}
+
+		EyeOfCthulhu: {
+			Label: Eye Of Cthulhu
+			Tooltip: ""
+		}
+
+		EaterOfWorlds: {
+			Label: Eater Of Worlds
+			Tooltip: ""
+		}
+
+		BrainOfCthulhu: {
+			Label: Brain Of Cthulhu
+			Tooltip: ""
+		}
+
+		QueenBee: {
+			Label: Queen Bee
+			Tooltip: ""
+		}
+
+		Deerclops: {
+			Label: Deerclops
+			Tooltip: ""
+		}
+
+		Skeletron: {
+			Label: Skeletron
+			Tooltip: ""
+		}
+
+		WallOfFlesh: {
+			Label: Wall Of Flesh
+			Tooltip: ""
+		}
+
+		QueenSlime: {
+			Label: Queen Slime
+			Tooltip: ""
+		}
+
+		TheDestroyer: {
+			Label: The Destroyer
+			Tooltip: ""
+		}
+
+		TheTwins: {
+			Label: The Twins
+			Tooltip: ""
+		}
+
+		SkeletronPrime: {
+			Label: Skeletron Prime
+			Tooltip: ""
+		}
+
+		Plantera: {
+			Label: Plantera
+			Tooltip: ""
+		}
+
+		Golem: {
+			Label: Golem
+			Tooltip: ""
+		}
+
+		DukeFishron: {
+			Label: Duke Fishron
+			Tooltip: ""
+		}
+
+		EmpressOfLight: {
+			Label: Empress Of Light
+			Tooltip: ""
+		}
+
+		LunaticCultist: {
+			Label: Lunatic Cultist
+			Tooltip: ""
+		}
+
+		MoonLord: {
+			Label: Moon Lord
+			Tooltip: ""
+		}
+
+		OtherBossLevelBonus: {
+			Label: Modded boss level bonus
+			Tooltip: Unlisted bosses spawn at the current level cap plus this.
+		}
+	}
+
+	LevelingClientConfig: {
+		DisplayName: Leveling: Display Settings
+
+		ShowXPBar: {
+			Label: Show XP bar
+			Tooltip: ""
+		}
+
+		ScanOffsetFromBottom: {
+			Label: Scan panel height from bottom
+			Tooltip: Pixels between the bottom of the screen and the Scan enemy panel (bottom-left corner). Raise it if chat covers it.
+		}
+
+		HudScale: {
+			Label: Scan panel and XP bar size
+			Tooltip: Scales the Scan panel and XP bar, like the game's own UI scale slider.
+		}
+
+		XPBarOffsetFromBottom: {
+			Label: XP bar distance from bottom
+			Tooltip: ""
+		}
+
+		LevelUpMessages: {
+			Label: Level up chat messages
+			Tooltip: ""
+		}
+
+		ShowXPPopups: {
+			Label: XP pop-up numbers
+			Tooltip: Show a floating +XP number over your character when you gain XP.
+		}
+
+		ShowBiomeBanner: {
+			Label: Biome banner
+			Tooltip: Show a small banner with the biome's name and enemy level range when you enter a new biome.
+		}
+	}
+}

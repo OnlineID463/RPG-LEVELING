@@ -1,0 +1,357 @@
+using System.Linq;
+using System;
+using System.IO;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using RPGLeveling.Common.Configs;
+using RPGLeveling.Common.Players;
+using RPGLeveling.Content.Imbues;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+
+namespace RPGLeveling.Common.NPCs
+{
+	/// <summary>Gives every enemy a level (from its biome or the boss table), scales it, and hands out XP and gems.</summary>
+	public class LevelGlobalNPC : GlobalNPC
+	{
+		public int Level;
+
+		/// <summary>A rare, tougher version of a normal enemy: higher level, more health, more XP, a better gem.</summary>
+		public bool Elite;
+		private bool eliteScaled;
+
+		/// <summary>Spawned by a boss or part of one (Probes, The Hungry, Leeches, Creepers, Bees...). Set on the server.</summary>
+		public bool BossMinion;
+
+		/// <summary>
+		/// Damar (18 Dec): boss minions give no XP when killed. Their XP is saved here and added to the boss's own
+		/// reward when it dies, capped at a share of that reward (config BossMinionXPCapPercent). Server / single player only.
+		/// </summary>
+		public static double BossMinionXPPool;
+
+		private static readonly System.Collections.Generic.HashSet<int> MinionTypes = new()
+		{
+			NPCID.ServantofCthulhu, NPCID.TheHungry, NPCID.TheHungryII, NPCID.LeechHead, NPCID.LeechBody, NPCID.LeechTail,
+			NPCID.Bee, NPCID.BeeSmall, NPCID.Probe, NPCID.Creeper, NPCID.SkeletronHand, NPCID.PlanterasTentacle,
+			NPCID.Sharkron, NPCID.Sharkron2, NPCID.DetonatingBubble, NPCID.CultistDragonHead, NPCID.CultistDragonBody1,
+			NPCID.CultistDragonBody2, NPCID.CultistDragonBody3, NPCID.CultistDragonBody4, NPCID.CultistDragonTail,
+			NPCID.AncientCultistSquidhead, NPCID.CultistBossClone, NPCID.QueenSlimeMinionBlue, NPCID.QueenSlimeMinionPink,
+			NPCID.QueenSlimeMinionPurple, NPCID.MoonLordFreeEye, NPCID.WallofFleshEye,
+		};
+
+		public static bool IsBossMinion(NPC npc) => !npc.boss && (MinionTypes.Contains(npc.type) || IsBossPart(npc)
+			|| (npc.TryGetGlobalNPC(out LevelGlobalNPC g) && g.BossMinion));
+
+		private static bool AnyBossAlive()
+		{
+			foreach (NPC n in Main.ActiveNPCs)
+				if (n.boss)
+					return true;
+			return false;
+		}
+
+		public override bool InstancePerEntity => true;
+
+		private static LevelingConfig Cfg => LevelingConfig.Instance;
+
+		public static int LevelOf(NPC npc) => npc.TryGetGlobalNPC(out LevelGlobalNPC g) ? g.Level : 0;
+
+		public static bool IsBossPart(NPC npc) => MobLevels.BossPartTypes.Contains(npc.type);
+
+		public static bool IsBossLike(NPC npc) => npc.boss || IsBossPart(npc);
+
+		private static bool CanHaveLevel(NPC npc) =>
+			!npc.friendly && !npc.townNPC && !npc.CountsAsACritter && npc.lifeMax > 5 && npc.type != NPCID.TargetDummy;
+
+		public override void OnSpawn(NPC npc, IEntitySource source) => Assign(npc, source, alive: true);
+
+		/// <summary>
+		/// Some enemies are turned into another type right after they spawn (a Christmas slime becomes a Present
+		/// Slime through SetDefaults), which wipes the level set in OnSpawn. Any enemy still without a level gets one here.
+		/// </summary>
+		public override void PostAI(NPC npc)
+		{
+			if (Level <= 0)
+				Assign(npc, null, alive: true);
+		}
+
+		/// <param name="alive">False when called from OnKill: the enemy only needs a level for its rewards, so it is
+		/// not rolled as an Elite and its health is left alone.</param>
+		private void Assign(NPC npc, IEntitySource source, bool alive)
+		{
+			// The server (or single player) decides the level; clients get it through SendExtraAI.
+			if (Main.netMode == NetmodeID.MultiplayerClient || !Cfg.EnableMobLevels || !CanHaveLevel(npc))
+				return;
+
+			int? bossLevel = MobLevels.BossLevel(npc);
+			if (bossLevel.HasValue)
+				Level = bossLevel.Value;
+			else if (Cfg.EnableEventXP && global::RPGLeveling.Common.Systems.EventXP.EventOf(npc) is var ev && ev != global::RPGLeveling.Common.Systems.GameEvent.None)
+				Level = global::RPGLeveling.Common.Systems.EventXP.EventLevel(ev) + Main.rand.Next(-2, 3); // events have a level of their own
+			else if (source is EntitySource_Parent { Entity: NPC parent } && LevelOf(parent) > 0)
+			{
+				Level = LevelOf(parent); // worm segments, spawned minions
+				if (IsBossLike(parent) || (parent.TryGetGlobalNPC(out LevelGlobalNPC pg) && pg.BossMinion))
+					BossMinion = true;
+			}
+			else
+				Level = MobLevels.LevelForPosition(npc);
+
+			Level = Math.Max(1, Level);
+			if (!alive)
+				return;
+			// Taken before any health changes, so an Elite still spawns at full health.
+			float lifeFraction = npc.lifeMax > 0 ? Math.Clamp((float)npc.life / npc.lifeMax, 0.01f, 1f) : 1f;
+			if (!IsBossLike(npc) && npc.realLife < 0 && !(source is EntitySource_Parent { Entity: NPC })
+				&& Main.rand.NextFloat() * 100f < Cfg.EliteChancePercent)
+			{
+				Elite = true;
+				Level += Cfg.EliteExtraLevels;
+				npc.lifeMax = (int)(npc.lifeMax * Cfg.EliteHealthMultiplier);
+				npc.value *= 3f;
+				ApplyEliteScale(npc);
+			}
+			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthMultiplier(Level, IsBossLike(npc))));
+			npc.life = Math.Max(1, (int)(npc.lifeMax * lifeFraction));
+			npc.netUpdate = true;
+		}
+
+		public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter binaryWriter)
+		{
+			binaryWriter.Write((short)Level);
+			binaryWriter.Write(Elite);
+		}
+
+		public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader binaryReader)
+		{
+			Level = binaryReader.ReadInt16();
+			Elite = binaryReader.ReadBoolean();
+			if (Elite)
+				ApplyEliteScale(npc);
+		}
+
+		// Contact damage is worked out on the client that gets hit, so it is scaled here instead of changing npc.damage.
+		public override void ModifyHitPlayer(NPC npc, Player target, ref Player.HurtModifiers modifiers)
+		{
+			if (Level > 0)
+				modifiers.SourceDamage *= MobLevels.DamageMultiplier(Level, IsBossLike(npc));
+			if (Elite)
+				modifiers.SourceDamage *= Cfg.EliteDamageMultiplier;
+		}
+
+		// ---------- Rewards ----------
+
+		public override void OnKill(NPC npc)
+		{
+			if (Level <= 0 && !Cfg.EnableMobLevels && CanHaveLevel(npc))
+				Level = 1; // mob levels off: still give XP
+			if (Level <= 0)
+				Assign(npc, null, alive: false); // killed before its first update, after a type change wiped its level
+
+			if (Level <= 0 || npc.SpawnedFromStatue || !CanHaveLevel(npc))
+				return;
+			// Only the head of a multi-segment enemy pays out.
+			if (npc.realLife >= 0 && npc.realLife != npc.whoAmI)
+				return;
+
+			// Invasion, moon and eclipse enemies give no XP themselves: finishing the event pays out instead.
+			float range = Cfg.XPShareRangeTiles * 16f;
+			bool Helped(int i) => npc.playerInteraction[i] || Main.player[i].DistanceSQ(npc.Center) <= range * range;
+			if (!global::RPGLeveling.Common.Systems.EventXP.RecordKill(npc, Helped))
+				GiveXP(npc);
+			DropGems(npc);
+			// Ability unlock credit for everyone who took part, whether or not they landed the last hit.
+			// Flag 4: this kill ended an Eater of Worlds or Brain of Cthulhu fight (EoW: its last segment).
+			bool evilBossDown = npc.type == NPCID.BrainofCthulhu
+				|| (npc.type is NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail
+					&& NPC.CountNPCS(NPCID.EaterofWorldsHead) + NPC.CountNPCS(NPCID.EaterofWorldsBody) + NPC.CountNPCS(NPCID.EaterofWorldsTail) <= 1);
+			int flags = (npc.boss ? 1 : 0) | (Elite ? 2 : 0) | (evilBossDown ? 4 : 0);
+			for (int i = 0; i < Main.maxPlayers; i++)
+				if (Main.player[i].active && Helped(i))
+					global::RPGLeveling.Common.Abilities.AbilityPlayer.SendCredit(i, global::RPGLeveling.Common.Abilities.AbilityPlayer.CreditKind.Kill, npc.type, Level, flags);
+		}
+
+		/// <summary>Gives a player XP as if from a kill at this level (sent to them in multiplayer).</summary>
+		public static void SendKillXP(int player, long amount, int level, int npcType = -1)
+		{
+			if (Main.netMode == NetmodeID.Server)
+			{
+				ModPacket packet = ModContent.GetInstance<RPGLeveling>().GetPacket();
+				packet.Write((byte)RPGLeveling.MessageType.GainXP);
+				packet.Write(amount);
+				packet.Write(level);
+				packet.Write(npcType);
+				packet.Send(player);
+			}
+			else if (player == Main.myPlayer)
+			{
+				Main.player[player].GetModPlayer<LevelPlayer>().GainKillXP(amount, level, npcType);
+			}
+		}
+
+		private void GiveXP(NPC npc)
+		{
+			// Higher-level enemies are worth more, and tougher ones (more health than usual for their level) a bit more,
+			// but kill XP grows slower than the XP needed per level, so later levels take more kills.
+			double xp;
+			bool evilSegment = npc.type is NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail
+				&& (NPC.CountNPCS(NPCID.EaterofWorldsHead) + NPC.CountNPCS(NPCID.EaterofWorldsBody) + NPC.CountNPCS(NPCID.EaterofWorldsTail)) > 1;
+			if ((IsBossMinion(npc) || evilSegment) && AnyBossAlive())
+			{
+				// Boss minions and leftover Eater of Worlds segments pay into the boss reward instead.
+				double toughnessM = Math.Clamp(Math.Sqrt(npc.lifeMax / Math.Max(1.0, Main.GameModeInfo.EnemyMaxLifeMultiplier) / MobLevels.ExpectedLife(Level)), 0.5, 3.0);
+				BossMinionXPPool += MobLevels.KillXP(Level) * (evilSegment ? 1.0 : toughnessM) * Cfg.XPMultiplier;
+				return;
+			}
+			if (npc.boss)
+			{
+				// A boss at its own level gives a set share of a level. Split bosses share it.
+				xp = LevelPlayer.XPToNext(Level) * Cfg.BossXPPercentOfLevel / 100.0 * Cfg.BossXPMultiplier;
+				if (npc.type is NPCID.Retinazer or NPCID.Spazmatism)
+					xp /= 2;
+			}
+			else
+			{
+				double lifeScale = Main.GameModeInfo.EnemyMaxLifeMultiplier > 0 ? Main.GameModeInfo.EnemyMaxLifeMultiplier : 1;
+				double toughness = Math.Clamp(Math.Sqrt(npc.lifeMax / lifeScale / MobLevels.ExpectedLife(Level)), 0.5, IsBossLike(npc) ? 6.0 : 3.0);
+				xp = MobLevels.KillXP(Level) * toughness;
+			}
+			if (Elite)
+				xp *= Cfg.EliteXPMultiplier;
+			xp *= Cfg.XPMultiplier;
+			if (npc.boss && BossMinionXPPool > 0)
+			{
+				xp += Math.Min(BossMinionXPPool, xp * Cfg.BossMinionXPCapPercent / 100.0);
+				BossMinionXPPool = 0;
+			}
+			long amount = Math.Max(1, (long)xp);
+
+			float range = Cfg.XPShareRangeTiles * 16f;
+			for (int i = 0; i < Main.maxPlayers; i++)
+			{
+				Player p = Main.player[i];
+				if (!p.active || p.dead)
+					continue;
+				bool helped = npc.playerInteraction[i] || p.DistanceSQ(npc.Center) <= range * range;
+				if (!helped)
+					continue;
+				long share = amount;
+				if (global::RPGLeveling.Common.Abilities.AbilityPlayer.Has(p, global::RPGLeveling.Common.Abilities.AbilityId.BountyHunter))
+				{
+					if (Elite) share = share * 5 / 4;       // +25% from Elites
+					if (npc.boss) share = share * 115 / 100; // +15% from bosses
+				}
+
+				if (Main.netMode == NetmodeID.Server)
+				{
+					ModPacket packet = Mod.GetPacket();
+					packet.Write((byte)RPGLeveling.MessageType.GainXP);
+					packet.Write(share);
+					packet.Write(Level);
+					packet.Write(npc.type);
+					packet.Send(i);
+				}
+				else if (i == Main.myPlayer)
+				{
+					p.GetModPlayer<LevelPlayer>().GainKillXP(share, Level, npc.type);
+				}
+			}
+		}
+
+		/// <summary>Picks a gem type using the per-gem drop weights in the config.</summary>
+		/// <param name="allowed">Only gem types this returns true for can be picked (null = all).</param>
+		public static ImbueType RollGemType(System.Func<ImbueType, bool> allowed = null)
+		{
+			var weights = Cfg.GemWeights;
+			int Weight(int i) => ImbueData.SingleTier((ImbueType)i) || allowed != null && !allowed((ImbueType)i) ? 0 : System.Math.Max(0, weights.Get((ImbueType)i));
+			int total = 0;
+			for (int i = 0; i < ImbueData.Count; i++)
+				total += Weight(i);
+			if (total <= 0)
+			{
+				var options = Enumerable.Range(0, ImbueData.Count).Where(i => !ImbueData.SingleTier((ImbueType)i) && (allowed == null || allowed((ImbueType)i))).ToList();
+				return (ImbueType)(options.Count > 0 ? options[Main.rand.Next(options.Count)] : Main.rand.Next(ImbueData.Count));
+			}
+			int roll = Main.rand.Next(total);
+			for (int i = 0; i < ImbueData.Count; i++)
+			{
+				roll -= Weight(i);
+				if (roll < 0)
+					return (ImbueType)i;
+			}
+			return ImbueType.MaxLife;
+		}
+
+		private void DropGems(NPC npc)
+		{
+			int maxTier = Progression.MaxImbueTier;
+			// Drops stop one tier below what can be crafted, so the top tier always needs the boss materials.
+			int dropCap = Math.Max(1, maxTier - 1);
+			int tier = Math.Clamp(1 + Level / 10 - Main.rand.Next(2) + (Elite ? 1 : 0), 1, dropCap);
+
+			int count = 0;
+			if (Elite)
+				count = 1; // elites always drop a gem, one tier better than usual
+			else if (npc.boss && Cfg.BossesAlwaysDropImbues)
+				count = Main.hardMode ? 2 : 1;
+			else if (Main.rand.NextFloat() * 100f < Cfg.ImbueDropChancePercent + Level * 0.02f)
+				count = 1;
+
+			for (int i = 0; i < count; i++)
+			{
+				var type = RollGemType();
+				Item.NewItem(npc.GetSource_Loot(), npc.getRect(), ImbueItem.GetType(type, tier));
+			}
+		}
+
+		private void ApplyEliteScale(NPC npc)
+		{
+			if (eliteScaled)
+				return;
+			eliteScaled = true;
+			npc.scale *= 1.15f;
+		}
+
+		public override void ModifyTypeName(NPC npc, ref string typeName)
+		{
+			if (Elite)
+				typeName = "Elite " + typeName;
+		}
+
+		// Elites glow gold and shed sparkles so they stand out.
+		public override void DrawEffects(NPC npc, ref Color drawColor)
+		{
+			if (!Elite)
+				return;
+			drawColor = Color.Lerp(drawColor, new Color(255, 215, 110), 0.35f);
+			if (Main.rand.NextBool(6))
+			{
+				Dust d = Dust.NewDustDirect(npc.position, npc.width, npc.height, DustID.GoldFlame, 0f, -1f, 100, default, 1.1f);
+				d.noGravity = true;
+			}
+		}
+	}
+}
+
+namespace RPGLeveling.Common.NPCs
+{
+	/// <summary>Empties the boss minion XP pool once no boss is alive (the boss despawned or everyone died).</summary>
+	public class BossMinionPoolSystem : Terraria.ModLoader.ModSystem
+	{
+		public override void PostUpdateNPCs()
+		{
+			if (LevelGlobalNPC.BossMinionXPPool <= 0)
+				return;
+			foreach (Terraria.NPC n in Terraria.Main.ActiveNPCs)
+				if (n.boss)
+					return;
+			LevelGlobalNPC.BossMinionXPPool = 0;
+		}
+
+		public override void OnWorldUnload() => LevelGlobalNPC.BossMinionXPPool = 0;
+	}
+}

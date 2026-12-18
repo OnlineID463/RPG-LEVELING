@@ -1,0 +1,120 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-15T15:00:04Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "RPG Leveling progression overview",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "loop",
+    "start",
+    "menu",
+    "scan-ui",
+    "leveling",
+    "xp-sources",
+    "banners",
+    "events",
+    "stats-how",
+    "stats",
+    "caps",
+    "mp-sync",
+    "respec",
+    "biomes",
+    "underlevel",
+    "bosses",
+    "risk",
+    "proficiency",
+    "keystones",
+    "web-melee",
+    "web-whips",
+    "web-guns",
+    "web-bows",
+    "web-throwing",
+    "web-magic",
+    "web-minions",
+    "web-sentries",
+    "web-mining",
+    "web-fishing",
+    "abilities-how",
+    "abilities-combat",
+    "abilities-class",
+    "abilities-defense",
+    "abilities-move",
+    "abilities-fish",
+    "abilities-utility",
+    "abilities-new",
+    "abilities-boss",
+    "abilities-bard-rework",
+    "abilities-bard-harps",
+    "sockets-how",
+    "gems",
+    "upgrades",
+    "drops",
+    "ascension-how",
+    "resonance",
+    "builds",
+    "builds-warrior",
+    "builds-warrior-2",
+    "builds-marksman",
+    "builds-marksman-2",
+    "builds-rogue",
+    "builds-rogue-2",
+    "builds-mage",
+    "builds-mage-2",
+    "builds-summoner",
+    "builds-summoner-2",
+    "builds-hybrid",
+    "builds-hybrid-2",
+    "tuning"
+  ],
+  "sections": {
+    "s1": {
+      "description": "What the mod adds and how it fits together",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Leveling: XP, stats, level caps, and the levels of biomes, events and bosses",
+      "start": "leveling"
+    },
+    "s3": {
+      "description": "Proficiency: weapon, mining and fishing skill webs",
+      "start": "proficiency"
+    },
+    "s4": {
+      "description": "Abilities: passives unlocked by how you play",
+      "start": "abilities-how"
+    },
+    "s5": {
+      "description": "Socket gems: gear upgrades from the Goblin Army on",
+      "start": "sockets-how"
+    },
+    "s6": {
+      "description": "Ascension: growth after level 80",
+      "start": "ascension-how"
+    },
+    "s7": {
+      "description": "Classes: example builds for every archetype, and tuning",
+      "start": "builds"
+    }
+  },
+  "faces": {
+    "cinzel": {
+      "family": "Cinzel",
+      "href": "https://fonts.googleapis.com/css2?family=Cinzel:wght@500..800&display=swap"
+    },
+    "nunito-sans": {
+      "family": "Nunito Sans",
+      "href": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&display=swap"
+    }
+  },
+  "designSystems": []
+}

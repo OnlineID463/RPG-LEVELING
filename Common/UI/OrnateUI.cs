@@ -1,0 +1,550 @@
+using System;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
+using RPGLeveling.Common.Proficiency;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.GameContent.UI.Elements;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.UI;
+
+namespace RPGLeveling.Common.UI
+{
+	/// <summary>Draws the mod's UI textures (Assets/UI): dark wood, gold trim and gem corners, as in the menu mockup.</summary>
+	public static class UIArt
+	{
+		public static readonly Color Gold = new(255, 236, 170);
+		public static readonly Color Muted = new(200, 190, 170);
+
+		// Looked up once per texture name: menus draw dozens of these every frame.
+		private static readonly System.Collections.Generic.Dictionary<string, Asset<Texture2D>> assetCache = new();
+
+		public static Asset<Texture2D> Asset(string name)
+		{
+			if (!assetCache.TryGetValue(name, out Asset<Texture2D> asset))
+				assetCache[name] = asset = ModContent.Request<Texture2D>("RPGLeveling/Assets/UI/" + name, AssetRequestMode.ImmediateLoad);
+			return asset;
+		}
+
+		/// <summary>Called when the mod unloads, so a reload doesn't keep the old textures.</summary>
+		public static void ClearCache() => assetCache.Clear();
+
+		public static Texture2D Tex(string name) => Asset(name).Value;
+
+		/// <summary>9-slice draw: corners keep their size, edges and centre stretch.</summary>
+		public static void Draw9(SpriteBatch sb, Texture2D t, Rectangle r, int c, Color color, bool drawCenter = true)
+		{
+			int[] sx = { 0, c, t.Width - c, t.Width }, sy = { 0, c, t.Height - c, t.Height };
+			int[] dx = { r.X, r.X + c, r.Right - c, r.Right }, dy = { r.Y, r.Y + c, r.Bottom - c, r.Bottom };
+			for (int i = 0; i < 3; i++)
+				for (int j = 0; j < 3; j++)
+				{
+					if (!drawCenter && i == 1 && j == 1)
+						continue;
+					var dest = new Rectangle(dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+					if (dest.Width > 0 && dest.Height > 0)
+						sb.Draw(t, dest, new Rectangle(sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j]), color);
+				}
+		}
+
+		/// <summary>Repeats a texture over a rectangle (no stretching, so pixels stay crisp).</summary>
+		public static void Tile(SpriteBatch sb, Texture2D t, Rectangle r, Color color)
+		{
+			for (int y = r.Y; y < r.Bottom; y += t.Height)
+				for (int x = r.X; x < r.Right; x += t.Width)
+				{
+					int w = Math.Min(t.Width, r.Right - x), h = Math.Min(t.Height, r.Bottom - y);
+					sb.Draw(t, new Rectangle(x, y, w, h), new Rectangle(0, 0, w, h), color);
+				}
+		}
+
+		private static readonly RasterizerState ClipRaster = new() { CullMode = CullMode.None, ScissorTestEnable = true };
+
+		/// <summary>Runs draw with the sprite batch clipped to clip (screen space), then restores the batch.</summary>
+		public static void DrawClipped(SpriteBatch sb, Rectangle clip, Action draw)
+		{
+			GraphicsDevice gd = sb.GraphicsDevice;
+			Rectangle oldScissor = gd.ScissorRectangle;
+			RasterizerState oldRaster = gd.RasterizerState;
+			sb.End();
+			gd.ScissorRectangle = Rectangle.Intersect(clip, oldScissor);
+			sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.AnisotropicClamp, DepthStencilState.None, ClipRaster, null, Main.UIScaleMatrix);
+			draw();
+			sb.End();
+			gd.ScissorRectangle = oldScissor;
+			gd.RasterizerState = oldRaster;
+			sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.AnisotropicClamp, DepthStencilState.None, ClipRaster, null, Main.UIScaleMatrix);
+		}
+
+		public static void Line(SpriteBatch sb, Vector2 a, Vector2 b, Color color, float thickness)
+		{
+			Vector2 d = b - a;
+			sb.Draw(TextureAssets.MagicPixel.Value, a, new Rectangle(0, 0, 1, 1), color, (float)Math.Atan2(d.Y, d.X),
+				new Vector2(0f, 0.5f), new Vector2(d.Length(), thickness), SpriteEffects.None, 0f);
+		}
+	}
+
+	/// <summary>The main window: tiled wood inside a gold frame with gem corners.</summary>
+	public class OrnatePanel : UIElement
+	{
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			Rectangle r = GetDimensions().ToRectangle();
+			sb.Draw(UIArt.Tex("Wood"), new Rectangle(r.X + 8, r.Y + 8, r.Width - 16, r.Height - 16), Color.White);
+			UIArt.Draw9(sb, UIArt.Tex("Frame"), r, 16, Color.White, false);
+		}
+	}
+
+	/// <summary>A 9-sliced box (card, inset, button, tab). Swaps to its hover texture on hover or when Highlight says so.</summary>
+	public class OrnateBox : UIElement
+	{
+		public string Texture, HoverTexture;
+		public int Corner = 8;
+		public Func<bool> Highlight;
+
+		public OrnateBox(string texture, string hoverTexture = null)
+		{
+			Texture = texture;
+			HoverTexture = hoverTexture;
+		}
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			bool hot = HoverTexture != null && (IsMouseHovering || (Highlight?.Invoke() ?? false));
+			UIArt.Draw9(sb, UIArt.Tex(hot ? HoverTexture : Texture), GetDimensions().ToRectangle(), Corner, Color.White);
+		}
+	}
+
+	/// <summary>A wooden button with a gold label. Used for buttons and (with Tab textures) for tabs.</summary>
+	public class OrnateButton : OrnateBox
+	{
+		private readonly UIText label;
+
+		public OrnateButton(string text, float width, float height = 30f, float scale = 0.8f, string texture = "Button", string hover = "ButtonHover")
+			: base(texture, hover)
+		{
+			Width.Set(width, 0f);
+			Height.Set(height, 0f);
+			label = new UIText(text, scale) { HAlign = 0.5f, VAlign = 0.5f, TextColor = UIArt.Gold };
+			Append(label);
+		}
+
+		public void SetText(string text) => label.SetText(text);
+
+		public Color TextColor
+		{
+			get => label.TextColor;
+			set => label.TextColor = value;
+		}
+
+		/// <summary>Puts a round item icon on the left and left-aligns the label after it.</summary>
+		public OrnateButton WithIcon(int itemType)
+		{
+			var image = new ItemIcon(itemType, 30f) { VAlign = 0.5f, IgnoresMouseInteraction = true };
+			image.Left.Set(3f, 0f);
+			Append(image);
+			label.HAlign = 0f;
+			label.Left.Set(40f, 0f);
+			return this;
+		}
+
+		public override void MouseOver(UIMouseEvent evt)
+		{
+			base.MouseOver(evt);
+			SoundEngine.PlaySound(SoundID.MenuTick);
+		}
+	}
+
+	/// <summary>
+	/// One line of text that fits its box. If it is too long it waits, pans left until the end of the line is
+	/// visible, waits again, then jumps back to the start, so the whole line can be read.
+	/// </summary>
+	public class MarqueeText : UIElement
+	{
+		private string text;
+		private readonly float scale;
+		public Color TextColor = Color.White;
+		private const float Speed = 40f;     // pixels per second
+		private const float Pause = 1.5f;    // seconds at each end
+
+		public MarqueeText(string text, float scale)
+		{
+			this.text = text;
+			this.scale = scale;
+			OverflowHidden = true;
+			Height.Set(FontAssets.MouseText.Value.MeasureString("Ay").Y * scale, 0f);
+		}
+
+		public void SetText(string value) => text = value;
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			CalculatedStyle box = GetInnerDimensions();
+			float width = FontAssets.MouseText.Value.MeasureString(text).X * scale;
+			float overflow = width - box.Width + 4f;
+			float offset = 0f;
+			if (overflow > 0f)
+			{
+				float travel = overflow / Speed;
+				float cycle = Pause + travel + Pause;
+				float t = (float)(Main.timeForVisualEffects / 60.0 % cycle);
+				offset = t < Pause ? 0f : t < Pause + travel ? (t - Pause) * Speed : overflow;
+			}
+			if (overflow <= 0f)
+			{
+				Utils.DrawBorderString(sb, text, new Vector2(box.X, box.Y), TextColor, scale);
+				return;
+			}
+			// Clip to this element so panning text never spills outside its card.
+			UIArt.DrawClipped(sb, GetClippingRectangle(sb), () =>
+				Utils.DrawBorderString(sb, text, new Vector2(box.X - offset, box.Y), TextColor, scale));
+		}
+	}
+
+	/// <summary>A vanilla item sprite in a round gold-rimmed bubble.</summary>
+	public class ItemIcon : UIElement
+	{
+		private int itemType;
+		private readonly float size;
+
+		/// <summary>Optional accent: tints the ring and adds a soft glow behind the sprite.</summary>
+		public Color? Tint;
+
+		public void SetItem(int type) => itemType = type;
+
+		public ItemIcon(int itemType, float size = 40f)
+		{
+			this.itemType = itemType;
+			this.size = size;
+			Width.Set(size, 0f);
+			Height.Set(size, 0f);
+		}
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			Rectangle r = GetDimensions().ToRectangle();
+			if (Tint is Color tint)
+			{
+				// Tinted ring, plus a faint round glow (the bubble again, inset) so the accent reads at a glance.
+				var glow = new Rectangle(r.X + 5, r.Y + 5, r.Width - 10, r.Height - 10);
+				sb.Draw(UIArt.Tex("IconBubble"), r, Color.Lerp(Color.White, tint, 0.75f));
+				sb.Draw(UIArt.Tex("IconBubble"), glow, tint * 0.35f);
+			}
+			else
+				sb.Draw(UIArt.Tex("IconBubble"), r, Color.White);
+			if (itemType <= 0)
+				return;
+			Main.instance.LoadItem(itemType);
+			Texture2D tex = TextureAssets.Item[itemType].Value;
+			Rectangle frame = Main.itemAnimations[itemType] != null ? Main.itemAnimations[itemType].GetFrame(tex) : tex.Frame();
+			// Fill about three quarters of the bubble; small sprites are scaled up in half steps so pixels stay even.
+			float scale = size * 0.74f / Math.Max(frame.Width, frame.Height);
+			scale = scale >= 1f ? Math.Min(MathF.Floor(scale * 2f) / 2f, 2.5f) : scale;
+			Vector2 centre = new(r.X + r.Width / 2f, r.Y + r.Height / 2f);
+			sb.Draw(tex, centre, frame, Color.White, 0f, new Vector2(frame.Width / 2f, frame.Height / 2f), scale, SpriteEffects.None, 0f);
+		}
+	}
+
+	/// <summary>Which vanilla item stands for each stat, Resonance stat and weapon type.</summary>
+	public static class Icons
+	{
+		public static int Stat(Players.StatType s) => s switch
+		{
+			Players.StatType.Vitality => ItemID.LifeCrystal,
+			Players.StatType.Strength => ItemID.TitanGlove,
+			Players.StatType.Finesse => ItemID.WoodYoyo,
+			Players.StatType.Dexterity => ItemID.GoldBow,
+			Players.StatType.Throwing => ItemID.Shuriken,
+			Players.StatType.Intelligence => ItemID.SorcererEmblem,
+			Players.StatType.Wisdom => ItemID.ManaFlower,
+			Players.StatType.Spirit => ItemID.SummonerEmblem,
+			Players.StatType.Command => ItemID.BlandWhip,
+			Players.StatType.Endurance => ItemID.CobaltShield,
+			Players.StatType.Agility => ItemID.HermesBoots,
+			Players.StatType.Devotion => ItemID.HeartLantern,
+			_ => ItemID.FallenStar,
+		};
+
+		public static int Resonance(Players.ResonanceType r) => r switch
+		{
+			Players.ResonanceType.CritDamage => ItemID.EyeoftheGolem,
+			Players.ResonanceType.BossSlayer => ItemID.DestroyerEmblem,
+			Players.ResonanceType.Lifesteal => ItemID.VampireKnives,
+			Players.ResonanceType.ArmorPenetration => ItemID.SharkToothNecklace,
+			Players.ResonanceType.Dodge => ItemID.BlackBelt,
+			Players.ResonanceType.ManaEfficiency => ItemID.MagicCuffs,
+			Players.ResonanceType.AmmoSaving => ItemID.AmmoBox,
+			Players.ResonanceType.Luck => ItemID.LuckyCoin,
+			_ => ItemID.CelestialSigil,
+		};
+
+		/// <summary>An item sprite for each skill-web effect, so every node in a web looks different.</summary>
+		public static int Node(NodeEffect e) => e switch
+		{
+			NodeEffect.FlatDamage => ItemID.SharpeningStation,
+			NodeEffect.ArmorPen => ItemID.SharkToothNecklace,
+			NodeEffect.Crit => ItemID.EyeoftheGolem,
+			NodeEffect.UseSpeed => ItemID.FeralClaws,
+			NodeEffect.Velocity => ItemID.MoltenQuiver,
+			NodeEffect.AmmoSave => ItemID.AmmoBox,
+			NodeEffect.ConsumeSave => ItemID.BoneGlove,
+			NodeEffect.HeldDR => ItemID.WormScarf,
+			NodeEffect.HeldDefense => ItemID.CobaltShield,
+			NodeEffect.ManaCostHeld => ItemID.ManaFlower,
+			NodeEffect.ManaRegen => ItemID.ManaRegenerationBand,
+			NodeEffect.MaxMana => ItemID.ManaCrystal,
+			NodeEffect.WhipRange => ItemID.BlandWhip,
+			NodeEffect.SummonKnockback => ItemID.ApprenticeScarf,
+			NodeEffect.SummonDamage => ItemID.PapyrusScarab,
+			NodeEffect.MinionSlots => ItemID.PygmyNecklace,
+			NodeEffect.SentrySlots => ItemID.HuntressBuckler,
+			NodeEffect.HitDamagePct => ItemID.AvengerEmblem,
+			NodeEffect.DefensePerSentry => ItemID.SquireShield,
+			NodeEffect.DRPerSentry => ItemID.MonkBelt,
+			NodeEffect.Knockback => ItemID.TitanGlove,
+			NodeEffect.CritDamage => ItemID.DestroyerEmblem,
+			NodeEffect.MoveSpeedHeld => ItemID.Aglet,
+			NodeEffect.LifeRegenHeld => ItemID.BandofRegeneration,
+			NodeEffect.Defense => ItemID.IronskinPotion,
+			NodeEffect.LowHpDamage => ItemID.BerserkerGlove,
+			NodeEffect.HighHpDamage => ItemID.CelestialStone,
+			NodeEffect.DodgeCrit => ItemID.BlackBelt,
+			NodeEffect.DodgeDamage => ItemID.MasterNinjaGear,
+			NodeEffect.MaxLifeHeld => ItemID.LifeCrystal,
+			NodeEffect.ItemScale => ItemID.BreakerBlade,
+			NodeEffect.DamageReduction => ItemID.FrozenTurtleShell,
+			NodeEffect.LifeRegen => ItemID.Campfire,
+			NodeEffect.MaxLife => ItemID.LifeFruit,
+			NodeEffect.MoveSpeed => ItemID.HermesBoots,
+			NodeEffect.LifeOnKill => ItemID.Heart,
+			NodeEffect.ExecuteDamage => ItemID.DeathSickle,
+			NodeEffect.MinionsOutDR => ItemID.HerculesBeetle,
+			NodeEffect.WhipRally => ItemID.RainbowWhip,
+			NodeEffect.CloseRangeDamage => ItemID.Shotgun,
+			NodeEffect.Suppress => ItemID.Minishark,
+			NodeEffect.FireRateStack => ItemID.Megashark,
+			NodeEffect.LongRangeDamage => ItemID.SniperRifle,
+			NodeEffect.NoNearbyDR => ItemID.Binoculars,
+			NodeEffect.FocusStack => ItemID.RifleScope,
+			NodeEffect.OpenerDamage => ItemID.ShadowFlameKnife,
+			NodeEffect.HurtDamage => ItemID.PanicNecklace,
+			NodeEffect.MovingDamage => ItemID.Tabi,
+			NodeEffect.ManaFractionDamage => ItemID.CelestialEmblem,
+			NodeEffect.HighManaDR => ItemID.ManaCloak,
+			NodeEffect.CastStack => ItemID.SpellTome,
+			NodeEffect.UnusedSlotDamage => ItemID.NecromanticScroll,
+			NodeEffect.PerMinionDR => ItemID.TurtleShell,
+			NodeEffect.PerMinionDamage => ItemID.XenoStaff,
+			NodeEffect.NearYouDamage => ItemID.StaffoftheFrostHydra,
+			NodeEffect.DecoyDR => ItemID.DD2BallistraTowerT1Popper,
+			NodeEffect.PlaceRush => ItemID.DD2LightningAuraT1Popper,
+			NodeEffect.MiningSpeed => ItemID.ShroomiteDiggingClaw,
+			NodeEffect.UndergroundMoveSpeed => ItemID.Minecart,
+			NodeEffect.MiningXPPct => ItemID.GoldOre,
+			NodeEffect.UndergroundDefense => ItemID.StoneBlock,
+			NodeEffect.BreathMax => ItemID.BreathingReed,
+			NodeEffect.DoubleOre => ItemID.PlatinumOre,
+			NodeEffect.StoneGem => ItemID.Diamond,
+			NodeEffect.SpelunkerSight => ItemID.SpelunkerPotion,
+			NodeEffect.FishingPower => ItemID.FishingPotion,
+			NodeEffect.BaitSave => ItemID.MasterBait,
+			NodeEffect.FishingXPPct => ItemID.AnglerHat,
+			NodeEffect.RarityUp => ItemID.GoldenCarp,
+			NodeEffect.LifeRegenRod => ItemID.CookedFish,
+			NodeEffect.DoubleCatch => ItemID.Tuna,
+			NodeEffect.CrateChance => ItemID.WoodenCrate,
+			NodeEffect.SonarSight => ItemID.SonarPotion,
+			_ => ItemID.FallenStar,
+		};
+
+		public static int Weapon(WeaponType t) => t switch
+		{
+			WeaponType.Melee => ItemID.IronBroadsword,
+			WeaponType.Whips => ItemID.ThornWhip,
+			WeaponType.Guns => ItemID.Uzi,
+			WeaponType.Bows => ItemID.DemonBow,
+			WeaponType.Throwing => ItemID.ThrowingKnife,
+			WeaponType.Magic => ItemID.AmethystStaff,
+			WeaponType.Minions => ItemID.SlimeStaff,
+			WeaponType.Sentries => ItemID.QueenSpiderStaff,
+			WeaponType.Mining => ItemID.GoldPickaxe,
+			WeaponType.Fishing => ItemID.ReinforcedFishingPole,
+			_ => ItemID.CopperShortsword,
+		};
+	}
+
+	/// <summary>The round green "+" button; grey when no point can be added.</summary>
+	public class PlusButton : UIElement
+	{
+		private readonly Func<bool> enabled;
+
+		public PlusButton(Func<bool> enabled)
+		{
+			this.enabled = enabled;
+			Width.Set(28f, 0f);
+			Height.Set(28f, 0f);
+		}
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			bool on = enabled();
+			Color tint = on && IsMouseHovering ? new Color(255, 255, 210) : Color.White;
+			sb.Draw(UIArt.Tex(on ? "Plus" : "PlusOff"), GetDimensions().Position(), tint);
+		}
+	}
+
+	/// <summary>Gold medallion with the player's level in the middle.</summary>
+	public class LevelMedallion : UIElement
+	{
+		private readonly UIText text;
+
+		public LevelMedallion()
+		{
+			Width.Set(60f, 0f);
+			Height.Set(60f, 0f);
+			text = new UIText("1", 0.45f, true) { HAlign = 0.5f, TextColor = new Color(255, 233, 168) };
+			text.Top.Set(10f, 0f);
+			Append(text);
+			Append(new UIText("LEVEL", 0.5f) { HAlign = 0.5f, Top = { Pixels = 38f }, TextColor = new Color(203, 191, 156) });
+		}
+
+		public void SetLevel(int level) => text.SetText(level.ToString());
+
+		protected override void DrawSelf(SpriteBatch sb) => sb.Draw(UIArt.Tex("Medallion"), GetDimensions().Position(), Color.White);
+	}
+
+	/// <summary>Framed bar with a gold fill and a centred label.</summary>
+	public class OrnateBar : UIElement
+	{
+		private readonly Func<float> fill;
+		private readonly UIText label;
+
+		public OrnateBar(Func<float> fill)
+		{
+			this.fill = fill;
+			Height.Set(20f, 0f);
+			label = new UIText("", 0.7f) { HAlign = 0.5f, VAlign = 0.5f };
+			label.Top.Set(2f, 0f);
+			Append(label);
+		}
+
+		public void SetText(string s) => label.SetText(s);
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			Rectangle r = GetDimensions().ToRectangle();
+			UIArt.Draw9(sb, UIArt.Tex("BarFrame"), r, 6, Color.White);
+			float f = MathHelper.Clamp(fill(), 0f, 1f);
+			int w = (int)((r.Width - 8) * f);
+			if (w > 0)
+				sb.Draw(UIArt.Tex("BarFill"), new Rectangle(r.X + 4, r.Y + 4, w, r.Height - 8), Color.White);
+		}
+	}
+
+	/// <summary>The starry backdrop behind a proficiency web.</summary>
+	public class StarField : UIElement
+	{
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			Rectangle r = GetDimensions().ToRectangle();
+			sb.Draw(UIArt.Tex("Stars"), new Rectangle(r.X + 4, r.Y + 4, r.Width - 8, r.Height - 8), Color.White);
+			UIArt.Draw9(sb, UIArt.Tex("Inset"), r, 8, Color.White, false);
+		}
+	}
+
+	/// <summary>One skill node: circle, purple hexagon (keystone) or gold diamond (capstone), with rank pips under it.</summary>
+	public class SkillNode : UIElement
+	{
+		public const float Size = 56f;
+		private readonly Func<WeaponType> tree;
+		private readonly int node;
+
+		public SkillNode(Func<WeaponType> tree, int node)
+		{
+			this.tree = tree;
+			this.node = node;
+			Width.Set(Size, 0f);
+			Height.Set(Size + 8f, 0f);
+		}
+
+		public override bool ContainsPoint(Vector2 point) => node < ProficiencyData.NodeCount(tree()) && base.ContainsPoint(point);
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			var pp = Main.LocalPlayer.GetModPlayer<ProficiencyPlayer>();
+			WeaponType t = tree();
+			if (node >= ProficiencyData.NodeCount(t))
+				return; // not part of this (smaller) web
+			int rank = pp.Ranks[(int)t][node];
+			string shape = ProficiencyData.IsCapstone(t, node) ? "Capstone" : ProficiencyData.IsKeystone(t, node) ? "Keystone" : "Node";
+			string state = rank > 0 ? "Learned" : pp.IsUnlocked(t, node) ? "Open" : "Locked";
+			Texture2D tex = UIArt.Tex(shape + state);
+
+			Vector2 centre = GetDimensions().Position() + new Vector2(Size / 2f, Size / 2f);
+			float scale = IsMouseHovering && pp.CanRankUp(t, node) ? 1.12f : 1f;
+			sb.Draw(tex, centre, null, Color.White, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
+
+			// The node's own item icon on top (dimmed until it can be learned).
+			int icon = Icons.Node(ProficiencyData.Trees[(int)t][node].Effect);
+			Main.instance.LoadItem(icon);
+			Texture2D itemTex = TextureAssets.Item[icon].Value;
+			Rectangle frame = Main.itemAnimations[icon] != null ? Main.itemAnimations[icon].GetFrame(itemTex) : itemTex.Frame();
+			float fit = tex.Width * 0.6f * scale / Math.Max(frame.Width, frame.Height);
+			fit = fit >= 1f ? Math.Min(MathF.Floor(fit * 2f) / 2f, 2f) : fit;
+			Color tintIcon = state == "Locked" ? new Color(110, 110, 125) * 0.85f : Color.White;
+			sb.Draw(itemTex, centre, frame, tintIcon, 0f, frame.Size() / 2f, fit, SpriteEffects.None, 0f);
+
+			int max = ProficiencyPlayer.MaxRanks;
+			if (max <= 0)
+				return;
+			Texture2D on = UIArt.Tex("PipOn"), off = UIArt.Tex("PipOff");
+			float step = Math.Min(10f, (Size + 4f) / max);
+			float x0 = centre.X - step * (max - 1) / 2f - on.Width / 2f;
+			for (int k = 0; k < max; k++)
+				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + Size / 2f), Color.White);
+		}
+	}
+
+	/// <summary>The game's scrollbar, drawn with the menu's own dark-and-gold textures.</summary>
+	public class OrnateScrollbar : Terraria.GameContent.UI.Elements.UIScrollbar
+	{
+		private static readonly System.Reflection.FieldInfo Track = typeof(Terraria.GameContent.UI.Elements.UIScrollbar)
+			.GetField("_texture", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+		private static readonly System.Reflection.FieldInfo Handle = typeof(Terraria.GameContent.UI.Elements.UIScrollbar)
+			.GetField("_innerTexture", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+		public OrnateScrollbar()
+		{
+			if (Main.dedServ)
+				return;
+			Track?.SetValue(this, UIArt.Asset("ScrollTrack"));
+			Handle?.SetValue(this, UIArt.Asset("ScrollHandle"));
+		}
+	}
+
+	/// <summary>A thin gold progress line (points against the cap).</summary>
+	public class MiniBar : UIElement
+	{
+		private readonly Func<float> fill;
+		public Color FillColor = new(226, 184, 90);
+
+		public MiniBar(Func<float> fill)
+		{
+			this.fill = fill;
+			Height.Set(5f, 0f);
+			IgnoresMouseInteraction = true;
+		}
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			Rectangle r = GetDimensions().ToRectangle();
+			sb.Draw(TextureAssets.MagicPixel.Value, r, new Color(18, 12, 7));
+			int w = (int)(r.Width * MathHelper.Clamp(fill(), 0f, 1f));
+			if (w > 0)
+				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(r.X, r.Y, w, r.Height), FillColor);
+		}
+	}
+}

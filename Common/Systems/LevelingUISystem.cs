@@ -1,0 +1,342 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using RPGLeveling.Common.Configs;
+using RPGLeveling.Common.Players;
+using RPGLeveling.Common.UI;
+using RPGLeveling.Content.Imbues;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.UI;
+
+namespace RPGLeveling.Common.Systems
+{
+	public class LevelingUISystem : ModSystem
+	{
+		public static ModKeybind OpenMenuKey { get; private set; }
+
+		public static string KeyName => OpenMenuKey?.GetAssignedKeys().FirstOrDefault() ?? "K";
+
+		private UserInterface menuInterface, imbueInterface;
+		internal LevelingMenu Menu;
+		internal ImbueMenu Imbue;
+		private Point imbueTile;
+		private GameTime lastGameTime;
+		private bool hideMouse;
+		private int savedMouseX, savedMouseY, savedOrigX, savedOrigY;
+		private bool savedLeft, savedLeftRelease, savedRight, savedRightRelease;
+		private static readonly System.Reflection.FieldInfo OrigMouseX =
+			typeof(Terraria.GameInput.PlayerInput).GetField("_originalMouseX", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+		private static readonly System.Reflection.FieldInfo OrigMouseY =
+			typeof(Terraria.GameInput.PlayerInput).GetField("_originalMouseY", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+
+		public bool MenuOpen => menuInterface?.CurrentState != null;
+		public bool ImbueOpen => imbueInterface?.CurrentState != null;
+
+		public override void Load()
+		{
+			OpenMenuKey = KeybindLoader.RegisterKeybind(Mod, "OpenMenu", "K");
+			if (!Main.dedServ)
+			{
+				menuInterface = new UserInterface();
+				Menu = new LevelingMenu();
+				Menu.Activate();
+				imbueInterface = new UserInterface();
+				Imbue = new ImbueMenu();
+				Imbue.Activate();
+			}
+		}
+
+		public override void Unload()
+		{
+			OpenMenuKey = null;
+			menuInterface = null;
+			Menu = null;
+			imbueInterface = null;
+			Imbue = null;
+			UIArt.ClearCache();
+		}
+
+		public override void AddRecipeGroups() => ImbueRecipes.AddRecipeGroups();
+
+		public void ToggleMenu()
+		{
+			if (MenuOpen)
+				CloseMenu();
+			else
+			{
+				Main.playerInventory = true; // so gems can be picked up onto the cursor
+				menuInterface.SetState(Menu);
+				SoundEngine.PlaySound(SoundID.MenuOpen);
+			}
+		}
+
+		public void CloseMenu()
+		{
+			if (!MenuOpen)
+				return;
+			menuInterface.SetState(null);
+			SoundEngine.PlaySound(SoundID.MenuClose);
+		}
+
+		public void OpenImbue(int i, int j)
+		{
+			if (Main.dedServ)
+				return;
+			imbueTile = new Point(i, j);
+			Main.playerInventory = true;
+			Main.npcChatText = "";
+			if (!ImbueOpen)
+			{
+				imbueInterface.SetState(Imbue);
+				SoundEngine.PlaySound(SoundID.MenuOpen);
+			}
+		}
+
+		public void CloseImbue()
+		{
+			if (!ImbueOpen)
+				return;
+			Imbue.ReturnGear();
+			imbueInterface.SetState(null);
+			SoundEngine.PlaySound(SoundID.MenuClose);
+		}
+
+		public override void PreSaveAndQuit()
+		{
+			CloseMenu();
+			CloseImbue();
+		}
+
+		public override void UpdateUI(GameTime gameTime)
+		{
+			lastGameTime = gameTime;
+			if (MenuOpen && !Main.playerInventory)
+				CloseMenu(); // closing the inventory closes the menu too
+			if (MenuOpen)
+				menuInterface.Update(gameTime);
+
+			if (ImbueOpen)
+			{
+				// Close like a crafting station: inventory shut, or walked out of reach of the workshop.
+				Player p = Main.LocalPlayer;
+				Vector2 tile = new Vector2(imbueTile.X * 16 + 8, imbueTile.Y * 16 + 8);
+				bool far = System.Math.Abs(p.Center.X - tile.X) > (Player.tileRangeX + 2) * 16 ||
+					System.Math.Abs(p.Center.Y - tile.Y) > (Player.tileRangeY + 2) * 16;
+				if (!Main.playerInventory || far || Main.tile[imbueTile.X, imbueTile.Y].TileType != TileID.TinkerersWorkbench)
+					CloseImbue();
+				else
+					imbueInterface.Update(gameTime);
+			}
+
+			// While the cursor is over one of our windows, the game's own UI behind it must not react to clicks.
+			hideMouse = (MenuOpen && Menu != null && (Menu.Hovering || Menu.HoveringAt(menuInterface.MousePosition)))
+				|| (ImbueOpen && Imbue != null && (Imbue.Hovering || Imbue.HoveringAt(imbueInterface.MousePosition)));
+			if (hideMouse)
+				Main.LocalPlayer.mouseInterface = true;
+		}
+
+		public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
+		{
+			// Vanilla UI handles clicks while it draws, so move the cursor off-screen for the layers under our window
+			// and put it back just before our window draws.
+			layers.Insert(0, new LegacyGameInterfaceLayer("RPGLeveling: Block Clicks", () =>
+			{
+				if (hideMouse)
+				{
+					// Park the cursor off-screen (including the unscaled copy the game restores
+					// between layers) and swallow clicks, so nothing behind the panel reacts.
+					savedMouseX = Main.mouseX;
+					savedMouseY = Main.mouseY;
+					savedOrigX = (int)(OrigMouseX?.GetValue(null) ?? 0);
+					savedOrigY = (int)(OrigMouseY?.GetValue(null) ?? 0);
+					savedLeft = Main.mouseLeft; savedLeftRelease = Main.mouseLeftRelease;
+					savedRight = Main.mouseRight; savedRightRelease = Main.mouseRightRelease;
+					Main.mouseX = Main.mouseY = -1000;
+					OrigMouseX?.SetValue(null, -1000);
+					OrigMouseY?.SetValue(null, -1000);
+					Main.mouseLeft = Main.mouseLeftRelease = Main.mouseRight = Main.mouseRightRelease = false;
+					Main.LocalPlayer.mouseInterface = true;
+				}
+				return true;
+			}, InterfaceScaleType.None));
+
+			int resourceBars = layers.FindIndex(l => l.Name == "Vanilla: Resource Bars");
+			if (resourceBars >= 0)
+			{
+				layers.Insert(resourceBars + 1, new LegacyGameInterfaceLayer("RPGLeveling: XP Bar", () =>
+				{
+					DrawXPBar();
+					DrawScan();
+					return true;
+				}, InterfaceScaleType.UI));
+			}
+
+			int mouseText = layers.FindIndex(l => l.Name == "Vanilla: Mouse Text");
+			if (mouseText >= 0)
+			{
+				layers.Insert(mouseText, new LegacyGameInterfaceLayer("RPGLeveling: Menu", () =>
+				{
+					if (hideMouse)
+					{
+						OrigMouseX?.SetValue(null, savedOrigX);
+						OrigMouseY?.SetValue(null, savedOrigY);
+						Main.mouseX = savedMouseX;
+						Main.mouseY = savedMouseY;
+						Terraria.GameInput.PlayerInput.SetZoom_UI(); // this layer is UI-scaled
+						Main.mouseLeft = savedLeft; Main.mouseLeftRelease = savedLeftRelease;
+						Main.mouseRight = savedRight; Main.mouseRightRelease = savedRightRelease;
+					}
+					if (MenuOpen && lastGameTime != null)
+						menuInterface.Draw(Main.spriteBatch, lastGameTime);
+					if (ImbueOpen && lastGameTime != null)
+						imbueInterface.Draw(Main.spriteBatch, lastGameTime);
+					return true;
+				}, InterfaceScaleType.UI));
+			}
+		}
+
+		/// <summary>Scan ability: portrait, name, level and life bar of the enemy being fought, in the bottom-left corner.</summary>
+		private static void DrawScan()
+		{
+			if (Main.gameMenu || Main.LocalPlayer.dead)
+				return;
+			var ap = Main.LocalPlayer.GetModPlayer<Abilities.AbilityPlayer>();
+			if (!ap.Has(Abilities.AbilityId.Scan) || ap.ScanTarget < 0)
+				return;
+			NPC npc = Main.npc[ap.ScanTarget];
+			if (!npc.active || npc.lifeMax <= 1)
+				return;
+			bool plus = ap.Has(Abilities.AbilityId.ScanPlus);
+			int level = npc.TryGetGlobalNPC(out NPCs.LevelGlobalNPC g) ? g.Level : 0;
+			UI.ScanPanel.Draw(Main.spriteBatch, npc, level, Main.LocalPlayer.GetModPlayer<LevelPlayer>().EffectiveLevel, plus);
+		}
+
+		/// <summary>Scan is the only place enemy levels show: the name is coloured by how far above or below you the enemy is.</summary>
+		private static Color ScanNameColor(int gap) =>
+			gap >= 10 ? new Color(255, 70, 60) : gap >= 4 ? new Color(255, 165, 60) : gap >= -4 ? UI.UIArt.Gold : new Color(160, 160, 160);
+
+		private const string BarFolder = "Images\\UI\\PlayerResourceSets\\HorizontalBars\\";
+		private const int BarSegments = 10;
+
+		/// <summary>Draws a health bar with the game's own "Bars" life textures (the player's horizontal HP bar), scaled to fit maxWidth.</summary>
+		private static float VanillaLifeBarWidth()
+		{
+			Texture2D left = Main.Assets.Request<Texture2D>(BarFolder + "Panel_Left", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+			Texture2D mid = Main.Assets.Request<Texture2D>(BarFolder + "HP_Panel_Middle", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+			Texture2D right = Main.Assets.Request<Texture2D>(BarFolder + "HP_Panel_Right", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+			return left.Width + BarSegments * mid.Width + right.Width - 16;
+		}
+
+		private static void DrawVanillaLifeBar(SpriteBatch sb, Vector2 pos, float maxWidth, float life)
+		{
+			Texture2D left = Main.Assets.Request<Texture2D>(BarFolder + "Panel_Left", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+			Texture2D mid = Main.Assets.Request<Texture2D>(BarFolder + "HP_Panel_Middle", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+			Texture2D right = Main.Assets.Request<Texture2D>(BarFolder + "HP_Panel_Right", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+			Texture2D fill = Main.Assets.Request<Texture2D>(BarFolder + "HP_Fill", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+
+			float natural = left.Width + BarSegments * mid.Width + right.Width - 16;
+			float scale = Math.Min(1f, maxWidth / natural);
+			Vector2 P(float x, float y) => pos + new Vector2(x, y) * scale;
+
+			sb.Draw(left, P(0, 0), null, Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+			for (int i = 0; i < BarSegments; i++)
+				sb.Draw(mid, P(left.Width + i * mid.Width, 0), null, Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+
+			// Fill segments start 6px in from the frame's corner, like the vanilla bar; empties from the right.
+			float filled = life * BarSegments;
+			for (int i = 0; i < BarSegments; i++)
+			{
+				float part = MathHelper.Clamp(filled - i, 0f, 1f);
+				int w = (int)(fill.Width * part);
+				if (w <= 0)
+					break;
+				sb.Draw(fill, P(6 + i * fill.Width, 6), new Rectangle(0, 0, w, fill.Height), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+			}
+
+			sb.Draw(right, P(left.Width + BarSegments * mid.Width - 16, -10), null, Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+		}
+
+		/// <summary>Thin yellow XP bar centred along the bottom of the screen. Hover it for the exact numbers.</summary>
+		private static float xpBarAlpha = 0.45f;
+
+		private static void DrawXPBar()
+		{
+			var client = LevelingClientConfig.Instance;
+			if (!client.ShowXPBar || Main.gameMenu || Main.LocalPlayer.ghost)
+				return;
+
+			LevelPlayer lp = Main.LocalPlayer.GetModPlayer<LevelPlayer>();
+			SpriteBatch sb = Main.spriteBatch;
+			Texture2D px = TextureAssets.MagicPixel.Value;
+			float hud = client.HudScale;
+			int width = Math.Min((int)(900 * hud), (int)(Main.screenWidth * 0.6f)); // longer bar (Damar)
+			int height = Math.Max(2, (int)Math.Round(4 * hud));
+			int y = Main.screenHeight - client.XPBarOffsetFromBottom - height;
+			var bar = new Rectangle(Main.screenWidth / 2 - width / 2, y, width, height);
+
+			float progress = MathHelper.Clamp(lp.AtMaxLevel ? lp.ResonanceXP / (float)Math.Max(1, lp.ResonanceXPNeeded) : lp.XP / (float)Math.Max(1, lp.XPNeeded), 0f, 1f);
+			Color fill = lp.AtMaxLevel ? new Color(150, 205, 255) : new Color(255, 214, 64);
+
+			// See-through until the cursor is over it, then it fades back to fully solid.
+			var hover = new Rectangle(bar.X - 40, bar.Y - 10, bar.Width + 48, bar.Height + 20);
+			bool hovered = hover.Contains(Main.MouseScreen.ToPoint());
+			xpBarAlpha = MathHelper.Lerp(xpBarAlpha, hovered ? 1f : 0.45f, 0.2f);
+			float a = xpBarAlpha;
+
+			sb.Draw(px, new Rectangle(bar.X - 1, bar.Y - 1, bar.Width + 2, bar.Height + 2), Color.Black * 0.85f * a);
+			sb.Draw(px, bar, new Color(40, 32, 18) * 0.85f * a);
+			int fw = (int)(bar.Width * progress);
+			if (fw > 0)
+			{
+				sb.Draw(px, new Rectangle(bar.X, bar.Y, fw, bar.Height), fill * a);
+				sb.Draw(px, new Rectangle(bar.X, bar.Y, fw, 1), Color.Lerp(fill, Color.White, 0.45f) * a); // highlight
+			}
+
+			string lv = lp.Synced ? $"Lv {lp.EffectiveLevel}" : lp.AtMaxLevel ? $"Lv {lp.Level}+" : $"Lv {lp.Level}";
+			Vector2 lvSize = FontAssets.MouseText.Value.MeasureString(lv) * 0.75f;
+			Color lvColor = lp.Synced ? new Color(120, 200, 255) : fill;
+			Utils.DrawBorderString(sb, lv, new Vector2(bar.X - 8 - lvSize.X, bar.Center.Y - lvSize.Y / 2f + 2), lvColor * a, 0.75f);
+
+			// Level sync icon (Damar): a Shackle to the right of the bar while this character is held to the world cap.
+			bool syncHover = false;
+			if (lp.Synced)
+			{
+				Main.instance.LoadItem(ItemID.Shackle);
+				Texture2D icon = TextureAssets.Item[ItemID.Shackle].Value;
+				float s = 18f * hud / Math.Max(icon.Width, icon.Height);
+				var pos = new Vector2(bar.Right + 8, bar.Center.Y - icon.Height * s / 2f);
+				sb.Draw(icon, pos, null, Color.White * Math.Max(a, 0.8f), 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
+				syncHover = new Rectangle((int)pos.X - 2, (int)pos.Y - 2, (int)(icon.Width * s) + 4, (int)(icon.Height * s) + 4).Contains(Main.MouseScreen.ToPoint());
+			}
+
+			string note = lp.Level >= lp.CurrentLevelCap && !lp.AtMaxLevel ? "Level cap: beat a boss" : "";
+			if (lp.UnspentPoints > 0 || lp.UnspentResonance > 0)
+				note = $"[{KeyName}] points to spend!";
+			if (lp.Synced)
+				note = $"Synced to world cap: Lv {lp.Level} plays as Lv {lp.EffectiveLevel}, no XP";
+			if (hovered && !lp.Synced)
+				note = lp.AtMaxLevel ? $"Ascension {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0}" : $"{lp.XP:N0} / {lp.XPNeeded:N0} XP ({progress:P0})";
+			if (note.Length > 0)
+			{
+				Vector2 ns = FontAssets.MouseText.Value.MeasureString(note) * 0.7f;
+				Utils.DrawBorderString(sb, note, new Vector2(bar.Center.X - ns.X / 2f, bar.Y - ns.Y - 2), note.StartsWith("[") ? new Color(180, 255, 140) : Color.White, 0.7f);
+			}
+		}
+	}
+}
+
+namespace RPGLeveling.Common.Systems
+{
+	internal static class LevelingUISystemAccess
+	{
+		public static void Close() => ModContent.GetInstance<LevelingUISystem>().CloseMenu();
+
+		public static void OpenImbue(int i, int j) => ModContent.GetInstance<LevelingUISystem>().OpenImbue(i, j);
+	}
+}

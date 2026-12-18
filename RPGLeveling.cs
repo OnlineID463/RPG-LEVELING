@@ -1,0 +1,97 @@
+using System.IO;
+using RPGLeveling.Common.Players;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace RPGLeveling
+{
+	public class RPGLeveling : Mod
+	{
+		internal enum MessageType : byte
+		{
+			GainXP,
+			SyncLevelPlayer,
+			AbilityCredit,
+			SyncAbilities,
+			BardSong,
+		}
+
+		public override void HandlePacket(BinaryReader reader, int whoAmI)
+		{
+			MessageType msg = (MessageType)reader.ReadByte();
+			switch (msg)
+			{
+				case MessageType.GainXP:
+				{
+					// Server -> client: XP earned from a kill.
+					long amount = reader.ReadInt64();
+					int mobLevel = reader.ReadInt32();
+					int npcType = reader.ReadInt32();
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						Main.LocalPlayer.GetModPlayer<LevelPlayer>().GainKillXP(amount, mobLevel, npcType);
+					break;
+				}
+				case MessageType.SyncLevelPlayer:
+				{
+					int playerIndex = reader.ReadByte();
+					if (Main.netMode == NetmodeID.Server)
+						playerIndex = whoAmI; // a client may only update its own player
+					LevelPlayer lp = Main.player[playerIndex].GetModPlayer<LevelPlayer>();
+					lp.ReceiveSync(reader);
+
+					// The server relays a client's changes to everyone else.
+					if (Main.netMode == NetmodeID.Server)
+						lp.SendSync(-1, whoAmI);
+					break;
+				}
+				case MessageType.AbilityCredit:
+				{
+					var kind = (Common.Abilities.AbilityPlayer.CreditKind)reader.ReadByte();
+					int a = reader.ReadInt32(), b = reader.ReadInt32(), c = reader.ReadInt32();
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						Main.LocalPlayer.GetModPlayer<Common.Abilities.AbilityPlayer>().ReceiveCredit(kind, a, b, c);
+					break;
+				}
+				case MessageType.BardSong:
+				{
+					// Client -> server -> other clients: someone with Bard played an instrument.
+					byte song = reader.ReadByte();
+					sbyte entry = reader.ReadSByte();
+					bool heal = reader.ReadBoolean();
+					var at = new Microsoft.Xna.Framework.Vector2(reader.ReadSingle(), reader.ReadSingle());
+					byte from = reader.ReadByte();
+					if (Main.netMode == NetmodeID.Server)
+					{
+						ModPacket p = GetPacket();
+						p.Write((byte)MessageType.BardSong);
+						p.Write(song);
+						p.Write(entry);
+						p.Write(heal);
+						p.Write(at.X);
+						p.Write(at.Y);
+						p.Write(from);
+						p.Send(-1, whoAmI);
+					}
+					else if (from != Main.myPlayer)
+						Common.Abilities.Bard.Hear(song, entry, heal, at, own: false);
+					break;
+				}
+				case MessageType.SyncAbilities:
+				{
+					int playerIndex = reader.ReadByte();
+					if (Main.netMode == NetmodeID.Server)
+						playerIndex = whoAmI; // a client may only update its own player
+					var ap = Main.player[playerIndex].GetModPlayer<Common.Abilities.AbilityPlayer>();
+					ap.ReceiveSync(reader);
+					if (Main.netMode == NetmodeID.Server)
+						ap.Sync(-1, whoAmI);
+					break;
+				}
+				default:
+					Logger.WarnFormat("RPGLeveling: unknown message type {0}", msg);
+					break;
+			}
+		}
+	}
+}

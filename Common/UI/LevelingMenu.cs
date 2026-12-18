@@ -1,0 +1,1162 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using RPGLeveling.Common.Configs;
+using RPGLeveling.Common.Players;
+using RPGLeveling.Common.Proficiency;
+using RPGLeveling.Content.Imbues;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent.UI.Elements;
+using Terraria.GameInput;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.UI;
+
+namespace RPGLeveling.Common.UI
+{
+	/// <summary>The leveling menu (dark wood and gold style): Stats, Proficiency and (after the first Resonance point) Resonance tabs.</summary>
+	public class LevelingMenu : UIState
+	{
+		public bool Hovering => panel != null && panel.ContainsPoint(Main.MouseScreen);
+		public bool HoveringAt(Microsoft.Xna.Framework.Vector2 p) => panel != null && panel.ContainsPoint(p);
+
+		private const float PanelWidth = 740f; // Damar: a bit smaller (was 780 x 660)
+		private const float PanelHeight = 620f;
+
+		private OrnatePanel panel;
+		private UIText title, subtitle;
+		private LevelMedallion medallion;
+		private OrnateBar xpBar;
+		private UIElement statsTab, resonanceTab, proficiencyTab, abilitiesTab, characterTab, bannersTab, currentTab;
+		private OrnateButton resonanceButton;
+		private WeaponType selectedTree;
+		private readonly List<Action> updaters = new();
+		private UIText hint;
+		private OrnateButton pointsBox;
+
+		private static LevelPlayer LP => Main.LocalPlayer.GetModPlayer<LevelPlayer>();
+
+		public override void OnInitialize()
+		{
+			panel = new OrnatePanel();
+			panel.Width.Set(PanelWidth, 0f);
+			panel.Height.Set(PanelHeight, 0f);
+			panel.HAlign = 0.5f;
+			panel.Top.Set(180f, 0f);
+			panel.SetPadding(20f);
+			Append(panel);
+
+			// Red ribbon with the window name, sitting on the top edge of the frame.
+			var ribbon = new OrnateBox("Ribbon") { Corner = 12, HAlign = 0.5f };
+			ribbon.Width.Set(270f, 0f);
+			ribbon.Height.Set(28f, 0f);
+			ribbon.Top.Set(-34f, 0f);
+			ribbon.Append(new UIText("C H A R A C T E R", 0.95f) { HAlign = 0.5f, VAlign = 0.5f, TextColor = new Color(255, 236, 190), Top = { Pixels = 2f } });
+			panel.Append(ribbon);
+
+			medallion = new LevelMedallion();
+			panel.Append(medallion);
+
+			// Header like the mockup: XP on the left above the bar, the level cap and next milestone on the right,
+			// and a box with the unspent stat points.
+			title = new UIText("", 0.8f) { TextColor = new Color(235, 225, 200) };
+			title.Left.Set(76f, 0f);
+			title.Top.Set(10f, 0f);
+			panel.Append(title);
+
+			subtitle = new UIText("", 0.75f) { TextColor = UIArt.Muted, HAlign = 1f };
+			subtitle.Left.Set(-208f, 0f);
+			subtitle.Top.Set(10f, 0f);
+			panel.Append(subtitle);
+
+			xpBar = new OrnateBar(() =>
+			{
+				LevelPlayer lp = LP;
+				return lp.AtMaxLevel ? lp.ResonanceXP / (float)Math.Max(1, lp.ResonanceXPNeeded) : lp.XP / (float)Math.Max(1, lp.XPNeeded);
+			});
+			xpBar.Left.Set(76f, 0f);
+			xpBar.Top.Set(32f, 0f);
+			xpBar.Width.Set(-284f, 1f);
+			xpBar.Height.Set(16f, 0f);
+			panel.Append(xpBar);
+
+			pointsBox = new OrnateButton("", 160f, 32f, 0.8f);
+			pointsBox.Left.Set(-200f, 1f);
+			pointsBox.Top.Set(16f, 0f);
+			pointsBox.IgnoresMouseInteraction = true;
+			panel.Append(pointsBox);
+
+			updaters.Add(() =>
+			{
+				LevelPlayer lp = LP;
+				medallion.SetLevel(lp.Level);
+				title.SetText(lp.AtMaxLevel
+					? $"Ascension {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0} XP"
+					: $"{lp.XP:N0} / {lp.XPNeeded:N0} XP");
+				int tier = Progression.CurrentTier;
+				subtitle.SetText(lp.AtMaxLevel ? "Max level"
+					: tier >= Progression.MaxTier ? $"Level cap {lp.CurrentLevelCap}"
+					: $"Level cap {lp.CurrentLevelCap}  ·  next: defeat {Progression.TierNames[tier + 1]}");
+				xpBar.SetText("");
+				pointsBox.SetText(lp.ResonanceEarned > 0
+					? $"Points [c/8CFF6A:{lp.UnspentPoints}]  ·  Asc. [c/8CFF6A:{lp.UnspentResonance}]"
+					: $"Stat points [c/8CFF6A:{lp.UnspentPoints}]");
+
+				// The Resonance tab stays hidden until level 80 has earned its first point.
+				bool showResonance = lp.ResonanceEarned > 0;
+				if (showResonance && resonanceButton.Parent == null)
+					panel.Append(resonanceButton);
+				else if (!showResonance && resonanceButton.Parent != null)
+				{
+					resonanceButton.Remove();
+					if (currentTab == resonanceTab)
+						ShowTab(statsTab);
+				}
+			});
+
+			var close = new OrnateButton("X", 32f, 32f, 0.9f);
+			close.Left.Set(-32f, 1f);
+			close.Top.Set(0f, 0f);
+			close.OnLeftClick += (_, _) => Systems.LevelingUISystemAccess.Close();
+			panel.Append(close);
+
+			float tabX = 0f;
+			foreach ((string name, Func<UIElement> tab) in new (string, Func<UIElement>)[]
+			{
+				("Stats", () => statsTab), ("Proficiency", () => proficiencyTab), ("Abilities", () => abilitiesTab), ("Overview", () => characterTab), ("Banners", () => bannersTab), ("Ascension", () => resonanceTab),
+			})
+			{
+				Func<UIElement> getTab = tab;
+				var btn = new OrnateButton(name, 112f, 30f, 0.78f, "Tab", "TabOn") { Highlight = () => currentTab == getTab() };
+				btn.Left.Set(tabX, 0f);
+				btn.Top.Set(74f, 0f);
+				btn.OnLeftClick += (_, _) => ShowTab(getTab());
+				updaters.Add(() => btn.TextColor = currentTab == getTab() ? UIArt.Gold : UIArt.Muted);
+				tabX += 117f;
+				if (name == "Ascension")
+					resonanceButton = btn; // only shown once the first Resonance point is earned
+				else
+					panel.Append(btn);
+			}
+
+			hint = new UIText("", 0.75f);
+			hint.Top.Set(-22f, 1f);
+			hint.HAlign = 0.5f;
+			hint.TextColor = UIArt.Muted;
+			panel.Append(hint);
+
+			statsTab = WithOwnUpdaters(BuildStatsTab);
+			resonanceTab = WithOwnUpdaters(BuildResonanceTab);
+			proficiencyTab = WithOwnUpdaters(BuildProficiencyTab);
+			abilitiesTab = WithOwnUpdaters(BuildAbilitiesTab);
+			characterTab = WithOwnUpdaters(BuildCharacterTab);
+			bannersTab = WithOwnUpdaters(BuildBannersTab);
+			ShowTab(statsTab);
+		}
+
+		/// <summary>Updaters that belong to one tab. Only the open tab's run each frame, so the hidden tabs
+		/// (dozens of ability cards and Overview totals) don't rebuild their text while nobody can see it.</summary>
+		private readonly Dictionary<UIElement, List<Action>> tabUpdaters = new();
+
+		private UIElement WithOwnUpdaters(Func<UIElement> build)
+		{
+			int start = updaters.Count;
+			UIElement tab = build();
+			tabUpdaters[tab] = updaters.GetRange(start, updaters.Count - start);
+			updaters.RemoveRange(start, updaters.Count - start);
+			return tab;
+		}
+
+		private void ShowTab(UIElement tab)
+		{
+			if (currentTab == tab)
+				return;
+			currentTab?.Remove();
+			currentTab = tab;
+			panel.Append(tab);
+			SoundEngine.PlaySound(SoundID.MenuTick);
+		}
+
+		/// <summary>The dark well under the tabs that holds a tab's content.</summary>
+		private static UIElement MakeTabArea()
+		{
+			var well = new OrnateBox("Inset");
+			well.Top.Set(104f, 0f);
+			well.Width.Set(0f, 1f);
+			well.Height.Set(-134f, 1f);
+			well.SetPadding(10f);
+			return well;
+		}
+
+		/// <summary>One stat card: icon, name, value, description and a "+" button. Shift-click adds 5.</summary>
+		private UIElement MakeRow(int icon, string name, string description, Func<string> value, Func<bool> canAdd, Action<int> add, Color nameColor, Color? accent = null)
+		{
+			var row = new OrnateBox("Card", "CardHover");
+			row.Width.Set(-6f, 0.5f);
+			row.Height.Set(62f, 0f);
+
+			var image = new ItemIcon(icon, 44f) { IgnoresMouseInteraction = true, VAlign = 0.5f, Tint = accent };
+			image.Left.Set(4f, 0f);
+			row.Append(image);
+
+			var nameText = new UIText(name, 0.9f) { TextColor = nameColor };
+			nameText.Left.Set(54f, 0f);
+			nameText.Top.Set(7f, 0f);
+			row.Append(nameText);
+
+			// One line that pans when it is too long to fit, so every bonus can be read.
+			var desc = new MarqueeText(description, 0.7f) { TextColor = new Color(200, 220, 200) };
+			desc.Left.Set(54f, 0f);
+			desc.Top.Set(32f, 0f);
+			desc.Width.Set(-104f, 1f);
+			row.Append(desc);
+
+			var valueText = new UIText("", 0.85f) { HAlign = 1f };
+			valueText.Left.Set(-46f, 0f);
+			valueText.Top.Set(7f, 0f);
+			row.Append(valueText);
+
+			// Thin bar under the description showing points against the current cap, like the mockup.
+			var mini = new MiniBar(() =>
+			{
+				string[] parts = value().Split('/');
+				return parts.Length == 2 && float.TryParse(parts[0].Trim(), out float a) && float.TryParse(parts[1].Trim(), out float b) && b > 0 ? a / b : 0f;
+			});
+			if (accent is Color barColor)
+				mini.FillColor = barColor;
+			mini.Left.Set(54f, 0f);
+			mini.Top.Set(-12f, 1f);
+			mini.Width.Set(-104f, 1f);
+			row.Append(mini);
+
+			var plus = new PlusButton(canAdd) { VAlign = 0.5f };
+			plus.Left.Set(-36f, 1f);
+			plus.OnLeftClick += (_, _) =>
+			{
+				if (!canAdd())
+					return;
+				add(Main.keyState.PressingShift() ? 5 : 1);
+				SoundEngine.PlaySound(SoundID.Item37);
+			};
+			row.Append(plus);
+
+			updaters.Add(() => valueText.SetText(value()));
+			return row;
+		}
+
+		/// <summary>Two columns of cards.</summary>
+		private static void PlaceInGrid(UIElement row, int index)
+		{
+			int column = index % 2;
+			int line = index / 2;
+			row.Left.Set(column == 0 ? 0f : 6f, column * 0.5f);
+			row.Top.Set(24f + line * 64f, 0f);
+		}
+
+		private UIElement BuildStatsTab()
+		{
+			UIElement area = MakeTabArea();
+			var info = new UIText("", 0.75f) { TextColor = UIArt.Muted };
+			area.Append(info);
+			updaters.Add(() => info.SetText($"Max points per stat: {LP.CurrentStatCap} (rises as you beat bosses). Shift-click + to add 5."));
+
+			int index = 0;
+			foreach (StatType stat in Enum.GetValues<StatType>())
+			{
+				StatType s = stat;
+				UIElement row = MakeRow(Icons.Stat(s), StatInfo.Name(s), StatInfo.Description(s),
+					() => $"{LP.Stat(s)} / {LP.CurrentStatCap}",
+					() => LP.CanAddPoint(s),
+					n => LP.AddPoints(s, n),
+					UIArt.Gold);
+				PlaceInGrid(row, index++);
+				area.Append(row);
+			}
+
+			var respec = new OrnateButton("Reset all points", 320f, 30f) { HAlign = 0.5f };
+			respec.Top.Set(24f + 6 * 64f + 4f, 0f);
+			respec.OnLeftClick += (_, _) =>
+			{
+				if (!LevelingConfig.Instance.AllowRespec)
+				{
+					Main.NewText("Respec is turned off in this world's config.", Color.OrangeRed);
+					return;
+				}
+				if (LP.Stats.Sum() + LP.Resonance.Sum() == 0)
+					return;
+				if (!ConfirmClick("stats"))
+					return;
+				long cost = LP.RespecCost;
+				if (!Main.LocalPlayer.BuyItem(cost))
+				{
+					Main.NewText($"Resetting costs {LevelPlayer.CoinsColored(cost)}. You don't have enough money.", Color.OrangeRed);
+					return;
+				}
+				LP.Respec();
+				SoundEngine.PlaySound(SoundID.Coins);
+				Main.NewText($"Points reset for {LevelPlayer.CoinsColored(cost)}.", new Color(255, 220, 120));
+			};
+			updaters.Add(() => respec.SetText(confirmKey == "stats"
+				? $"Click again to pay {LevelPlayer.CoinsColored(LP.RespecCost)}"
+				: $"Reset all points ({LevelPlayer.CoinsColored(LP.RespecCost)})"));
+			area.Append(respec);
+			return area;
+		}
+
+		private static Abilities.AbilityPlayer AP => Main.LocalPlayer.GetModPlayer<Abilities.AbilityPlayer>();
+
+		/// <summary>Abilities: 5 slots across the top (they open one at a time), then every ability with its cost, effect and unlock progress.</summary>
+		private UIElement BuildAbilitiesTab()
+		{
+			UIElement area = MakeTabArea();
+			var info = new MarqueeText("", 0.75f) { TextColor = UIArt.Muted };
+			info.Width.Set(0f, 1f);
+			area.Append(info);
+			updaters.Add(() =>
+			{
+				var ap = AP;
+				string combat = ap.InCombat ? "  ·  Boss fight: abilities are locked" : "";
+				info.SetText($"AP {ap.UsedAP} / {ap.MaxAP} (1 more every {LevelingConfig.Instance.AbilityLevelsPerAP} levels)  ·  Slots {ap.Equipped.Count} / {ap.Slots}  ·  Unlocked {ap.Unlocked.Count} / {Abilities.AbilityData.All.Count(ap.Visible)}{combat}");
+			});
+
+			// The five slots.
+			for (int s = 0; s < Abilities.AbilityPlayer.MaxSlots; s++)
+			{
+				int slot = s;
+				var box = new OrnateBox("Card", "CardHover");
+				box.Width.Set(-4.8f, 0.2f);
+				box.Height.Set(52f, 0f);
+				box.Left.Set(slot * 6f - slot * 4.8f, slot * 0.2f);
+				box.Top.Set(22f, 0f);
+				var icon = new ItemIcon(ItemID.None, 34f) { IgnoresMouseInteraction = true, VAlign = 0.5f };
+				icon.Left.Set(5f, 0f);
+				box.Append(icon);
+				var label = new MarqueeText("", 0.7f) { IgnoresMouseInteraction = true };
+				label.Left.Set(42f, 0f);
+				label.Top.Set(8f, 0f);
+				label.Width.Set(-48f, 1f);
+				box.Append(label);
+				var sub = new MarqueeText("", 0.6f) { IgnoresMouseInteraction = true, TextColor = UIArt.Muted };
+				sub.Left.Set(42f, 0f);
+				sub.Top.Set(28f, 0f);
+				sub.Width.Set(-48f, 1f);
+				box.Append(sub);
+				box.OnLeftClick += (_, _) =>
+				{
+					var ap = AP;
+					if (slot < ap.Equipped.Count)
+					{
+						if (!ap.Unequip(ap.Equipped[slot]))
+							Main.NewText("Can't change abilities during a boss fight.", Color.OrangeRed);
+						else
+							SoundEngine.PlaySound(SoundID.Grab);
+					}
+				};
+				updaters.Add(() =>
+				{
+					var ap = AP;
+					if (slot < ap.Equipped.Count)
+					{
+						var def = Abilities.AbilityData.Get(ap.Equipped[slot]);
+						icon.SetItem(def.Icon);
+						label.SetText(def.Name);
+						label.TextColor = UIArt.Gold;
+						sub.SetText($"{def.Cost} AP · click to remove");
+					}
+					else if (slot < ap.Slots)
+					{
+						icon.SetItem(ItemID.None);
+						label.SetText("Empty slot");
+						label.TextColor = new Color(200, 220, 200);
+						sub.SetText("Equip an ability below");
+					}
+					else
+					{
+						icon.SetItem(ItemID.None);
+						label.SetText("Locked");
+						label.TextColor = UIArt.Muted;
+						sub.SetText(Abilities.AbilityPlayer.SlotUnlockText(slot));
+					}
+				});
+				area.Append(box);
+			}
+
+			var list = new UIList();
+			list.Top.Set(82f, 0f);
+			list.Width.Set(-24f, 1f);
+			list.Height.Set(-82f, 1f);
+			list.ListPadding = 4f;
+			list.ManualSortMethod = _ => { };
+			area.Append(list);
+			var bar = new OrnateScrollbar();
+			bar.Top.Set(86f, 0f);
+			bar.Height.Set(-90f, 1f);
+			bar.Left.Set(-18f, 1f);
+			area.Append(bar);
+			list.SetScrollbar(bar);
+
+			// Cards for abilities that can't be earned yet (Hardmode ones before Hardmode) are left out of the list.
+			var cards = Abilities.AbilityData.All.OrderBy(d => d.Category).Select(d => (def: d, card: MakeAbilityCard(d))).ToList();
+			string shown = null;
+			updaters.Add(() =>
+			{
+				var ap = AP;
+				string now = string.Concat(cards.Select(c => ap.Visible(c.def) ? '1' : '0'));
+				if (now == shown)
+					return;
+				shown = now;
+				list.Clear();
+				foreach (var (def, card) in cards)
+					if (ap.Visible(def))
+						list.Add(card);
+			});
+			return area;
+		}
+
+		private UIElement MakeAbilityCard(Abilities.AbilityDef def)
+		{
+			var card = new OrnateBox("Card", "CardHover");
+			card.Width.Set(0f, 1f);
+			card.Height.Set(70f, 0f);
+			var icon = new ItemIcon(def.Icon, 44f) { IgnoresMouseInteraction = true, VAlign = 0.5f };
+			icon.Left.Set(5f, 0f);
+			card.Append(icon);
+
+			var name = new UIText($"{def.Name}  [c/9ED0FF:{def.Cost} AP]  [c/A09080:{def.Category}]", 0.85f);
+			name.Left.Set(56f, 0f);
+			name.Top.Set(5f, 0f);
+			card.Append(name);
+
+			var effect = new MarqueeText(def.Effect, 0.7f) { TextColor = new Color(200, 220, 200) };
+			effect.Left.Set(56f, 0f);
+			effect.Top.Set(28f, 0f);
+			effect.Width.Set(-186f, 1f);
+			card.Append(effect);
+
+			var status = new MarqueeText("", 0.65f);
+			status.Left.Set(56f, 0f);
+			status.Top.Set(48f, 0f);
+			status.Width.Set(-186f, 1f);
+			card.Append(status);
+
+			var button = new OrnateButton("Equip", 110f, 30f, 0.75f);
+			button.Left.Set(-116f, 1f);
+			button.Top.Set(20f, 0f);
+			button.OnLeftClick += (_, _) =>
+			{
+				var ap = AP;
+				if (ap.Has(def.Id))
+				{
+					if (ap.Unequip(def.Id)) SoundEngine.PlaySound(SoundID.Grab);
+					else Main.NewText("Can't change abilities during a boss fight.", Color.OrangeRed);
+					return;
+				}
+				string why = ap.CantEquip(def.Id);
+				if (why != null)
+				{
+					Main.NewText($"{def.Name}: {why}.", Color.OrangeRed);
+					return;
+				}
+				ap.Equip(def.Id);
+				SoundEngine.PlaySound(SoundID.Item37);
+			};
+			card.Append(button);
+
+			updaters.Add(() =>
+			{
+				var ap = AP;
+				bool unlocked = ap.Unlocked.Contains(def.Id);
+				if (unlocked)
+				{
+					status.SetText(ap.Has(def.Id) ? "Equipped" : "Unlocked");
+					status.TextColor = ap.Has(def.Id) ? UIArt.Gold : new Color(140, 230, 140);
+				}
+				else
+				{
+					status.SetText("Unlock: " + string.Join("  ·  ", def.Needs.Select(n =>
+					{
+						long cur = Math.Min(n.Current(ap), n.Target);
+						return n.Target > 1 ? $"{n.Text} ({cur:N0} / {n.Target:N0})" : $"{n.Text}{(cur >= n.Target ? " ✓" : "")}";
+					})));
+					status.TextColor = UIArt.Muted;
+				}
+				button.SetText(ap.Has(def.Id) ? "Remove" : unlocked ? "Equip" : "Locked");
+				button.TextColor = ap.Has(def.Id) ? new Color(255, 190, 150) : unlocked && ap.CantEquip(def.Id) == null ? UIArt.Gold : UIArt.Muted;
+			});
+			return card;
+		}
+
+		/// <summary>Character: the totals that matter, with the gear, held weapon, stats, gems, webs and abilities all counted in.</summary>
+		private UIElement BuildCharacterTab()
+		{
+			UIElement area = MakeTabArea();
+			// Build title (cosmetic): what the character is building into, from every progression system.
+			var title = new UIText("", 0.85f) { TextColor = UIArt.Gold };
+			area.Append(title);
+			updaters.Add(() => title.SetText($"Build: {Players.BuildTitle.For(Main.LocalPlayer)}"));
+			var note = new UIText("Totals with your current gear, held weapon and buffs", 0.7f) { TextColor = UIArt.Muted, HAlign = 1f };
+			note.Top.Set(3f, 0f);
+			area.Append(note);
+
+			Player P() => Main.LocalPlayer;
+			string Pct(float v) => $"{v * 100f:0.#}%";
+			string Signed(float v) => (v >= 0 ? "+" : "") + Pct(v);
+
+			UIElement Section(string title, float left, float width, float top, float height, (string label, Func<string> value)[] lines)
+			{
+				var box = new OrnateBox("Card");
+				box.Left.Set(left, 0f);
+				box.Top.Set(top, 0f);
+				box.Width.Set(width, 0f);
+				box.Height.Set(height, 0f);
+				box.Append(new UIText(title, 0.85f) { TextColor = UIArt.Gold, Left = { Pixels = 10f }, Top = { Pixels = 6f } });
+				for (int i = 0; i < lines.Length; i++)
+				{
+					var (label, value) = lines[i];
+					var l = new UIText(label, 0.72f) { TextColor = new Color(200, 220, 200) };
+					l.Left.Set(10f, 0f);
+					l.Top.Set(32f + i * 21f, 0f);
+					box.Append(l);
+					var v = new UIText("", 0.72f) { HAlign = 1f };
+					v.Left.Set(-10f, 0f);
+					v.Top.Set(32f + i * 21f, 0f);
+					box.Append(v);
+					updaters.Add(() => v.SetText(value()));
+				}
+				area.Append(box);
+				return box;
+			}
+
+			const float col = 222f, gap = 8f;
+			Section("Survival", 0f, col, 24f, 32f + 12 * 21f + 6f, new (string, Func<string>)[]
+			{
+				("Max life", () => $"{P().statLifeMax2}"),
+				("Life regen", () => $"{P().lifeRegen / 2f:0.#}/s"),
+				("Defense", () => $"{(int)P().statDefense}"),
+				("Defense blocks per hit", () => $"{(int)Math.Ceiling((int)P().statDefense * P().DefenseEffectiveness.Value)}"),
+				("Damage reduction", () => Pct(P().endurance)),
+				("Dodge chance", () => Pct(LP.DodgeChance)),
+				("Healing received", () => Signed(LP.HealingMultiplier - 1f)),
+				("Lifesteal", () => Pct(LP.LifestealShare)),
+				("Movement speed", () => Pct(P().moveSpeed)),
+				("Max run speed", () => $"{P().maxRunSpeed * 60f / 8f * 0.6818f:0.#} mph"),
+				("Luck", () => $"{P().luck:0.00}"),
+				("Breath", () => $"{P().breathMax}"),
+			});
+
+			Section("Held weapon", col + gap, col, 24f, 32f + 7 * 21f + 6f, new (string, Func<string>)[]
+			{
+				("Weapon", () => P().HeldItem.damage > 0 ? Truncate(P().HeldItem.Name, 18) : "none"),
+				("Damage", () => P().HeldItem.damage > 0 ? $"{P().GetWeaponDamage(P().HeldItem)}" : "-"),
+				("Crit chance", () => P().HeldItem.damage > 0 ? $"{P().GetWeaponCrit(P().HeldItem)}%" : "-"),
+				("Crit damage", () => Pct(2f + LP.CritDamageBonus)),
+				("Attacks per second", () => P().HeldItem.damage > 0 ? $"{60f / Math.Max(1f, P().HeldItem.useAnimation / P().GetTotalAttackSpeed(P().HeldItem.DamageType)):0.0}" : "-"),
+				("Knockback", () => P().HeldItem.damage > 0 ? $"{P().GetWeaponKnockback(P().HeldItem):0.0}" : "-"),
+				("Armor penetration", () => P().HeldItem.damage > 0 ? $"{P().GetTotalArmorPenetration(P().HeldItem.DamageType):0}" : "-"),
+			});
+
+			Section("Mana and summons", col + gap, col, 24f + 32f + 7 * 21f + 6f + gap, 32f + 4 * 21f + 6f, new (string, Func<string>)[]
+			{
+				("Max mana", () => $"{P().statManaMax2}"),
+				("Mana cost", () => Pct(P().manaCost)),
+				("Minion slots", () => $"{P().maxMinions}"),
+				("Sentry slots", () => $"{P().maxTurrets}"),
+			});
+
+			var classes = new (string, DamageClass)[]
+			{
+				("Melee", DamageClass.Melee), ("Ranged", DamageClass.Ranged), ("Magic", DamageClass.Magic),
+				("Summon", DamageClass.Summon), ("Throwing", DamageClass.Throwing),
+			};
+			var classLines = new List<(string, Func<string>)>();
+			foreach (var (name, dc) in classes)
+			{
+				DamageClass c = dc;
+				classLines.Add((name, () =>
+				{
+					StatModifier m = P().GetTotalDamage(c);
+					float dmg = (m.Additive * m.Multiplicative) - 1f;
+					string crit = c == DamageClass.Summon ? "-" : $"{P().GetTotalCritChance(c):0}%";
+					return $"{Signed(dmg)} dmg  {crit} crit  {Signed(P().GetTotalAttackSpeed(c) - 1f)} spd";
+				}));
+			}
+			classLines.Add(("Boss damage", () => Signed(LP.BossDamageBonus)));
+			classLines.Add(("Whip range", () => Pct(P().whipRangeMultiplier)));
+			float typesHeight = 32f + classLines.Count * 21f + 6f;
+			Section("By damage type", 2 * (col + gap), -2 * (col + gap), 24f, typesHeight, classLines.ToArray())
+				.Width.Set(-2 * (col + gap), 1f);
+
+			// Build shape: the five-sided chart of where your points went.
+			var chartBox = new OrnateBox("Card");
+			chartBox.Left.Set(2 * (col + gap), 0f);
+			chartBox.Top.Set(24f + typesHeight + gap, 0f);
+			chartBox.Width.Set(-2 * (col + gap), 1f);
+			chartBox.Height.Set(-(24f + typesHeight + gap), 1f);
+			chartBox.Append(new UIText("Build shape", 0.85f) { TextColor = UIArt.Gold, Left = { Pixels = 10f }, Top = { Pixels = 6f } });
+			var chart = new StatPentagon();
+			chart.Top.Set(26f, 0f);
+			chart.Width.Set(0f, 1f);
+			chart.Height.Set(-26f, 1f);
+			chartBox.Append(chart);
+			area.Append(chartBox);
+			return area;
+		}
+
+		/// <summary>Banners tab: every enemy banner, your kills toward it and whether you've earned it.</summary>
+		private UIElement BuildBannersTab()
+		{
+			UIElement area = MakeTabArea();
+			var info = new UIText("", 0.75f) { TextColor = UIArt.Muted };
+			area.Append(info);
+			updaters.Add(() => info.SetText($"Banners earned: {Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>().EarnedCount}. An earned banner always gives its banner bonus, plus {Players.BannerPlayer.XPBonus * 100:0.#}% XP from that enemy."));
+
+			var list = new UIList();
+			list.Top.Set(28f, 0f);
+			list.Width.Set(-24f, 1f);
+			list.Height.Set(-28f, 1f);
+			list.ListPadding = 3f;
+			list.ManualSortMethod = _ => { };
+			area.Append(list);
+			var bar = new OrnateScrollbar();
+			bar.Top.Set(32f, 0f);
+			bar.Height.Set(-36f, 1f);
+			bar.Left.Set(-18f, 1f);
+			area.Append(bar);
+			list.SetScrollbar(bar);
+
+			// Filled the first time the tab is opened in a world (banner tables aren't ready while the mod loads).
+			updaters.Add(() =>
+			{
+				if (list.Count > 0 || Main.gameMenu || Main.SceneMetrics?.NPCBannerBuff == null)
+					return;
+				var rows = new List<BannerRow>();
+				for (int banner = 1; banner < Main.SceneMetrics.NPCBannerBuff.Length; banner++)
+				{
+					int npc = Item.BannerToNPC(banner);
+					int item = Item.BannerToItem(banner);
+					if (npc <= 0 || item <= 0)
+						continue;
+					string name = Lang.GetNPCNameValue(npc);
+					if (string.IsNullOrWhiteSpace(name))
+						continue;
+					rows.Add(new BannerRow(banner, item, name));
+				}
+				foreach (var row in rows.OrderBy(r => r.Name))
+					list.Add(row);
+			});
+			return area;
+		}
+
+		private static string Truncate(string s, int n) => s.Length <= n ? s : s.Substring(0, n - 1) + "…";
+
+		/// <summary>Each Ascension node gets its own colour so they are easy to tell apart.</summary>
+		private static Color AscensionColor(ResonanceType r) => r switch
+		{
+			ResonanceType.CritDamage => new Color(200, 120, 255),      // violet
+			ResonanceType.BossSlayer => new Color(255, 96, 80),        // red
+			ResonanceType.Lifesteal => new Color(235, 60, 120),        // crimson pink
+			ResonanceType.ArmorPenetration => new Color(255, 160, 60), // orange
+			ResonanceType.Dodge => new Color(80, 230, 200),            // teal
+			ResonanceType.ManaEfficiency => new Color(90, 170, 255),   // blue
+			ResonanceType.AmmoSaving => new Color(215, 190, 120),      // brass
+			ResonanceType.Luck => new Color(120, 235, 90),             // green
+			_ => new Color(160, 200, 255),
+		};
+
+		private UIElement BuildResonanceTab()
+		{
+			UIElement area = MakeTabArea();
+			var info = new UIText("", 0.75f) { TextColor = UIArt.Muted };
+			area.Append(info);
+			updaters.Add(() =>
+			{
+				LevelPlayer lp = LP;
+				info.SetText(lp.AtMaxLevel
+					? $"Ascension points earned: {lp.ResonanceEarned}. Next point: {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0} XP"
+					: $"Unlocks at level {LevelingConfig.Instance.MaxLevel}. After that, XP earns Ascension points.");
+			});
+
+			int index = 0;
+			foreach (ResonanceType r in Enum.GetValues<ResonanceType>())
+			{
+				ResonanceType res = r;
+				UIElement row = MakeRow(Icons.Resonance(res), StatInfo.Name(res), StatInfo.Description(res),
+					() => $"{LP.Res(res)} / {LevelingConfig.Instance.ResonanceMaxPerStat}",
+					() => LP.CanAddResonance(res),
+					n => LP.AddResonance(res, n),
+					AscensionColor(res), AscensionColor(res));
+				PlaceInGrid(row, index++);
+				area.Append(row);
+			}
+			return area;
+		}
+
+		private static ProficiencyPlayer PP => Main.LocalPlayer.GetModPlayer<ProficiencyPlayer>();
+
+		private static string NeedsText(WeaponType t, int node)
+		{
+			if (ProficiencyData.IsCapstone(t, node) && PP.Ranks[(int)t][ProficiencyData.OtherCapstone(t, node)] > 0)
+				return "Locked: you chose the other capstone (reset the web to swap)";
+			int row = ProficiencyData.LayoutOf(t)[node].Row;
+			string level = PP.LevelMet(t, node) ? "" : $"Needs level {ProficiencyPlayer.TierLevel(row)} (tier {row + 1}). ";
+			var (_, _, parents, requireAll) = ProficiencyData.LayoutOf(t)[node];
+			string names = string.Join(requireAll ? " and " : " or ", Array.ConvertAll(parents, p => ProficiencyData.Trees[(int)t][p].Name));
+			if (parents.Length == 0)
+				return level.TrimEnd();
+			return level + $"Needs {ProficiencyData.NodeUnlockRanks(t, node)} ranks in {(requireAll && parents.Length > 1 ? "both " : "")}{names}";
+		}
+
+		private UIElement BuildProficiencyTab()
+		{
+			UIElement area = MakeTabArea();
+			const float listWidth = 170f;
+			const float webLeft = listWidth + 10f;
+
+			// Weapon type list on the left, each with its icon.
+			for (int i = 0; i < ProficiencyData.TypeCount; i++)
+			{
+				WeaponType t = (WeaponType)i;
+				var btn = new OrnateButton(t.ToString(), listWidth, 32f, 0.78f).WithIcon(Icons.Weapon(t));
+				btn.Highlight = () => selectedTree == t;
+				// Mining and Fishing sit below the weapons, with a small gap.
+				btn.Top.Set(i * 35f + (ProficiencyData.IsGathering(t) ? 8f : 0f), 0f);
+				btn.OnLeftClick += (_, _) => { selectedTree = t; SoundEngine.PlaySound(SoundID.MenuTick); };
+				area.Append(btn);
+				updaters.Add(() =>
+				{
+					ProficiencyPlayer pp = PP;
+					int unspent = pp.Unspent(t);
+					btn.SetText($"{t} {pp.Level[(int)t]}{(unspent > 0 ? $" (+{unspent})" : "")}");
+					btn.TextColor = selectedTree == t ? UIArt.Gold : unspent > 0 ? new Color(180, 255, 140) : UIArt.Muted;
+				});
+			}
+
+			var title = new UIText("", 0.85f) { TextColor = UIArt.Gold };
+			title.Left.Set(webLeft, 0f);
+			area.Append(title);
+			updaters.Add(() =>
+			{
+				ProficiencyPlayer pp = PP;
+				int t = (int)selectedTree;
+				string xp = pp.Level[t] >= ProficiencyPlayer.MaxLevelFor(selectedTree) ? "MAX" : $"{pp.XP[t]:N0} / {ProficiencyData.XPToNext(selectedTree, pp.Level[t]):N0} XP";
+				title.SetText($"{selectedTree} proficiency {pp.Level[t]}  ({xp})   Points: {pp.Unspent(selectedTree)}");
+			});
+
+			var note = new UIText("Click a node to rank it up. Nodes open from linked nodes above; hexagon keystones and diamond capstones need every link, and only one capstone can be taken. Hover for details.", 0.6f)
+			{ TextColor = UIArt.Muted, IsWrapped = true };
+			note.Left.Set(webLeft, 0f);
+			note.Top.Set(20f, 0f);
+			note.Width.Set(-webLeft, 1f);
+			area.Append(note);
+
+			// The web: a starry field with the links drawn first and the nodes on top.
+			var field = new StarField();
+			field.Left.Set(webLeft, 0f);
+			field.Top.Set(54f, 0f);
+			field.Width.Set(-webLeft, 1f);
+			field.Height.Set(-54f, 1f);
+			area.Append(field);
+			field.Append(new TreeLines(() => selectedTree));
+			for (int n = 0; n < ProficiencyData.NodesPerTree; n++)
+			{
+				int node = n;
+				var box = new SkillNode(() => selectedTree, node);
+				// Mining and Fishing use a smaller web, so each node moves (or hides) when the selected web changes.
+				WeaponType placedFor = (WeaponType)(-1);
+				void Place()
+				{
+					if (placedFor == selectedTree)
+						return;
+					placedFor = selectedTree;
+					var layout = ProficiencyData.LayoutOf(selectedTree);
+					var (col, row, _, _) = node < layout.Length ? layout[node] : (0, 0, null, false);
+					Vector2 c = TreeLines.NodeCenter(col, row);
+					box.Left.Set(c.X - SkillNode.Size / 2f, 0f);
+					box.Top.Set(c.Y - SkillNode.Size / 2f, 0f);
+					box.Recalculate();
+				}
+				Place();
+				updaters.Add(Place);
+				box.OnLeftClick += (_, _) =>
+				{
+					if (!PP.CanRankUp(selectedTree, node))
+						return;
+					PP.RankUp(selectedTree, node);
+					SoundEngine.PlaySound(SoundID.Item37);
+				};
+				field.Append(box);
+				updaters.Add(() =>
+				{
+					if (!box.IsMouseHovering)
+						return;
+					ProficiencyPlayer pp = PP;
+					Node def = ProficiencyData.Trees[(int)selectedTree][node];
+					int rank = pp.Ranks[(int)selectedTree][node];
+					int max = ProficiencyPlayer.MaxRanks;
+					float power = LevelingConfig.Instance.ProficiencyPower;
+					bool unlocked = pp.IsUnlocked(selectedTree, node);
+					if (node >= ProficiencyData.NodeCount(selectedTree))
+						return;
+					string kind = ProficiencyData.IsCapstone(selectedTree, node) ? " (capstone)" : ProficiencyData.IsKeystone(selectedTree, node) ? " (keystone)" : "";
+					string now = rank > 0 ? "Now: " + string.Format(def.Text, def.PerRank * rank * power) : "Per rank: " + string.Format(def.Text, def.PerRank * power);
+					string next = rank >= max ? "Maxed" : unlocked ? "Next: " + string.Format(def.Text, def.PerRank * (rank + 1) * power) : NeedsText(selectedTree, node);
+					hoverText = $"{def.Name}{kind}  {rank}/{max}\n{now}\n{next}";
+				});
+			}
+
+			var reset = new OrnateButton("Reset this web", listWidth, 60f, 0.7f);
+			reset.Top.Set(ProficiencyData.TypeCount * 35f + 16f, 0f);
+			reset.OnLeftClick += (_, _) =>
+			{
+				if (!LevelingConfig.Instance.AllowRespec)
+				{
+					Main.NewText("Respec is turned off in this world's config.", Color.OrangeRed);
+					return;
+				}
+				if (PP.Ranks[(int)selectedTree].Sum() == 0)
+					return;
+				if (!ConfirmClick("web" + selectedTree))
+					return;
+				long cost = PP.ResetCost(selectedTree);
+				if (!Main.LocalPlayer.BuyItem(cost))
+				{
+					Main.NewText($"Resetting this web costs {LevelPlayer.CoinsColored(cost)}. You don't have enough money.", Color.OrangeRed);
+					return;
+				}
+				PP.ResetTree(selectedTree);
+				SoundEngine.PlaySound(SoundID.Coins);
+				Main.NewText($"{selectedTree} web reset for {LevelPlayer.CoinsColored(cost)}.", new Color(255, 220, 120));
+			};
+			updaters.Add(() => reset.SetText(confirmKey == "web" + selectedTree
+				? $"Click again:\n{LevelPlayer.CoinsColored(PP.ResetCost(selectedTree))}"
+				: $"Reset this web\n{LevelPlayer.CoinsColored(PP.ResetCost(selectedTree))}"));
+			area.Append(reset);
+			return area;
+		}
+
+		// Two-click confirmation for paid resets: the first click arms it for 3 seconds.
+		private string confirmKey;
+		private uint confirmUntil;
+
+		private bool ConfirmClick(string key)
+		{
+			if (confirmKey == key && Main.GameUpdateCount < confirmUntil)
+			{
+				confirmKey = null;
+				return true;
+			}
+			confirmKey = key;
+			confirmUntil = Main.GameUpdateCount + 180;
+			SoundEngine.PlaySound(SoundID.MenuTick);
+			return false;
+		}
+
+		private string hoverText;
+
+		public override void Draw(SpriteBatch spriteBatch)
+		{
+			base.Draw(spriteBatch);
+			// Mouse text for the hovered skill node, drawn by vanilla's mouse text layer just after this one.
+			if (hoverText != null)
+				Main.hoverItemName = hoverText;
+		}
+
+		public override void Update(GameTime gameTime)
+		{
+			base.Update(gameTime);
+			hoverText = null;
+			if (confirmKey != null && Main.GameUpdateCount >= confirmUntil)
+				confirmKey = null;
+			foreach (Action update in updaters)
+				update();
+			if (currentTab != null && tabUpdaters.TryGetValue(currentTab, out List<Action> tabUpdates))
+				foreach (Action update in tabUpdates)
+					update();
+
+			hint.SetText(LP.ResonanceEarned > 0
+				? "Points from levels go into stats. Ascension points come from XP after the max level."
+				: "Points from levels go into stats. Use a weapon type to earn its proficiency points.");
+
+			if (panel.ContainsPoint(Main.MouseScreen))
+				Main.LocalPlayer.mouseInterface = true;
+		}
+	}
+
+	/// <summary>Draws the links between proficiency nodes: gold once a link is open, dim blue before.</summary>
+	public class TreeLines : UIElement
+	{
+		/// <summary>Centre of a node inside the star field.</summary>
+		public static Vector2 NodeCenter(int col, int row) => new(50f + col * 112f, 34f + row * 68f);
+
+		private readonly Func<WeaponType> tree;
+
+		public TreeLines(Func<WeaponType> tree)
+		{
+			this.tree = tree;
+			Width.Set(0f, 1f);
+			Height.Set(0f, 1f);
+			IgnoresMouseInteraction = true;
+		}
+
+		protected override void DrawSelf(SpriteBatch spriteBatch)
+		{
+			Vector2 origin = GetDimensions().Position();
+			var pp = Main.LocalPlayer.GetModPlayer<ProficiencyPlayer>();
+			WeaponType t = tree();
+			var layout = ProficiencyData.LayoutOf(t);
+			for (int n = 0; n < layout.Length; n++)
+			{
+				int need = ProficiencyData.NodeUnlockRanks(t, n);
+				var (col, row, parents, _) = layout[n];
+				Vector2 to = origin + NodeCenter(col, row);
+				foreach (int p in parents)
+				{
+					var (pc, pr, _, _) = layout[p];
+					Vector2 from = origin + NodeCenter(pc, pr);
+					bool open = pp.Ranks[(int)t][p] >= need;
+					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5), 8f);
+					UIArt.Line(spriteBatch, from, to, open ? new Color(226, 184, 90) : new Color(90, 96, 130), 4f);
+				}
+			}
+		}
+	}
+
+	/// <summary>A vanilla-looking item slot that only accepts gear.</summary>
+	public class GearSlot : UIElement
+	{
+		public Item Item = new();
+
+		public GearSlot()
+		{
+			Width.Set(52f, 0f);
+			Height.Set(52f, 0f);
+		}
+
+		protected override void DrawSelf(SpriteBatch spriteBatch)
+		{
+			float oldScale = Main.inventoryScale;
+			Main.inventoryScale = 1f;
+			Rectangle r = GetDimensions().ToRectangle();
+
+			if (ContainsPoint(Main.MouseScreen) && !PlayerInput.IgnoreMouseInterface)
+			{
+				Main.LocalPlayer.mouseInterface = true;
+				if (Main.mouseItem.IsAir || ImbueGlobalItem.IsGear(Main.mouseItem))
+					ItemSlot.Handle(ref Item, ItemSlot.Context.BankItem);
+			}
+			ItemSlot.Draw(spriteBatch, ref Item, ItemSlot.Context.BankItem, r.TopLeft());
+			Main.inventoryScale = oldScale;
+		}
+	}
+
+	/// <summary>One socket of the item in the gear slot.</summary>
+	public class SocketButton : UIPanel
+	{
+		private readonly ImbueMenu menu;
+		private readonly int index;
+		private readonly UIText text;
+
+		/// <summary>Shown if the config allows this many sockets, or if an old gem still sits in it.</summary>
+		public bool ShouldShow()
+		{
+			Item gear = menu.GearItem;
+			if (gear.IsAir)
+				return index == 0;
+			// Open sockets, the next one to unlock, and any old socket still holding a gem.
+			return index <= ImbueGlobalItem.SocketCount(gear) && index < ImbueGlobalItem.SocketLimit ||
+				(gear.TryGetGlobalItem(out ImbueGlobalItem s) && s.Sockets[index] != 0);
+		}
+
+		public SocketButton(ImbueMenu menu, int index)
+		{
+			this.menu = menu;
+			this.index = index;
+			Width.Set(0f, 1f);
+			Height.Set(50f, 0f);
+			text = new UIText("", 0.85f);
+			text.VAlign = 0.5f;
+			Append(text);
+			OnLeftClick += (_, _) => Insert();
+			OnRightClick += (_, _) => TakeOut();
+		}
+
+		private bool TryGetSockets(out ImbueGlobalItem sockets)
+		{
+			sockets = null;
+			Item gear = menu.GearItem;
+			return !gear.IsAir && index < ImbueGlobalItem.SocketCount(gear) && gear.TryGetGlobalItem(out sockets);
+		}
+
+		private void Insert()
+		{
+			// A chisel works on any socket row of the item, the locked one included.
+			if (Main.mouseItem.ModItem is SocketChiselBase chisel)
+			{
+				if (!menu.GearItem.IsAir && menu.GearItem.TryGetGlobalItem(out ImbueGlobalItem target))
+					UseChisel(target, chisel);
+				return;
+			}
+			if (!TryGetSockets(out ImbueGlobalItem sockets))
+				return;
+			if (Main.mouseItem.ModItem is not ImbueItem gem)
+				return;
+
+			if (!ImbueGlobalItem.GemFits(gem.Kind, menu.GearItem))
+			{
+				Main.NewText($"{ImbueData.Name(gem.Kind)} gems only fit {ImbueData.FitsText(ImbueData.Fits(gem.Kind))}.", Color.OrangeRed);
+				return;
+			}
+			if (LevelingConfig.Instance.OneOfEachImbuePerItem && sockets.HasType(gem.Kind, index))
+			{
+				Main.NewText($"This item already has a {ImbueData.Name(gem.Kind)} gem.", Color.OrangeRed);
+				return;
+			}
+
+			int old = sockets.Sockets[index];
+			sockets.Sockets[index] = ImbueData.Pack(gem.Kind, gem.Tier);
+			if (--Main.mouseItem.stack <= 0)
+				Main.mouseItem.TurnToAir();
+			GiveBack(old);
+			SoundEngine.PlaySound(SoundID.Item37);
+		}
+
+		private void UseChisel(ImbueGlobalItem sockets, SocketChiselBase chisel)
+		{
+			int count = ImbueGlobalItem.SocketCount(menu.GearItem);
+			if (count >= ImbueGlobalItem.SocketLimit)
+			{
+				Main.NewText("This item already has every socket it can have.", Color.OrangeRed);
+				return;
+			}
+			if (chisel.OpensSocket != count + 1)
+			{
+				string need = count + 1 == 2 ? "a Socket Chisel" : "a Runed Socket Chisel";
+				Main.NewText($"This item has {count} socket(s). Opening socket {count + 1} needs {need}.", Color.OrangeRed);
+				return;
+			}
+			sockets.Unlocked = count + 1;
+			if (--Main.mouseItem.stack <= 0)
+				Main.mouseItem.TurnToAir();
+			SoundEngine.PlaySound(SoundID.Item37);
+			SoundEngine.PlaySound(SoundID.Tink);
+		}
+
+		private void TakeOut()
+		{
+			// Allowed on any socket holding a gem, even one past the item's socket count.
+			Item gear = menu.GearItem;
+			if (gear.IsAir || !gear.TryGetGlobalItem(out ImbueGlobalItem sockets) || sockets.Sockets[index] == 0)
+				return;
+			int old = sockets.Sockets[index];
+			long cost = RemovalCost(old);
+			if (cost > 0 && !Main.LocalPlayer.BuyItem(cost))
+			{
+				Main.NewText($"Taking this gem out costs {LevelPlayer.CoinsColored(cost)}.", 255, 120, 90);
+				return;
+			}
+			sockets.Sockets[index] = 0;
+			GiveBack(old);
+			SoundEngine.PlaySound(SoundID.Grab);
+			if (cost > 0)
+				SoundEngine.PlaySound(SoundID.Coins);
+		}
+
+		/// <summary>Coins (copper) to take a gem out: 10 silver x tier squared (tier I 10s, tier V 2g 50s,
+		/// tier X 10g), scaled by the config. Stasis is always free to remove.</summary>
+		public static long RemovalCost(int packed)
+		{
+			if (!ImbueData.Unpack(packed, out ImbueType type, out int tier) || ImbueData.SingleTier(type))
+				return 0;
+			return (long)(tier * tier * 1000L * LevelingConfig.Instance.GemRemovalCostPercent / 100.0);
+		}
+
+		private static void GiveBack(int packed)
+		{
+			if (!ImbueData.Unpack(packed, out ImbueType type, out int tier))
+				return;
+			Player p = Main.LocalPlayer;
+			p.QuickSpawnItem(p.GetSource_Misc("RPGLeveling"), ImbueItem.GetType(type, tier));
+		}
+
+		public override void Update(GameTime gameTime)
+		{
+			base.Update(gameTime);
+			Item gear = menu.GearItem;
+			if (gear.IsAir)
+			{
+				text.SetText($"Socket {index + 1}: -");
+				text.TextColor = Color.Gray;
+			}
+			else if (index >= ImbueGlobalItem.SocketCount(gear))
+			{
+				text.SetText(gear.TryGetGlobalItem(out ImbueGlobalItem extra) && extra.Sockets[index] != 0
+					? $"Socket {index + 1}: inactive gem, right-click to take it out"
+					: $"Socket {index + 1}: locked. Use a {(index == 1 ? "Socket Chisel" : "Runed Socket Chisel")} on an open socket");
+				text.TextColor = Color.Gray;
+			}
+			else if (gear.TryGetGlobalItem(out ImbueGlobalItem sockets) && ImbueData.Unpack(sockets.Sockets[index], out ImbueType type, out int tier))
+			{
+				long cost = RemovalCost(sockets.Sockets[index]);
+				text.SetText($"Socket {index + 1}: {ImbueData.Name(type)} {ImbueData.Roman(tier)}  ({ImbueData.Describe(type, tier)})"
+					+ (cost > 0 ? $"  ·  remove: {LevelPlayer.CoinsColored(cost)}" : ""));
+				text.TextColor = ImbueData.Color(type);
+			}
+			else
+			{
+				text.SetText($"Socket {index + 1}: empty (click with a gem)");
+				text.TextColor = Color.White;
+			}
+			BackgroundColor = IsMouseHovering ? new Color(73, 94, 171) : new Color(63, 82, 151) * 0.8f;
+		}
+	}
+}
+
+namespace RPGLeveling.Common.UI
+{
+	/// <summary>One line of the Banners tab, drawn directly (no per-frame text updates for hundreds of rows).</summary>
+	public class BannerRow : Terraria.UI.UIElement
+	{
+		public readonly int Banner, ItemType;
+		public readonly string Name;
+
+		public BannerRow(int banner, int itemType, string name)
+		{
+			Banner = banner;
+			ItemType = itemType;
+			Name = name;
+			Width.Set(0f, 1f);
+			Height.Set(34f, 0f);
+		}
+
+		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
+		{
+			var r = GetDimensions().ToRectangle();
+			var bp = Terraria.Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>();
+			int kills = bp.KillsFor(Banner), need = Players.BannerPlayer.KillsNeeded(Banner);
+			bool earned = kills >= need;
+			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
+			sb.Draw(px, r, (earned ? new Microsoft.Xna.Framework.Color(70, 52, 20) : new Microsoft.Xna.Framework.Color(30, 22, 14)) * 0.85f);
+
+			Terraria.Main.instance.LoadItem(ItemType);
+			var tex = Terraria.GameContent.TextureAssets.Item[ItemType].Value;
+			float scale = System.Math.Min(28f / tex.Width, 28f / tex.Height);
+			sb.Draw(tex, new Microsoft.Xna.Framework.Vector2(r.X + 18, r.Center.Y), null, earned ? Microsoft.Xna.Framework.Color.White : Microsoft.Xna.Framework.Color.White * 0.45f,
+				0f, tex.Size() / 2f, scale, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
+
+			Terraria.Utils.DrawBorderString(sb, Name, new Microsoft.Xna.Framework.Vector2(r.X + 40, r.Y + 3), earned ? UIArt.Gold : UIArt.Muted, 0.75f);
+			string count = earned ? "Earned" : $"{kills:N0} / {need:N0}";
+			var size = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(count) * 0.72f;
+			Terraria.Utils.DrawBorderString(sb, count, new Microsoft.Xna.Framework.Vector2(r.Right - 8 - size.X, r.Y + 3), earned ? new Microsoft.Xna.Framework.Color(150, 255, 120) : UIArt.Muted, 0.72f);
+
+			// Progress bar along the bottom of the row.
+			var barRect = new Microsoft.Xna.Framework.Rectangle(r.X + 40, r.Bottom - 8, r.Width - 48, 4);
+			sb.Draw(px, barRect, new Microsoft.Xna.Framework.Color(18, 12, 7));
+			int w = (int)(barRect.Width * System.Math.Clamp(kills / (float)need, 0f, 1f));
+			if (w > 0)
+				sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(barRect.X, barRect.Y, w, barRect.Height), earned ? new Microsoft.Xna.Framework.Color(150, 255, 120) : new Microsoft.Xna.Framework.Color(226, 184, 90));
+		}
+	}
+}
