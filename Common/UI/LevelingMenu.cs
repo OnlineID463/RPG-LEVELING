@@ -741,7 +741,9 @@ namespace RPGLeveling.Common.UI
 			{
 				ProficiencyPlayer pp = PP;
 				int t = (int)selectedTree;
-				string xp = pp.Level[t] >= ProficiencyPlayer.MaxLevelFor(selectedTree) ? "MAX" : $"{pp.XP[t]:N0} / {ProficiencyData.XPToNext(selectedTree, pp.Level[t]):N0} XP";
+				string xp = pp.Level[t] >= ProficiencyPlayer.MaxLevelFor(selectedTree) ? "MAX"
+					: pp.Level[t] >= pp.CapFor(selectedTree) ? $"tier cap, reach level {pp.NextTierLevel(selectedTree)}"
+					: $"{pp.XP[t]:N0} / {ProficiencyData.XPToNext(selectedTree, pp.Level[t]):N0} XP";
 				title.SetText($"{selectedTree} proficiency {pp.Level[t]}  ({xp})   Points: {pp.Unspent(selectedTree)}");
 			});
 

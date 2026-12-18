@@ -240,11 +240,11 @@ namespace RPGLeveling.Common.Configs
 		[Range(1, 20)]
 		public int ProficiencyRanksPerNode;
 
-		[DefaultValue(5)] [Range(1, 200)] public int ProficiencyTier2Level;
-		[DefaultValue(15)] [Range(1, 200)] public int ProficiencyTier3Level;
-		[DefaultValue(28)] [Range(1, 200)] public int ProficiencyTier4Level;
-		[DefaultValue(40)] [Range(1, 200)] public int ProficiencyTier5Level;
-		[DefaultValue(56)] [Range(1, 200)] public int ProficiencyTier6Level;
+		[DefaultValue(15)] [Range(1, 200)] public int ProficiencyTier2Level;
+		[DefaultValue(30)] [Range(1, 200)] public int ProficiencyTier3Level;
+		[DefaultValue(45)] [Range(1, 200)] public int ProficiencyTier4Level;
+		[DefaultValue(60)] [Range(1, 200)] public int ProficiencyTier5Level;
+		[DefaultValue(75)] [Range(1, 200)] public int ProficiencyTier6Level;
 
 		[DefaultValue(11)]
 		[Range(1, 16)]

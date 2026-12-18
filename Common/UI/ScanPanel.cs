@@ -55,7 +55,7 @@ namespace RPGLeveling.Common.UI
 			// The bar starts a little away from the portrait (they don't touch).
 			var barPos = new Vector2(portrait.Right + 10 * s, portrait.Center.Y - 6 * s);
 			Vector2 P(float x, float y) => barPos + new Vector2(x, y) * s;
-			float frameWidth = left.Width + segments * mid.Width + right.Width - 16;
+			float frameWidth = left.Width * 2 + segments * mid.Width;
 
 			// Name and level just above the bar.
 			string name = npc.GivenOrTypeName;
@@ -67,12 +67,12 @@ namespace RPGLeveling.Common.UI
 				Utils.DrawBorderString(sb, lv, P(10 + font.MeasureString(name).X * 0.8f, -24), LevelColor(level - playerLevel), 0.8f * s);
 			}
 
-			// Frame: left cap, one middle piece per segment; the right cap without its heart (the hearts go below).
+			// Frame: left cap, one middle piece per segment, and the left cap mirrored as the right end so the bar is
+			// closed on both sides (the vanilla right cap holds the heart, which goes below the bar here).
 			sb.Draw(left, P(0, 0), null, Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
 			for (int i = 0; i < segments; i++)
 				sb.Draw(mid, P(left.Width + i * mid.Width, 0), null, Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
-			int capW = Math.Min(right.Width, 12);
-			sb.Draw(right, P(left.Width + segments * mid.Width, 0), new Rectangle(0, 10, capW, Math.Min(left.Height, right.Height - 10)), Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
+			sb.Draw(left, P(left.Width + segments * mid.Width, 0), null, Color.White, 0f, Vector2.Zero, s, SpriteEffects.FlipHorizontally, 0f);
 
 			float fullW = segments * fill.Width;
 			// Behind the top bar: the colour of the next bar, so it reads like the sketch (gold draining over red).

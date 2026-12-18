@@ -42,6 +42,27 @@ namespace RPGLeveling.Common.Proficiency
 			_ => 1,
 		};
 
+		/// <summary>Tiers (rows) a web has: 6 for weapon webs, fewer for Mining and Fishing.</summary>
+		public static int TierCount(WeaponType t) => ProficiencyData.LayoutOf(t).Max(n => n.Row) + 1;
+
+		/// <summary>Tiers of this web the character's level has opened (tier 1 is always open).</summary>
+		public int UnlockedTiers(WeaponType t)
+		{
+			int level = Player.GetModPlayer<LevelPlayer>().EffectiveLevel, count = TierCount(t), open = 1;
+			while (open < count && level >= TierLevel(open))
+				open++;
+			return open;
+		}
+
+		/// <summary>
+		/// Proficiency levels (points) the character can hold in a web right now: the web's max shared evenly over its
+		/// tiers, rounded up, times the tiers their level has opened. Past it, that weapon earns no XP until the next tier.
+		/// </summary>
+		public int CapFor(WeaponType t) => (int)Math.Ceiling(MaxLevelFor(t) * (double)UnlockedTiers(t) / TierCount(t));
+
+		/// <summary>Level of the next tier, or 0 if every tier is open.</summary>
+		public int NextTierLevel(WeaponType t) { int u = UnlockedTiers(t); return u < TierCount(t) ? TierLevel(u) : 0; }
+
 		public bool LevelMet(WeaponType t, int node) => Player.GetModPlayer<LevelPlayer>().EffectiveLevel >= TierLevel(ProficiencyData.LayoutOf(t)[node].Row);
 
 		/// <summary>True while the held item is a summon weapon (minion or sentry staff) or a whip.</summary>
@@ -188,9 +209,9 @@ namespace RPGLeveling.Common.Proficiency
 		private void AddProficiencyXP(WeaponType type, long amount)
 		{
 			int t = (int)type;
-			int max = MaxLevelFor(type);
+			int max = CapFor(type);
 			if (Level[t] >= max)
-				return;
+				return; // capped for this tier: no XP until the character reaches the next tier's level
 			XP[t] += amount;
 			while (Level[t] < max && XP[t] >= ProficiencyData.XPToNext(type, Level[t]))
 			{

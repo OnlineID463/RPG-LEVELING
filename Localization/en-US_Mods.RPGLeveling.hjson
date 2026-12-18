@@ -88,27 +88,27 @@ Configs: {
 
 		ProficiencyTier2Level: {
 			Label: Proficiency tier 2 level
-			Tooltip: Player level needed for row 2 of every skill web (first branch nodes).
+			Tooltip: Player level needed for row 2 of every skill web (first branch nodes). Each tier also opens a share of the web's points; weapon XP stops at the cap until then.
 		}
 
 		ProficiencyTier3Level: {
 			Label: Proficiency tier 3 level
-			Tooltip: Player level needed for row 3 of every skill web (second row).
+			Tooltip: Player level needed for row 3 of every skill web (second row). Each tier also opens a share of the web's points; weapon XP stops at the cap until then.
 		}
 
 		ProficiencyTier4Level: {
 			Label: Proficiency tier 4 level
-			Tooltip: Player level needed for row 4 of every skill web (third row, including the Guard core).
+			Tooltip: Player level needed for row 4 of every skill web (third row, including the Guard core). Each tier also opens a share of the web's points; weapon XP stops at the cap until then.
 		}
 
 		ProficiencyTier5Level: {
 			Label: Proficiency tier 5 level
-			Tooltip: Player level needed for row 5 of every skill web (keystones).
+			Tooltip: Player level needed for row 5 of every skill web (keystones). Each tier also opens a share of the web's points; weapon XP stops at the cap until then.
 		}
 
 		ProficiencyTier6Level: {
 			Label: Proficiency tier 6 level
-			Tooltip: Player level needed for row 6 of every skill web (capstones).
+			Tooltip: Player level needed for row 6 of every skill web (capstones). Each tier also opens a share of the web's points; weapon XP stops at the cap until then.
 		}
 
 		XPMultiplier: {
