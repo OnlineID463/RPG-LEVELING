@@ -101,9 +101,7 @@ def bars_from_stats(stats):
     return [tot[k] for k in ("Damage","Defense","Mobility","Support")]
 def card(b):
     tag,name,how,stats,gems,key,ab,asc,good,bad,r = b
-    r = tuple(bars_from_stats(stats)) + (r[4],)
-    bars = "".join(f'<div class="bar"><span>{LBL[i]}</span><i style="--v:{r[i]*5:.2f}"></i><b>{round(r[i]*100)}%</b></div>' for i in range(4))
-    bars += f'<div class="bar diff"><span>Difficulty</span><i style="--v:{r[4]}"></i><b>{r[4]}/5</b></div>'
+    bars = "".join(f'<div class="bar{" diff" if i==4 else ""}"><span class="lbl">{LBL[i]}</span><span class="track"><span class="fill" style="width:{v*20}%"></span></span><b>{v}/5</b></div>' for i,v in enumerate(r))
     return (f'<div class="card"><p class="tag">{H(tag)}</p><h3>{H(name)}</h3><p class="how">{H(how)}</p>'
             f'<dl><dt>Stats</dt><dd>{H(stats)}</dd><dt>Gems</dt><dd>{H(gems)}</dd><dt>Keystone</dt><dd>{H(key)}</dd>'
             f'<dt>Abilities</dt><dd>{H(ab)}</dd><dt>Ascension</dt><dd>{H(asc)}</dd><dt>Good at</dt><dd>{H(good)}</dd><dt>Bad at</dt><dd>{H(bad)}</dd></dl>'

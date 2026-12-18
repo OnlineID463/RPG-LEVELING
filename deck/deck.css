@@ -120,9 +120,10 @@ section.web { gap:10px; }
 .web .ef { font-size:21px; line-height:1.22; }
 .bld .bars { display:grid; grid-template-columns:1fr 1fr; gap:6px 22px; padding-top:10px; border-top:2px solid #E2D9C4; }
 .bld .bar { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:700; color:#8A5E0C; }
-.bld .bar span { width:92px; }
-.bld .bar i { flex:1; height:10px; border-radius:5px; background:linear-gradient(to right, #E8B54A calc(var(--v) * 20%), #E2D9C4 0); }
-.bld .bar.diff i { background:linear-gradient(to right, #B0413E calc(var(--v) * 20%), #E2D9C4 0); }
-.bld .bar b { width:48px; text-align:right; color:#1B2238; font-weight:700; }
+.bld .bar .lbl { width:92px; }
+.bld .bar .track { flex:1; height:10px; border-radius:5px; background:#E2D9C4; position:relative; overflow:hidden; display:block; }
+.bld .bar .fill { position:absolute; left:0; top:0; bottom:0; background:#E8B54A; border-radius:5px; display:block; text-decoration:none; }
+.bld .bar.diff .fill { background:#B0413E; }
+.bld .bar b { width:34px; text-align:right; color:#1B2238; font-weight:700; }
 .bld .bar.diff { grid-column:1 / -1; }
-.bld .bar.diff span { width:92px; }
+
