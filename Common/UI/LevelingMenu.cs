@@ -470,7 +470,8 @@ namespace RPGLeveling.Common.UI
 				fb.Width.Set(-3f, 1f / buttons);
 				fb.Left.Set(i * 3f / buttons, i / (float)buttons);
 				fb.Top.Set(80f, 0f);
-				fb.Highlight = () => tag == Abilities.AbilityTag.None ? abilityFilter == Abilities.AbilityTag.None : (abilityFilter & tag) != 0;
+				fb.Selected = () => tag == Abilities.AbilityTag.None ? abilityFilter == Abilities.AbilityTag.None : (abilityFilter & tag) != 0;
+				fb.Highlight = fb.Selected;
 				fb.OnLeftClick += (_, _) =>
 				{
 					abilityFilter = tag == Abilities.AbilityTag.None ? Abilities.AbilityTag.None : abilityFilter ^ tag;

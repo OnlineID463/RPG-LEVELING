@@ -156,6 +156,29 @@ namespace RPGLeveling.Common.UI
 			base.MouseOver(evt);
 			SoundEngine.PlaySound(SoundID.MenuTick);
 		}
+
+		/// <summary>A toggle that is on: drawn with a warm glow and a bright gold border, text bright; off: text dimmed.</summary>
+		public Func<bool> Selected;
+
+		protected override void DrawSelf(SpriteBatch spriteBatch)
+		{
+			bool? on = Selected?.Invoke();
+			if (on.HasValue)
+				label.TextColor = on.Value ? new Color(40, 24, 8) : new Color(150, 130, 100);
+			base.DrawSelf(spriteBatch);
+			if (on != true)
+				return;
+			var r = GetDimensions().ToRectangle();
+			var px = TextureAssets.MagicPixel.Value;
+			// Filled bright gold with dark text (the label is drawn on top), so it stands out at a glance.
+			spriteBatch.Draw(px, new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6), new Color(236, 190, 92));
+			spriteBatch.Draw(px, new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, (r.Height - 6) / 2), new Color(255, 222, 140) * 0.6f);
+			var gold = new Color(255, 240, 190);
+			spriteBatch.Draw(px, new Rectangle(r.X + 1, r.Y + 1, r.Width - 2, 2), gold);
+			spriteBatch.Draw(px, new Rectangle(r.X + 1, r.Bottom - 3, r.Width - 2, 2), gold);
+			spriteBatch.Draw(px, new Rectangle(r.X + 1, r.Y + 1, 2, r.Height - 2), gold);
+			spriteBatch.Draw(px, new Rectangle(r.Right - 3, r.Y + 1, 2, r.Height - 2), gold);
+		}
 	}
 
 	/// <summary>
