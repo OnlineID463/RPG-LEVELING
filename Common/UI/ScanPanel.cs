@@ -50,7 +50,7 @@ namespace RPGLeveling.Common.UI
 			float s = LevelingClientConfig.Instance.HudScale * 1.12f;
 			DrawCore(sb, s, null, target.name, enemy ? "Enemy" : "Party", enemy ? new Color(255, 70, 60) : Main.teamColor[target.team],
 				target.statLife, target.statLifeMax2, target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel,
-				plus ? $"Defense {target.statDefense}" : null, (r, sc) => PlayerHead(target, r, sc), true);
+				plus ? $"Defense {target.statDefense}" : null, (r, sc) => PlayerHead(target, r, sc), true, playerBar: true);
 		}
 
 		/// <summary>One smaller party entry on the left of the screen. Returns the portrait's box, for clicking.</summary>
@@ -58,7 +58,7 @@ namespace RPGLeveling.Common.UI
 		{
 			float s = LevelingClientConfig.Instance.HudScale * 0.8f;
 			return DrawCore(sb, s, anchor, target.name, "Party", Main.teamColor[target.team], target.statLife, target.statLifeMax2,
-				target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel, null, (r, sc) => PlayerHead(target, r, sc), false);
+				target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel, null, (r, sc) => PlayerHead(target, r, sc), false, playerBar: true);
 		}
 
 		private static void PlayerHead(Player target, Rectangle r, float sc) =>
@@ -69,7 +69,8 @@ namespace RPGLeveling.Common.UI
 
 		/// <param name="fixedAnchor">Where to draw; null = the main Scan spot (beside the hotbar, or where the player dragged it).</param>
 		private static Rectangle DrawCore(SpriteBatch sb, float s, Vector2? fixedAnchor, string name, string tag, Color tagColor,
-			float lifeNow, int lifeMaxNow, int level, int playerLevel, string extraLine, Action<Rectangle, float> drawPortrait, bool movable)
+			float lifeNow, int lifeMaxNow, int level, int playerLevel, string extraLine, Action<Rectangle, float> drawPortrait, bool movable,
+			bool playerBar = false)
 		{
 			bool plus = extraLine != null;
 			Texture2D left = Bar("Panel_Left"), mid = Bar("HP_Panel_Middle"), right = Bar("HP_Panel_Right"), fill = Bar("HP_Fill");
@@ -80,6 +81,17 @@ namespace RPGLeveling.Common.UI
 			int bars = Math.Clamp((int)Math.Ceiling(lifeMaxNow / (perSegment * MaxSegments)), 1, MaxBars);
 			float perBar = lifeMaxNow / (float)bars;
 			int segments = Math.Clamp((int)Math.Ceiling(perBar / perSegment), MinSegments, MaxSegments);
+			// Players: the bar looks like their own life bar in the game. One segment per 20 max life up to 20
+			// segments (400 life), so less life is a shorter bar; Life Fruit life past 400 turns segments gold from
+			// the left, 5 life per segment, like the game's golden hearts.
+			int goldSegments = 0;
+			if (playerBar)
+			{
+				bars = 1;
+				perBar = lifeMaxNow;
+				segments = Math.Clamp(Math.Min(lifeMaxNow, 400) / 20, 1, 20);
+				goldSegments = Math.Clamp((lifeMaxNow - 400) / 5, 0, segments);
+			}
 
 			float life = Math.Clamp(lifeNow, 0, lifeMaxNow);
 			int remaining = Math.Max(1, (int)Math.Ceiling(life / perBar));                 // bars left, this one included
@@ -152,7 +164,15 @@ namespace RPGLeveling.Common.UI
 			// Behind the top bar: the colour of the next bar, so it reads like the sketch (gold draining over red).
 			if (remaining > 1)
 				DrawFill(sb, fill, P(6, 6), fullW, 1f, IsGold(remaining - 1), s);
-			DrawFill(sb, fill, P(6, 6), fullW, current, IsGold(remaining), s);
+			if (playerBar)
+			{
+				DrawFill(sb, fill, P(6, 6), fullW, current, false, s);
+				float goldPart = Math.Min(current, goldSegments / (float)segments);
+				if (goldPart > 0f)
+					DrawFill(sb, fill, P(6, 6), fullW, goldPart, true, s);
+			}
+			else
+				DrawFill(sb, fill, P(6, 6), fullW, current, IsGold(remaining), s);
 
 			// Hearts under the bar, one per bar, nearest the portrait first. The heart of the bar that is draining
 			// shrinks with it; lost bars stay as dim hearts at the end.
