@@ -756,39 +756,57 @@ namespace RPGLeveling.Common.UI
 			area.Append(note);
 
 			// The web: a starry field with the links drawn first and the nodes on top.
-			var field = new StarField();
+			// Drag to pan, + and - buttons to zoom, "Reset view" fits the whole web again (WebView).
+			var field = new StarField { OverflowHidden = true };
 			field.Left.Set(webLeft, 0f);
 			field.Top.Set(54f, 0f);
 			field.Width.Set(-webLeft, 1f);
 			field.Height.Set(-54f, 1f);
 			area.Append(field);
 			field.Append(new TreeLines(() => selectedTree));
+			WebView.Field = field;
+			WeaponType viewFor = selectedTree;
+			updaters.Add(() =>
+			{
+				if (viewFor != selectedTree)
+				{
+					viewFor = selectedTree;
+					WebView.Reset();
+				}
+				WebView.Update(field);
+			});
 			for (int n = 0; n < ProficiencyData.NodesPerTree; n++)
 			{
 				int node = n;
 				var box = new SkillNode(() => selectedTree, node);
 				// Mining and Fishing use a smaller web, so each node moves (or hides) when the selected web changes.
 				WeaponType placedFor = (WeaponType)(-1);
-				Vector2 placedSize = Vector2.Zero;
+				Vector2 placedSize = Vector2.Zero, placedPan = Vector2.Zero;
+				float placedZoom = 0f;
 				void Place()
 				{
 					Vector2 fieldSize = field.GetDimensions().ToRectangle().Size();
-					if (placedFor == selectedTree && placedSize == fieldSize)
+					if (placedFor == selectedTree && placedSize == fieldSize && placedZoom == WebView.Zoom && placedPan == WebView.Pan)
 						return;
 					placedFor = selectedTree;
 					placedSize = fieldSize;
+					placedZoom = WebView.Zoom;
+					placedPan = WebView.Pan;
 					var layout = ProficiencyData.LayoutOf(selectedTree);
 					var (col, row, _, _) = node < layout.Length ? layout[node] : (0, 0, null, false);
-					Vector2 c = TreeLines.NodeCenter(selectedTree, col, row, fieldSize);
-					box.Left.Set(c.X - SkillNode.Size / 2f, 0f);
-					box.Top.Set(c.Y - SkillNode.Size / 2f, 0f);
+					Vector2 c = WebView.Map(TreeLines.NodeCenter(selectedTree, col, row, fieldSize), fieldSize);
+					float z = WebView.Zoom;
+					box.Width.Set(SkillNode.Size * z, 0f);
+					box.Height.Set((SkillNode.Size + 8f) * z, 0f);
+					box.Left.Set(c.X - SkillNode.Size * z / 2f, 0f);
+					box.Top.Set(c.Y - SkillNode.Size * z / 2f, 0f);
 					box.Recalculate();
 				}
 				Place();
 				updaters.Add(Place);
 				box.OnLeftClick += (_, _) =>
 				{
-					if (!PP.CanRankUp(selectedTree, node))
+					if (WebView.Dragged || !PP.CanRankUp(selectedTree, node))
 						return;
 					PP.RankUp(selectedTree, node);
 					SoundEngine.PlaySound(SoundID.Item37);
@@ -813,8 +831,33 @@ namespace RPGLeveling.Common.UI
 				});
 			}
 
-			var reset = new OrnateButton("Reset this web", listWidth, 60f, 0.7f);
-			reset.Top.Set(ProficiencyData.TypeCount * 35f + 16f, 0f);
+			// Map controls in the web's top-right corner, stacked like a game map's zoom buttons: + over -, then a
+			// small "Reset view" that fits the whole web again.
+			OrnateButton MapButton(string text, float w, float top, float left, float textScale, Action act)
+			{
+				var b = new OrnateButton(text, w, 28f, textScale);
+				b.Left.Set(left, 1f);
+				b.Top.Set(top, 0f);
+				b.OnLeftClick += (_, _) => { act(); SoundEngine.PlaySound(SoundID.MenuTick); };
+				field.Append(b);
+				WebView.Buttons.Add(b);
+				return b;
+			}
+			WebView.Buttons.Clear();
+			Vector2 FieldSize() => field.GetDimensions().ToRectangle().Size();
+			MapButton("+", 28f, 10f, -38f, 0.95f, () => WebView.ZoomAt(1.25f, Vector2.Zero, FieldSize()));
+			MapButton("-", 28f, 42f, -38f, 0.95f, () => WebView.ZoomAt(1f / 1.25f, Vector2.Zero, FieldSize()));
+			MapButton("Reset view", 92f, 10f, -136f, 0.55f, WebView.Reset);
+
+			// Two separate lines (title, cost), each placed inside the button, so neither sits on the button's edge.
+			var reset = new OrnateButton("", listWidth, 54f, 0.7f);
+			reset.Top.Set(ProficiencyData.TypeCount * 35f + 12f, 0f);
+			var resetTitle = new UIText("Reset this web", 0.7f) { HAlign = 0.5f, TextColor = UIArt.Gold };
+			resetTitle.Top.Set(8f, 0f);
+			var resetCost = new UIText("", 0.7f) { HAlign = 0.5f, TextColor = UIArt.Gold };
+			resetCost.Top.Set(29f, 0f);
+			reset.Append(resetTitle);
+			reset.Append(resetCost);
 			reset.OnLeftClick += (_, _) =>
 			{
 				if (!LevelingConfig.Instance.AllowRespec)
@@ -836,9 +879,11 @@ namespace RPGLeveling.Common.UI
 				SoundEngine.PlaySound(SoundID.Coins);
 				Main.NewText($"{selectedTree} web reset for {LevelPlayer.CoinsColored(cost)}.", new Color(255, 220, 120));
 			};
-			updaters.Add(() => reset.SetText(confirmKey == "web" + selectedTree
-				? $"Click again:\n{LevelPlayer.CoinsColored(PP.ResetCost(selectedTree))}"
-				: $"Reset this web\n{LevelPlayer.CoinsColored(PP.ResetCost(selectedTree))}"));
+			updaters.Add(() =>
+			{
+				resetTitle.SetText(confirmKey == "web" + selectedTree ? "Click again to reset" : "Reset this web");
+				resetCost.SetText(LevelPlayer.CoinsColored(PP.ResetCost(selectedTree)));
+			});
 			area.Append(reset);
 			return area;
 		}
@@ -892,6 +937,72 @@ namespace RPGLeveling.Common.UI
 	}
 
 	/// <summary>Draws the links between proficiency nodes: gold once a link is open, dim blue before.</summary>
+	/// <summary>
+	/// Pan and zoom for the proficiency web. Positions from TreeLines.NodeCenter (the fitted, default view) are scaled
+	/// about the field's centre by Zoom and moved by Pan. Dragging only counts after the mouse moves a few pixels, and a
+	/// drag never ranks up the node it started on.
+	/// </summary>
+	public static class WebView
+	{
+		public const float MinZoom = 0.6f, MaxZoom = 2.5f;
+		public static float Zoom = 1f;
+		public static Vector2 Pan;
+		public static bool Dragged;
+		public static UIElement Field;
+		public static readonly System.Collections.Generic.List<UIElement> Buttons = new();
+		private static bool pressed, wasDown;
+		private static Vector2 pressAt, panAt;
+
+		public static Vector2 Map(Vector2 basePos, Vector2 field) => field / 2f + (basePos - field / 2f) * Zoom + Pan;
+
+		public static void Reset()
+		{
+			Zoom = 1f;
+			Pan = Vector2.Zero;
+		}
+
+		/// <summary>Zooms by a factor, keeping the given point (relative to the field's centre) still.</summary>
+		public static void ZoomAt(float factor, Vector2 fromCentre, Vector2 field)
+		{
+			float z = MathHelper.Clamp(Zoom * factor, MinZoom, MaxZoom);
+			Pan = fromCentre - (fromCentre - Pan) * (z / Zoom);
+			Zoom = z;
+			ClampPan(field);
+		}
+
+		private static void ClampPan(Vector2 field)
+		{
+			Vector2 lim = field * 0.5f * Math.Max(Zoom, 1f);
+			Pan = Vector2.Clamp(Pan, -lim, lim);
+		}
+
+		public static void Update(UIElement field)
+		{
+			bool down = Main.mouseLeft;
+			Rectangle r = field.GetDimensions().ToRectangle();
+			if (down && !wasDown)
+			{
+				Dragged = false;
+				pressed = field.IsMouseHovering && !Buttons.Exists(b => b.IsMouseHovering);
+				pressAt = Main.MouseScreen;
+				panAt = Pan;
+			}
+			if (down && pressed)
+			{
+				Vector2 moved = Main.MouseScreen - pressAt;
+				if (Dragged || moved.Length() > 4f)
+				{
+					Dragged = true;
+					Pan = panAt + moved;
+					ClampPan(r.Size());
+				}
+			}
+			if (!down)
+				pressed = false;
+			wasDown = down;
+		}
+	}
+
 	public class TreeLines : UIElement
 	{
 		/// <summary>
@@ -931,14 +1042,15 @@ namespace RPGLeveling.Common.UI
 				int need = ProficiencyData.NodeUnlockRanks(t, n);
 				var (col, row, parents, _) = layout[n];
 				Vector2 size = GetDimensions().ToRectangle().Size();
-				Vector2 to = origin + NodeCenter(t, col, row, size);
+				Vector2 to = origin + WebView.Map(NodeCenter(t, col, row, size), size);
 				foreach (int p in parents)
 				{
 					var (pc, pr, _, _) = layout[p];
-					Vector2 from = origin + NodeCenter(t, pc, pr, size);
+					Vector2 from = origin + WebView.Map(NodeCenter(t, pc, pr, size), size);
 					bool open = pp.Ranks[(int)t][p] >= need;
-					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5), 8f);
-					UIArt.Line(spriteBatch, from, to, open ? new Color(226, 184, 90) : new Color(90, 96, 130), 4f);
+					float z = WebView.Zoom;
+					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5), 8f * z);
+					UIArt.Line(spriteBatch, from, to, open ? new Color(226, 184, 90) : new Color(90, 96, 130), 4f * z);
 				}
 			}
 		}

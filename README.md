@@ -347,6 +347,8 @@ Vanilla bosses also get +30% health and +15% damage on top of level scaling (con
 
 ## Weapon proficiency (skill webs)
 
+**Moving around the web:** drag the web with the mouse to pan it, and use the **+** and **-** buttons in its top-right corner to zoom in and out. **Reset view** fits the whole web back in the box. A drag never ranks up the node it started on.
+
 Landing hits on enemies with a weapon type trains that type. XP depends on the weapon's speed, not its damage: slow weapons earn more per hit, fast ones less, so every weapon trains at about the same rate (see What's new in 0.2.15). Damage over time, target dummies and statue mobs give none. Each proficiency level is one point for that type's web, and each rank costs 1 point. Every node has 5 ranks.
 
 **Tiers:** each row of a web is a tier with a player level requirement, on top of needing 3 ranks in the linked node(s) below (the Guard core instead needs one of its two links at the full 5 ranks): row 2 needs level 15, row 3 level 30, row 4 level 45, row 5 (keystones) level 60, row 6 (capstones) level 75 (config: Proficiency tier N level). Each open tier also opens a share of the web's points: a weapon web holds 10 points at tier 1, then 19, 28, 37, 46 and all 55 at level 75; Mining and Fishing (4 tiers) hold 8, 15, 23 and all 30 at level 45. A web at its cap earns no XP until your level opens the next tier.

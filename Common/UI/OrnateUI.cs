@@ -471,7 +471,9 @@ namespace RPGLeveling.Common.UI
 			Height.Set(Size + 8f, 0f);
 		}
 
-		public override bool ContainsPoint(Vector2 point) => node < ProficiencyData.NodeCount(tree()) && base.ContainsPoint(point);
+		// Nodes panned outside the web box can't be hovered or clicked.
+		public override bool ContainsPoint(Vector2 point) => node < ProficiencyData.NodeCount(tree()) && base.ContainsPoint(point)
+			&& (Parent == null || Parent.ContainsPoint(point));
 
 		protected override void DrawSelf(SpriteBatch sb)
 		{
@@ -484,8 +486,9 @@ namespace RPGLeveling.Common.UI
 			string state = rank > 0 ? "Learned" : pp.IsUnlocked(t, node) ? "Open" : "Locked";
 			Texture2D tex = UIArt.Tex(shape + state);
 
-			Vector2 centre = GetDimensions().Position() + new Vector2(Size / 2f, Size / 2f);
-			float scale = IsMouseHovering && pp.CanRankUp(t, node) ? 1.12f : 1f;
+			float z = WebView.Zoom;
+			Vector2 centre = GetDimensions().Position() + new Vector2(Size * z / 2f, Size * z / 2f);
+			float scale = (IsMouseHovering && pp.CanRankUp(t, node) ? 1.12f : 1f) * z;
 			sb.Draw(tex, centre, null, Color.White, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
 
 			// The node's own item icon on top (dimmed until it can be learned).
@@ -502,10 +505,10 @@ namespace RPGLeveling.Common.UI
 			if (max <= 0)
 				return;
 			Texture2D on = UIArt.Tex("PipOn"), off = UIArt.Tex("PipOff");
-			float step = Math.Min(10f, (Size + 4f) / max);
-			float x0 = centre.X - step * (max - 1) / 2f - on.Width / 2f;
+			float step = Math.Min(10f, (Size + 4f) / max) * z;
+			float x0 = centre.X - step * (max - 1) / 2f - on.Width * z / 2f;
 			for (int k = 0; k < max; k++)
-				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + Size / 2f), Color.White);
+				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + Size * z / 2f), null, Color.White, 0f, Vector2.Zero, z, SpriteEffects.None, 0f);
 		}
 	}
 
