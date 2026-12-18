@@ -52,6 +52,9 @@ namespace RPGLeveling.Common.Players
 			// The banner buff is read from the local scene, so earned banners are switched on there every frame.
 			if (Player.whoAmI != Main.myPlayer || Main.dedServ)
 				return;
+			// Damar (18 Dec): only banners this character earned count, so placed vanilla banners do nothing.
+			System.Array.Clear(Main.SceneMetrics.NPCBannerBuff);
+			Main.SceneMetrics.hasBanner = false;
 			bool any = false;
 			foreach (var kv in Kills)
 				if (kv.Key > 0 && kv.Key < Main.SceneMetrics.NPCBannerBuff.Length && kv.Value >= KillsNeeded(kv.Key))
@@ -76,6 +79,20 @@ namespace RPGLeveling.Common.Players
 			var kills = tag.GetList<int>("bannerKills");
 			for (int i = 0; i < ids.Count && i < kills.Count; i++)
 				Kills[ids[i]] = kills[i];
+		}
+	}
+}
+
+namespace RPGLeveling.Common.Players
+{
+	/// <summary>Damar (18 Dec): banner items never drop. Banners are earned per character instead (BannerPlayer).</summary>
+	public class NoBannerDrops : GlobalItem
+	{
+		public override void OnSpawn(Item item, Terraria.DataStructures.IEntitySource source)
+		{
+			if (source is Terraria.DataStructures.EntitySource_Loot { Entity: NPC npc } && npc.BannerID() > 0
+				&& item.type == Item.BannerToItem(npc.BannerID()))
+				item.TurnToAir();
 		}
 	}
 }
