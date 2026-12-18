@@ -405,7 +405,13 @@ namespace RPGLeveling.Common.Abilities
 				Player.GetDamage(DamageClass.Generic) += 0.04f;
 			}
 			if (Has(AbilityId.AirStep))
-				Player.GetJumpState(ExtraJump.CloudInABottle).Enable();
+			{
+				// Damar: with wings on, Air Step gives 20% more flight time instead of the extra jump.
+				if (Player.wingsLogic > 0 && Player.wingTimeMax > 0)
+					Player.wingTimeMax = (int)(Player.wingTimeMax * 1.2f);
+				else
+					Player.GetJumpState(ExtraJump.CloudInABottle).Enable();
+			}
 			if (Has(AbilityId.SafeLanding))
 				Player.extraFall += 10;
 			if (Has(AbilityId.Excavator))

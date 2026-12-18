@@ -146,7 +146,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Deep Breath | Defense | 1 | +30% breath underwater | Spend 10 minutes underwater + Vitality 5 |
 | Riptide | Defense | 3 | In water: +20% movement speed and +4% damage | Kill 50 Sharks + Agility 12 + Take part in a Duke Fishron kill |
 | Sprinter | Movement | 2 | Reach top running speed 50% faster | Agility 15 |
-| Air Step | Movement | 5 | One extra mid-air jump | Agility 25 + Take part in a Queen Slime kill |
+| Air Step | Movement | 5 | One extra mid-air jump, or +20% flight time while wearing wings | Agility 25 + Take part in a Queen Slime kill |
 | Safe Landing | Movement | 1 | No fall damage from falls under 35 tiles | Take fall damage 50 times + Agility 8 |
 | Wayfinder | Movement | 1 | Magic Mirrors and Recall potions work 30% faster | Use a mirror or Recall potion 100 times |
 | Ore Sense | Mining | 1 | Ore and gems within 8 tiles sparkle | Mine 500 ore or gems |

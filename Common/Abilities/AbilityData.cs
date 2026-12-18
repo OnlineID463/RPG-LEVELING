@@ -119,7 +119,7 @@ namespace RPGLeveling.Common.Abilities
 
 			// Movement
 			Add(AbilityId.Sprinter, "Sprinter", M, 2, ItemID.HermesBoots, "Reach top running speed 50% faster", Requirement.Stat(StatType.Agility, 15));
-			Add(AbilityId.AirStep, "Air Step", M, 5, ItemID.CloudinaBottle, "One extra mid-air jump",
+			Add(AbilityId.AirStep, "Air Step", M, 5, ItemID.CloudinaBottle, "One extra mid-air jump, or +20% flight time while wearing wings",
 				Requirement.Stat(StatType.Agility, 25));
 			Add(AbilityId.SafeLanding, "Safe Landing", M, 1, ItemID.LuckyHorseshoe, "No fall damage from falls under 35 tiles", N("falls", 50, "Take fall damage 50 times"), Requirement.Stat(StatType.Agility, 8));
 			Add(AbilityId.Wayfinder, "Wayfinder", M, 1, ItemID.MagicMirror, "Magic Mirrors and Recall potions work 30% faster", N("recalls", 100, "Use a mirror or Recall potion 100 times"));

@@ -1,4 +1,4 @@
 displayName = RPG Leveling
 author = Damar
-version = 0.2.12
+version = 0.2.13
 side = Both
