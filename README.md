@@ -126,12 +126,13 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 | Mana Efficiency | -0.5% mana cost |
 | Ammo Saving | +1% chance not to use ammo |
 | Luck | +0.01 luck |
+| Aptitude | +0.5 AP, past the level cap (max 10 points = +5 AP) |
 
 ## Abilities (Abilities tab)
 
 Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 59 in all, including one Class ability per stat; many others also need points in a related stat.
 
-* **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP plus 1 more every 5 levels (2 at level 5, 9 at level 40, 17 at level 80). Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityLevelsPerAP.
+* **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 17 at level 70, about one more every 4.4 levels (levels 5, 9, 14, 18, 22, 27, 31, 35, 40, 44, 49, 53, 57, 62, 66, 70). The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityLevelsPerAP.
 * **Slots open one by one:** level 5, level 20, after the Wall of Flesh, after Plantera, level 80 (5 max).
 * **No swapping in boss fights:** abilities can be changed any time, even mid-fight, except while a boss is alive.
 * **Hidden until Hardmode:** Scan+, Riptide, Air Step, Deep Delver, Plunder, Harvest Moon, Frostbite, Eternia Ward, Sunspot and Long Arms can only be earned in Hardmode, so they are left out of the list before then.

@@ -50,7 +50,27 @@ namespace RPGLeveling.Common.Abilities
 		// ---------- Slots and AP ----------
 
 		/// <summary>AP grows with level, Kingdom Hearts style: 1 plus 1 every 5 levels (17 at level 80).</summary>
-		public int MaxAP => Math.Max(0, LevelingConfig.Instance.AbilityBaseAP + LP.EffectiveLevel / Math.Max(1, LevelingConfig.Instance.AbilityLevelsPerAP));
+		/// <summary>
+		/// AP from levels: the base, rising evenly to the level cap of AP at the "full at" level (1 to 17 by level 70,
+		/// one more about every 4.4 levels). Aptitude (Ascension) adds 0.5 AP per point on top, past that cap; only
+		/// whole AP can be spent, so an odd half waits for the next point.
+		/// </summary>
+		public int LevelAP
+		{
+			get
+			{
+				var c = LevelingConfig.Instance;
+				int cap = Math.Max(c.AbilityBaseAP, c.AbilityLevelAPCap);
+				return Math.Min(cap, c.AbilityBaseAP + LP.EffectiveLevel * (cap - c.AbilityBaseAP) / Math.Max(1, c.AbilityAPFullAtLevel));
+			}
+		}
+
+		public float AptitudeAP => LP.Res(ResonanceType.Aptitude) * 0.5f;
+
+		public int MaxAP => Math.Max(0, LevelAP + (int)AptitudeAP);
+
+		/// <summary>Max AP for display, with the banked half shown (e.g. 17.5).</summary>
+		public string MaxAPText => (LevelAP + AptitudeAP).ToString("0.#");
 		public int UsedAP => Equipped.Sum(a => AbilityData.Get(a).Cost);
 
 		/// <summary>Slots open one at a time: level 5, level 20, Wall of Flesh, Plantera, level 80.</summary>

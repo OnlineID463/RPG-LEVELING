@@ -138,9 +138,13 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 20)]
 		public int AbilityBaseAP;
 
-		[DefaultValue(5)]
-		[Range(1, 20)]
-		public int AbilityLevelsPerAP;
+		[DefaultValue(17)]
+		[Range(1, 60)]
+		public int AbilityLevelAPCap;
+
+		[DefaultValue(70)]
+		[Range(1, 200)]
+		public int AbilityAPFullAtLevel;
 
 		[Header("Levels")]
 		[DefaultValue(80)]
@@ -186,6 +190,10 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(25)]
 		[Range(1, 1000)]
 		public int ResonanceMaxPerStat;
+
+		[DefaultValue(10)]
+		[Range(0, 100)]
+		public int AptitudeMaxPoints;
 
 		[DefaultValue(2f)]
 		[Range(0.1f, 20f)]

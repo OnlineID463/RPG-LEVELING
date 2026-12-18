@@ -319,7 +319,7 @@ namespace RPGLeveling.Common.UI
 			{
 				var ap = AP;
 				string combat = ap.InCombat ? "  ·  Boss fight: abilities are locked" : "";
-				info.SetText($"AP {ap.UsedAP} / {ap.MaxAP} (1 more every {LevelingConfig.Instance.AbilityLevelsPerAP} levels)  ·  Slots {ap.Equipped.Count} / {ap.Slots}  ·  Unlocked {ap.Unlocked.Count} / {Abilities.AbilityData.All.Count(ap.Visible)}{combat}");
+				info.SetText($"AP {ap.UsedAP} / {ap.MaxAPText} (max {LevelingConfig.Instance.AbilityLevelAPCap} by level {LevelingConfig.Instance.AbilityAPFullAtLevel}{(ap.AptitudeAP > 0 ? $", +{ap.AptitudeAP:0.#} Aptitude" : "")})  ·  Slots {ap.Equipped.Count} / {ap.Slots}  ·  Unlocked {ap.Unlocked.Count} / {Abilities.AbilityData.All.Count(ap.Visible)}{combat}");
 			});
 
 			// The five slots.
@@ -663,6 +663,7 @@ namespace RPGLeveling.Common.UI
 			ResonanceType.ManaEfficiency => new Color(90, 170, 255),   // blue
 			ResonanceType.AmmoSaving => new Color(215, 190, 120),      // brass
 			ResonanceType.Luck => new Color(120, 235, 90),             // green
+			ResonanceType.Aptitude => new Color(255, 225, 90),         // star yellow
 			_ => new Color(160, 200, 255),
 		};
 
@@ -684,7 +685,7 @@ namespace RPGLeveling.Common.UI
 			{
 				ResonanceType res = r;
 				UIElement row = MakeRow(Icons.Resonance(res), StatInfo.Name(res), StatInfo.Description(res),
-					() => $"{LP.Res(res)} / {LevelingConfig.Instance.ResonanceMaxPerStat}",
+					() => $"{LP.Res(res)} / {LP.ResonanceCap(res)}",
 					() => LP.CanAddResonance(res),
 					n => LP.AddResonance(res, n),
 					AscensionColor(res), AscensionColor(res));
@@ -768,14 +769,17 @@ namespace RPGLeveling.Common.UI
 				var box = new SkillNode(() => selectedTree, node);
 				// Mining and Fishing use a smaller web, so each node moves (or hides) when the selected web changes.
 				WeaponType placedFor = (WeaponType)(-1);
+				Vector2 placedSize = Vector2.Zero;
 				void Place()
 				{
-					if (placedFor == selectedTree)
+					Vector2 fieldSize = field.GetDimensions().ToRectangle().Size();
+					if (placedFor == selectedTree && placedSize == fieldSize)
 						return;
 					placedFor = selectedTree;
+					placedSize = fieldSize;
 					var layout = ProficiencyData.LayoutOf(selectedTree);
 					var (col, row, _, _) = node < layout.Length ? layout[node] : (0, 0, null, false);
-					Vector2 c = TreeLines.NodeCenter(col, row);
+					Vector2 c = TreeLines.NodeCenter(selectedTree, col, row, fieldSize);
 					box.Left.Set(c.X - SkillNode.Size / 2f, 0f);
 					box.Top.Set(c.Y - SkillNode.Size / 2f, 0f);
 					box.Recalculate();
@@ -890,8 +894,21 @@ namespace RPGLeveling.Common.UI
 	/// <summary>Draws the links between proficiency nodes: gold once a link is open, dim blue before.</summary>
 	public class TreeLines : UIElement
 	{
-		/// <summary>Centre of a node inside the star field.</summary>
-		public static Vector2 NodeCenter(int col, int row) => new(50f + col * 112f, 34f + row * 68f);
+		/// <summary>
+		/// Centre of a node inside the star field, spread to fit the field's size with a margin, so every node and its
+		/// rank pips stay inside on any panel size and UI scale. The web's own column and row counts set the spacing.
+		/// </summary>
+		public static Vector2 NodeCenter(WeaponType t, int col, int row, Vector2 field)
+		{
+			var layout = ProficiencyData.LayoutOf(t);
+			int maxCol = Math.Max(1, layout.Max(n => n.Col)), maxRow = Math.Max(1, layout.Max(n => n.Row));
+			float half = SkillNode.Size / 2f, marginX = half + 14f, top = half + 8f, bottom = half + 22f; // pips hang below
+			float w = Math.Max(field.X - 2 * marginX, 1f), h = Math.Max(field.Y - top - bottom, 1f);
+			// Keep the old spacing as the most, so a big panel doesn't stretch the web too far apart.
+			float stepX = Math.Min(w / maxCol, 112f), stepY = Math.Min(h / maxRow, 68f);
+			float offX = marginX + (w - stepX * maxCol) / 2f, offY = top + (h - stepY * maxRow) / 2f;
+			return new(offX + col * stepX, offY + row * stepY);
+		}
 
 		private readonly Func<WeaponType> tree;
 
@@ -913,11 +930,12 @@ namespace RPGLeveling.Common.UI
 			{
 				int need = ProficiencyData.NodeUnlockRanks(t, n);
 				var (col, row, parents, _) = layout[n];
-				Vector2 to = origin + NodeCenter(col, row);
+				Vector2 size = GetDimensions().ToRectangle().Size();
+				Vector2 to = origin + NodeCenter(t, col, row, size);
 				foreach (int p in parents)
 				{
 					var (pc, pr, _, _) = layout[p];
-					Vector2 from = origin + NodeCenter(pc, pr);
+					Vector2 from = origin + NodeCenter(t, pc, pr, size);
 					bool open = pp.Ranks[(int)t][p] >= need;
 					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5), 8f);
 					UIArt.Line(spriteBatch, from, to, open ? new Color(226, 184, 90) : new Color(90, 96, 130), 4f);

@@ -230,7 +230,10 @@ namespace RPGLeveling.Common.Players
 				Stats[(int)stat]++;
 		}
 
-		public bool CanAddResonance(ResonanceType r) => UnspentResonance > 0 && Res(r) < Cfg.ResonanceMaxPerStat;
+		public bool CanAddResonance(ResonanceType r) => UnspentResonance > 0 && Res(r) < ResonanceCap(r);
+
+		/// <summary>Most points one Ascension stat can hold. Aptitude has its own, smaller cap.</summary>
+		public int ResonanceCap(ResonanceType r) => r == ResonanceType.Aptitude ? Cfg.AptitudeMaxPoints : Cfg.ResonanceMaxPerStat;
 
 		public void AddResonance(ResonanceType r, int amount)
 		{
@@ -297,7 +300,7 @@ namespace RPGLeveling.Common.Players
 			if (Stats.Sum() > TotalPoints)
 				Array.Clear(Stats);
 			for (int i = 0; i < Resonance.Length; i++)
-				Resonance[i] = Math.Clamp(Resonance[i], 0, Cfg.ResonanceMaxPerStat);
+				Resonance[i] = Math.Clamp(Resonance[i], 0, ResonanceCap((ResonanceType)i));
 			if (Resonance.Sum() > ResonanceEarned)
 				Array.Clear(Resonance);
 		}

@@ -278,6 +278,7 @@ namespace RPGLeveling.Common.UI
 			Players.ResonanceType.ManaEfficiency => ItemID.MagicCuffs,
 			Players.ResonanceType.AmmoSaving => ItemID.AmmoBox,
 			Players.ResonanceType.Luck => ItemID.LuckyCoin,
+			Players.ResonanceType.Aptitude => ItemID.FallenStar,
 			_ => ItemID.CelestialSigil,
 		};
 

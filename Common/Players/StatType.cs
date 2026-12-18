@@ -28,12 +28,13 @@ namespace RPGLeveling.Common.Players
 		ManaEfficiency,
 		AmmoSaving,
 		Luck,
+		Aptitude,
 	}
 
 	public static class StatInfo
 	{
 		public const int Count = 12;
-		public const int ResonanceCount = 8;
+		public const int ResonanceCount = 9;
 
 		/// <summary>Display name. The Throwing stat is called Deftness so it doesn't share a name with the Throwing proficiency web.</summary>
 		public static string Name(StatType stat) => stat == StatType.Throwing ? "Deftness" : stat.ToString();
@@ -75,6 +76,7 @@ namespace RPGLeveling.Common.Players
 			ResonanceType.ManaEfficiency => "-0.5% mana cost per point",
 			ResonanceType.AmmoSaving => "+1% chance not to use ammo per point",
 			ResonanceType.Luck => "+0.01 luck per point",
+			ResonanceType.Aptitude => "+0.5 AP per point (2 points = 1 AP), on top of the level cap",
 			_ => "",
 		};
 	}
