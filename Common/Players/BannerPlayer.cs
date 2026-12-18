@@ -70,7 +70,7 @@ namespace RPGLeveling.Common.Players
 
 		public override void PostUpdate() => ApplyScene();
 
-		private bool ApplyScene()
+		internal bool ApplyScene()
 		{
 			if (Player.whoAmI != Main.myPlayer || Main.dedServ || Main.SceneMetrics?.NPCBannerBuff == null)
 				return false;
@@ -118,6 +118,20 @@ namespace RPGLeveling.Common.Players
 			if (source is Terraria.DataStructures.EntitySource_Loot { Entity: NPC npc } && npc.BannerID() > 0
 				&& item.type == Item.BannerToItem(npc.BannerID()))
 				item.TurnToAir();
+		}
+	}
+}
+
+namespace RPGLeveling.Common.Players
+{
+	/// <summary>Damar (18 Dec): the mob list in the banner buff's tooltip flickered. The game rescans placed banners
+	/// between updates and clears the list; the tooltip reads it while drawing. Refill it right before it is drawn.</summary>
+	public class BannerBuffTooltip : Terraria.ModLoader.GlobalBuff
+	{
+		public override void ModifyBuffText(int type, ref string buffName, ref string tip, ref int rare)
+		{
+			if (type == Terraria.ID.BuffID.MonsterBanner && !Terraria.Main.gameMenu)
+				Terraria.Main.LocalPlayer.GetModPlayer<BannerPlayer>().ApplyScene();
 		}
 	}
 }
