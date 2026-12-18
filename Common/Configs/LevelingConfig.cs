@@ -12,6 +12,42 @@ namespace RPGLeveling.Common.Configs
 
 		public static LevelingConfig Instance => ModContent.GetInstance<LevelingConfig>();
 
+		/// <summary>
+		/// Config files saved by older versions can miss settings that were added later to the tables (biome, boss and
+		/// event levels). Those come back as 0, which made biomes show "Level 0" and their enemies spawn at level 1.
+		/// Any table number at 0 that isn't allowed to be 0 is put back to its default.
+		/// </summary>
+		public override void OnLoaded() => FillMissing(this, 0);
+
+		public override void OnChanged() => FillMissing(this, 0);
+
+		private static void FillMissing(object obj, int depth)
+		{
+			if (obj == null || depth > 3)
+				return;
+			foreach (var f in obj.GetType().GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+			{
+				if (f.FieldType == typeof(int))
+				{
+					var def = (DefaultValueAttribute)System.Attribute.GetCustomAttribute(f, typeof(DefaultValueAttribute));
+					var range = (RangeAttribute)System.Attribute.GetCustomAttribute(f, typeof(RangeAttribute));
+					bool zeroAllowed = range == null || System.Convert.ToDouble(range.Min) <= 0;
+					if (def?.Value is int d && d > 0 && (int)f.GetValue(obj) <= 0 && !zeroAllowed)
+						f.SetValue(obj, d);
+				}
+				else if (f.FieldType.IsClass && f.FieldType != typeof(string) && f.FieldType.Namespace == typeof(LevelingConfig).Namespace)
+				{
+					object child = f.GetValue(obj);
+					if (child == null)
+					{
+						child = System.Activator.CreateInstance(f.FieldType);
+						f.SetValue(obj, child);
+					}
+					FillMissing(child, depth + 1);
+				}
+			}
+		}
+
 		[Header("Experience")]
 		[DefaultValue(1f)]
 		[Range(0.1f, 10f)]
