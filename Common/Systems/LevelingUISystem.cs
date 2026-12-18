@@ -239,8 +239,9 @@ namespace RPGLeveling.Common.Systems
 			Player me = Main.LocalPlayer;
 			if (Main.netMode != NetmodeID.MultiplayerClient || me.team == 0 || !LevelingClientConfig.Instance.ShowPartyScan)
 				return;
-			// At the widest zoom (1x) the screen shows screenWidth x screenHeight world pixels around the player.
-			float halfW = Main.screenWidth / 2f, halfH = Main.screenHeight / 2f;
+			// At the widest zoom (1x) the screen shows its real pixel size in world pixels around the player. (In this
+			// UI-scaled layer Main.screenWidth/Height are in UI units, so scale them back.)
+			float halfW = Main.screenWidth * Main.UIScale / 2f, halfH = Main.screenHeight * Main.UIScale / 2f;
 			var party = new List<Player>();
 			foreach (Player p in Main.ActivePlayers)
 			{
@@ -251,11 +252,23 @@ namespace RPGLeveling.Common.Systems
 					party.Add(p);
 			}
 			party.Sort((a, b) => a.DistanceSQ(me.Center).CompareTo(b.DistanceSQ(me.Center)));
-			float y = Main.playerInventory ? 290f : 190f;
-			for (int i = 0; i < party.Count && i < 3; i++)
+			int count = Math.Min(party.Count, 3);
+			float step = UI.ScanPanel.PartyEntryHeight;
+			float x = 20f, y = 190f; // under the hotbar and two rows of buffs
+			if (Main.playerInventory)
+			{
+				// Below the inventory, and clear of the crafting list on the left (the game centres it at 450 plus
+				// half of the screen height past 600). If the gap between them is too small, move right of the
+				// crafting column instead.
+				y = 268f;
+				float craftTop = 450f + (Main.screenHeight - 600) / 2 - 104f;
+				if (y + count * step > craftTop)
+					x = 210f;
+			}
+			for (int i = 0; i < count; i++)
 			{
 				Player p = party[i];
-				Rectangle portrait = UI.ScanPanel.DrawPartyMember(Main.spriteBatch, p, new Vector2(20f, y), myLevel);
+				Rectangle portrait = UI.ScanPanel.DrawPartyMember(Main.spriteBatch, p, new Vector2(x, y), myLevel);
 				if (portrait.Contains(Main.MouseScreen.ToPoint()))
 				{
 					me.mouseInterface = true;

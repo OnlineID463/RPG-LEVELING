@@ -65,7 +65,11 @@ namespace RPGLeveling.Common.UI
 			Main.MapPlayerRenderer.DrawPlayerHead(Main.Camera, target, r.Center.ToVector2(), 1f, 1.1f * sc, Color.Transparent);
 
 		/// <summary>Height of one party entry at the current HUD scale, for stacking them.</summary>
-		public static float PartyEntryHeight => 72f * LevelingClientConfig.Instance.HudScale * 0.8f + 8f;
+		/// <summary>
+		/// Distance between party entries: one entry is 61 units tall at its scale (name above the bar down to the
+		/// portrait's bottom), plus a small gap so they sit close without touching.
+		/// </summary>
+		public static float PartyEntryHeight => 61f * LevelingClientConfig.Instance.HudScale * 0.8f + 5f;
 
 		/// <param name="fixedAnchor">Where to draw; null = the main Scan spot (beside the hotbar, or where the player dragged it).</param>
 		private static Rectangle DrawCore(SpriteBatch sb, float s, Vector2? fixedAnchor, string name, string tag, Color tagColor,
@@ -109,7 +113,7 @@ namespace RPGLeveling.Common.UI
 			float panelH = Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)) + portraitSize + (plus ? 26 * s : 8 * s);
 			Vector2 anchor = fixedAnchor ?? (place.Custom ? new Vector2(place.X, place.Y)
 				: new Vector2((Main.playerInventory ? 640 : 490) + client.ScanOffsetX, 14 + client.ScanOffsetY));
-			float uiW = Main.screenWidth / Main.UIScale, uiH = Main.screenHeight / Main.UIScale;
+			float uiW = Main.screenWidth, uiH = Main.screenHeight; // already in UI units inside a UI-scaled layer
 			anchor.X = MathHelper.Clamp(anchor.X, 0, Math.Max(0, uiW - panelW));
 			anchor.Y = MathHelper.Clamp(anchor.Y, 0, Math.Max(0, uiH - panelH));
 			var bounds = new Rectangle((int)anchor.X, (int)anchor.Y, (int)panelW, (int)panelH);
