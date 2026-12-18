@@ -37,8 +37,10 @@ namespace RPGLeveling.Common.NPCs
 
 	public class ScanBossBar : GlobalBossBar
 	{
+		// Damar (18 Dec): the game's big boss bar is off for everyone, Scan or not (server config, on by default).
+		// Scan's own panel is the only boss life display.
 		public override bool PreDraw(SpriteBatch spriteBatch, NPC npc, ref BossBarDrawParams drawParams)
-			=> ScanVisibility.CanSeeEnemyLife;
+			=> !Configs.LevelingConfig.Instance.HideBossLifeBars && ScanVisibility.CanSeeEnemyLife;
 	}
 
 	/// <summary>Vanilla adds "life/max" to an enemy's hover name; hide it without Scan.</summary>

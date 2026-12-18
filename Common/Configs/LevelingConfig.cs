@@ -337,6 +337,9 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 50)]
 		public int BloodMoonExtraMaxLevels;
 
+		[DefaultValue(true)]
+		public bool HideBossLifeBars;
+
 
 		[DefaultValue(0.015f)]
 		[Range(0f, 0.2f)]

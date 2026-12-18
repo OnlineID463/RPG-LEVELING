@@ -406,6 +406,11 @@ Configs: {
 			Tooltip: At night, enemies on the surface (and in the sky) are this many levels higher than the biome's daytime range. Underground is unaffected.
 		}
 
+		HideBossLifeBars: {
+			Label: Hide the game's boss life bars
+			Tooltip: Hides the big boss bar at the bottom of the screen for every player, even with Scan equipped. Scan's panel is then the only way to see a boss's life.
+		}
+
 		BloodMoonExtraMaxLevels: {
 			Label: Blood Moon: extra levels on top of the night range
 			Tooltip: During a Blood Moon, the highest enemy level on the surface (and in the sky) goes up by this much on top of the night bonus, so enemies can roll tougher. Underground is unaffected.
