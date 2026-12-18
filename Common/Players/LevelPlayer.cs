@@ -78,14 +78,15 @@ namespace RPGLeveling.Common.Players
 		{
 			if (Cfg.EnableMobLevels)
 			{
-				// Damar (17 Dec): the best XP comes from enemies 1 level above you. Anything higher pays the same as
-				// +1. Lower enemies pay less, sliding down to 30% at 10 levels below you.
-				int best = EffectiveLevel + 1;
+				// Damar (18 Dec): the best XP comes from enemies 2 levels above you (config XPBestLevelsAbove). Anything
+				// higher pays the same as +2. Lower enemies pay less, sliding down to 30% at 10 levels below you.
+				int above = Cfg.XPBestLevelsAbove;
+				int best = EffectiveLevel + above;
 				if (mobLevel > best)
 					amount = Math.Max(1, (long)(amount * MobLevels.KillXP(best) / Math.Max(1.0, MobLevels.KillXP(mobLevel))));
 				int below = best - mobLevel;
 				if (below > 0)
-					amount = Math.Max(1, (long)(amount * (1f - 0.7f * Math.Min(1f, below / 11f))));
+					amount = Math.Max(1, (long)(amount * (1f - 0.7f * Math.Min(1f, below / (float)(above + 10)))));
 			}
 			if (npcType > 0)
 				amount = (long)Math.Ceiling(amount * Player.GetModPlayer<BannerPlayer>().XPMultiplier(npcType));

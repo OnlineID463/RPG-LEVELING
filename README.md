@@ -20,7 +20,7 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 * **Banners:** banner items no longer drop. Each character earns banners at the normal kill count (listed in a Banners tab); an earned banner gives its usual buff, 1.5% XP and 2% weapon XP from that enemy, only to the character who earned it. Placed vanilla banners do nothing.
 * **Scan:** round portrait with a Terraria life bar that drains toward it, hearts under it for extra bars (1 heart = 1 bar; the bars alternate red and gold, the hearts are always red). Without Scan you only see enemy names on hover. UI scale slider in the client config.
 * **Overview tab:** build title (Freelancer when nothing stands out) and a Power/Toughness/Speed/Magic/Support pentagon. The menu panel is smaller and the XP bar longer.
-* **XP by level gap:** most XP from enemies 1 level above you, no more for higher; lower enemies give less, down to 30% at 10 levels below.
+* **XP by level gap:** most XP from enemies 2 levels above you (config: Best XP from enemies this many levels above you), no more for higher; lower enemies give less, down to 30% at 10 levels below.
 * **Resets** cost 3x as much, 6x in Hardmode. Keystone caps: Hair Trigger +7%, Suppressing Fire 8%, Hunter's Mark +4%; Point Blank works within 14 tiles.
 * **Multiplayer level sync** (server config, on by default): a character above the world level cap plays at the cap (stats scaled down, no Ascension, no XP) with a shackle icon by the XP bar, and rises as the cap rises. Off: high levels ignore caps.
 * **Test command** (single player): `/rpgtest world` marks every boss up to Moon Lord beaten; `/rpgtest build <name>` makes the character a level 80 copy of a deck build; `/rpgtest list` lists builds.

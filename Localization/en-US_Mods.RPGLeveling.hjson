@@ -116,6 +116,11 @@ Configs: {
 			Tooltip: Multiplies all XP gained.
 		}
 
+		XPBestLevelsAbove: {
+			Label: Best XP from enemies this many levels above you
+			Tooltip: Kills pay the most XP from enemies this many levels above you. Higher enemies pay the same; lower ones pay less, down to 30% at 10 levels below you.
+		}
+
 		BossXPMultiplier: {
 			Label: Boss XP multiplier
 			Tooltip: Multiplies the XP from bosses.

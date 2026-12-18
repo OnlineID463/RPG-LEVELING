@@ -54,6 +54,11 @@ namespace RPGLeveling.Common.Configs
 		[Increment(0.1f)]
 		public float XPMultiplier;
 
+		/// <summary>Kill XP is best from enemies this many levels above you; higher enemies pay the same as this.</summary>
+		[DefaultValue(2)]
+		[Range(0, 10)]
+		public int XPBestLevelsAbove;
+
 		[DefaultValue(1f)]
 		[Range(0.1f, 10f)]
 		[Increment(0.1f)]
