@@ -16,7 +16,7 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 
 ## Install
 
-The mod needs tModLoader for Terraria 1.4.4. **[Download RPGLeveling.tmod](release/RPGLeveling.tmod?raw=1)** (the ready-built mod file). It's also attached to the newest release on the **Releases** page.
+The mod needs tModLoader for Terraria 1.4.4. **[Download RPGLeveling.tmod](release/RPGLeveling.tmod?raw=1)** (the ready-built mod file).
 
 **Where the Mods folder is**
 
