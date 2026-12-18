@@ -1064,6 +1064,7 @@ Configs: {
 
 	LevelingClientConfig: {
 		DisplayName: Leveling: Display Settings
+		Headers.Testing: Testing (only affects you)
 
 		ShowXPBar: {
 			Label: Show XP bar
@@ -1078,6 +1079,16 @@ Configs: {
 		ScanOffsetY: {
 			Label: Scan panel nudge down
 			Tooltip: Moves the Scan enemy panel down (or up if negative) from the top of the screen.
+		}
+
+		TestInvulnerable: {
+			Label: Invulnerable (testing)
+			Tooltip: You can't be hurt, and lava, falls and drowning don't harm you. Only affects you, not other players.
+		}
+
+		TestUnlimitedAmmo: {
+			Label: Unlimited ammo (testing)
+			Tooltip: Your weapons never use up ammo. Only affects you, not other players.
 		}
 
 		ShowPartyScan: {

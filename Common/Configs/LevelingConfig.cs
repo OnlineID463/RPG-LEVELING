@@ -659,6 +659,15 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(true)]
 		public bool ShowPartyScan;
 
+		/// <summary>Testing: you can't be hurt (also no lava, fall or drowning damage). Only affects you.</summary>
+		[Header("Testing")]
+		[DefaultValue(false)]
+		public bool TestInvulnerable;
+
+		/// <summary>Testing: your weapons never use up ammo. Only affects you.</summary>
+		[DefaultValue(false)]
+		public bool TestUnlimitedAmmo;
+
 		/// <summary>Size of the mod's on-screen elements (Scan panel, XP bar), like the game's own UI scale slider.</summary>
 		[DefaultValue(0.85f)]
 		[Range(0.5f, 2f)]

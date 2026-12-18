@@ -2,10 +2,22 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.15)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.16)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.16
+
+* **Proficiency tiers follow your level:** web tiers open at levels 1, 15, 30, 45, 60 and 75. Each tier opens more of the web's points (10, 19, 28, 37, 46, then all 55; Mining and Fishing 8, 15, 23, 30). At the cap that weapon earns no XP until your next tier.
+* **Skill webs:** drag to move the web, **+** / **-** buttons to zoom, **Reset view** to fit it again. Nodes always fit inside the box. The "Reset this web" button is tidier.
+* **Ability points:** AP rises evenly to 17 by level 70 (was level 80). New Ascension stat **Aptitude**: +0.5 AP per point past the cap, up to 10 points.
+* **Stats:** 2 points per level (158 at level 80). Older characters get one free stat reset.
+* **Kill XP** is best from enemies 2 levels above you (config), falling to 30% at 10 below.
+* **Scan:** sits at the top beside the hotbar (moves right with the inventory open), 12% larger, closed bar end, and a small move icon to drag it anywhere. Enemies 20+ levels above you show a red **Lv ???**.
+* **Multiplayer Scan:** players you hit in PvP show as **Enemy**. Up to 3 nearby party members show as small panels on the left (bars sized like their life bar, gold for Life Fruit), clear of the inventory and crafting list. Click a portrait for a read-only snapshot of their Overview tab.
+* **Fixes:** biomes showing "Level 0" and enemies stuck at level 1 (older settings files missed the level tables); enemies that lost their level in multiplayer now get it again. The Overview pentagon is finer.
+* **Testing switches** (client config, only affect you): Invulnerable and Unlimited ammo.
 
 ## What's new in 0.2.15
 
