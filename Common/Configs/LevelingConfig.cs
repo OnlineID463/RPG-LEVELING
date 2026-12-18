@@ -202,6 +202,35 @@ namespace RPGLeveling.Common.Configs
 		[Increment(0.1f)]
 		public float ProficiencyXPMultiplier;
 
+		[DefaultValue(5f)]
+		[Range(0.5f, 50f)]
+		[Increment(0.5f)]
+		public float ProficiencyBaseXPPerHit;
+
+		[DefaultValue(30)]
+		[Range(5, 120)]
+		public int ProficiencyStandardUseTicks;
+
+		[DefaultValue(25)]
+		[Range(5, 100)]
+		public int ProficiencyMinHitXPPercent;
+
+		[DefaultValue(300)]
+		[Range(100, 1000)]
+		public int ProficiencyMaxHitXPPercent;
+
+		[DefaultValue(20)]
+		[Range(5, 120)]
+		public int ProficiencyMinionDefaultHitTicks;
+
+		[DefaultValue(80)]
+		[Range(10, 100)]
+		public int PierceXPFalloffPercent;
+
+		[DefaultValue(25)]
+		[Range(0, 100)]
+		public int PierceXPFloorPercent;
+
 		[DefaultValue(1f)]
 		[Range(0.1f, 5f)]
 		[Increment(0.05f)]

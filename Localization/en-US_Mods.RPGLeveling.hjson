@@ -36,6 +36,41 @@ Configs: {
 			Tooltip: ""
 		}
 
+		ProficiencyBaseXPPerHit: {
+			Label: Weapon XP per hit
+			Tooltip: Weapon XP for one hit from a weapon of the standard speed. Damage doesn't matter.
+		}
+
+		ProficiencyStandardUseTicks: {
+			Label: Standard weapon speed (ticks)
+			Tooltip: A weapon this slow earns the base XP per hit. Slower weapons earn more per hit, faster ones less (60 ticks = 1 second).
+		}
+
+		ProficiencyMinHitXPPercent: {
+			Label: Least weapon XP per hit (%)
+			Tooltip: The fastest weapons still earn at least this share of the base XP per hit.
+		}
+
+		ProficiencyMaxHitXPPercent: {
+			Label: Most weapon XP per hit (%)
+			Tooltip: The slowest weapons earn at most this share of the base XP per hit.
+		}
+
+		ProficiencyMinionDefaultHitTicks: {
+			Label: Minion hit speed if unknown (ticks)
+			Tooltip: Minions and sentries earn by how often they can hit one enemy. This is used when the game doesn't set that.
+		}
+
+		PierceXPFalloffPercent: {
+			Label: Piercing XP per extra hit (%)
+			Tooltip: Each further enemy one shot pierces gives this share of the previous hit's weapon XP.
+		}
+
+		PierceXPFloorPercent: {
+			Label: Piercing XP floor (%)
+			Tooltip: Piercing hits never drop below this share of the first hit's weapon XP.
+		}
+
 		ProficiencyPower: {
 			Label: Proficiency power
 			Tooltip: Scales every proficiency node's effect.

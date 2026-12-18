@@ -12,7 +12,7 @@ namespace RPGLeveling.Common.UI
 	/// Scan enemy display, redesigned from Damar's sketch (17 Dec). No panel behind it: a round portrait, and the
 	/// game's horizontal life bar reaching out to the right of it. The bar grows with the enemy's max life like the
 	/// player's bar does, up to a cap. Enemies with more life than one bar holds get extra bars, shown as hearts under
-	/// the bar (1 heart = 1 full bar). Bars alternate red and gold; the last bar is always red. While a bar drains,
+	/// the bar (1 heart = 1 full bar). Bars alternate red and gold (the last bar is always red); the hearts are always red. While a bar drains,
 	/// the next bar's colour shows behind it, and its heart shrinks like the classic hearts do when you lose life.
 	/// </summary>
 	public static class ScanPanel
@@ -87,7 +87,7 @@ namespace RPGLeveling.Common.UI
 				for (int i = 0; i < bars; i++)
 				{
 					int barNumber = i + 1;                       // 1 = the last bar
-					Texture2D heart = IsGold(barNumber) ? TextureAssets.Heart2.Value : TextureAssets.Heart.Value;
+					Texture2D heart = TextureAssets.Heart.Value; // hearts are always red; only the bar alternates
 					var c = P(left.Width + 10 + i * 26, 30);
 					float hs = 0.85f * s;
 					Color col = Color.White;

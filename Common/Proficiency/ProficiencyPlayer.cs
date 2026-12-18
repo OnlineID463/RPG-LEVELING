@@ -144,15 +144,38 @@ namespace RPGLeveling.Common.Proficiency
 
 		// ---------- Earning proficiency ----------
 
-		private void Train(WeaponType? type, NPC target, int damageDone)
+		/// <summary>
+		/// Weapon XP comes from connecting hits, not damage. Each hit is worth the base XP scaled by how long the weapon
+		/// takes per use (ticks / standard ticks), clamped between the config min and max, so slow weapons earn more per
+		/// hit and fast ones less, and XP per second stays even from the first sword to the end game. Damage over time,
+		/// dummies, critters, statue spawns and other trivial targets give nothing. An earned banner for the mob adds 2%.
+		/// </summary>
+		private void Train(WeaponType? type, NPC target, float useTicks, float pierceFactor = 1f)
 		{
 			if (type == null || Player.whoAmI != Main.myPlayer)
 				return;
-			if (target.friendly || target.immortal || target.CountsAsACritter || target.lifeMax <= 5 || target.type == NPCID.TargetDummy || target.SpawnedFromStatue)
+			if (target.friendly || target.immortal || target.dontTakeDamage || target.CountsAsACritter || target.lifeMax <= 5
+				|| target.type == NPCID.TargetDummy || target.SpawnedFromStatue)
 				return;
 
-			AddProficiencyXP(type.Value, Math.Max(1, (long)(Math.Clamp(1 + damageDone / 15f, 1f, 15f) * Cfg.ProficiencyXPMultiplier)));
+			float speed = Math.Clamp(useTicks / Math.Max(1f, Cfg.ProficiencyStandardUseTicks),
+				Cfg.ProficiencyMinHitXPPercent / 100f, Math.Max(Cfg.ProficiencyMinHitXPPercent, Cfg.ProficiencyMaxHitXPPercent) / 100f);
+			float xp = Cfg.ProficiencyBaseXPPerHit * speed * pierceFactor * Cfg.ProficiencyXPMultiplier;
+			if (Player.GetModPlayer<BannerPlayer>().Earned(Item.NPCtoBanner(target.BannerID())))
+				xp *= 1f + BannerProficiencyBonus;
+			partialXP[(int)type.Value] += xp;
+			long whole = (long)partialXP[(int)type.Value];
+			if (whole <= 0)
+				return;
+			partialXP[(int)type.Value] -= whole;
+			AddProficiencyXP(type.Value, whole);
 		}
+
+		/// <summary>An earned banner gives this much more weapon XP against that mob, for its owner only.</summary>
+		public const float BannerProficiencyBonus = 0.02f;
+
+		/// <summary>Fractions of weapon XP carried between hits, so small per-hit values are never rounded away.</summary>
+		private readonly float[] partialXP = new float[ProficiencyData.TypeCount];
 
 		/// <summary>Mining and Fishing train from blocks mined and fish caught.</summary>
 		public void TrainGathering(WeaponType type, long amount)
@@ -181,7 +204,7 @@ namespace RPGLeveling.Common.Proficiency
 		public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			WeaponType? type = ProficiencyData.Classify(item);
-			Train(type, target, damageDone);
+			Train(type, target, Player.itemAnimationMax > 0 ? Player.itemAnimationMax : item.useAnimation);
 			AfterHit(type, target);
 			HealOnKill(type, target);
 		}
@@ -190,7 +213,8 @@ namespace RPGLeveling.Common.Proficiency
 		{
 			if (proj.TryGetGlobalProjectile(out ProficiencyGlobalProjectile g))
 			{
-				Train(g.Type, target, damageDone);
+				Train(g.Type, target, g.HitTicks(proj), g.PierceFactor());
+				g.Hits++;
 				AfterHit(g.Type, target);
 				HealOnKill(g.Type, target);
 			}
@@ -595,16 +619,56 @@ namespace RPGLeveling.Common.Proficiency
 	{
 		public WeaponType? Type;
 
+		/// <summary>Ticks per use of the weapon that made this projectile (0 if unknown), and the hits it has landed.</summary>
+		public float UseTicks;
+		public int Hits;
+
 		public override bool InstancePerEntity => true;
+
+		/// <summary>
+		/// How long this source takes per hit, for weapon XP. Minions and sentries go by how often they can hit one enemy
+		/// (their hit cooldown), with a default for those that use the normal enemy immunity. Everything else goes by
+		/// the weapon's time per use (whips included).
+		/// </summary>
+		public float HitTicks(Projectile proj)
+		{
+			if (Type == WeaponType.Minions || Type == WeaponType.Sentries)
+			{
+				if (proj.usesLocalNPCImmunity && proj.localNPCHitCooldown > 0)
+					return proj.localNPCHitCooldown;
+				if (proj.usesIDStaticNPCImmunity && proj.idStaticNPCHitCooldown > 0)
+					return proj.idStaticNPCHitCooldown;
+				return LevelingConfig.Instance.ProficiencyMinionDefaultHitTicks;
+			}
+			return UseTicks > 0 ? UseTicks : LevelingConfig.Instance.ProficiencyStandardUseTicks;
+		}
+
+		/// <summary>Each further hit from the same shot is worth less than the last, down to a floor. Minions and sentries keep full value.</summary>
+		public float PierceFactor()
+		{
+			if (Type == WeaponType.Minions || Type == WeaponType.Sentries || Hits == 0)
+				return 1f;
+			var c = LevelingConfig.Instance;
+			return Math.Max(c.PierceXPFloorPercent / 100f, (float)Math.Pow(c.PierceXPFalloffPercent / 100f, Hits));
+		}
 
 		public override bool AppliesToEntity(Projectile entity, bool lateInstantiation) => lateInstantiation && entity.friendly;
 
 		public override void OnSpawn(Projectile projectile, Terraria.DataStructures.IEntitySource source)
 		{
 			if (source is Terraria.DataStructures.EntitySource_ItemUse use)
+			{
 				Type = ProficiencyData.Classify(use.Item);
+				Player owner = use.Player ?? (projectile.owner >= 0 && projectile.owner < Main.maxPlayers ? Main.player[projectile.owner] : null);
+				UseTicks = owner != null && owner.itemTimeMax > 0 ? owner.itemTimeMax : use.Item.useTime;
+				if (ProjectileID.Sets.IsAWhip[projectile.type] || UseTicks <= 0)
+					UseTicks = owner != null && owner.itemAnimationMax > 0 ? owner.itemAnimationMax : use.Item.useAnimation;
+			}
 			else if (source is Terraria.DataStructures.EntitySource_Parent { Entity: Projectile parent } && parent.TryGetGlobalProjectile(out ProficiencyGlobalProjectile pg))
+			{
 				Type = pg.Type;
+				UseTicks = pg.UseTicks;
+			}
 
 			if (projectile.sentry)
 			{

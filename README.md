@@ -1,16 +1,22 @@
 # RPG Leveling (tModLoader 1.4.4 mod)
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.14)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.15)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.15
+
+* **Weapon XP comes from hits, not damage.** Only a hit that connects with a real enemy trains a weapon type (damage over time, target dummies, critters, statue mobs and invincible targets give nothing). Each hit is worth 5 XP for a weapon that takes 30 ticks (half a second) per use. Slower weapons earn more per hit and faster ones less, between 25% and 300% of that, so XP per second stays even from the first sword to the end game. Whips use their swing time. Minions and sentries go by how often they can hit one enemy (20 ticks if the game doesn't say). Each further enemy one shot pierces gives 80% of the previous hit's XP, never below 25% of the first. All of these are in the config.
+* **Banners also boost weapon XP:** an earned banner gives +2% weapon XP against that enemy, on top of the 1.5% character XP, only for the character who earned it.
+* **Scan hearts are always red.** Only the life bar alternates red and gold.
 
 ## What's new in 0.2.8 and 0.2.9
 
 * **Gems (21 types):** new Impact (knockback, +5% to +40%, cap 60%), Delving (mining speed, +3% to +25%, cap 40%), Reach (+1 to +4 tiles, cap 6), Lure (fishing power, +2 to +20, cap 30) and Fortune (luck, +0.01 to +0.1, cap 0.2). New slot rule: weapon gems (Precision, Ferocity, Edge, Might, Haste, Thirst, Impact, Delving, Reach) fit weapons, tools and accessories; armor gems (Resilience, Fortitude, Swiftness, Vigor, Arcana, Renewal, Mending, Brambles) fit armor and accessories; Insight, Lure and Fortune fit accessories only; Stasis fits anything.
 * **Abilities (74):** Bard is renamed **Pitch Perfect** (only a player with it can play songs, anyone within 50 tiles receives them). New: Heroics, Last Man Standing (multiplayer only, hidden in single player), Enmity, Low Profile, Exploit Weakness, Spare Hand (7 AP, one extra accessory slot), Attunement (one bonus per biome), Tidecaller, Ironhide, Borer, Watchful Eye, Stoneskin (10 kills of Duke Fishron, Skeletron Prime, The Destroyer, The Twins, Golem) and Slayer (10 Hardmode boss kills). Lifeline triggers at 15%. Air Step no longer needs Queen Slime.
-* **Banners:** banner items no longer drop. Each character earns banners at the normal kill count (listed in a Banners tab); an earned banner gives its usual buff plus 1.5% XP from that enemy, only to the character who earned it. Placed vanilla banners do nothing.
-* **Scan:** round portrait with a Terraria life bar that drains toward it, hearts under it for extra bars (1 heart = 1 bar, red/gold, last bar red). Without Scan you only see enemy names on hover. UI scale slider in the client config.
+* **Banners:** banner items no longer drop. Each character earns banners at the normal kill count (listed in a Banners tab); an earned banner gives its usual buff, 1.5% XP and 2% weapon XP from that enemy, only to the character who earned it. Placed vanilla banners do nothing.
+* **Scan:** round portrait with a Terraria life bar that drains toward it, hearts under it for extra bars (1 heart = 1 bar; the bars alternate red and gold, the hearts are always red). Without Scan you only see enemy names on hover. UI scale slider in the client config.
 * **Overview tab:** build title (Freelancer when nothing stands out) and a Power/Toughness/Speed/Magic/Support pentagon. The menu panel is smaller and the XP bar longer.
 * **XP by level gap:** most XP from enemies 1 level above you, no more for higher; lower enemies give less, down to 30% at 10 levels below.
 * **Resets** cost 3x as much, 6x in Hardmode. Keystone caps: Hair Trigger +7%, Suppressing Fire 8%, Hunter's Mark +4%; Point Blank works within 14 tiles.
@@ -340,7 +346,7 @@ Vanilla bosses also get +30% health and +15% damage on top of level scaling (con
 
 ## Weapon proficiency (skill webs)
 
-Hitting enemies with a weapon type trains that type (not on target dummies or statue mobs). Each proficiency level is one point for that type's web, and each rank costs 1 point. Every node has 5 ranks.
+Landing hits on enemies with a weapon type trains that type. XP depends on the weapon's speed, not its damage: slow weapons earn more per hit, fast ones less, so every weapon trains at about the same rate (see What's new in 0.2.15). Damage over time, target dummies and statue mobs give none. Each proficiency level is one point for that type's web, and each rank costs 1 point. Every node has 5 ranks.
 
 **Tiers:** each row of a web is a tier with a player level requirement, on top of needing 3 ranks in the linked node(s) below (the Guard core instead needs one of its two links at the full 5 ranks): row 2 needs level 5, row 3 level 15, row 4 level 28, row 5 (keystones) level 40, row 6 (capstones) level 56 (config: Proficiency tier N level).
 
