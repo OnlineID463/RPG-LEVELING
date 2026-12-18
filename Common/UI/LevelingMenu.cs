@@ -41,6 +41,22 @@ namespace RPGLeveling.Common.UI
 		public static Player Viewed => OverviewSnapshot.Current?.Ghost ?? Main.LocalPlayer;
 		/// <summary>Showing someone else's snapshot: nothing can be spent, equipped or reset.</summary>
 		public static bool ReadOnly => OverviewSnapshot.Current != null;
+
+		/// <summary>Damar (18 Dec): a teammate's snapshot shows nothing that suggests it can be changed.
+		/// Moves the element far off screen while a snapshot is open, and back when it closes.</summary>
+		private void EditOnly(UIElement e)
+		{
+			float left = e.Left.Pixels;
+			bool hidden = false;
+			updaters.Add(() =>
+			{
+				if (ReadOnly == hidden)
+					return;
+				hidden = ReadOnly;
+				e.Left.Pixels = hidden ? left - 10000f : left;
+				e.Recalculate();
+			});
+		}
 		private static LevelPlayer LP => Viewed.GetModPlayer<LevelPlayer>();
 
 		public override void OnInitialize()
@@ -139,7 +155,7 @@ namespace RPGLeveling.Common.UI
 					: tier >= Progression.MaxTier ? $"Level cap {lp.CurrentLevelCap}"
 					: $"Level cap {lp.CurrentLevelCap}  ·  next: defeat {Progression.TierNames[tier + 1]}");
 				xpBar.SetText("");
-				pointsBox.SetText(lp.ResonanceEarned > 0
+				pointsBox.SetText(ReadOnly ? "" : lp.ResonanceEarned > 0
 					? $"Points [c/8CFF6A:{lp.UnspentPoints}]  ·  Asc. [c/8CFF6A:{lp.UnspentResonance}]"
 					: $"Stat points [c/8CFF6A:{lp.UnspentPoints}]");
 
@@ -280,6 +296,7 @@ namespace RPGLeveling.Common.UI
 				SoundEngine.PlaySound(SoundID.Item37);
 			};
 			row.Append(plus);
+			EditOnly(plus);
 
 			updaters.Add(() => valueText.SetText(value()));
 			return row;
@@ -343,6 +360,7 @@ namespace RPGLeveling.Common.UI
 				? $"Click again to pay {LevelPlayer.CoinsColored(LP.RespecCost)}"
 				: $"Reset all points ({LevelPlayer.CoinsColored(LP.RespecCost)})"));
 			area.Append(respec);
+			EditOnly(respec);
 			return area;
 		}
 
@@ -363,6 +381,7 @@ namespace RPGLeveling.Common.UI
 			loadoutLabel.Left.Set(-190f, 1f);
 			loadoutLabel.Top.Set(1f, 0f);
 			area.Append(loadoutLabel);
+			EditOnly(loadoutLabel);
 			for (int l = 0; l < Abilities.AbilityPlayer.LoadoutCount; l++)
 			{
 				int index = l;
@@ -387,11 +406,12 @@ namespace RPGLeveling.Common.UI
 						AP.SwitchLoadout(index);
 				};
 				area.Append(lb);
+				EditOnly(lb);
 			}
 			updaters.Add(() =>
 			{
 				var ap = AP;
-				string combat = ap.InCombat ? "  ·  Boss fight: abilities are locked" : "";
+				string combat = ap.InCombat && !ReadOnly ? "  ·  Boss fight: abilities are locked" : "";
 				info.SetText($"AP {ap.UsedAP} / {ap.MaxAPText} (max {LevelingConfig.Instance.AbilityLevelAPCap} by level {LevelingConfig.Instance.AbilityAPFullAtLevel}{(ap.AptitudeAP > 0 ? $", +{ap.AptitudeAP:0.#} Aptitude" : "")})  ·  Slots {ap.Equipped.Count} / {ap.Slots}  ·  Unlocked {ap.Unlocked.Count} / {Abilities.AbilityData.All.Count(ap.Visible)}{combat}");
 			});
 
@@ -439,14 +459,14 @@ namespace RPGLeveling.Common.UI
 						icon.SetItem(def.Icon);
 						label.SetText(def.Name);
 						label.TextColor = UIArt.Gold;
-						sub.SetText($"{def.Cost} AP · click to remove");
+						sub.SetText(ReadOnly ? $"{def.Cost} AP" : $"{def.Cost} AP · click to remove");
 					}
 					else if (slot < ap.Slots)
 					{
 						icon.SetItem(ItemID.None);
 						label.SetText("Empty slot");
 						label.TextColor = new Color(200, 220, 200);
-						sub.SetText("Equip an ability below");
+						sub.SetText(ReadOnly ? "" : "Equip an ability below");
 					}
 					else
 					{
@@ -584,6 +604,7 @@ namespace RPGLeveling.Common.UI
 				SoundEngine.PlaySound(SoundID.Item37);
 			};
 			card.Append(button);
+			EditOnly(button);
 
 			updaters.Add(() =>
 			{
@@ -898,7 +919,7 @@ namespace RPGLeveling.Common.UI
 				updaters.Add(() =>
 				{
 					ProficiencyPlayer pp = PP;
-					int unspent = pp.Unspent(t);
+					int unspent = ReadOnly ? 0 : pp.Unspent(t);
 					btn.SetText($"{t} {pp.Level[(int)t]}{(unspent > 0 ? $" (+{unspent})" : "")}");
 					btn.TextColor = selectedTree == t ? UIArt.Gold : unspent > 0 ? new Color(180, 255, 140) : UIArt.Muted;
 				});
@@ -914,7 +935,7 @@ namespace RPGLeveling.Common.UI
 				string xp = pp.Level[t] >= ProficiencyPlayer.MaxLevelFor(selectedTree) ? "MAX"
 					: pp.Level[t] >= pp.CapFor(selectedTree) ? $"tier cap, reach level {pp.NextTierLevel(selectedTree)}"
 					: $"{pp.XP[t]:N0} / {ProficiencyData.XPToNext(selectedTree, pp.Level[t]):N0} XP";
-				title.SetText($"{selectedTree} proficiency {pp.Level[t]}  ({xp})   Points: {pp.Unspent(selectedTree)}");
+				title.SetText($"{selectedTree} proficiency {pp.Level[t]}  ({xp}){(ReadOnly ? "" : $"   Points: {pp.Unspent(selectedTree)}")}");
 			});
 
 			var note = new UIText("Click a node to rank it up. Nodes open from linked nodes above; hexagon keystones and diamond capstones need every link, and only one capstone can be taken. Hover for details.", 0.6f)
@@ -923,6 +944,8 @@ namespace RPGLeveling.Common.UI
 			note.Top.Set(20f, 0f);
 			note.Width.Set(-webLeft, 1f);
 			area.Append(note);
+			const string noteText = "Click a node to rank it up. Nodes open from linked nodes above; hexagon keystones and diamond capstones need every link, and only one capstone can be taken. Hover for details.";
+			updaters.Add(() => note.SetText(ReadOnly ? "A snapshot of this web. Drag to look around and hover a node for details." : noteText));
 
 			// The web: a starry field with the links drawn first and the nodes on top.
 			// Drag to pan, + and - buttons to zoom, "Reset view" fits the whole web again (WebView).
@@ -1056,6 +1079,7 @@ namespace RPGLeveling.Common.UI
 				resetCost.SetText(LevelPlayer.CoinsColored(PP.ResetCost(selectedTree)));
 			});
 			area.Append(reset);
+			EditOnly(reset);
 			return area;
 		}
 
@@ -1098,7 +1122,8 @@ namespace RPGLeveling.Common.UI
 				foreach (Action update in tabUpdates)
 					update();
 
-			hint.SetText(LP.ResonanceEarned > 0
+			hint.SetText(ReadOnly ? $"A snapshot of {Viewed.name}'s character, for viewing only."
+				: LP.ResonanceEarned > 0
 				? "Points from levels go into stats. Ascension points come from XP after the max level."
 				: "Points from levels go into stats. Use a weapon type to earn its proficiency points.");
 

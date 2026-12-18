@@ -21,7 +21,7 @@ namespace RPGLeveling.Common.Commands
 	{
 		public override CommandType Type => CommandType.Chat;
 		public override string Command => "rpgtest";
-		public override string Usage => "/rpgtest world | /rpgtest build <name> | /rpgtest list";
+		public override string Usage => "/rpgtest world | /rpgtest build <name> | /rpgtest list | /rpgtest give eye";
 		public override string Description => "Test helper: beat every boss in this world, or make this character a level 80 deck build";
 
 		// Name | stats (most invested first) | abilities | gems. Taken from the deck's example builds.
@@ -77,6 +77,13 @@ namespace RPGLeveling.Common.Commands
 				BeatEverything(caller);
 			else if (sub == "list")
 				caller.Reply("Builds: " + string.Join(", ", Presets.Select(p => p.Split('|')[0])), Color.LightGreen);
+			else if (sub == "give" && args.Length > 1 && args[1].ToLowerInvariant() == "eye")
+			{
+				// Damar (18 Dec): a full stack of Suspicious Looking Eyes for boss testing.
+				int stack = Terraria.ID.ContentSamples.ItemsByType[ItemID.SuspiciousLookingEye].maxStack;
+				caller.Player.QuickSpawnItem(caller.Player.GetSource_GiftOrReward(), ItemID.SuspiciousLookingEye, stack);
+				caller.Reply($"Gave {stack} Suspicious Looking Eyes.", Color.LightGreen);
+			}
 			else if (sub == "build" && args.Length > 1)
 				MakeBuild(caller, string.Join(" ", args.Skip(1)));
 			else
