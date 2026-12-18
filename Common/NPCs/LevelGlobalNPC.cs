@@ -70,13 +70,38 @@ namespace RPGLeveling.Common.NPCs
 		public override void OnSpawn(NPC npc, IEntitySource source) => Assign(npc, source, alive: true);
 
 		/// <summary>
-		/// Some enemies are turned into another type right after they spawn (a Christmas slime becomes a Present
-		/// Slime through SetDefaults), which wipes the level set in OnSpawn. Any enemy still without a level gets one here.
+		/// Some enemies are turned into another type after they spawn (a Christmas slime becomes a Present Slime, wall
+		/// crawlers switch forms), which wipes the level set in OnSpawn. Any enemy still without a level gets one here.
+		/// ResetEffects runs every update even when another mod skips the enemy's AI, unlike PostAI.
+		/// On a multiplayer client, an enemy that never received its level asks the server to resend it.
 		/// </summary>
-		public override void PostAI(NPC npc)
+		public override void ResetEffects(NPC npc)
 		{
-			if (Level <= 0)
-				Assign(npc, null, alive: true);
+			if (Level > 0 || !CanHaveLevel(npc))
+				return;
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+			{
+				if (Cfg.EnableMobLevels && Main.GameUpdateCount >= nextRequest)
+				{
+					nextRequest = Main.GameUpdateCount + 60; // at most once a second per enemy
+					ModPacket p = Mod.GetPacket();
+					p.Write((byte)global::RPGLeveling.RPGLeveling.MessageType.RequestNPCLevel);
+					p.Write((short)npc.whoAmI);
+					p.Send();
+				}
+				return;
+			}
+			Assign(npc, null, alive: true);
+		}
+
+		private uint nextRequest;
+
+		/// <summary>Server: makes sure the enemy has a level, then sends its data (level included) to every client.</summary>
+		public static void EnsureLevel(NPC npc)
+		{
+			if (npc.TryGetGlobalNPC(out LevelGlobalNPC g) && g.Level <= 0)
+				g.Assign(npc, null, alive: true);
+			npc.netUpdate = true;
 		}
 
 		/// <param name="alive">False when called from OnKill: the enemy only needs a level for its rewards, so it is

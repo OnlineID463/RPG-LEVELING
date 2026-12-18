@@ -1,5 +1,7 @@
 # RPG Leveling (tModLoader 1.4.4 mod)
 
+> **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
+
 ### ⬇️ [Download RPGLeveling.tmod (v0.2.15)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 

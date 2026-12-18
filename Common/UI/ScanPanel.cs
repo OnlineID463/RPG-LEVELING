@@ -78,7 +78,7 @@ namespace RPGLeveling.Common.UI
 			Utils.DrawBorderString(sb, name, P(4, -24), UIArt.Gold, 0.8f * s);
 			if (level > 0)
 			{
-				string lv = $"Lv {level}";
+				string lv = level > 0 ? $"Lv {level}" : "Lv ?"; // still waiting for its level from the server
 				Utils.DrawBorderString(sb, lv, P(10 + font.MeasureString(name).X * 0.8f, -24), LevelColor(level - playerLevel), 0.8f * s);
 			}
 

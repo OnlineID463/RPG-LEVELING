@@ -15,6 +15,7 @@ namespace RPGLeveling
 			AbilityCredit,
 			SyncAbilities,
 			BardSong,
+			RequestNPCLevel,
 		}
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -86,6 +87,14 @@ namespace RPGLeveling
 					ap.ReceiveSync(reader);
 					if (Main.netMode == NetmodeID.Server)
 						ap.Sync(-1, whoAmI);
+					break;
+				}
+				case MessageType.RequestNPCLevel:
+				{
+					// A client sees an enemy with no level (it missed the sync): resend that enemy's data.
+					int index = reader.ReadInt16();
+					if (Main.netMode == NetmodeID.Server && index >= 0 && index < Main.maxNPCs && Main.npc[index].active)
+						Common.NPCs.LevelGlobalNPC.EnsureLevel(Main.npc[index]);
 					break;
 				}
 				default:
