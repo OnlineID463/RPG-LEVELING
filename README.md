@@ -152,7 +152,7 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 59 in all, including one Class ability per stat; many others also need points in a related stat.
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 59 in all, including one Class ability per stat; many others also need points in a related stat. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 17 at level 70, about one more every 4.4 levels (levels 5, 9, 14, 18, 22, 27, 31, 35, 40, 44, 49, 53, 57, 62, 66, 70). The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityLevelsPerAP.
 * **Slots open one by one:** level 5, level 20, after the Wall of Flesh, after Plantera, level 80 (5 max).

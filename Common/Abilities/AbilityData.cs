@@ -8,6 +8,13 @@ namespace RPGLeveling.Common.Abilities
 {
 	public enum AbilityCategory { Combat, Class, Defense, Movement, Mining, Fishing, Utility, Events }
 
+	/// <summary>Filters on the Abilities tab (Damar, 18 Dec). An ability can carry several.</summary>
+	[Flags]
+	public enum AbilityTag
+	{
+		None = 0, Offense = 1, Defense = 2, Support = 4, Mobility = 8, Utility = 16, Mining = 32, Fishing = 64, Building = 128, Class = 256, Events = 512,
+	}
+
 	public enum AbilityId
 	{
 		Scan, Bloodrush, CoupDeGrace, LastStand, AerialAce, BattleTrance, BountyHunter, GiantSlayer, OpeningStrike, ScanPlus,
@@ -47,6 +54,86 @@ namespace RPGLeveling.Common.Abilities
 		public Requirement[] Needs;
 		/// <summary>Can only be unlocked in Hardmode, so it stays hidden before then (Damar).</summary>
 		public bool Hardmode => HardmodeOnly.Contains(Id);
+		/// <summary>The Abilities tab filters this ability shows under.</summary>
+		public AbilityTag Tags => TagsOf.TryGetValue(Id, out var t) ? t : AbilityTag.Utility;
+
+		private static readonly System.Collections.Generic.Dictionary<AbilityId, AbilityTag> TagsOf = new()
+		{
+			[AbilityId.Scan] = AbilityTag.Utility,
+			[AbilityId.ScanPlus] = AbilityTag.Utility,
+			[AbilityId.Bloodrush] = AbilityTag.Offense | AbilityTag.Defense,
+			[AbilityId.CoupDeGrace] = AbilityTag.Offense,
+			[AbilityId.LastStand] = AbilityTag.Offense,
+			[AbilityId.AerialAce] = AbilityTag.Offense | AbilityTag.Mobility,
+			[AbilityId.BattleTrance] = AbilityTag.Offense,
+			[AbilityId.BountyHunter] = AbilityTag.Offense | AbilityTag.Utility,
+			[AbilityId.GiantSlayer] = AbilityTag.Offense,
+			[AbilityId.OpeningStrike] = AbilityTag.Offense,
+			[AbilityId.HeavyBlows] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.Momentum] = AbilityTag.Offense | AbilityTag.Class | AbilityTag.Mobility,
+			[AbilityId.SteadyAim] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.QuickHands] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.ArcaneFocus] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.Meditation] = AbilityTag.Class | AbilityTag.Utility,
+			[AbilityId.PackLeader] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.DrillSergeant] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.GuardianAura] = AbilityTag.Defense | AbilityTag.Support | AbilityTag.Class,
+			[AbilityId.Guts] = AbilityTag.Defense,
+			[AbilityId.Lifeline] = AbilityTag.Defense,
+			[AbilityId.Rebound] = AbilityTag.Defense,
+			[AbilityId.Steadfast] = AbilityTag.Defense,
+			[AbilityId.Antidote] = AbilityTag.Defense,
+			[AbilityId.ThickSkin] = AbilityTag.Defense,
+			[AbilityId.IronStomach] = AbilityTag.Defense | AbilityTag.Utility,
+			[AbilityId.LavaWader] = AbilityTag.Defense | AbilityTag.Mobility,
+			[AbilityId.DeepBreath] = AbilityTag.Defense | AbilityTag.Mobility,
+			[AbilityId.Riptide] = AbilityTag.Offense | AbilityTag.Mobility,
+			[AbilityId.Sprinter] = AbilityTag.Mobility,
+			[AbilityId.AirStep] = AbilityTag.Mobility,
+			[AbilityId.SafeLanding] = AbilityTag.Mobility | AbilityTag.Defense,
+			[AbilityId.Wayfinder] = AbilityTag.Mobility | AbilityTag.Utility,
+			[AbilityId.OreSense] = AbilityTag.Mining | AbilityTag.Utility,
+			[AbilityId.Prospector] = AbilityTag.Mining,
+			[AbilityId.GemFinder] = AbilityTag.Mining,
+			[AbilityId.Excavator] = AbilityTag.Mining,
+			[AbilityId.DeepDelver] = AbilityTag.Mining,
+			[AbilityId.Borer] = AbilityTag.Mining,
+			[AbilityId.PatientAngler] = AbilityTag.Fishing,
+			[AbilityId.CrateHunter] = AbilityTag.Fishing,
+			[AbilityId.QuestBoard] = AbilityTag.Fishing | AbilityTag.Utility,
+			[AbilityId.MasterAngler] = AbilityTag.Fishing,
+			[AbilityId.LavaLine] = AbilityTag.Fishing,
+			[AbilityId.Tidecaller] = AbilityTag.Fishing | AbilityTag.Mobility,
+			[AbilityId.MagnetHands] = AbilityTag.Utility,
+			[AbilityId.Herbalist] = AbilityTag.Utility,
+			[AbilityId.NightOwl] = AbilityTag.Utility,
+			[AbilityId.Builder] = AbilityTag.Building,
+			[AbilityId.SwiftBuilder] = AbilityTag.Building,
+			[AbilityId.Plasterer] = AbilityTag.Building,
+			[AbilityId.ThriftyBuilder] = AbilityTag.Building,
+			[AbilityId.LongArms] = AbilityTag.Building,
+			[AbilityId.BargainHunter] = AbilityTag.Utility,
+			[AbilityId.LuckyFind] = AbilityTag.Utility,
+			[AbilityId.ThriftyBrewer] = AbilityTag.Utility,
+			[AbilityId.HeartyMeals] = AbilityTag.Utility,
+			[AbilityId.Bard] = AbilityTag.Support | AbilityTag.Class,
+			[AbilityId.Heroics] = AbilityTag.Defense,
+			[AbilityId.LastManStanding] = AbilityTag.Offense | AbilityTag.Defense | AbilityTag.Support,
+			[AbilityId.Enmity] = AbilityTag.Defense | AbilityTag.Support,
+			[AbilityId.LowProfile] = AbilityTag.Defense,
+			[AbilityId.ExploitWeakness] = AbilityTag.Offense,
+			[AbilityId.SpareHand] = AbilityTag.Utility,
+			[AbilityId.Attunement] = AbilityTag.Utility,
+			[AbilityId.Ironhide] = AbilityTag.Defense,
+			[AbilityId.WatchfulEye] = AbilityTag.Utility,
+			[AbilityId.Stoneskin] = AbilityTag.Defense,
+			[AbilityId.Slayer] = AbilityTag.Offense,
+			[AbilityId.Plunder] = AbilityTag.Events | AbilityTag.Utility,
+			[AbilityId.HarvestMoon] = AbilityTag.Events | AbilityTag.Offense,
+			[AbilityId.Frostbite] = AbilityTag.Events | AbilityTag.Offense,
+			[AbilityId.EterniaWard] = AbilityTag.Events | AbilityTag.Offense,
+			[AbilityId.Sunspot] = AbilityTag.Events | AbilityTag.Offense,
+		};
 		/// <summary>Only exists in multiplayer: hidden and unusable in single player (Damar).</summary>
 		public bool MultiplayerOnly => Id == AbilityId.LastManStanding;
 

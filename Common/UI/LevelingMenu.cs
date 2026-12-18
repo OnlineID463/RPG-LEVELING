@@ -349,6 +349,8 @@ namespace RPGLeveling.Common.UI
 		private static Abilities.AbilityPlayer AP => Viewed.GetModPlayer<Abilities.AbilityPlayer>();
 
 		/// <summary>Abilities: 5 slots across the top (they open one at a time), then every ability with its cost, effect and unlock progress.</summary>
+		private static Abilities.AbilityTag abilityFilter;
+
 		private UIElement BuildAbilitiesTab()
 		{
 			UIElement area = MakeTabArea();
@@ -426,16 +428,37 @@ namespace RPGLeveling.Common.UI
 				area.Append(box);
 			}
 
+			// Filter buttons (Damar, 18 Dec): pick one or more; an ability shows if it has any picked tag. None picked = all.
+			var filters = new[] { Abilities.AbilityTag.Offense, Abilities.AbilityTag.Defense, Abilities.AbilityTag.Support, Abilities.AbilityTag.Mobility,
+				Abilities.AbilityTag.Utility, Abilities.AbilityTag.Mining, Abilities.AbilityTag.Fishing, Abilities.AbilityTag.Building,
+				Abilities.AbilityTag.Class, Abilities.AbilityTag.Events };
+			int buttons = filters.Length + 1;
+			for (int i = 0; i < buttons; i++)
+			{
+				var tag = i == 0 ? Abilities.AbilityTag.None : filters[i - 1];
+				var fb = new OrnateButton(i == 0 ? "All" : tag.ToString(), 60f, 24f, 0.6f);
+				fb.Width.Set(-3f, 1f / buttons);
+				fb.Left.Set(i * 3f / buttons, i / (float)buttons);
+				fb.Top.Set(80f, 0f);
+				fb.Highlight = () => tag == Abilities.AbilityTag.None ? abilityFilter == Abilities.AbilityTag.None : (abilityFilter & tag) != 0;
+				fb.OnLeftClick += (_, _) =>
+				{
+					abilityFilter = tag == Abilities.AbilityTag.None ? Abilities.AbilityTag.None : abilityFilter ^ tag;
+					SoundEngine.PlaySound(SoundID.MenuTick);
+				};
+				area.Append(fb);
+			}
+
 			var list = new UIList();
-			list.Top.Set(82f, 0f);
+			list.Top.Set(110f, 0f);
 			list.Width.Set(-24f, 1f);
-			list.Height.Set(-82f, 1f);
+			list.Height.Set(-110f, 1f);
 			list.ListPadding = 4f;
 			list.ManualSortMethod = _ => { };
 			area.Append(list);
 			var bar = new OrnateScrollbar();
-			bar.Top.Set(86f, 0f);
-			bar.Height.Set(-90f, 1f);
+			bar.Top.Set(114f, 0f);
+			bar.Height.Set(-118f, 1f);
 			bar.Left.Set(-18f, 1f);
 			area.Append(bar);
 			list.SetScrollbar(bar);
@@ -446,14 +469,16 @@ namespace RPGLeveling.Common.UI
 			updaters.Add(() =>
 			{
 				var ap = AP;
-				string now = string.Concat(cards.Select(c => ap.Visible(c.def) ? '1' : '0'));
+				bool Shown(Abilities.AbilityDef d) => ap.Visible(d) && (abilityFilter == Abilities.AbilityTag.None || (d.Tags & abilityFilter) != 0);
+				string now = (int)abilityFilter + ":" + string.Concat(cards.Select(c => Shown(c.def) ? '1' : '0'));
 				if (now == shown)
 					return;
 				shown = now;
 				list.Clear();
 				foreach (var (def, card) in cards)
-					if (ap.Visible(def))
+					if (Shown(def))
 						list.Add(card);
+				list.ViewPosition = 0f;
 			});
 			return area;
 		}
