@@ -27,7 +27,7 @@ namespace RPGLeveling.Common.UI
 
 		public static void Draw(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus)
 		{
-			float s = LevelingClientConfig.Instance.HudScale;
+			float s = LevelingClientConfig.Instance.HudScale * 1.12f; // a touch larger than the raw HUD scale (Damar)
 			Texture2D left = Bar("Panel_Left"), mid = Bar("HP_Panel_Middle"), right = Bar("HP_Panel_Right"), fill = Bar("HP_Fill");
 
 			// Life per bar segment follows the player's own bar (their max life over 20 segments), so a bar as long
@@ -42,7 +42,9 @@ namespace RPGLeveling.Common.UI
 			float current = (life - (remaining - 1) * perBar) / perBar;                      // 0..1 of the bar on top
 			static bool IsGold(int barsLeft) => barsLeft % 2 == 0;                           // the last bar (1) is red
 
-			int bottom = Main.screenHeight - LevelingClientConfig.Instance.ScanOffsetFromBottom;
+			// Never overlap the XP bar or its label: sit above them whatever the HUD scale, offset or resolution.
+			int bottom = Math.Min(Main.screenHeight - LevelingClientConfig.Instance.ScanOffsetFromBottom,
+				global::RPGLeveling.Common.Systems.LevelingUISystem.XPBarTop() - (int)(10 * s));
 			int portraitSize = (int)(58 * s);
 			var portrait = new Rectangle(16, bottom - portraitSize - (int)(20 * s), portraitSize, portraitSize);
 			sb.Draw(UIArt.Tex("IconBubble"), portrait, Color.White);

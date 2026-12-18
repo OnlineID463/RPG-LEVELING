@@ -77,7 +77,7 @@ Config: Kills per level (base 5, growth 1.9), Boss XP (% of a level, 60), XP mul
 * **Angler quests:** 25% of your current level per quest (config). Counts toward Ascension at level 80.
 * A green "+X XP" number pops up over you on every gain (client config Show XP pop-ups), and a small ornate XP bar with your level sits in the bottom-right corner.
 * **Stasis gem:** while one is socketed in gear you use, you gain no XP at all (overrides Insight).
-* Max level **80**, 3 stat points per level. Each boss milestone raises the level cap and the max points per stat:
+* Max level **80**, 2 stat points per level (158 by level 80; characters from older versions get one free stat reset to re-spend them). Each boss milestone raises the level cap and the max points per stat:
 
 | Milestone | Level cap | Max points per stat |
 |---|---|---|
@@ -95,7 +95,7 @@ Config: Kills per level (base 5, growth 1.9), Boss XP (% of a level, 60), XP mul
 
 At the cap, XP banks up to one level, so the next boss kill pays out straight away. Killing enemies far below your level (more than 5 levels) gives 10% less XP per extra level.
 
-## Stats (3 points per level)
+## Stats (2 points per level)
 
 | Stat | Per point | Playstyle |
 |---|---|---|

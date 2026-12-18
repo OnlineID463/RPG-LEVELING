@@ -602,7 +602,15 @@ namespace RPGLeveling.Common.Players
 			tag["resXp"] = ResonanceXP;
 			tag["resEarned"] = ResonanceEarned;
 			tag["resonance"] = Resonance;
+			tag["pointsVersion"] = PointsVersion;
 		}
+
+		/// <summary>
+		/// Bumped when the points per level change (3 to 2 in 0.2.16). A character saved on an older version gets one
+		/// free stat reset on load, so they re-spend the new number of points; it never repeats.
+		/// </summary>
+		public const int PointsVersion = 2;
+		private bool freeResetPending;
 
 		public override void LoadData(TagCompound tag)
 		{
@@ -612,6 +620,20 @@ namespace RPGLeveling.Common.Players
 			ResonanceXP = tag.GetLong("resXp");
 			ResonanceEarned = tag.GetInt("resEarned");
 			Resonance = CopySized(tag.GetIntArray("resonance"), StatInfo.ResonanceCount);
+			if (tag.GetInt("pointsVersion") < PointsVersion && Level > 1)
+			{
+				Array.Clear(Stats);
+				freeResetPending = true;
+			}
+		}
+
+		public override void OnEnterWorld()
+		{
+			if (freeResetPending)
+			{
+				freeResetPending = false;
+				Main.NewText($"RPG Leveling: you now get {Cfg.PointsPerLevel} stat points per level, so your stats were reset for free. You have {UnspentPoints} points to spend (press K).", 255, 214, 64);
+			}
 		}
 
 		private static int[] CopySized(int[] source, int size)

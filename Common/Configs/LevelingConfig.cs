@@ -151,7 +151,7 @@ namespace RPGLeveling.Common.Configs
 		[Range(10, 200)]
 		public int MaxLevel;
 
-		[DefaultValue(3)]
+		[DefaultValue(2)]
 		[Range(1, 10)]
 		public int PointsPerLevel;
 

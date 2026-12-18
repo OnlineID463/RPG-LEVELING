@@ -265,6 +265,16 @@ namespace RPGLeveling.Common.Systems
 		/// <summary>Thin yellow XP bar centred along the bottom of the screen. Hover it for the exact numbers.</summary>
 		private static float xpBarAlpha = 0.45f;
 
+		/// <summary>Top of the XP bar area, its label above it included, so other HUD (Scan) can stay clear of it. Screen height if hidden.</summary>
+		public static int XPBarTop()
+		{
+			var client = LevelingClientConfig.Instance;
+			if (!client.ShowXPBar)
+				return Main.screenHeight;
+			int height = Math.Max(2, (int)Math.Round(4 * client.HudScale));
+			return Main.screenHeight - client.XPBarOffsetFromBottom - height - 24; // room for the "points to spend" line
+		}
+
 		private static void DrawXPBar()
 		{
 			var client = LevelingClientConfig.Instance;
