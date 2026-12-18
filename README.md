@@ -14,16 +14,31 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 * **Multiplayer level sync** (server config, on by default): a character above the world level cap plays at the cap (stats scaled down, no Ascension, no XP) with a shackle icon by the XP bar, and rises as the cap rises. Off: high levels ignore caps.
 * **Test command** (single player): `/rpgtest world` marks every boss up to Moon Lord beaten; `/rpgtest build <name>` makes the character a level 80 copy of a deck build; `/rpgtest list` lists builds.
 
-## Install (Windows)
+## Install
 
-**Quick way (the ready-built file)**
+The mod needs tModLoader for Terraria 1.4.4. Get the ready-built `RPGLeveling.tmod` from this repo's **Releases** page.
+
+**Where the Mods folder is**
+
+| System | Mods folder |
+|---|---|
+| Windows | `Documents\My Games\Terraria\tModLoader\Mods` |
+| Linux (and Steam Deck) | `~/.local/share/Terraria/tModLoader/Mods` |
+| macOS | `~/Library/Application Support/Terraria/tModLoader/Mods` |
+
+The easiest way on any system: start tModLoader, open **Workshop > Manage Mods** and click **Open Mods Folder**. On Linux the `.local` folder is hidden, so press Ctrl+H in your file manager to see it. On macOS, in Finder press Cmd+Shift+G and paste the path, since the Library folder is hidden too.
+
+**Quick way (the ready-built file), same on every system**
 1. Close tModLoader.
-2. Copy `RPGLeveling.tmod` into `Documents\My Games\Terraria\tModLoader\Mods`.
+2. Copy `RPGLeveling.tmod` into your Mods folder (table above).
 3. Start tModLoader, open **Workshop > Manage Mods**, enable **RPG Leveling**, and click **Reload Mods**.
 
 **From source (if the quick way says the mod was built for a different tModLoader version)**
-1. Unzip `RPGLeveling-source.zip` into `Documents\My Games\Terraria\tModLoader\ModSources` so you get `ModSources\RPGLeveling\build.txt`.
-2. In tModLoader open **Workshop > Develop Mods**, find RPG Leveling and click **Build + Reload**.
+1. Put this repo's files in a folder called `RPGLeveling` inside the `ModSources` folder, which sits next to `Mods`, so you get `ModSources/RPGLeveling/build.txt`. You can download the repo as a zip from GitHub (**Code > Download ZIP**) and rename the unzipped folder, or clone it:
+   * Windows: `git clone https://github.com/OnlineID463/RPG-LEVELING "%USERPROFILE%\Documents\My Games\Terraria\tModLoader\ModSources\RPGLeveling"`
+   * Linux: `git clone https://github.com/OnlineID463/RPG-LEVELING ~/.local/share/Terraria/tModLoader/ModSources/RPGLeveling`
+   * macOS: `git clone https://github.com/OnlineID463/RPG-LEVELING ~/Library/Application\ Support/Terraria/tModLoader/ModSources/RPGLeveling`
+2. In tModLoader open **Workshop > Develop Mods**, find RPG Leveling and click **Build + Reload**. Building needs the .NET 8 SDK, which tModLoader offers to install the first time if it's missing.
 
 Press **K** (rebindable in Controls) to open the leveling menu, with Stats and Proficiency tabs. A Ascension tab appears once you earn your first Ascension point after level 80. To socket gems, right-click a **Tinkerer's Workshop**. Gems drop from the start, but socketing only unlocks once the Goblin Army is defeated (config), so early gear stays modest; Treasure Bag gear still arrives pre-socketed and its gem works. The menu uses a dark wood and gold style, with Terraria's own item sprites as icons (Life Crystal for Vitality, Hermes Boots for Agility, an Uzi for Guns...). Reset costs show in coin colours. Descriptions too long for their card pan to the end, pause, and start again.
 
