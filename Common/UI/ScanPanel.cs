@@ -178,29 +178,52 @@ namespace RPGLeveling.Common.UI
 			else
 				DrawFill(sb, fill, P(6, 6), fullW, current, IsGold(remaining), s);
 
-			// Hearts under the bar, one per bar, nearest the portrait first. The heart of the bar that is draining
-			// shrinks with it; lost bars stay as dim hearts at the end.
+			// Hearts under the bar, one per bar, nearest the portrait first, drawn like the game's Fancy life display
+			// (Damar, 18 Dec: the middle row of the life styles): gold-bordered panels with the heart inside. The heart of
+			// the bar that is draining shrinks and pulses like the game's; lost bars stay as small dim hearts.
+			// The panels are spaced HeartGap px further apart than the game's, with the frame stretched to fill the gap.
+			float heartsEnd = 0f;
 			if (bars > 1)
 			{
+				const string Fancy = "Images\\UI\\PlayerResourceSets\\FancyClassic\\";
+				Texture2D T(string n) => Main.Assets.Request<Texture2D>(Fancy + n, ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+				Texture2D hLeft = T("Heart_Left"), hMid = T("Heart_Middle"), hRightFancy = T("Heart_Right_Fancy"), hFill = T("Heart_Fill");
+				const int HeartGap = 3;
+				float x = left.Width + 8, y = 26;
 				for (int i = 0; i < bars; i++)
 				{
+					bool first = i == 0, last = i == bars - 1;
+					// The frame piece behind this heart; the final one carries the game's gold flourish.
+					Texture2D panelTex = last ? hRightFancy : first ? hLeft : hMid;
+					Vector2 off = last ? new Vector2(-8f, -4f) : Vector2.Zero;
+					if (first && last)
+					{
+						panelTex = T("Heart_Single_Fancy");
+						off = new Vector2(-4f, -4f);
+					}
+					sb.Draw(panelTex, P(x + off.X, y + off.Y), null, Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
+					// Stretch the frame across the extra gap with a slice of the middle piece.
+					if (!last)
+					{
+						int pw = first ? hLeft.Width : hMid.Width;
+						sb.Draw(hMid, P(x + pw, y), new Rectangle(0, 0, HeartGap, hMid.Height), Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
+					}
+
 					int barNumber = i + 1;                       // 1 = the last bar
-					// The heart from the game's Fancy life display, without its panel. Like there, the heart for the bar
-					// that is draining shrinks with it and pulses; lost bars stay as small dim hearts.
-					Texture2D heart = Main.Assets.Request<Texture2D>("Images\\UI\\PlayerResourceSets\\FancyClassic\\Heart_Fill",
-						ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
-					var c = P(left.Width + 12 + i * 26, 30) + new Vector2(11, 11) * s;
 					float hs = s;
 					Color col = Color.White;
 					if (barNumber > remaining) { col = Color.White * 0.3f; hs *= 0.6f; }               // lost
 					else if (barNumber == remaining)                                                     // draining
 						hs *= 0.45f + 0.55f * current + (Main.cursorScale - 1f);
-					sb.Draw(heart, c, null, col, 0f, heart.Size() / 2f, hs, SpriteEffects.None, 0f);
+					sb.Draw(hFill, P(x + 15, y + 15), null, col, 0f, hFill.Size() / 2f, hs, SpriteEffects.None, 0f);
+
+					heartsEnd = x + panelTex.Width + off.X;
+					x += (first ? hLeft.Width : hMid.Width) + HeartGap;
 				}
 			}
 
 			// Exact numbers to the right of the hearts (or under the bar), small.
-			float textX = bars > 1 ? left.Width + 10 + bars * 26 + 6 : 6;
+			float textX = bars > 1 ? heartsEnd + 6 : 6;
 			Utils.DrawBorderString(sb, $"{(int)lifeNow:N0} / {lifeMaxNow:N0}", P(textX, 32), UIArt.Muted, 0.66f * s);
 			if (plus)
 				Utils.DrawBorderString(sb, extraLine, P(6, 52), new Color(160, 210, 255), 0.66f * s);
