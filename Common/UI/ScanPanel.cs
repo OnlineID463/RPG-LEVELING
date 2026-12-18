@@ -212,10 +212,12 @@ namespace RPGLeveling.Common.UI
 					int barNumber = i + 1;                       // 1 = the last bar
 					float hs = s;
 					Color col = Color.White;
-					if (barNumber > remaining) { col = Color.White * 0.3f; hs *= 0.6f; }               // lost
-					else if (barNumber == remaining)                                                     // draining
-						hs *= 0.45f + 0.55f * current + (Main.cursorScale - 1f);
-					sb.Draw(hFill, P(x + 15, y + 15), null, col, 0f, hFill.Size() / 2f, hs, SpriteEffects.None, 0f);
+					// Lost bars show the frame's own empty heart, like the game's life display, with no fill on top.
+					// The draining one shrinks with what's left of its bar, as the game's hearts do, and pulses.
+					if (barNumber == remaining)
+						hs *= Math.Max(current, 0.15f) + (Main.cursorScale - 1f);
+					if (barNumber <= remaining)
+						sb.Draw(hFill, P(x + 15, y + 15), null, col, 0f, hFill.Size() / 2f, hs, SpriteEffects.None, 0f);
 
 					heartsEnd = x + panelTex.Width + off.X;
 					x += (first ? hLeft.Width : hMid.Width) + HeartGap;
