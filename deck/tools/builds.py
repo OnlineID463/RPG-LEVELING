@@ -89,9 +89,21 @@ B = {
 import html, json, os, sys
 H = lambda s: html.escape(s, quote=False)
 LBL = ("Damage","Defense","Mobility","Support","Difficulty")
+CAT = {"Strength":"Damage","Finesse":"Damage","Dexterity":"Damage","Deftness":"Damage","Intelligence":"Damage",
+       "Wisdom":"Damage","Spirit":"Damage","Command":"Damage","Vitality":"Defense","Endurance":"Defense",
+       "Agility":"Mobility","Devotion":"Support"}
+SHARE = (0.45, 0.33, 0.22)  # how a build spreads its points over its three stats, most invested first
+def bars_from_stats(stats):
+    """Damar (18 Dec): the bars show where the build's stat points go, not a guess."""
+    tot = {"Damage":0.0,"Defense":0.0,"Mobility":0.0,"Support":0.0}
+    for st,sh in zip([x.strip() for x in stats.split(",")], SHARE):
+        tot[CAT[st]] += sh
+    return [tot[k] for k in ("Damage","Defense","Mobility","Support")]
 def card(b):
     tag,name,how,stats,gems,key,ab,asc,good,bad,r = b
-    bars = "".join(f'<div class="bar{" diff" if i==4 else ""}"><span>{LBL[i]}</span><i style="--v:{v}"></i><b>{v}/5</b></div>' for i,v in enumerate(r))
+    r = tuple(bars_from_stats(stats)) + (r[4],)
+    bars = "".join(f'<div class="bar"><span>{LBL[i]}</span><i style="--v:{r[i]*5:.2f}"></i><b>{round(r[i]*100)}%</b></div>' for i in range(4))
+    bars += f'<div class="bar diff"><span>Difficulty</span><i style="--v:{r[4]}"></i><b>{r[4]}/5</b></div>'
     return (f'<div class="card"><p class="tag">{H(tag)}</p><h3>{H(name)}</h3><p class="how">{H(how)}</p>'
             f'<dl><dt>Stats</dt><dd>{H(stats)}</dd><dt>Gems</dt><dd>{H(gems)}</dd><dt>Keystone</dt><dd>{H(key)}</dd>'
             f'<dt>Abilities</dt><dd>{H(ab)}</dd><dt>Ascension</dt><dd>{H(asc)}</dd><dt>Good at</dt><dd>{H(good)}</dd><dt>Bad at</dt><dd>{H(bad)}</dd></dl>'
