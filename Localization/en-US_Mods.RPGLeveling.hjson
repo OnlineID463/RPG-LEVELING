@@ -136,12 +136,12 @@ Configs: {
 			Tooltip: A boss at its own level gives this much of a level-up.
 		}
 
-		BossHealthBonusPercent: {
+		BossExtraHealthPercent: {
 			Label: Boss health bonus %
 			Tooltip: Flat extra health for every boss (on top of level scaling), so socketed gear matters.
 		}
 
-		BossDamageBonusPercent: {
+		BossExtraDamagePercent: {
 			Label: Boss damage bonus %
 			Tooltip: Flat extra damage for every boss (on top of level scaling).
 		}
@@ -416,7 +416,7 @@ Configs: {
 			Tooltip: 0.008 = +0.8% damage per level.
 		}
 
-		BossHealthScaling: {
+		BossHealthLevelScaling: {
 			Label: Boss health scaling
 			Tooltip: Multiplies the per-level health bonus for bosses.
 		}

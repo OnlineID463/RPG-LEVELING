@@ -358,7 +358,7 @@ Enemy levels are not shown over enemies. Use the Scan ability (unlocked at level
 | | | | Lunatic Cultist | 72 |
 | | | | Moon Lord | 80 |
 
-Vanilla bosses also get +30% health and +15% damage on top of level scaling (config: Boss health bonus %, Boss damage bonus %), so they stay beatable unsocketed but socketed gear makes them clearly easier. Modded bosses spawn at the current level cap. Boss parts (EoW segments, Skeletron hands, Prime arms, Golem fists, Moon Lord eyes...) share the boss's level.
+Vanilla bosses also get +10% health and +10% damage on top of level scaling, and their health gains only half as much per level as other enemies (Eye of Cthulhu about 1.2x its normal health, Moon Lord about 1.8x) (config: Boss health bonus %, Boss damage bonus %), so they stay beatable unsocketed but socketed gear makes them clearly easier. Modded bosses spawn at the current level cap. Boss parts (EoW segments, Skeletron hands, Prime arms, Golem fists, Moon Lord eyes...) share the boss's level.
 
 ## Weapon proficiency (skill webs)
 

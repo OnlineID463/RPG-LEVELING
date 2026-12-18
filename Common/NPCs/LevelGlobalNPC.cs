@@ -149,6 +149,10 @@ namespace RPGLeveling.Common.NPCs
 		{
 			binaryWriter.Write((short)Level);
 			binaryWriter.Write(Elite);
+			// The game's own sync sends an enemy's life but not its max life, which each client works out itself
+			// without the level scaling. Without this, clients saw scaled life over unscaled max (150/100) and the
+			// bar didn't move until the enemy fell below its unscaled max.
+			binaryWriter.Write(npc.lifeMax);
 		}
 
 		public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader binaryReader)
@@ -157,6 +161,9 @@ namespace RPGLeveling.Common.NPCs
 			Elite = binaryReader.ReadBoolean();
 			if (Elite)
 				ApplyEliteScale(npc);
+			int lifeMax = binaryReader.ReadInt32();
+			if (lifeMax > 0)
+				npc.lifeMax = lifeMax;
 		}
 
 		// Contact damage is worked out on the client that gets hit, so it is scaled here instead of changing npc.damage.

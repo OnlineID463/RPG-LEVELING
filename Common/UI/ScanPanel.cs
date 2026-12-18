@@ -117,10 +117,10 @@ namespace RPGLeveling.Common.UI
 			anchor.X = MathHelper.Clamp(anchor.X, 0, Math.Max(0, uiW - panelW));
 			anchor.Y = MathHelper.Clamp(anchor.Y, 0, Math.Max(0, uiH - panelH));
 			var bounds = new Rectangle((int)anchor.X, (int)anchor.Y, (int)panelW, (int)panelH);
-			if (movable)
-				HandleMoving(sb, place, bounds, s);
 			int anchorX = (int)anchor.X, anchorY = (int)anchor.Y;
 			var portrait = new Rectangle(anchorX, anchorY + Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)), portraitSize, portraitSize);
+			if (movable)
+				HandleMoving(sb, place, bounds, portrait, s);
 			sb.Draw(UIArt.Tex("IconBubble"), portrait, Color.White);
 			drawPortrait(portrait, s);
 
@@ -185,13 +185,17 @@ namespace RPGLeveling.Common.UI
 				for (int i = 0; i < bars; i++)
 				{
 					int barNumber = i + 1;                       // 1 = the last bar
-					Texture2D heart = TextureAssets.Heart.Value; // hearts are always red; only the bar alternates
-					var c = P(left.Width + 10 + i * 26, 30);
-					float hs = 0.85f * s;
+					// The heart from the game's Fancy life display, without its panel. Like there, the heart for the bar
+					// that is draining shrinks with it and pulses; lost bars stay as small dim hearts.
+					Texture2D heart = Main.Assets.Request<Texture2D>("Images\\UI\\PlayerResourceSets\\FancyClassic\\Heart_Fill",
+						ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+					var c = P(left.Width + 12 + i * 26, 30) + new Vector2(11, 11) * s;
+					float hs = s;
 					Color col = Color.White;
-					if (barNumber > remaining) { col = Color.White * 0.25f; hs *= 0.75f; }            // lost
-					else if (barNumber == remaining) { float f = 0.55f + 0.45f * current; hs *= f; col *= 0.5f + 0.5f * current; } // draining
-					sb.Draw(heart, c + heart.Size() * 0.85f * s / 2f, null, col, 0f, heart.Size() / 2f, hs, SpriteEffects.None, 0f);
+					if (barNumber > remaining) { col = Color.White * 0.3f; hs *= 0.6f; }               // lost
+					else if (barNumber == remaining)                                                     // draining
+						hs *= 0.45f + 0.55f * current + (Main.cursorScale - 1f);
+					sb.Draw(heart, c, null, col, 0f, heart.Size() / 2f, hs, SpriteEffects.None, 0f);
 				}
 			}
 
@@ -210,11 +214,11 @@ namespace RPGLeveling.Common.UI
 		/// The small move icon in the panel's top-right corner: click to unlock or lock dragging, right-click to put the
 		/// panel back beside the hotbar. While unlocked, hold the left mouse button on the panel to drag it.
 		/// </summary>
-		private static void HandleMoving(SpriteBatch sb, ScanPositionPlayer place, Rectangle bounds, float s)
+		private static void HandleMoving(SpriteBatch sb, ScanPositionPlayer place, Rectangle bounds, Rectangle portrait, float s)
 		{
 			Vector2 mouse = Main.MouseScreen;
 			int iconSize = (int)Math.Max(10, 12 * s);
-			var icon = new Rectangle(bounds.Right - iconSize, bounds.Y, iconSize, iconSize);
+			var icon = new Rectangle(portrait.X - iconSize / 4, portrait.Y - iconSize / 4, iconSize, iconSize); // top-left of the portrait (Damar)
 			bool overPanel = bounds.Contains(mouse.ToPoint()) || dragging;
 			bool overIcon = icon.Contains(mouse.ToPoint());
 
@@ -293,9 +297,13 @@ namespace RPGLeveling.Common.UI
 				}
 				return;
 			}
-			Texture2D px = TextureAssets.MagicPixel.Value;
-			sb.Draw(px, new Rectangle((int)pos.X, (int)pos.Y, (int)(w * s), (int)(fill.Height * s)), Gold);
-			sb.Draw(px, new Rectangle((int)pos.X, (int)pos.Y, (int)(w * s), Math.Max(1, (int)(fill.Height * s / 3))), GoldLight);
+			// Gold is the game's own Life Fruit fill (HP_Fill_Honey), segment by segment with its dividing lines.
+			Texture2D honey = Bar("HP_Fill_Honey");
+			for (int x = 0; x < w; x += honey.Width)
+			{
+				int pw = Math.Min(honey.Width, w - x);
+				sb.Draw(honey, pos + new Vector2(x * s, 0), new Rectangle(0, 0, pw, honey.Height), Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
+			}
 		}
 
 		private static Color LevelColor(int gap) =>

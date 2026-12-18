@@ -344,23 +344,25 @@ namespace RPGLeveling.Common.Configs
 		[Increment(0.001f)]
 		public float DamagePerMobLevel;
 
-		[DefaultValue(1f)]
+		// Boss balance (Damar, 18 Dec: the Eye of Cthulhu was a slog). Renamed from BossHealthScaling and
+		// BossHealth/DamageBonusPercent so settings saved by older versions don't keep the old, higher values.
+		[DefaultValue(0.5f)]
 		[Range(0f, 5f)]
 		[Increment(0.05f)]
-		public float BossHealthScaling;
+		public float BossHealthLevelScaling;
 
 		[DefaultValue(1f)]
 		[Range(0f, 5f)]
 		[Increment(0.05f)]
 		public float BossDamageScaling;
 
-		[DefaultValue(30)]
+		[DefaultValue(10)]
 		[Range(0, 500)]
-		public int BossHealthBonusPercent;
+		public int BossExtraHealthPercent;
 
-		[DefaultValue(15)]
+		[DefaultValue(10)]
 		[Range(0, 500)]
-		public int BossDamageBonusPercent;
+		public int BossExtraDamagePercent;
 
 		public PreHardmodeBiomeLevels PreHardmodeBiomes = new();
 

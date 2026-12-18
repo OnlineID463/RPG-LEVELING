@@ -172,13 +172,13 @@ namespace RPGLeveling.Common
 		{
 			var cfg = LevelingConfig.Instance;
 			// Bosses (and their parts) also get a flat buff so that socketed gear makes a real difference.
-			return (1f + level * cfg.HealthPerMobLevel * (boss ? cfg.BossHealthScaling : 1f)) * (boss ? 1f + cfg.BossHealthBonusPercent / 100f : 1f);
+			return (1f + level * cfg.HealthPerMobLevel * (boss ? cfg.BossHealthLevelScaling : 1f)) * (boss ? 1f + cfg.BossExtraHealthPercent / 100f : 1f);
 		}
 
 		public static float DamageMultiplier(int level, bool boss)
 		{
 			var cfg = LevelingConfig.Instance;
-			return (1f + level * cfg.DamagePerMobLevel * (boss ? cfg.BossDamageScaling : 1f)) * (boss ? 1f + cfg.BossDamageBonusPercent / 100f : 1f);
+			return (1f + level * cfg.DamagePerMobLevel * (boss ? cfg.BossDamageScaling : 1f)) * (boss ? 1f + cfg.BossExtraDamagePercent / 100f : 1f);
 		}
 	}
 }
