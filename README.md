@@ -2,10 +2,18 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.16)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.17)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.17
+
+* **Boss balance:** bosses gain half as much extra health per level as other enemies, and their flat bonus is now +10% health and +10% damage (was +30% and +15%). The Eye of Cthulhu has about 1.2x its normal health instead of 1.5x, and Moon Lord about 1.8x instead of 2.9x.
+* **Scan fixes:** in multiplayer, enemies now send their real max life, so Scan never shows more life than max (like 150/100) and every hit shows on the bar. The gold part of the bar uses the game's Life Fruit segments with their dividing lines, the hearts are the Fancy life display's hearts with the low-life pulse, and the move icon sits on the portrait's top-left.
+* **Banners:** the banner buff icon stays on steadily instead of flashing. Click an earned banner in the Banners tab to switch its effects off or back on.
+* **Party profiles:** clicking a party member's portrait opens their whole character panel (Stats, Proficiency, Abilities, Banners, Overview) as a read-only snapshot. The ribbon on the character panel shows the player's name.
+* **Blood Moon:** the top of the night level range goes up 2 more on the surface and in the sky (config), and the biome banner says Blood Moon.
 
 ## What's new in 0.2.16
 
