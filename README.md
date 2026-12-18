@@ -139,7 +139,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 * **No swapping in boss fights:** abilities can be changed any time, even mid-fight, except while a boss is alive.
 * **Hidden until Hardmode:** Scan+, Riptide, Air Step, Deep Delver, Plunder, Harvest Moon, Frostbite, Eternia Ward, Sunspot and Long Arms can only be earned in Hardmode, so they are left out of the list before then.
 * **Unlocks are per player.** Kill, boss and event credit goes to everyone who took part (hit the enemy or was within XP share range), not only the player with the last hit. Mining, fishing, potions and similar count only your own actions.
-* **Scan** shows a panel at the top of the screen, beside the hotbar, with the enemy's portrait, level and life bar. It moves right while your inventory is open. Hover the panel and click the small move icon in its top-right corner to drag it anywhere; click it again to lock it, or right-click it to put the panel back. The position is saved per character. Scan+ adds the enemy's defense and contact damage.
+* **Scan** shows a panel at the top of the screen, beside the hotbar, with the enemy's portrait, level and life bar. It moves right while your inventory is open. Hover the panel and click the small move icon in its top-right corner to drag it anywhere; click it again to lock it, or right-click it to put the panel back. The position is saved per character. Scan+ adds the enemy's defense and contact damage. An enemy 20 or more levels above you shows its level as a red **Lv ???** (client config: Scan hides levels this far above you); a grey **Lv ?** means its level hasn't reached you from the server yet.
 
 | Ability | Type | AP | Effect | Unlock |
 |---|---|---|---|---|

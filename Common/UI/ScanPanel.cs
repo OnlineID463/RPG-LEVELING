@@ -76,11 +76,27 @@ namespace RPGLeveling.Common.UI
 			string name = npc.GivenOrTypeName;
 			var font = FontAssets.MouseText.Value;
 			Utils.DrawBorderString(sb, name, P(4, -24), UIArt.Gold, 0.8f * s);
-			if (level > 0)
+			// Far above you (config, default 20 levels): the level is hidden as a red "???". An enemy whose level hasn't
+			// arrived from the server yet shows a grey "Lv ?" instead.
+			string lv;
+			Color lvColor;
+			int hideGap = LevelingClientConfig.Instance.ScanHiddenLevelGap;
+			if (level <= 0)
 			{
-				string lv = level > 0 ? $"Lv {level}" : "Lv ?"; // still waiting for its level from the server
-				Utils.DrawBorderString(sb, lv, P(10 + font.MeasureString(name).X * 0.8f, -24), LevelColor(level - playerLevel), 0.8f * s);
+				lv = "Lv ?";
+				lvColor = new Color(150, 150, 150);
 			}
+			else if (hideGap > 0 && level - playerLevel >= hideGap)
+			{
+				lv = "Lv ???";
+				lvColor = new Color(255, 40, 40);
+			}
+			else
+			{
+				lv = $"Lv {level}";
+				lvColor = LevelColor(level - playerLevel);
+			}
+			Utils.DrawBorderString(sb, lv, P(10 + font.MeasureString(name).X * 0.8f, -24), lvColor, 0.8f * s);
 
 			// Frame: left cap, one middle piece per segment, and the left cap mirrored as the right end so the bar is
 			// closed on both sides (the vanilla right cap holds the heart, which goes below the bar here).

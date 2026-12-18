@@ -645,6 +645,11 @@ namespace RPGLeveling.Common.Configs
 		[Range(-200, 1500)]
 		public int ScanOffsetY;
 
+		/// <summary>Scan hides an enemy's level as a red "???" when it is this many levels or more above you. 0 = never.</summary>
+		[DefaultValue(20)]
+		[Range(0, 100)]
+		public int ScanHiddenLevelGap;
+
 		/// <summary>Size of the mod's on-screen elements (Scan panel, XP bar), like the game's own UI scale slider.</summary>
 		[DefaultValue(0.85f)]
 		[Range(0.5f, 2f)]

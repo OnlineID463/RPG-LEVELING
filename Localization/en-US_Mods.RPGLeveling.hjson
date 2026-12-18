@@ -1075,6 +1075,11 @@ Configs: {
 			Tooltip: Moves the Scan enemy panel down (or up if negative) from the top of the screen.
 		}
 
+		ScanHiddenLevelGap: {
+			Label: Scan hides levels this far above you
+			Tooltip: An enemy this many levels or more above you shows its level as a red "???" on Scan. 0 always shows the level.
+		}
+
 		HudScale: {
 			Label: Scan panel and XP bar size
 			Tooltip: Scales the Scan panel and XP bar, like the game's own UI scale slider.
