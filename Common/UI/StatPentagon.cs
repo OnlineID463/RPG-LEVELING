@@ -60,23 +60,20 @@ namespace RPGLeveling.Common.UI
 			// Grid rings and spokes.
 			for (int ring = 1; ring <= 4; ring++)
 				for (int i = 0; i < 5; i++)
-					Line(sb, Pt(i, ring / 4f), Pt((i + 1) % 5, ring / 4f), Grid * (ring == 4 ? 0.6f : 0.2f), 1.5f);
+					Line(sb, Pt(i, ring / 4f), Pt((i + 1) % 5, ring / 4f), Grid * (ring == 4 ? 0.6f : 0.2f), 1f);
 			for (int i = 0; i < 5; i++)
 				Line(sb, c, Pt(i, 1f), Grid * 0.2f, 1f);
 
-			// Filled shape: a fan of thin lines from the centre to each edge.
+			// Filled shape: one even, see-through fill drawn a pixel row at a time (no overlapping strokes),
+			// then a thin outline and small points at each corner.
+			var poly = new Vector2[5];
 			for (int i = 0; i < 5; i++)
-			{
-				Vector2 a = Pt(i, v[i]), b = Pt((i + 1) % 5, v[(i + 1) % 5]);
-				for (int k = 0; k <= 40; k++)
-					Line(sb, c, Vector2.Lerp(a, b, k / 40f), Fill * 0.55f, 2f);
-			}
+				poly[i] = Pt(i, v[i]);
+			FillPolygon(sb, poly, Fill * 0.35f);
 			for (int i = 0; i < 5; i++)
-			{
-				Line(sb, Pt(i, v[i]), Pt((i + 1) % 5, v[(i + 1) % 5]), Edge, 2f);
-				Vector2 d = Pt(i, v[i]);
-				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle((int)d.X - 3, (int)d.Y - 3, 6, 6), Edge);
-			}
+				Line(sb, poly[i], poly[(i + 1) % 5], Edge, 1.25f);
+			for (int i = 0; i < 5; i++)
+				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle((int)Math.Round(poly[i].X) - 1, (int)Math.Round(poly[i].Y) - 1, 3, 3), Edge);
 
 			// Axis labels just outside the outer ring.
 			var font = FontAssets.MouseText.Value;
@@ -88,13 +85,39 @@ namespace RPGLeveling.Common.UI
 			}
 		}
 
+		/// <summary>Fills a simple polygon with 1-pixel rows (scanline), so the fill has one even shade everywhere.</summary>
+		private static void FillPolygon(SpriteBatch sb, Vector2[] pts, Color col)
+		{
+			float minY = float.MaxValue, maxY = float.MinValue;
+			foreach (var p in pts) { minY = Math.Min(minY, p.Y); maxY = Math.Max(maxY, p.Y); }
+			var xs = new System.Collections.Generic.List<float>(8);
+			for (int y = (int)Math.Ceiling(minY); y <= (int)Math.Floor(maxY); y++)
+			{
+				float sy = y + 0.5f;
+				xs.Clear();
+				for (int i = 0; i < pts.Length; i++)
+				{
+					Vector2 a = pts[i], b = pts[(i + 1) % pts.Length];
+					if ((a.Y <= sy && b.Y > sy) || (b.Y <= sy && a.Y > sy))
+						xs.Add(a.X + (sy - a.Y) / (b.Y - a.Y) * (b.X - a.X));
+				}
+				xs.Sort();
+				for (int k = 0; k + 1 < xs.Count; k += 2)
+				{
+					int x0 = (int)Math.Round(xs[k]), x1 = (int)Math.Round(xs[k + 1]);
+					if (x1 > x0)
+						sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(x0, y, x1 - x0, 1), col);
+				}
+			}
+		}
+
 		private static void Line(SpriteBatch sb, Vector2 a, Vector2 b, Color col, float width)
 		{
 			Vector2 d = b - a;
 			float len = d.Length();
 			if (len < 0.5f)
 				return;
-			sb.Draw(TextureAssets.MagicPixel.Value, a, new Rectangle(0, 0, 1, 1), col, (float)Math.Atan2(d.Y, d.X), Vector2.Zero, new Vector2(len, width), SpriteEffects.None, 0f);
+			sb.Draw(TextureAssets.MagicPixel.Value, a, new Rectangle(0, 0, 1, 1), col, (float)Math.Atan2(d.Y, d.X), new Vector2(0f, 0.5f), new Vector2(len, width), SpriteEffects.None, 0f);
 		}
 	}
 }
