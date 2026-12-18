@@ -143,6 +143,7 @@ namespace RPGLeveling.Common.Abilities
 			Equipped.Add(id);
 			if (id == AbilityId.QuestBoard)
 				ShowQuestFish();
+			RememberLoadout();
 			Sync();
 			return true;
 		}
@@ -152,8 +153,66 @@ namespace RPGLeveling.Common.Abilities
 			if (!Has(id) || InCombat)
 				return false;
 			Equipped.Remove(id);
+			RememberLoadout();
 			Sync();
 			return true;
+		}
+
+		// ---------- Loadouts (Damar, 18 Dec) ----------
+		// Four presets per character, blank at first. The active one always matches what is equipped, so equipping
+		// or removing an ability edits it. Switching follows the normal rules: only unlocked abilities, within AP and
+		// slots, and not while a boss is alive. Anything that doesn't fit is left out, with a note in chat.
+
+		public const int LoadoutCount = 4;
+		public List<AbilityId>[] Loadouts = NewLoadouts();
+		public int ActiveLoadout;
+
+		private static List<AbilityId>[] NewLoadouts() => Enumerable.Range(0, LoadoutCount).Select(_ => new List<AbilityId>()).ToArray();
+
+		private void RememberLoadout() => Loadouts[ActiveLoadout] = new List<AbilityId>(Equipped);
+
+		public bool SwitchLoadout(int index)
+		{
+			if (index < 0 || index >= LoadoutCount || index == ActiveLoadout)
+				return false;
+			if (InCombat)
+			{
+				if (Player.whoAmI == Main.myPlayer)
+					Main.NewText("Can't change abilities during a boss fight.", Color.OrangeRed);
+				return false;
+			}
+			var wanted = new List<AbilityId>(Loadouts[index]);
+			Equipped.Clear();
+			ActiveLoadout = index;
+			var skipped = new List<string>();
+			foreach (AbilityId id in wanted)
+			{
+				string why = CantEquip(id);
+				if (why == null)
+				{
+					Equipped.Add(id);
+					if (id == AbilityId.QuestBoard)
+						ShowQuestFish();
+				}
+				else
+					skipped.Add($"{AbilityData.Get(id).Name} ({why.ToLowerInvariant()})");
+			}
+			RememberLoadout();
+			Sync();
+			if (Player.whoAmI == Main.myPlayer)
+			{
+				Main.NewText(Equipped.Count == 0 ? $"Ability loadout {index + 1} (empty)." : $"Ability loadout {index + 1}: {string.Join(", ", Equipped.Select(a => AbilityData.Get(a).Name))}.", 255, 214, 64);
+				if (skipped.Count > 0)
+					Main.NewText("Left out: " + string.Join(", ", skipped) + ".", 255, 200, 120);
+				SoundEngine.PlaySound(SoundID.MenuTick);
+			}
+			return true;
+		}
+
+		public override void ProcessTriggers(Terraria.GameInput.TriggersSet triggersSet)
+		{
+			if (LevelingUISystem.CycleLoadoutKey?.JustPressed == true)
+				SwitchLoadout((ActiveLoadout + 1) % LoadoutCount);
 		}
 
 		// ---------- Saving and syncing ----------
@@ -164,6 +223,9 @@ namespace RPGLeveling.Common.Abilities
 			tag["abilityCounterValues"] = Counters.Values.ToList();
 			tag["abilitiesUnlocked"] = Unlocked.Select(a => a.ToString()).ToList();
 			tag["abilitiesEquipped"] = Equipped.Select(a => a.ToString()).ToList();
+			tag["abilityLoadout"] = ActiveLoadout;
+			for (int i = 0; i < LoadoutCount; i++)
+				tag["abilityLoadout" + i] = Loadouts[i].Select(a => a.ToString()).ToList();
 		}
 
 		public override void LoadData(TagCompound tag)
@@ -177,6 +239,13 @@ namespace RPGLeveling.Common.Abilities
 				if (Enum.TryParse(s, out AbilityId a)) Unlocked.Add(a);
 			foreach (string s in tag.GetList<string>("abilitiesEquipped"))
 				if (Enum.TryParse(s, out AbilityId a) && !Equipped.Contains(a)) Equipped.Add(a);
+			Loadouts = NewLoadouts();
+			ActiveLoadout = Math.Clamp(tag.GetInt("abilityLoadout"), 0, LoadoutCount - 1);
+			for (int i = 0; i < LoadoutCount; i++)
+				foreach (string s in tag.GetList<string>("abilityLoadout" + i))
+					if (Enum.TryParse(s, out AbilityId a) && !Loadouts[i].Contains(a)) Loadouts[i].Add(a);
+			// Older saves have no loadouts: what's equipped becomes loadout 1.
+			RememberLoadout();
 		}
 
 		/// <summary>Other machines only need the equipped list (the server uses it for Plunder and Bounty Hunter).</summary>
@@ -642,6 +711,8 @@ namespace RPGLeveling.Common.Abilities
 				Main.NewText($"{AbilityData.Get(removed).Name} was unequipped: not enough AP or slots.", 255, 200, 120);
 				changed = true;
 			}
+			if (changed)
+				RememberLoadout();
 			if (changed && Main.netMode == NetmodeID.MultiplayerClient)
 				Sync();
 		}

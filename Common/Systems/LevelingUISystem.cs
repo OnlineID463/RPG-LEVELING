@@ -19,6 +19,7 @@ namespace RPGLeveling.Common.Systems
 	public class LevelingUISystem : ModSystem
 	{
 		public static ModKeybind OpenMenuKey { get; private set; }
+		public static ModKeybind CycleLoadoutKey { get; private set; }
 
 		public static string KeyName => OpenMenuKey?.GetAssignedKeys().FirstOrDefault() ?? "K";
 
@@ -41,6 +42,7 @@ namespace RPGLeveling.Common.Systems
 		public override void Load()
 		{
 			OpenMenuKey = KeybindLoader.RegisterKeybind(Mod, "OpenMenu", "K");
+			CycleLoadoutKey = KeybindLoader.RegisterKeybind(Mod, "CycleAbilityLoadout", "L");
 			if (!Main.dedServ)
 			{
 				menuInterface = new UserInterface();

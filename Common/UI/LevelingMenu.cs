@@ -355,8 +355,27 @@ namespace RPGLeveling.Common.UI
 		{
 			UIElement area = MakeTabArea();
 			var info = new MarqueeText("", 0.75f) { TextColor = UIArt.Muted };
-			info.Width.Set(0f, 1f);
+			info.Width.Set(-196f, 1f);
 			area.Append(info);
+			// Loadout buttons (Damar, 18 Dec): four saved sets of abilities; the lit one is what's equipped now.
+			var loadoutLabel = new UIText("Loadout", 0.7f) { TextColor = UIArt.Gold };
+			loadoutLabel.Left.Set(-190f, 1f);
+			loadoutLabel.Top.Set(1f, 0f);
+			area.Append(loadoutLabel);
+			for (int l = 0; l < Abilities.AbilityPlayer.LoadoutCount; l++)
+			{
+				int index = l;
+				var lb = new OrnateButton((index + 1).ToString(), 28f, 20f, 0.65f);
+				lb.Left.Set(-128f + index * 32f, 1f);
+				lb.Top.Set(-2f, 0f);
+				lb.Highlight = () => AP.ActiveLoadout == index;
+				lb.OnLeftClick += (_, _) =>
+				{
+					if (!ReadOnly)
+						AP.SwitchLoadout(index);
+				};
+				area.Append(lb);
+			}
 			updaters.Add(() =>
 			{
 				var ap = AP;

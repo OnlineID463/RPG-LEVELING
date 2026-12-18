@@ -1,4 +1,7 @@
-Keybinds.OpenMenu.DisplayName: Open Leveling Menu
+Keybinds: {
+	OpenMenu.DisplayName: Open Leveling Menu
+	CycleAbilityLoadout.DisplayName: Next Ability Loadout
+}
 
 Items: {
 	SocketChisel: {
