@@ -182,7 +182,7 @@ namespace RPGLeveling.Common.Proficiency
 			float speed = Math.Clamp(useTicks / Math.Max(1f, Cfg.ProficiencyStandardUseTicks),
 				Cfg.ProficiencyMinHitXPPercent / 100f, Math.Max(Cfg.ProficiencyMinHitXPPercent, Cfg.ProficiencyMaxHitXPPercent) / 100f);
 			float xp = Cfg.ProficiencyBaseXPPerHit * speed * pierceFactor * Cfg.ProficiencyXPMultiplier;
-			if (Player.GetModPlayer<BannerPlayer>().Earned(Item.NPCtoBanner(target.BannerID())))
+			if (Player.GetModPlayer<BannerPlayer>().Active(Item.NPCtoBanner(target.BannerID())))
 				xp *= 1f + BannerProficiencyBonus;
 			partialXP[(int)type.Value] += xp;
 			long whole = (long)partialXP[(int)type.Value];

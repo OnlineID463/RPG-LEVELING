@@ -29,6 +29,18 @@ namespace RPGLeveling.Common.Players
 		public bool Earned(int banner) => banner > 0 && KillsFor(banner) >= KillsNeeded(banner);
 		public int EarnedCount => Kills.Count(kv => kv.Value >= KillsNeeded(kv.Key));
 
+		/// <summary>Earned banners the player switched off in the Banners tab (Damar, 18 Dec). Off = no banner buff, no XP bonus.</summary>
+		public HashSet<int> Disabled = new();
+		/// <summary>Earned and switched on: the banner's effects apply.</summary>
+		public bool Active(int banner) => Earned(banner) && !Disabled.Contains(banner);
+		public void Toggle(int banner)
+		{
+			if (!Earned(banner))
+				return;
+			if (!Disabled.Remove(banner))
+				Disabled.Add(banner);
+		}
+
 		/// <summary>Called for every kill this player gets credit for (client side).</summary>
 		public void CountKill(int npcType)
 		{
@@ -45,31 +57,43 @@ namespace RPGLeveling.Common.Players
 		}
 
 		/// <summary>XP multiplier for killing this NPC type.</summary>
-		public float XPMultiplier(int npcType) => Earned(Item.NPCtoBanner(npcType)) ? 1f + XPBonus : 1f;
+		public float XPMultiplier(int npcType) => Active(Item.NPCtoBanner(npcType)) ? 1f + XPBonus : 1f;
 
-		public override void PostUpdate()
+		// The banner buff is read from the local scene, which vanilla rescans now and then. Filling it right before the
+		// buffs update and again after the player's update, and granting the buff ourselves, keeps the icon steady
+		// instead of flashing whenever a rescan cleared it (Damar, 18 Dec).
+		public override void PreUpdateBuffs()
 		{
-			// The banner buff is read from the local scene, so earned banners are switched on there every frame.
-			if (Player.whoAmI != Main.myPlayer || Main.dedServ)
-				return;
+			if (ApplyScene())
+				Player.AddBuff(BuffID.MonsterBanner, 2, quiet: true);
+		}
+
+		public override void PostUpdate() => ApplyScene();
+
+		private bool ApplyScene()
+		{
+			if (Player.whoAmI != Main.myPlayer || Main.dedServ || Main.SceneMetrics?.NPCBannerBuff == null)
+				return false;
 			// Damar (18 Dec): only banners this character earned count, so placed vanilla banners do nothing.
 			System.Array.Clear(Main.SceneMetrics.NPCBannerBuff);
 			Main.SceneMetrics.hasBanner = false;
 			bool any = false;
 			foreach (var kv in Kills)
-				if (kv.Key > 0 && kv.Key < Main.SceneMetrics.NPCBannerBuff.Length && kv.Value >= KillsNeeded(kv.Key))
+				if (kv.Key > 0 && kv.Key < Main.SceneMetrics.NPCBannerBuff.Length && kv.Value >= KillsNeeded(kv.Key) && !Disabled.Contains(kv.Key))
 				{
 					Main.SceneMetrics.NPCBannerBuff[kv.Key] = true;
 					any = true;
 				}
 			if (any)
 				Main.SceneMetrics.hasBanner = true;
+			return any;
 		}
 
 		public override void SaveData(TagCompound tag)
 		{
 			tag["bannerIds"] = Kills.Keys.ToList();
 			tag["bannerKills"] = Kills.Values.ToList();
+			tag["bannerOff"] = Disabled.ToList();
 		}
 
 		public override void LoadData(TagCompound tag)
@@ -79,6 +103,7 @@ namespace RPGLeveling.Common.Players
 			var kills = tag.GetList<int>("bannerKills");
 			for (int i = 0; i < ids.Count && i < kills.Count; i++)
 				Kills[ids[i]] = kills[i];
+			Disabled = new HashSet<int>(tag.GetList<int>("bannerOff"));
 		}
 	}
 }

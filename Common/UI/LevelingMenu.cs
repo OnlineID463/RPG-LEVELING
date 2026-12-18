@@ -657,7 +657,7 @@ namespace RPGLeveling.Common.UI
 			UIElement area = MakeTabArea();
 			var info = new UIText("", 0.75f) { TextColor = UIArt.Muted };
 			area.Append(info);
-			updaters.Add(() => info.SetText($"Banners earned: {Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>().EarnedCount}. An earned banner always gives its banner bonus, plus {Players.BannerPlayer.XPBonus * 100:0.#}% XP from that enemy."));
+			updaters.Add(() => info.SetText($"Banners earned: {Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>().EarnedCount}. An earned banner always gives its banner bonus, plus {Players.BannerPlayer.XPBonus * 100:0.#}% XP from that enemy. Click an earned banner to turn it on or off."));
 
 			var list = new UIList();
 			list.Top.Set(28f, 0f);
@@ -1309,14 +1309,27 @@ namespace RPGLeveling.Common.UI
 			Height.Set(34f, 0f);
 		}
 
+		public override void LeftClick(Terraria.UI.UIMouseEvent evt)
+		{
+			base.LeftClick(evt);
+			var bp = Terraria.Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>();
+			if (!bp.Earned(Banner))
+				return;
+			bp.Toggle(Banner);
+			Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuTick);
+		}
+
 		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
 		{
 			var r = GetDimensions().ToRectangle();
 			var bp = Terraria.Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>();
 			int kills = bp.KillsFor(Banner), need = Players.BannerPlayer.KillsNeeded(Banner);
 			bool earned = kills >= need;
+			bool on = earned && !bp.Disabled.Contains(Banner);
+			if (earned && IsMouseHovering)
+				Terraria.Main.instance.MouseText(on ? "Click to turn this banner's effects off" : "Click to turn this banner's effects on");
 			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
-			sb.Draw(px, r, (earned ? new Microsoft.Xna.Framework.Color(70, 52, 20) : new Microsoft.Xna.Framework.Color(30, 22, 14)) * 0.85f);
+			sb.Draw(px, r, (on ? new Microsoft.Xna.Framework.Color(70, 52, 20) : earned ? new Microsoft.Xna.Framework.Color(44, 34, 20) : new Microsoft.Xna.Framework.Color(30, 22, 14)) * (IsMouseHovering && earned ? 1f : 0.85f));
 
 			Terraria.Main.instance.LoadItem(ItemType);
 			var tex = Terraria.GameContent.TextureAssets.Item[ItemType].Value;
@@ -1325,9 +1338,9 @@ namespace RPGLeveling.Common.UI
 				0f, tex.Size() / 2f, scale, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
 
 			Terraria.Utils.DrawBorderString(sb, Name, new Microsoft.Xna.Framework.Vector2(r.X + 40, r.Y + 3), earned ? UIArt.Gold : UIArt.Muted, 0.75f);
-			string count = earned ? "Earned" : $"{kills:N0} / {need:N0}";
+			string count = on ? "Earned: On" : earned ? "Earned: Off" : $"{kills:N0} / {need:N0}";
 			var size = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(count) * 0.72f;
-			Terraria.Utils.DrawBorderString(sb, count, new Microsoft.Xna.Framework.Vector2(r.Right - 8 - size.X, r.Y + 3), earned ? new Microsoft.Xna.Framework.Color(150, 255, 120) : UIArt.Muted, 0.72f);
+			Terraria.Utils.DrawBorderString(sb, count, new Microsoft.Xna.Framework.Vector2(r.Right - 8 - size.X, r.Y + 3), on ? new Microsoft.Xna.Framework.Color(150, 255, 120) : earned ? new Microsoft.Xna.Framework.Color(230, 110, 90) : UIArt.Muted, 0.72f);
 
 			// Progress bar along the bottom of the row.
 			var barRect = new Microsoft.Xna.Framework.Rectangle(r.X + 40, r.Bottom - 8, r.Width - 48, 4);
