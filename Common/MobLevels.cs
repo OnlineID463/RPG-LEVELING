@@ -66,6 +66,9 @@ namespace RPGLeveling.Common
 				int extra = LevelingConfig.Instance.NightExtraLevels;
 				min += extra;
 				max += extra;
+				// Damar (18 Dec): a Blood Moon raises the top of the night range further (config: Blood Moon extra max levels).
+				if (Main.bloodMoon)
+					max += LevelingConfig.Instance.BloodMoonExtraMaxLevels;
 			}
 			return (min, max);
 		}

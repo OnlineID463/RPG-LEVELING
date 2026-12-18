@@ -7,6 +7,8 @@ using RPGLeveling.Common.UI;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+using RPGLeveling.Common.Proficiency;
 
 namespace RPGLeveling.Common.Players
 {
@@ -21,6 +23,10 @@ namespace RPGLeveling.Common.Players
 		public DateTime At;
 		public Dictionary<string, string> Values = new();
 		public float[] Shape = new float[5];
+		/// <summary>The player's saved progression (levels and stats, webs, abilities, banners), as their own save would hold it.</summary>
+		public List<TagCompound> Data = new();
+		/// <summary>Client: a stand-in player built from Data, which the Stats, Proficiency, Abilities and Banners tabs read while viewing.</summary>
+		public Player Ghost;
 
 		/// <summary>The snapshot the Overview tab is showing on this client, or null for your own live overview.</summary>
 		public static OverviewSnapshot Current;
@@ -80,6 +86,7 @@ namespace RPGLeveling.Common.Players
 				return;
 			}
 			snap.At = DateTime.Now;
+			snap.Ghost = BuildGhost(snap);
 			Current = snap;
 			LevelingUISystemAccess.OpenOverview();
 		}
@@ -93,7 +100,34 @@ namespace RPGLeveling.Common.Players
 				Title = BuildTitle.For(me),
 				Values = LevelingMenu.CaptureOverview(),
 				Shape = StatPentagon.Values(me),
+				Data = new List<TagCompound> { Save(me.GetModPlayer<LevelPlayer>()), Save(me.GetModPlayer<ProficiencyPlayer>()),
+					Save(me.GetModPlayer<AbilityPlayer>()), Save(me.GetModPlayer<BannerPlayer>()) },
 			};
+		}
+
+		private static TagCompound Save(ModPlayer mp)
+		{
+			var tag = new TagCompound();
+			mp.SaveData(tag);
+			return tag;
+		}
+
+		/// <summary>Builds the read-only stand-in player the menu shows. Nothing on it is ever saved or sent.</summary>
+		private static Player BuildGhost(OverviewSnapshot s)
+		{
+			try
+			{
+				var g = new Player { name = s.Name };
+				ModPlayer[] parts = { g.GetModPlayer<LevelPlayer>(), g.GetModPlayer<ProficiencyPlayer>(), g.GetModPlayer<AbilityPlayer>(), g.GetModPlayer<BannerPlayer>() };
+				for (int i = 0; i < parts.Length && i < s.Data.Count; i++)
+					parts[i].LoadData(s.Data[i]);
+				return g;
+			}
+			catch (Exception e)
+			{
+				ModContent.GetInstance<global::RPGLeveling.RPGLeveling>().Logger.Warn("Couldn't build party profile: " + e.Message);
+				return null;
+			}
 		}
 
 		private static void Write(BinaryWriter w, OverviewSnapshot s)
@@ -111,6 +145,9 @@ namespace RPGLeveling.Common.Players
 			}
 			for (int i = 0; i < 5; i++)
 				w.Write(i < s.Shape.Length ? s.Shape[i] : 0f);
+			w.Write((byte)Math.Min(s.Data.Count, 8));
+			for (int i = 0; i < s.Data.Count && i < 8; i++)
+				TagIO.Write(s.Data[i], w);
 		}
 
 		private static OverviewSnapshot Read(BinaryReader r)
@@ -121,6 +158,9 @@ namespace RPGLeveling.Common.Players
 				s.Values[r.ReadString()] = r.ReadString();
 			for (int i = 0; i < 5; i++)
 				s.Shape[i] = r.ReadSingle();
+			int parts = r.ReadByte();
+			for (int i = 0; i < parts; i++)
+				s.Data.Add(TagIO.Read(r));
 			return s;
 		}
 	}

@@ -477,7 +477,7 @@ namespace RPGLeveling.Common.UI
 
 		protected override void DrawSelf(SpriteBatch sb)
 		{
-			var pp = Main.LocalPlayer.GetModPlayer<ProficiencyPlayer>();
+			var pp = LevelingMenu.Viewed.GetModPlayer<ProficiencyPlayer>();
 			WeaponType t = tree();
 			if (node >= ProficiencyData.NodeCount(t))
 				return; // not part of this (smaller) web

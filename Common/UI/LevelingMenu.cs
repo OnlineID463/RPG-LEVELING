@@ -37,7 +37,11 @@ namespace RPGLeveling.Common.UI
 		private UIText hint;
 		private OrnateButton pointsBox;
 
-		private static LevelPlayer LP => Main.LocalPlayer.GetModPlayer<LevelPlayer>();
+		/// <summary>The player the panel shows: a party member's snapshot while one is open, otherwise you.</summary>
+		public static Player Viewed => OverviewSnapshot.Current?.Ghost ?? Main.LocalPlayer;
+		/// <summary>Showing someone else's snapshot: nothing can be spent, equipped or reset.</summary>
+		public static bool ReadOnly => OverviewSnapshot.Current != null;
+		private static LevelPlayer LP => Viewed.GetModPlayer<LevelPlayer>();
 
 		public override void OnInitialize()
 		{
@@ -54,8 +58,42 @@ namespace RPGLeveling.Common.UI
 			ribbon.Width.Set(270f, 0f);
 			ribbon.Height.Set(28f, 0f);
 			ribbon.Top.Set(-34f, 0f);
-			ribbon.Append(new UIText("C H A R A C T E R", 0.95f) { HAlign = 0.5f, VAlign = 0.5f, TextColor = new Color(255, 236, 190), Top = { Pixels = 2f } });
+			// Damar (18 Dec): the ribbon shows whose panel this is (yours, or the party member you're viewing).
+			var ribbonText = new UIText("", 0.95f) { HAlign = 0.5f, VAlign = 0.5f, TextColor = new Color(255, 236, 190), Top = { Pixels = 2f } };
+			ribbon.Append(ribbonText);
 			panel.Append(ribbon);
+			string shownName = null;
+			updaters.Add(() =>
+			{
+				string name = Viewed.name;
+				if (name == shownName)
+					return;
+				shownName = name;
+				string text = string.IsNullOrWhiteSpace(name) ? "Character" : name;
+				if (text.Length > 18)
+					text = text.Substring(0, 17) + "…";
+				ribbonText.SetText(text.Length <= 10 ? string.Join(" ", text.ToUpperInvariant().ToCharArray()) : text.ToUpperInvariant());
+			});
+
+			// Viewing a party member: a note and a way back, shown on every tab.
+			var viewing = new UIText("", 0.65f) { TextColor = new Color(140, 220, 255), HAlign = 0.5f };
+			viewing.Top.Set(-56f, 0f);
+			panel.Append(viewing);
+			var backToMine = new OrnateButton("Back to mine", 110f, 24f, 0.6f);
+			backToMine.Top.Set(-34f, 0f);
+			backToMine.OnLeftClick += (_, _) => { OverviewSnapshot.Current = null; SoundEngine.PlaySound(SoundID.MenuTick); };
+			updaters.Add(() =>
+			{
+				var snap = OverviewSnapshot.Current;
+				viewing.SetText(snap == null ? "" : $"Snapshot of {snap.Name} from {snap.At:HH:mm}, read-only");
+				if (snap != null && backToMine.Parent == null)
+				{
+					backToMine.Left.Set(-110f - 44f, 1f);
+					panel.Append(backToMine);
+				}
+				else if (snap == null && backToMine.Parent != null)
+					backToMine.Remove();
+			});
 
 			medallion = new LevelMedallion();
 			panel.Append(medallion);
@@ -232,11 +270,11 @@ namespace RPGLeveling.Common.UI
 			mini.Width.Set(-104f, 1f);
 			row.Append(mini);
 
-			var plus = new PlusButton(canAdd) { VAlign = 0.5f };
+			var plus = new PlusButton(() => !ReadOnly && canAdd()) { VAlign = 0.5f };
 			plus.Left.Set(-36f, 1f);
 			plus.OnLeftClick += (_, _) =>
 			{
-				if (!canAdd())
+				if (ReadOnly || !canAdd())
 					return;
 				add(Main.keyState.PressingShift() ? 5 : 1);
 				SoundEngine.PlaySound(SoundID.Item37);
@@ -280,6 +318,8 @@ namespace RPGLeveling.Common.UI
 			respec.Top.Set(24f + 6 * 64f + 4f, 0f);
 			respec.OnLeftClick += (_, _) =>
 			{
+				if (ReadOnly)
+					return;
 				if (!LevelingConfig.Instance.AllowRespec)
 				{
 					Main.NewText("Respec is turned off in this world's config.", Color.OrangeRed);
@@ -306,7 +346,7 @@ namespace RPGLeveling.Common.UI
 			return area;
 		}
 
-		private static Abilities.AbilityPlayer AP => Main.LocalPlayer.GetModPlayer<Abilities.AbilityPlayer>();
+		private static Abilities.AbilityPlayer AP => Viewed.GetModPlayer<Abilities.AbilityPlayer>();
 
 		/// <summary>Abilities: 5 slots across the top (they open one at a time), then every ability with its cost, effect and unlock progress.</summary>
 		private UIElement BuildAbilitiesTab()
@@ -346,6 +386,8 @@ namespace RPGLeveling.Common.UI
 				box.Append(sub);
 				box.OnLeftClick += (_, _) =>
 				{
+					if (ReadOnly)
+						return;
 					var ap = AP;
 					if (slot < ap.Equipped.Count)
 					{
@@ -447,6 +489,8 @@ namespace RPGLeveling.Common.UI
 			button.Top.Set(20f, 0f);
 			button.OnLeftClick += (_, _) =>
 			{
+				if (ReadOnly)
+					return;
 				var ap = AP;
 				if (ap.Has(def.Id))
 				{
@@ -536,8 +580,8 @@ namespace RPGLeveling.Common.UI
 					title.SetText($"{Truncate(snap.Name, 16)}'s build: {snap.Title}");
 					title.TextColor = new Color(140, 220, 255);
 					note.SetText($"Snapshot from {snap.At:HH:mm}, read-only");
-					note.Left.Set(-118f, 0f);
-					backToMine.Left.Set(-110f, 1f);
+					note.Left.Set(0f, 0f);
+					backToMine.Left.Set(-10000f, 0f); // the panel-wide "Back to mine" button above the frame is used instead
 				}
 			});
 
@@ -657,7 +701,7 @@ namespace RPGLeveling.Common.UI
 			UIElement area = MakeTabArea();
 			var info = new UIText("", 0.75f) { TextColor = UIArt.Muted };
 			area.Append(info);
-			updaters.Add(() => info.SetText($"Banners earned: {Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>().EarnedCount}. An earned banner always gives its banner bonus, plus {Players.BannerPlayer.XPBonus * 100:0.#}% XP from that enemy. Click an earned banner to turn it on or off."));
+			updaters.Add(() => info.SetText($"Banners earned: {Viewed.GetModPlayer<Players.BannerPlayer>().EarnedCount}. An earned banner always gives its banner bonus, plus {Players.BannerPlayer.XPBonus * 100:0.#}% XP from that enemy. Click an earned banner to turn it on or off."));
 
 			var list = new UIList();
 			list.Top.Set(28f, 0f);
@@ -741,7 +785,7 @@ namespace RPGLeveling.Common.UI
 			return area;
 		}
 
-		private static ProficiencyPlayer PP => Main.LocalPlayer.GetModPlayer<ProficiencyPlayer>();
+		private static ProficiencyPlayer PP => Viewed.GetModPlayer<ProficiencyPlayer>();
 
 		private static string NeedsText(WeaponType t, int node)
 		{
@@ -852,7 +896,7 @@ namespace RPGLeveling.Common.UI
 				updaters.Add(Place);
 				box.OnLeftClick += (_, _) =>
 				{
-					if (WebView.Dragged || !PP.CanRankUp(selectedTree, node))
+					if (ReadOnly || WebView.Dragged || !PP.CanRankUp(selectedTree, node))
 						return;
 					PP.RankUp(selectedTree, node);
 					SoundEngine.PlaySound(SoundID.Item37);
@@ -906,6 +950,8 @@ namespace RPGLeveling.Common.UI
 			reset.Append(resetCost);
 			reset.OnLeftClick += (_, _) =>
 			{
+				if (ReadOnly)
+					return;
 				if (!LevelingConfig.Instance.AllowRespec)
 				{
 					Main.NewText("Respec is turned off in this world's config.", Color.OrangeRed);
@@ -1080,7 +1126,7 @@ namespace RPGLeveling.Common.UI
 		protected override void DrawSelf(SpriteBatch spriteBatch)
 		{
 			Vector2 origin = GetDimensions().Position();
-			var pp = Main.LocalPlayer.GetModPlayer<ProficiencyPlayer>();
+			var pp = LevelingMenu.Viewed.GetModPlayer<ProficiencyPlayer>();
 			WeaponType t = tree();
 			var layout = ProficiencyData.LayoutOf(t);
 			for (int n = 0; n < layout.Length; n++)
@@ -1312,8 +1358,8 @@ namespace RPGLeveling.Common.UI
 		public override void LeftClick(Terraria.UI.UIMouseEvent evt)
 		{
 			base.LeftClick(evt);
-			var bp = Terraria.Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>();
-			if (!bp.Earned(Banner))
+			var bp = LevelingMenu.Viewed.GetModPlayer<Players.BannerPlayer>();
+			if (LevelingMenu.ReadOnly || !bp.Earned(Banner))
 				return;
 			bp.Toggle(Banner);
 			Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuTick);
@@ -1322,11 +1368,11 @@ namespace RPGLeveling.Common.UI
 		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
 		{
 			var r = GetDimensions().ToRectangle();
-			var bp = Terraria.Main.LocalPlayer.GetModPlayer<Players.BannerPlayer>();
+			var bp = LevelingMenu.Viewed.GetModPlayer<Players.BannerPlayer>();
 			int kills = bp.KillsFor(Banner), need = Players.BannerPlayer.KillsNeeded(Banner);
 			bool earned = kills >= need;
 			bool on = earned && !bp.Disabled.Contains(Banner);
-			if (earned && IsMouseHovering)
+			if (earned && IsMouseHovering && !LevelingMenu.ReadOnly)
 				Terraria.Main.instance.MouseText(on ? "Click to turn this banner's effects off" : "Click to turn this banner's effects on");
 			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
 			sb.Draw(px, r, (on ? new Microsoft.Xna.Framework.Color(70, 52, 20) : earned ? new Microsoft.Xna.Framework.Color(44, 34, 20) : new Microsoft.Xna.Framework.Color(30, 22, 14)) * (IsMouseHovering && earned ? 1f : 0.85f));

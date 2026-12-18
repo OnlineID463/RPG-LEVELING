@@ -19,9 +19,9 @@ namespace RPGLeveling.Common.Systems
 		private const int ShowTicks = 240;       // 4 s on screen, fades in and out
 		private const int RepeatTicks = 20 * 60; // the same biome isn't announced again within 20 s
 
-		private (MobLevels.Biome Biome, bool Night)? shown, candidate;
+		private (MobLevels.Biome Biome, bool Night, bool BloodMoon)? shown, candidate;
 		private int candidateTicks, timer, total;
-		private readonly Dictionary<(MobLevels.Biome, bool), uint> lastShown = new();
+		private readonly Dictionary<(MobLevels.Biome, bool, bool), uint> lastShown = new();
 		private string title = "", range = "";
 		private Color rangeColor = Color.White;
 
@@ -43,7 +43,7 @@ namespace RPGLeveling.Common.Systems
 				return;
 
 			var here = MobLevels.DetectBiome(p);
-			var biome = (Biome: here, Night: MobLevels.IsNight(p));
+			var biome = (Biome: here, Night: MobLevels.IsNight(p), BloodMoon: MobLevels.IsNight(p) && Main.bloodMoon);
 			if (biome == shown)
 			{
 				candidate = null;
@@ -67,7 +67,7 @@ namespace RPGLeveling.Common.Systems
 
 			var (min, max) = MobLevels.RangeFor(p, here);
 			int level = p.GetModPlayer<LevelPlayer>().EffectiveLevel;
-			title = BiomeName(here) + (biome.Night ? " · Night" : "");
+			title = BiomeName(here) + (biome.BloodMoon ? " · Blood Moon" : biome.Night ? " · Night" : "");
 			range = min == max ? $"Level {min}" : $"Levels {min}–{max}";
 			rangeColor = Gap((min + max) / 2 - level);
 			timer = total = firstOfWorld ? ShowTicks + 60 : ShowTicks;

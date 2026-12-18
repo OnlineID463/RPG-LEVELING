@@ -406,6 +406,11 @@ Configs: {
 			Tooltip: At night, enemies on the surface (and in the sky) are this many levels higher than the biome's daytime range. Underground is unaffected.
 		}
 
+		BloodMoonExtraMaxLevels: {
+			Label: Blood Moon: extra levels on top of the night range
+			Tooltip: During a Blood Moon, the highest enemy level on the surface (and in the sky) goes up by this much on top of the night bonus, so enemies can roll tougher. Underground is unaffected.
+		}
+
 		HealthPerMobLevel: {
 			Label: Health per mob level
 			Tooltip: 0.015 = +1.5% health per level.

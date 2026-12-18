@@ -333,6 +333,10 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 50)]
 		public int NightExtraLevels;
 
+		[DefaultValue(2)]
+		[Range(0, 50)]
+		public int BloodMoonExtraMaxLevels;
+
 
 		[DefaultValue(0.015f)]
 		[Range(0f, 0.2f)]
