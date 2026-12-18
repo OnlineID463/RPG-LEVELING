@@ -350,6 +350,7 @@ namespace RPGLeveling.Common.UI
 
 		/// <summary>Abilities: 5 slots across the top (they open one at a time), then every ability with its cost, effect and unlock progress.</summary>
 		private static Abilities.AbilityTag abilityFilter;
+		private static bool abilityUnlockedOnly;
 
 		private UIElement BuildAbilitiesTab()
 		{
@@ -467,8 +468,8 @@ namespace RPGLeveling.Common.UI
 			{
 				var tag = i == 0 ? Abilities.AbilityTag.None : filters[i - 1];
 				var fb = new OrnateButton(i == 0 ? "All" : tag.ToString(), 60f, 24f, 0.6f);
-				fb.Width.Set(-3f, 1f / buttons);
-				fb.Left.Set(i * 3f / buttons, i / (float)buttons);
+				fb.Width.Set(-3f - 140f / buttons, 1f / buttons);
+				fb.Left.Set(-i * 140f / buttons, i / (float)buttons);
 				fb.Top.Set(80f, 0f);
 				fb.Selected = () => tag == Abilities.AbilityTag.None ? abilityFilter == Abilities.AbilityTag.None : (abilityFilter & tag) != 0;
 				fb.Highlight = fb.Selected;
@@ -479,6 +480,14 @@ namespace RPGLeveling.Common.UI
 				};
 				area.Append(fb);
 			}
+
+			// "Unlocked only" toggle (Damar, 18 Dec): hides abilities you haven't unlocked yet.
+			var onlyUnlocked = new OrnateButton("Unlocked only", 134f, 24f, 0.6f) { Selected = () => abilityUnlockedOnly };
+			onlyUnlocked.Highlight = onlyUnlocked.Selected;
+			onlyUnlocked.Left.Set(-134f, 1f);
+			onlyUnlocked.Top.Set(80f, 0f);
+			onlyUnlocked.OnLeftClick += (_, _) => { abilityUnlockedOnly = !abilityUnlockedOnly; SoundEngine.PlaySound(SoundID.MenuTick); };
+			area.Append(onlyUnlocked);
 
 			var list = new UIList();
 			list.Top.Set(110f, 0f);
@@ -500,8 +509,9 @@ namespace RPGLeveling.Common.UI
 			updaters.Add(() =>
 			{
 				var ap = AP;
-				bool Shown(Abilities.AbilityDef d) => ap.Visible(d) && (abilityFilter == Abilities.AbilityTag.None || (d.Tags & abilityFilter) != 0);
-				string now = (int)abilityFilter + ":" + string.Concat(cards.Select(c => Shown(c.def) ? '1' : '0'));
+				bool Shown(Abilities.AbilityDef d) => ap.Visible(d) && (abilityFilter == Abilities.AbilityTag.None || (d.Tags & abilityFilter) != 0)
+					&& (!abilityUnlockedOnly || ap.Unlocked.Contains(d.Id));
+				string now = (int)abilityFilter + (abilityUnlockedOnly ? "u:" : ":") + string.Concat(cards.Select(c => Shown(c.def) ? '1' : '0'));
 				if (now == shown)
 					return;
 				shown = now;
@@ -519,11 +529,21 @@ namespace RPGLeveling.Common.UI
 			var card = new OrnateBox("Card", "CardHover");
 			card.Width.Set(0f, 1f);
 			card.Height.Set(70f, 0f);
+			// Damar (18 Dec): locked abilities must read as locked at a glance: the card is shaded dark, the icon dimmed
+			// under a padlock, the name greyed, and the unlock requirements shown in amber.
+			Func<bool> locked = () => !AP.Unlocked.Contains(def.Id);
+			card.Append(new LockShade(locked, false));
 			var icon = new ItemIcon(def.Icon, 44f) { IgnoresMouseInteraction = true, VAlign = 0.5f };
 			icon.Left.Set(5f, 0f);
 			card.Append(icon);
+			var iconLock = new LockShade(locked, true) { IgnoresMouseInteraction = true, VAlign = 0.5f };
+			iconLock.Left.Set(5f, 0f);
+			iconLock.Width.Set(44f, 0f);
+			iconLock.Height.Set(44f, 0f);
+			card.Append(iconLock);
 
-			var name = new UIText($"{def.Name}  [c/9ED0FF:{def.Cost} AP]  [c/A09080:{def.Category}]", 0.85f);
+			string unlockedName = $"{def.Name}  [c/9ED0FF:{def.Cost} AP]  [c/A09080:{def.Category}]";
+			var name = new UIText(unlockedName, 0.85f);
 			name.Left.Set(56f, 0f);
 			name.Top.Set(5f, 0f);
 			card.Append(name);
@@ -569,6 +589,9 @@ namespace RPGLeveling.Common.UI
 			{
 				var ap = AP;
 				bool unlocked = ap.Unlocked.Contains(def.Id);
+				name.SetText(unlocked ? unlockedName : $"{def.Name}  {def.Cost} AP  {def.Category}");
+				name.TextColor = unlocked ? Color.White : new Color(135, 125, 112);
+				effect.TextColor = unlocked ? new Color(200, 220, 200) : new Color(125, 125, 120);
 				if (unlocked)
 				{
 					status.SetText(ap.Has(def.Id) ? "Equipped" : "Unlocked");
@@ -581,7 +604,7 @@ namespace RPGLeveling.Common.UI
 						long cur = Math.Min(n.Current(ap), n.Target);
 						return n.Target > 1 ? $"{n.Text} ({cur:N0} / {n.Target:N0})" : $"{n.Text}{(cur >= n.Target ? " ✓" : "")}";
 					})));
-					status.TextColor = UIArt.Muted;
+					status.TextColor = new Color(235, 170, 90);
 				}
 				button.SetText(ap.Has(def.Id) ? "Remove" : unlocked ? "Equip" : "Locked");
 				button.TextColor = ap.Has(def.Id) ? new Color(255, 190, 150) : unlocked && ap.CantEquip(def.Id) == null ? UIArt.Gold : UIArt.Muted;
@@ -1169,6 +1192,9 @@ namespace RPGLeveling.Common.UI
 			return new(offX + col * stepX, offY + row * stepY);
 		}
 
+		/// <summary>Distance between two rows of the web in the field, before panning and zooming.</summary>
+		public static float RowStep(WeaponType t, Vector2 field) => NodeCenter(t, 0, 1, field).Y - NodeCenter(t, 0, 0, field).Y;
+
 		private readonly Func<WeaponType> tree;
 
 		public TreeLines(Func<WeaponType> tree)
@@ -1185,6 +1211,35 @@ namespace RPGLeveling.Common.UI
 			var pp = LevelingMenu.Viewed.GetModPlayer<ProficiencyPlayer>();
 			WeaponType t = tree();
 			var layout = ProficiencyData.LayoutOf(t);
+			int open = pp.UnlockedTiers(t), tiers = ProficiencyPlayer.TierCount(t);
+			Vector2 fieldSize = GetDimensions().ToRectangle().Size();
+			// Damar (18 Dec), like Cyberpunk 2077's perk screen: tiers your level hasn't reached are shaded, with a
+			// padlock and the level that opens them.
+			if (open < tiers)
+			{
+				var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
+				float RowY(float row) => origin.Y + WebView.Map(NodeCenter(t, 0, 0, fieldSize) + new Vector2(0f, row * RowStep(t, fieldSize)), fieldSize).Y;
+				var clip = GetDimensions().ToRectangle();
+				for (int row = open; row < tiers; row++)
+				{
+					int top = (int)RowY(row - 0.5f), bottom = (int)RowY(row + 0.5f);
+					if (row == tiers - 1)
+						bottom = (int)Math.Max(bottom, RowY(row) + SkillNode.Size * WebView.Zoom);
+					var band = Rectangle.Intersect(new Rectangle(clip.X, top, clip.Width, bottom - top), clip);
+					if (band.Height <= 0)
+						continue;
+					spriteBatch.Draw(px, band, new Color(6, 4, 10) * 0.55f);
+					if (row == open)
+						spriteBatch.Draw(px, new Rectangle(band.X, band.Y, band.Width, 1), new Color(200, 80, 70) * 0.7f);
+					float labelY = RowY(row) - 9f;
+					if (labelY > clip.Y && labelY < clip.Bottom - 18)
+					{
+						var lockTex = Terraria.GameContent.TextureAssets.HbLock[0].Value;
+						spriteBatch.Draw(lockTex, new Vector2(clip.X + 6, labelY), null, Color.White * 0.9f, 0f, Vector2.Zero, 0.8f, SpriteEffects.None, 0f);
+						Utils.DrawBorderString(spriteBatch, $"Level {ProficiencyPlayer.TierLevel(row)}", new Vector2(clip.X + 26, labelY + 1), new Color(230, 120, 100), 0.7f);
+					}
+				}
+			}
 			for (int n = 0; n < layout.Length; n++)
 			{
 				int need = ProficiencyData.NodeUnlockRanks(t, n);
@@ -1195,10 +1250,11 @@ namespace RPGLeveling.Common.UI
 				{
 					var (pc, pr, _, _) = layout[p];
 					Vector2 from = origin + WebView.Map(NodeCenter(t, pc, pr, size), size);
-					bool open = pp.Ranks[(int)t][p] >= need;
+					bool linkOpen = pp.Ranks[(int)t][p] >= need;
+					float fade = row >= open ? 0.35f : 1f;           // links into a level-locked tier are faded
 					float z = WebView.Zoom;
-					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5), 8f * z);
-					UIArt.Line(spriteBatch, from, to, open ? new Color(226, 184, 90) : new Color(90, 96, 130), 4f * z);
+					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5) * fade, 8f * z);
+					UIArt.Line(spriteBatch, from, to, (linkOpen ? new Color(226, 184, 90) : new Color(90, 96, 130)) * fade, 4f * z);
 				}
 			}
 		}
@@ -1450,6 +1506,44 @@ namespace RPGLeveling.Common.UI
 			int w = (int)(barRect.Width * System.Math.Clamp(kills / (float)need, 0f, 1f));
 			if (w > 0)
 				sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(barRect.X, barRect.Y, w, barRect.Height), earned ? new Microsoft.Xna.Framework.Color(150, 255, 120) : new Microsoft.Xna.Framework.Color(226, 184, 90));
+		}
+	}
+}
+
+namespace RPGLeveling.Common.UI
+{
+	/// <summary>Shading for something locked: a dark veil over a card, or over an icon with a padlock on it.</summary>
+	public class LockShade : Terraria.UI.UIElement
+	{
+		private readonly System.Func<bool> locked;
+		private readonly bool icon;
+
+		public LockShade(System.Func<bool> locked, bool icon)
+		{
+			this.locked = locked;
+			this.icon = icon;
+			IgnoresMouseInteraction = true;
+			if (!icon)
+			{
+				Width.Set(0f, 1f);
+				Height.Set(0f, 1f);
+			}
+		}
+
+		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
+		{
+			if (!locked())
+				return;
+			var r = GetDimensions().ToRectangle();
+			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
+			if (!icon)
+			{
+				sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(r.X + 4, r.Y + 4, r.Width - 8, r.Height - 8), new Microsoft.Xna.Framework.Color(8, 6, 10) * 0.45f);
+				return;
+			}
+			sb.Draw(px, r, new Microsoft.Xna.Framework.Color(8, 6, 10) * 0.6f);
+			var lockTex = Terraria.GameContent.TextureAssets.HbLock[0].Value;
+			sb.Draw(lockTex, r.Center.ToVector2(), null, Microsoft.Xna.Framework.Color.White, 0f, lockTex.Size() / 2f, 1.3f, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
 		}
 	}
 }

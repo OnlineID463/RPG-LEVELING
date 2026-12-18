@@ -512,7 +512,10 @@ namespace RPGLeveling.Common.UI
 			float z = WebView.Zoom;
 			Vector2 centre = GetDimensions().Position() + new Vector2(Size * z / 2f, Size * z / 2f);
 			float scale = (IsMouseHovering && pp.CanRankUp(t, node) ? 1.12f : 1f) * z;
-			sb.Draw(tex, centre, null, Color.White, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
+			// Nodes in a tier your level hasn't reached are greyed out (Damar, 18 Dec).
+			bool levelLocked = !pp.LevelMet(t, node);
+			Color dim = levelLocked ? new Color(120, 115, 125) * 0.55f : Color.White;
+			sb.Draw(tex, centre, null, dim, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
 
 			// The node's own item icon on top (dimmed until it can be learned).
 			int icon = Icons.Node(ProficiencyData.Trees[(int)t][node].Effect);
@@ -521,7 +524,7 @@ namespace RPGLeveling.Common.UI
 			Rectangle frame = Main.itemAnimations[icon] != null ? Main.itemAnimations[icon].GetFrame(itemTex) : itemTex.Frame();
 			float fit = tex.Width * 0.6f * scale / Math.Max(frame.Width, frame.Height);
 			fit = fit >= 1f ? Math.Min(MathF.Floor(fit * 2f) / 2f, 2f) : fit;
-			Color tintIcon = state == "Locked" ? new Color(110, 110, 125) * 0.85f : Color.White;
+			Color tintIcon = levelLocked ? new Color(70, 68, 78) * 0.7f : state == "Locked" ? new Color(110, 110, 125) * 0.85f : Color.White;
 			sb.Draw(itemTex, centre, frame, tintIcon, 0f, frame.Size() / 2f, fit, SpriteEffects.None, 0f);
 
 			int max = ProficiencyPlayer.MaxRanks;
@@ -531,7 +534,7 @@ namespace RPGLeveling.Common.UI
 			float step = Math.Min(10f, (Size + 4f) / max) * z;
 			float x0 = centre.X - step * (max - 1) / 2f - on.Width * z / 2f;
 			for (int k = 0; k < max; k++)
-				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + Size * z / 2f), null, Color.White, 0f, Vector2.Zero, z, SpriteEffects.None, 0f);
+				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + Size * z / 2f), null, dim, 0f, Vector2.Zero, z, SpriteEffects.None, 0f);
 		}
 	}
 
