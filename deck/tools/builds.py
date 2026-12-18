@@ -101,10 +101,12 @@ def bars_from_stats(stats):
     return [tot[k] for k in ("Damage","Defense","Mobility","Support")]
 def card(b):
     tag,name,how,stats,gems,key,ab,asc,good,bad,r = b
-    bars = "".join(f'<div class="bar{" diff" if i==4 else ""}"><span class="lbl">{LBL[i]}</span><span class="track"><span class="fill" style="width:{v*20}%"></span></span><b>{v}/5</b></div>' for i,v in enumerate(r))
+    def _track(v):
+        parts = (f'<div class="fill" style="flex:{v}"></div>' if v else '') + (f'<div class="rest" style="flex:{5-v}"></div>' if v < 5 else '')
+        return f'<div class="track">{parts}</div>'
+    bars = "".join(f'<div class="bar{" diff" if i==4 else ""}"><p class="lbl">{LBL[i]}</p>{_track(v)}<p class="val">{v}/5</p></div>' for i,v in enumerate(r))
     return (f'<div class="card"><p class="tag">{H(tag)}</p><h3>{H(name)}</h3><p class="how">{H(how)}</p>'
-            f'<dl><dt>Stats</dt><dd>{H(stats)}</dd><dt>Gems</dt><dd>{H(gems)}</dd><dt>Keystone</dt><dd>{H(key)}</dd>'
-            f'<dt>Abilities</dt><dd>{H(ab)}</dd><dt>Ascension</dt><dd>{H(asc)}</dd><dt>Good at</dt><dd>{H(good)}</dd><dt>Bad at</dt><dd>{H(bad)}</dd></dl>'
+            + '<div class="kv">' + "".join(f'<p class="k">{k}</p><p class="v">{H(v)}</p>' for k,v in (("Stats",stats),("Gems",gems),("Keystone",key),("Abilities",ab),("Ascension",asc),("Good at",good),("Bad at",bad))) + '</div>'
             f'<div class="bars">{bars}</div></div>')
 out = sys.argv[1]
 for key,(eb,t1,t2,bs) in B.items():

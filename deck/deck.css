@@ -86,11 +86,12 @@ section.web { padding:80px 128px; gap:14px; }
 .web .top { display:flex; justify-content:space-between; align-items:flex-end; gap:40px; }
 .web .top .start .sk { width:620px; }
 .arch .card p:not(.tag) { font-size:24px; }
-.bld .card { gap:10px; padding:24px 28px; }
-.bld .card .how { font-size:23px; line-height:1.3; min-height:120px; }
-.bld dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:6px 0 0; padding-top:12px; border-top:2px solid #E2D9C4; font-size:21px; line-height:1.3; }
-.bld dt { font-weight:700; color:#8A5E0C; }
-.bld dd { margin:0; color:#1B2238; }
+.bld .card { gap:8px; padding:20px 26px; }
+.bld .card .how { font-size:22px; line-height:1.25; min-height:110px; }
+.bld .kv { display:grid; grid-template-columns:120px 1fr; gap:3px 12px; padding-top:10px; border-top:2px solid #E2D9C4; }
+.bld .kv p { margin:0; font-size:20px; line-height:1.25; }
+.bld .kv .k { font-weight:700; color:#8A5E0C; }
+.bld .kv .v { color:#1B2238; }
 #start .card { padding:28px 32px; gap:8px; }
 #start .card .num { font-size:60px; }
 #start .card p:not(.num) { font-size:25px; }
@@ -118,12 +119,13 @@ section.web { gap:10px; }
 .web .col { gap:8px; }
 .web .sk { padding:8px 14px; }
 .web .ef { font-size:21px; line-height:1.22; }
-.bld .bars { display:grid; grid-template-columns:1fr 1fr; gap:6px 22px; padding-top:10px; border-top:2px solid #E2D9C4; }
-.bld .bar { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:700; color:#8A5E0C; }
-.bld .bar .lbl { width:92px; }
-.bld .bar .track { flex:1; height:10px; border-radius:5px; background:#E2D9C4; position:relative; overflow:hidden; display:block; }
-.bld .bar .fill { position:absolute; left:0; top:0; bottom:0; background:#E8B54A; border-radius:5px; display:block; text-decoration:none; }
+.bld .bars { display:flex; flex-direction:column; gap:2px; padding-top:8px; border-top:2px solid #E2D9C4; }
+.bld .bar { display:flex; align-items:center; gap:10px; }
+.bld .bar .lbl { width:110px; font-size:19px; line-height:1.3; font-weight:700; color:#8A5E0C; margin:0; }
+.bld .bar .track { flex:1; display:flex; height:12px; border-radius:6px; background:#E2D9C4; overflow:hidden; }
+.bld .bar .fill { height:12px; background:#E8B54A; }
+.bld .bar .rest { height:12px; background:#E2D9C4; }
 .bld .bar.diff .fill { background:#B0413E; }
-.bld .bar b { width:34px; text-align:right; color:#1B2238; font-weight:700; }
-.bld .bar.diff { grid-column:1 / -1; }
+.bld .bar .val { width:44px; text-align:right; font-size:19px; line-height:1.3; font-weight:700; color:#1B2238; margin:0; }
+
 
