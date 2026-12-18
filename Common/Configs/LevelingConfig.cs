@@ -601,9 +601,13 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 1000)]
 		public int XPBarOffsetFromBottom;
 
-		[DefaultValue(20)]
-		[Range(0, 1000)]
-		public int ScanOffsetFromBottom;
+		[DefaultValue(0)]
+		[Range(-1000, 2000)]
+		public int ScanOffsetX;
+
+		[DefaultValue(0)]
+		[Range(-200, 1500)]
+		public int ScanOffsetY;
 
 		/// <summary>Size of the mod's on-screen elements (Scan panel, XP bar), like the game's own UI scale slider.</summary>
 		[DefaultValue(0.85f)]

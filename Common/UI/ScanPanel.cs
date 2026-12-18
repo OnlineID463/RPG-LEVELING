@@ -42,11 +42,24 @@ namespace RPGLeveling.Common.UI
 			float current = (life - (remaining - 1) * perBar) / perBar;                      // 0..1 of the bar on top
 			static bool IsGold(int barsLeft) => barsLeft % 2 == 0;                           // the last bar (1) is red
 
-			// Never overlap the XP bar or its label: sit above them whatever the HUD scale, offset or resolution.
-			int bottom = Math.Min(Main.screenHeight - LevelingClientConfig.Instance.ScanOffsetFromBottom,
-				global::RPGLeveling.Common.Systems.LevelingUISystem.XPBarTop() - (int)(10 * s));
+			// Top of the screen, just right of the hotbar and the buff rows under it (out of the way of multiplayer chat).
+			// With the inventory open it moves right, past the coin and ammo slots. Offsets in the client config nudge it.
+			// The player can also unlock it with the small move icon and drag it anywhere (saved per character).
+			var client = LevelingClientConfig.Instance;
+			var place = Main.LocalPlayer.GetModPlayer<ScanPositionPlayer>();
 			int portraitSize = (int)(58 * s);
-			var portrait = new Rectangle(16, bottom - portraitSize - (int)(20 * s), portraitSize, portraitSize);
+			int nameRoom = (int)(26 * s); // the name and level sit above the bar, level with the portrait's top
+			float panelW = portraitSize + 10 * s + (left.Width * 2 + segments * mid.Width) * s;
+			float panelH = Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)) + portraitSize + (plus ? 26 * s : 8 * s);
+			Vector2 anchor = place.Custom ? new Vector2(place.X, place.Y)
+				: new Vector2((Main.playerInventory ? 640 : 490) + client.ScanOffsetX, 14 + client.ScanOffsetY);
+			float uiW = Main.screenWidth / Main.UIScale, uiH = Main.screenHeight / Main.UIScale;
+			anchor.X = MathHelper.Clamp(anchor.X, 0, Math.Max(0, uiW - panelW));
+			anchor.Y = MathHelper.Clamp(anchor.Y, 0, Math.Max(0, uiH - panelH));
+			var bounds = new Rectangle((int)anchor.X, (int)anchor.Y, (int)panelW, (int)panelH);
+			HandleMoving(sb, place, bounds, s);
+			int anchorX = (int)anchor.X, anchorY = (int)anchor.Y;
+			var portrait = new Rectangle(anchorX, anchorY + Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)), portraitSize, portraitSize);
 			sb.Draw(UIArt.Tex("IconBubble"), portrait, Color.White);
 			Main.instance.LoadNPC(npc.type);
 			Texture2D tex = TextureAssets.Npc[npc.type].Value;
@@ -104,6 +117,81 @@ namespace RPGLeveling.Common.UI
 			Utils.DrawBorderString(sb, $"{npc.life:N0} / {npc.lifeMax:N0}", P(textX, 32), UIArt.Muted, 0.66f * s);
 			if (plus)
 				Utils.DrawBorderString(sb, $"Defense {npc.defense}   Contact damage {npc.damage}", P(6, 52), new Color(160, 210, 255), 0.66f * s);
+		}
+
+		private static bool dragging;
+		private static Vector2 grab;
+
+		/// <summary>
+		/// The small move icon in the panel's top-right corner: click to unlock or lock dragging, right-click to put the
+		/// panel back beside the hotbar. While unlocked, hold the left mouse button on the panel to drag it.
+		/// </summary>
+		private static void HandleMoving(SpriteBatch sb, ScanPositionPlayer place, Rectangle bounds, float s)
+		{
+			Vector2 mouse = Main.MouseScreen;
+			int iconSize = (int)Math.Max(10, 12 * s);
+			var icon = new Rectangle(bounds.Right - iconSize, bounds.Y, iconSize, iconSize);
+			bool overPanel = bounds.Contains(mouse.ToPoint()) || dragging;
+			bool overIcon = icon.Contains(mouse.ToPoint());
+
+			if (overPanel)
+				Main.LocalPlayer.mouseInterface = true;
+
+			if (overIcon)
+			{
+				Main.instance.MouseText(place.Unlocked ? "Scan panel unlocked: drag it anywhere. Click to lock. Right-click: reset position"
+					: "Click to move the Scan panel. Right-click: reset position");
+				if (Main.mouseLeft && Main.mouseLeftRelease)
+				{
+					place.Unlocked = !place.Unlocked;
+					Main.mouseLeftRelease = false;
+					Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuTick);
+				}
+				if (Main.mouseRight && Main.mouseRightRelease)
+				{
+					place.Custom = false;
+					place.Unlocked = false;
+					Main.mouseRightRelease = false;
+					Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuTick);
+				}
+			}
+			else if (place.Unlocked && overPanel && !dragging && Main.mouseLeft && Main.mouseLeftRelease)
+			{
+				dragging = true;
+				grab = mouse - bounds.Location.ToVector2();
+				Main.mouseLeftRelease = false;
+			}
+
+			if (dragging)
+			{
+				if (Main.mouseLeft && place.Unlocked)
+				{
+					place.Custom = true;
+					place.X = mouse.X - grab.X;
+					place.Y = mouse.Y - grab.Y;
+				}
+				else
+					dragging = false;
+			}
+
+			// Discreet: only shown while hovering the panel or while unlocked. A four-way move arrow, gold when unlocked.
+			if (!overPanel && !place.Unlocked)
+				return;
+			Texture2D px = TextureAssets.MagicPixel.Value;
+			Color col = place.Unlocked ? UIArt.Gold : (overIcon ? Color.White : Color.White * 0.45f);
+			if (place.Unlocked)
+			{
+				sb.Draw(px, bounds, null, UIArt.Gold * 0.08f);
+			}
+			Point c = icon.Center;
+			int r = iconSize / 2 - 1;
+			sb.Draw(px, new Rectangle(c.X - r, c.Y, r * 2 + 1, 1), col);
+			sb.Draw(px, new Rectangle(c.X, c.Y - r, 1, r * 2 + 1), col);
+			// little arrow heads
+			sb.Draw(px, new Rectangle(c.X - r + 1, c.Y - 1, 1, 3), col);
+			sb.Draw(px, new Rectangle(c.X + r - 1, c.Y - 1, 1, 3), col);
+			sb.Draw(px, new Rectangle(c.X - 1, c.Y - r + 1, 3, 1), col);
+			sb.Draw(px, new Rectangle(c.X - 1, c.Y + r - 1, 3, 1), col);
 		}
 
 		/// <summary>The bar fill. Red uses the game's own fill texture; gold is drawn in the life-fruit colours.</summary>

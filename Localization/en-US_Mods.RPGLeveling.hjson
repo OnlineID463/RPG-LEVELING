@@ -1065,9 +1065,14 @@ Configs: {
 			Tooltip: ""
 		}
 
-		ScanOffsetFromBottom: {
-			Label: Scan panel height from bottom
-			Tooltip: Pixels between the bottom of the screen and the Scan enemy panel (bottom-left corner). Raise it if chat covers it.
+		ScanOffsetX: {
+			Label: Scan panel nudge right
+			Tooltip: Moves the Scan enemy panel right (or left if negative) from its spot beside the hotbar.
+		}
+
+		ScanOffsetY: {
+			Label: Scan panel nudge down
+			Tooltip: Moves the Scan enemy panel down (or up if negative) from the top of the screen.
 		}
 
 		HudScale: {
