@@ -2,10 +2,17 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.17)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.18)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.18
+
+* **Ability loadouts:** 4 saved loadouts per character, switched with the buttons on the Abilities tab or the L key. Loadout 2 opens at level 11, 3 at 33 and 4 at 55. Switching follows the usual rules (unlocked, AP, slots, not during a boss fight); anything that doesn't fit is left out and named in chat.
+* **Ability filters:** filter buttons on the Abilities tab (Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events); one ability can sit under several.
+* **Scan:** the hearts under the bar use the game's gold-bordered Fancy hearts, spaced a little wider. The party panels are about 12% bigger.
+* **Boss bar:** the game's big boss life bar is hidden for every player (config, on by default); Scan is the only boss life display.
 
 ## What's new in 0.2.17
 
@@ -152,7 +159,7 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 59 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 59 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 17 at level 70, about one more every 4.4 levels (levels 5, 9, 14, 18, 22, 27, 31, 35, 40, 44, 49, 53, 57, 62, 66, 70). The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityLevelsPerAP.
 * **Slots open one by one:** level 5, level 20, after the Wall of Flesh, after Plantera, level 80 (5 max).

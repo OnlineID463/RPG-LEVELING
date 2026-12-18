@@ -274,7 +274,7 @@ namespace RPGLeveling.Common.Systems
 				if (portrait.Contains(Main.MouseScreen.ToPoint()))
 				{
 					me.mouseInterface = true;
-					Main.instance.MouseText($"Click: see {p.name}'s overview (a snapshot)");
+					Main.instance.MouseText($"Click: see {p.name}'s character panel (a snapshot)");
 					if (Main.mouseLeft && Main.mouseLeftRelease)
 					{
 						Main.mouseLeftRelease = false;

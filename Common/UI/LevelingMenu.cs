@@ -369,6 +369,17 @@ namespace RPGLeveling.Common.UI
 				lb.Left.Set(-128f + index * 32f, 1f);
 				lb.Top.Set(-2f, 0f);
 				lb.Highlight = () => AP.ActiveLoadout == index;
+				// An empty loadout's number is greyed out.
+				updaters.Add(() =>
+				{
+					bool open = AP.LoadoutOpen(index);
+					lb.SetText(open ? (index + 1).ToString() : $"{index + 1}");
+					lb.TextColor = !open ? new Color(110, 95, 75) : AP.ActiveLoadout != index && AP.Loadouts[index].Count == 0 ? UIArt.Muted : new Color(255, 236, 190);
+					if (lb.IsMouseHovering)
+						Main.hoverItemName = (!open ? $"Loadout {index + 1}: opens at level {Abilities.AbilityPlayer.LoadoutLevel(index)}"
+							: AP.Loadouts[index].Count == 0 ? $"Loadout {index + 1}: empty. Switch to it, then equip abilities to fill it."
+							: $"Loadout {index + 1}: " + string.Join(", ", AP.Loadouts[index].Select(a => Abilities.AbilityData.Get(a).Name)));
+				});
 				lb.OnLeftClick += (_, _) =>
 				{
 					if (!ReadOnly)

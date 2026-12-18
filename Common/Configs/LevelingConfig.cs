@@ -340,6 +340,19 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(true)]
 		public bool HideBossLifeBars;
 
+		// Damar (18 Dec): ability loadouts open over time. Loadout 1 is always open.
+		[DefaultValue(11)]
+		[Range(1, 80)]
+		public int Loadout2Level;
+
+		[DefaultValue(33)]
+		[Range(1, 80)]
+		public int Loadout3Level;
+
+		[DefaultValue(55)]
+		[Range(1, 80)]
+		public int Loadout4Level;
+
 
 		[DefaultValue(0.015f)]
 		[Range(0f, 0.2f)]

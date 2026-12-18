@@ -56,7 +56,7 @@ namespace RPGLeveling.Common.UI
 		/// <summary>One smaller party entry on the left of the screen. Returns the portrait's box, for clicking.</summary>
 		public static Rectangle DrawPartyMember(SpriteBatch sb, Player target, Vector2 anchor, int playerLevel)
 		{
-			float s = LevelingClientConfig.Instance.HudScale * 0.8f;
+			float s = LevelingClientConfig.Instance.HudScale * 0.9f; // Damar (18 Dec): a little bigger (was 0.8)
 			return DrawCore(sb, s, anchor, target.name, "Party", Main.teamColor[target.team], target.statLife, target.statLifeMax2,
 				target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel, null, (r, sc) => PlayerHead(target, r, sc), false, playerBar: true);
 		}
@@ -69,7 +69,7 @@ namespace RPGLeveling.Common.UI
 		/// Distance between party entries: one entry is 61 units tall at its scale (name above the bar down to the
 		/// portrait's bottom), plus a small gap so they sit close without touching.
 		/// </summary>
-		public static float PartyEntryHeight => 61f * LevelingClientConfig.Instance.HudScale * 0.8f + 5f;
+		public static float PartyEntryHeight => 61f * LevelingClientConfig.Instance.HudScale * 0.9f + 5f;
 
 		/// <param name="fixedAnchor">Where to draw; null = the main Scan spot (beside the hotbar, or where the player dragged it).</param>
 		private static Rectangle DrawCore(SpriteBatch sb, float s, Vector2? fixedAnchor, string name, string tag, Color tagColor,

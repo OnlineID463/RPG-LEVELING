@@ -409,6 +409,21 @@ Configs: {
 			Tooltip: At night, enemies on the surface (and in the sky) are this many levels higher than the biome's daytime range. Underground is unaffected.
 		}
 
+		Loadout2Level: {
+			Label: Ability loadout 2 opens at level
+			Tooltip: Character level needed to use the second ability loadout. Loadout 1 is always open.
+		}
+
+		Loadout3Level: {
+			Label: Ability loadout 3 opens at level
+			Tooltip: Character level needed to use the third ability loadout.
+		}
+
+		Loadout4Level: {
+			Label: Ability loadout 4 opens at level
+			Tooltip: Character level needed to use the fourth ability loadout.
+		}
+
 		HideBossLifeBars: {
 			Label: Hide the game's boss life bars
 			Tooltip: Hides the big boss bar at the bottom of the screen for every player, even with Scan equipped. Scan's panel is then the only way to see a boss's life.

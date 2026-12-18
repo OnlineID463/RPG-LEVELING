@@ -167,6 +167,17 @@ namespace RPGLeveling.Common.Abilities
 		public List<AbilityId>[] Loadouts = NewLoadouts();
 		public int ActiveLoadout;
 
+		/// <summary>Character level that opens this loadout (0-based index; loadout 1 is always open).</summary>
+		public static int LoadoutLevel(int index) => index switch
+		{
+			1 => LevelingConfig.Instance.Loadout2Level,
+			2 => LevelingConfig.Instance.Loadout3Level,
+			3 => LevelingConfig.Instance.Loadout4Level,
+			_ => 1,
+		};
+
+		public bool LoadoutOpen(int index) => Player.GetModPlayer<LevelPlayer>().Level >= LoadoutLevel(index);
+
 		private static List<AbilityId>[] NewLoadouts() => Enumerable.Range(0, LoadoutCount).Select(_ => new List<AbilityId>()).ToArray();
 
 		private void RememberLoadout() => Loadouts[ActiveLoadout] = new List<AbilityId>(Equipped);
@@ -175,6 +186,12 @@ namespace RPGLeveling.Common.Abilities
 		{
 			if (index < 0 || index >= LoadoutCount || index == ActiveLoadout)
 				return false;
+			if (!LoadoutOpen(index))
+			{
+				if (Player.whoAmI == Main.myPlayer)
+					Main.NewText($"Ability loadout {index + 1} opens at level {LoadoutLevel(index)}.", 255, 200, 120);
+				return false;
+			}
 			if (InCombat)
 			{
 				if (Player.whoAmI == Main.myPlayer)
@@ -212,7 +229,18 @@ namespace RPGLeveling.Common.Abilities
 		public override void ProcessTriggers(Terraria.GameInput.TriggersSet triggersSet)
 		{
 			if (LevelingUISystem.CycleLoadoutKey?.JustPressed == true)
-				SwitchLoadout((ActiveLoadout + 1) % LoadoutCount);
+			{
+				// Next open loadout; with only loadout 1 open there's nothing to switch to.
+				for (int step = 1; step < LoadoutCount; step++)
+				{
+					int next = (ActiveLoadout + step) % LoadoutCount;
+					if (LoadoutOpen(next))
+					{
+						SwitchLoadout(next);
+						break;
+					}
+				}
+			}
 		}
 
 		// ---------- Saving and syncing ----------
