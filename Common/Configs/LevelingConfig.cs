@@ -650,6 +650,10 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 100)]
 		public int ScanHiddenLevelGap;
 
+		/// <summary>Multiplayer: with Scan equipped, up to 3 nearby party members show as small panels on the left.</summary>
+		[DefaultValue(true)]
+		public bool ShowPartyScan;
+
 		/// <summary>Size of the mod's on-screen elements (Scan panel, XP bar), like the game's own UI scale slider.</summary>
 		[DefaultValue(0.85f)]
 		[Range(0.5f, 2f)]

@@ -16,6 +16,8 @@ namespace RPGLeveling
 			SyncAbilities,
 			BardSong,
 			RequestNPCLevel,
+			RequestOverview,
+			OverviewSnapshot,
 		}
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -89,6 +91,12 @@ namespace RPGLeveling
 						ap.Sync(-1, whoAmI);
 					break;
 				}
+				case MessageType.RequestOverview:
+					OverviewSnapshot.HandleRequest(reader, whoAmI);
+					break;
+				case MessageType.OverviewSnapshot:
+					OverviewSnapshot.HandleSnapshot(reader, whoAmI);
+					break;
 				case MessageType.RequestNPCLevel:
 				{
 					// A client sees an enemy with no level (it missed the sync): resend that enemy's data.

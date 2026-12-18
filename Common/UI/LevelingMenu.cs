@@ -490,16 +490,56 @@ namespace RPGLeveling.Common.UI
 		}
 
 		/// <summary>Character: the totals that matter, with the gear, held weapon, stats, gems, webs and abilities all counted in.</summary>
+		/// <summary>Every Overview line (section/label -> your live value), for taking a snapshot to send to a party member.</summary>
+		private static readonly Dictionary<string, Func<string>> OverviewLines = new();
+
+		public static Dictionary<string, string> CaptureOverview()
+		{
+			var d = new Dictionary<string, string>();
+			foreach (var (k, f) in OverviewLines)
+			{
+				try { d[k] = f(); }
+				catch { d[k] = "-"; }
+			}
+			return d;
+		}
+
+		public void ShowOverview() => ShowTab(characterTab);
+
 		private UIElement BuildCharacterTab()
 		{
 			UIElement area = MakeTabArea();
 			// Build title (cosmetic): what the character is building into, from every progression system.
 			var title = new UIText("", 0.85f) { TextColor = UIArt.Gold };
 			area.Append(title);
-			updaters.Add(() => title.SetText($"Build: {Players.BuildTitle.For(Main.LocalPlayer)}"));
 			var note = new UIText("Totals with your current gear, held weapon and buffs", 0.7f) { TextColor = UIArt.Muted, HAlign = 1f };
 			note.Top.Set(3f, 0f);
 			area.Append(note);
+			// Viewing a party member's snapshot: their name and the time it was taken, plus a button back to your own.
+			var backToMine = new OrnateButton("Back to mine", 110f, 24f, 0.6f);
+			backToMine.Top.Set(-2f, 0f);
+			backToMine.OnLeftClick += (_, _) => { Players.OverviewSnapshot.Current = null; SoundEngine.PlaySound(SoundID.MenuTick); };
+			area.Append(backToMine);
+			updaters.Add(() =>
+			{
+				var snap = Players.OverviewSnapshot.Current;
+				if (snap == null)
+				{
+					title.SetText($"Build: {Players.BuildTitle.For(Main.LocalPlayer)}");
+					title.TextColor = UIArt.Gold;
+					note.SetText("Totals with your current gear, held weapon and buffs");
+					note.Left.Set(0f, 0f);
+					backToMine.Left.Set(-10000f, 0f);
+				}
+				else
+				{
+					title.SetText($"{Truncate(snap.Name, 16)}'s build: {snap.Title}");
+					title.TextColor = new Color(140, 220, 255);
+					note.SetText($"Snapshot from {snap.At:HH:mm}, read-only");
+					note.Left.Set(-118f, 0f);
+					backToMine.Left.Set(-110f, 1f);
+				}
+			});
 
 			Player P() => Main.LocalPlayer;
 			string Pct(float v) => $"{v * 100f:0.#}%";
@@ -524,7 +564,13 @@ namespace RPGLeveling.Common.UI
 					v.Left.Set(-10f, 0f);
 					v.Top.Set(32f + i * 21f, 0f);
 					box.Append(v);
-					updaters.Add(() => v.SetText(value()));
+					string key = title + "/" + label;
+					OverviewLines[key] = value;
+					updaters.Add(() =>
+					{
+						var snap = Players.OverviewSnapshot.Current;
+						v.SetText(snap == null ? value() : snap.Values.TryGetValue(key, out string sv) ? sv : "-");
+					});
 				}
 				area.Append(box);
 				return box;

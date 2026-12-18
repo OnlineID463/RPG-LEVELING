@@ -81,6 +81,7 @@ namespace RPGLeveling.Common.Systems
 			if (!MenuOpen)
 				return;
 			menuInterface.SetState(null);
+			Players.OverviewSnapshot.Current = null; // a party member's snapshot is only shown until the menu closes
 			SoundEngine.PlaySound(SoundID.MenuClose);
 		}
 
@@ -207,14 +208,67 @@ namespace RPGLeveling.Common.Systems
 			if (Main.gameMenu || Main.LocalPlayer.dead)
 				return;
 			var ap = Main.LocalPlayer.GetModPlayer<Abilities.AbilityPlayer>();
-			if (!ap.Has(Abilities.AbilityId.Scan) || ap.ScanTarget < 0)
+			if (!ap.Has(Abilities.AbilityId.Scan))
+				return;
+			bool plus = ap.Has(Abilities.AbilityId.ScanPlus);
+			int myLevel = Main.LocalPlayer.GetModPlayer<LevelPlayer>().EffectiveLevel;
+			DrawPartyScan(myLevel);
+			if (ap.ScanPlayer >= 0)
+			{
+				Player other = Main.player[ap.ScanPlayer];
+				if (other.active && !other.dead)
+					UI.ScanPanel.DrawPlayer(Main.spriteBatch, other, ap.ScanPlayerEnemy, myLevel, plus);
+				return;
+			}
+			if (ap.ScanTarget < 0)
 				return;
 			NPC npc = Main.npc[ap.ScanTarget];
 			if (!npc.active || npc.lifeMax <= 1)
 				return;
-			bool plus = ap.Has(Abilities.AbilityId.ScanPlus);
 			int level = npc.TryGetGlobalNPC(out NPCs.LevelGlobalNPC g) ? g.Level : 0;
-			UI.ScanPanel.Draw(Main.spriteBatch, npc, level, Main.LocalPlayer.GetModPlayer<LevelPlayer>().EffectiveLevel, plus);
+			UI.ScanPanel.Draw(Main.spriteBatch, npc, level, myLevel, plus);
+		}
+
+		/// <summary>
+		/// Party Scan (multiplayer, client config): the 3 closest party members that would be on screen at the widest
+		/// zoom, as small panels on the left. It sits under the buff rows, and moves below the inventory while that is
+		/// open. Clicking a portrait asks for a snapshot of that player's Overview tab.
+		/// </summary>
+		private static void DrawPartyScan(int myLevel)
+		{
+			Player me = Main.LocalPlayer;
+			if (Main.netMode != NetmodeID.MultiplayerClient || me.team == 0 || !LevelingClientConfig.Instance.ShowPartyScan)
+				return;
+			// At the widest zoom (1x) the screen shows screenWidth x screenHeight world pixels around the player.
+			float halfW = Main.screenWidth / 2f, halfH = Main.screenHeight / 2f;
+			var party = new List<Player>();
+			foreach (Player p in Main.ActivePlayers)
+			{
+				if (p.whoAmI == me.whoAmI || p.dead || p.team != me.team)
+					continue;
+				Vector2 d = p.Center - me.Center;
+				if (Math.Abs(d.X) <= halfW && Math.Abs(d.Y) <= halfH)
+					party.Add(p);
+			}
+			party.Sort((a, b) => a.DistanceSQ(me.Center).CompareTo(b.DistanceSQ(me.Center)));
+			float y = Main.playerInventory ? 290f : 190f;
+			for (int i = 0; i < party.Count && i < 3; i++)
+			{
+				Player p = party[i];
+				Rectangle portrait = UI.ScanPanel.DrawPartyMember(Main.spriteBatch, p, new Vector2(20f, y), myLevel);
+				if (portrait.Contains(Main.MouseScreen.ToPoint()))
+				{
+					me.mouseInterface = true;
+					Main.instance.MouseText($"Click: see {p.name}'s overview (a snapshot)");
+					if (Main.mouseLeft && Main.mouseLeftRelease)
+					{
+						Main.mouseLeftRelease = false;
+						Players.OverviewSnapshot.Request(p.whoAmI);
+						SoundEngine.PlaySound(SoundID.MenuTick);
+					}
+				}
+				y += UI.ScanPanel.PartyEntryHeight;
+			}
 		}
 
 		/// <summary>Scan is the only place enemy levels show: the name is coloured by how far above or below you the enemy is.</summary>
@@ -348,5 +402,14 @@ namespace RPGLeveling.Common.Systems
 		public static void Close() => ModContent.GetInstance<LevelingUISystem>().CloseMenu();
 
 		public static void OpenImbue(int i, int j) => ModContent.GetInstance<LevelingUISystem>().OpenImbue(i, j);
+
+		/// <summary>Opens the menu on the Overview tab (used to show a party member's snapshot).</summary>
+		public static void OpenOverview()
+		{
+			var sys = ModContent.GetInstance<LevelingUISystem>();
+			if (!sys.MenuOpen)
+				sys.ToggleMenu();
+			sys.Menu?.ShowOverview();
+		}
 	}
 }

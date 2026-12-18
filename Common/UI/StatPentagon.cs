@@ -54,7 +54,7 @@ namespace RPGLeveling.Common.UI
 			var dim = GetDimensions();
 			Vector2 c = dim.Center();
 			float r = Math.Min(dim.Width, dim.Height) / 2f - 22f;
-			float[] v = Values(Main.LocalPlayer);
+			float[] v = Players.OverviewSnapshot.Current?.Shape ?? Values(Main.LocalPlayer);
 			Vector2 Pt(int i, float k) { double a = -Math.PI / 2 + i * Math.PI * 2 / 5; return c + new Vector2((float)Math.Cos(a), (float)Math.Sin(a)) * r * k; }
 
 			// Grid rings and spokes.

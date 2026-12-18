@@ -25,19 +25,63 @@ namespace RPGLeveling.Common.UI
 
 		private static readonly Color Gold = new(255, 196, 40), GoldLight = new(255, 236, 130);
 
+		/// <summary>Scan of an enemy NPC, in the main Scan spot.</summary>
 		public static void Draw(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus)
 		{
 			float s = LevelingClientConfig.Instance.HudScale * 1.12f; // a touch larger than the raw HUD scale (Damar)
+			void Portrait(Rectangle r, float sc)
+			{
+				Main.instance.LoadNPC(npc.type);
+				Texture2D tex = TextureAssets.Npc[npc.type].Value;
+				Rectangle frame = npc.frame.Width > 0 ? npc.frame : tex.Frame(1, Math.Max(1, Main.npcFrameCount[npc.type]));
+				float pscale = Math.Min(40f * sc / Math.Max(frame.Width, frame.Height), 1.5f * sc);
+				sb.Draw(tex, r.Center.ToVector2(), frame, npc.GetAlpha(Color.White), 0f, frame.Size() / 2f, pscale, SpriteEffects.None, 0f);
+			}
+			DrawCore(sb, s, null, npc.GivenOrTypeName, null, default, npc.life, npc.lifeMax, level, playerLevel,
+				plus ? $"Defense {npc.defense}   Contact damage {npc.damage}" : null, Portrait, true);
+		}
+
+		/// <summary>
+		/// Scan of another player: a PvP enemy you hit (main spot, "Enemy" in red) or a party member you clicked
+		/// (main spot, "Party" in their team colour). Shows the level they play at.
+		/// </summary>
+		public static void DrawPlayer(SpriteBatch sb, Player target, bool enemy, int playerLevel, bool plus)
+		{
+			float s = LevelingClientConfig.Instance.HudScale * 1.12f;
+			DrawCore(sb, s, null, target.name, enemy ? "Enemy" : "Party", enemy ? new Color(255, 70, 60) : Main.teamColor[target.team],
+				target.statLife, target.statLifeMax2, target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel,
+				plus ? $"Defense {target.statDefense}" : null, (r, sc) => PlayerHead(target, r, sc), true);
+		}
+
+		/// <summary>One smaller party entry on the left of the screen. Returns the portrait's box, for clicking.</summary>
+		public static Rectangle DrawPartyMember(SpriteBatch sb, Player target, Vector2 anchor, int playerLevel)
+		{
+			float s = LevelingClientConfig.Instance.HudScale * 0.8f;
+			return DrawCore(sb, s, anchor, target.name, "Party", Main.teamColor[target.team], target.statLife, target.statLifeMax2,
+				target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel, null, (r, sc) => PlayerHead(target, r, sc), false);
+		}
+
+		private static void PlayerHead(Player target, Rectangle r, float sc) =>
+			Main.MapPlayerRenderer.DrawPlayerHead(Main.Camera, target, r.Center.ToVector2(), 1f, 1.1f * sc, Color.Transparent);
+
+		/// <summary>Height of one party entry at the current HUD scale, for stacking them.</summary>
+		public static float PartyEntryHeight => 72f * LevelingClientConfig.Instance.HudScale * 0.8f + 8f;
+
+		/// <param name="fixedAnchor">Where to draw; null = the main Scan spot (beside the hotbar, or where the player dragged it).</param>
+		private static Rectangle DrawCore(SpriteBatch sb, float s, Vector2? fixedAnchor, string name, string tag, Color tagColor,
+			float lifeNow, int lifeMaxNow, int level, int playerLevel, string extraLine, Action<Rectangle, float> drawPortrait, bool movable)
+		{
+			bool plus = extraLine != null;
 			Texture2D left = Bar("Panel_Left"), mid = Bar("HP_Panel_Middle"), right = Bar("HP_Panel_Right"), fill = Bar("HP_Fill");
 
 			// Life per bar segment follows the player's own bar (their max life over 20 segments), so a bar as long
 			// as yours means about as much life as you have.
 			float perSegment = Math.Max(20f, Main.LocalPlayer.statLifeMax2 / 20f);
-			int bars = Math.Clamp((int)Math.Ceiling(npc.lifeMax / (perSegment * MaxSegments)), 1, MaxBars);
-			float perBar = npc.lifeMax / (float)bars;
+			int bars = Math.Clamp((int)Math.Ceiling(lifeMaxNow / (perSegment * MaxSegments)), 1, MaxBars);
+			float perBar = lifeMaxNow / (float)bars;
 			int segments = Math.Clamp((int)Math.Ceiling(perBar / perSegment), MinSegments, MaxSegments);
 
-			float life = Math.Clamp(npc.life, 0, npc.lifeMax);
+			float life = Math.Clamp(lifeNow, 0, lifeMaxNow);
 			int remaining = Math.Max(1, (int)Math.Ceiling(life / perBar));                 // bars left, this one included
 			float current = (life - (remaining - 1) * perBar) / perBar;                      // 0..1 of the bar on top
 			static bool IsGold(int barsLeft) => barsLeft % 2 == 0;                           // the last bar (1) is red
@@ -51,21 +95,18 @@ namespace RPGLeveling.Common.UI
 			int nameRoom = (int)(26 * s); // the name and level sit above the bar, level with the portrait's top
 			float panelW = portraitSize + 10 * s + (left.Width * 2 + segments * mid.Width) * s;
 			float panelH = Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)) + portraitSize + (plus ? 26 * s : 8 * s);
-			Vector2 anchor = place.Custom ? new Vector2(place.X, place.Y)
-				: new Vector2((Main.playerInventory ? 640 : 490) + client.ScanOffsetX, 14 + client.ScanOffsetY);
+			Vector2 anchor = fixedAnchor ?? (place.Custom ? new Vector2(place.X, place.Y)
+				: new Vector2((Main.playerInventory ? 640 : 490) + client.ScanOffsetX, 14 + client.ScanOffsetY));
 			float uiW = Main.screenWidth / Main.UIScale, uiH = Main.screenHeight / Main.UIScale;
 			anchor.X = MathHelper.Clamp(anchor.X, 0, Math.Max(0, uiW - panelW));
 			anchor.Y = MathHelper.Clamp(anchor.Y, 0, Math.Max(0, uiH - panelH));
 			var bounds = new Rectangle((int)anchor.X, (int)anchor.Y, (int)panelW, (int)panelH);
-			HandleMoving(sb, place, bounds, s);
+			if (movable)
+				HandleMoving(sb, place, bounds, s);
 			int anchorX = (int)anchor.X, anchorY = (int)anchor.Y;
 			var portrait = new Rectangle(anchorX, anchorY + Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)), portraitSize, portraitSize);
 			sb.Draw(UIArt.Tex("IconBubble"), portrait, Color.White);
-			Main.instance.LoadNPC(npc.type);
-			Texture2D tex = TextureAssets.Npc[npc.type].Value;
-			Rectangle frame = npc.frame.Width > 0 ? npc.frame : tex.Frame(1, Math.Max(1, Main.npcFrameCount[npc.type]));
-			float pscale = Math.Min(40f * s / Math.Max(frame.Width, frame.Height), 1.5f * s);
-			sb.Draw(tex, portrait.Center.ToVector2(), frame, npc.GetAlpha(Color.White), 0f, frame.Size() / 2f, pscale, SpriteEffects.None, 0f);
+			drawPortrait(portrait, s);
 
 			// The bar starts a little away from the portrait (they don't touch).
 			var barPos = new Vector2(portrait.Right + 10 * s, portrait.Center.Y - 6 * s);
@@ -73,7 +114,6 @@ namespace RPGLeveling.Common.UI
 			float frameWidth = left.Width * 2 + segments * mid.Width;
 
 			// Name and level just above the bar.
-			string name = npc.GivenOrTypeName;
 			var font = FontAssets.MouseText.Value;
 			Utils.DrawBorderString(sb, name, P(4, -24), UIArt.Gold, 0.8f * s);
 			// Far above you (config, default 20 levels): the level is hidden as a red "???". An enemy whose level hasn't
@@ -96,7 +136,10 @@ namespace RPGLeveling.Common.UI
 				lv = $"Lv {level}";
 				lvColor = LevelColor(level - playerLevel);
 			}
-			Utils.DrawBorderString(sb, lv, P(10 + font.MeasureString(name).X * 0.8f, -24), lvColor, 0.8f * s);
+			float lvX = 10 + font.MeasureString(name).X * 0.8f;
+			Utils.DrawBorderString(sb, lv, P(lvX, -24), lvColor, 0.8f * s);
+			if (tag != null)
+				Utils.DrawBorderString(sb, tag, P(lvX + font.MeasureString(lv).X * 0.8f + 8, -24), tagColor, 0.8f * s);
 
 			// Frame: left cap, one middle piece per segment, and the left cap mirrored as the right end so the bar is
 			// closed on both sides (the vanilla right cap holds the heart, which goes below the bar here).
@@ -130,9 +173,10 @@ namespace RPGLeveling.Common.UI
 
 			// Exact numbers to the right of the hearts (or under the bar), small.
 			float textX = bars > 1 ? left.Width + 10 + bars * 26 + 6 : 6;
-			Utils.DrawBorderString(sb, $"{npc.life:N0} / {npc.lifeMax:N0}", P(textX, 32), UIArt.Muted, 0.66f * s);
+			Utils.DrawBorderString(sb, $"{(int)lifeNow:N0} / {lifeMaxNow:N0}", P(textX, 32), UIArt.Muted, 0.66f * s);
 			if (plus)
-				Utils.DrawBorderString(sb, $"Defense {npc.defense}   Contact damage {npc.damage}", P(6, 52), new Color(160, 210, 255), 0.66f * s);
+				Utils.DrawBorderString(sb, extraLine, P(6, 52), new Color(160, 210, 255), 0.66f * s);
+			return portrait;
 		}
 
 		private static bool dragging;

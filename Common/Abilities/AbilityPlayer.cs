@@ -39,6 +39,14 @@ namespace RPGLeveling.Common.Abilities
 
 		/// <summary>Index of the enemy Scan shows, and when it was last fought.</summary>
 		public int ScanTarget = -1;
+
+		/// <summary>
+		/// Another player on Scan (local player only): one you hit in PvP (ScanPlayerEnemy) or a party member whose
+		/// portrait you clicked. Shown in the main Scan spot instead of an enemy NPC.
+		/// </summary>
+		public int ScanPlayer = -1;
+		public bool ScanPlayerEnemy;
+		public uint ScanPlayerTick;
 		public uint ScanTick;
 
 		public LevelPlayer LP => Player.GetModPlayer<LevelPlayer>();
@@ -253,6 +261,7 @@ namespace RPGLeveling.Common.Abilities
 			lastCombatTick = Main.GameUpdateCount;
 			ScanTarget = target.realLife >= 0 ? target.realLife : target.whoAmI;
 			ScanTick = Main.GameUpdateCount;
+			ScanPlayer = -1;
 
 			if (Has(AbilityId.Frostbite) && Main.rand.NextFloat() < 0.06f)
 				target.AddBuff(BuffID.Frostburn, 180);
@@ -278,11 +287,24 @@ namespace RPGLeveling.Common.Abilities
 
 		public override void OnHurt(Player.HurtInfo info)
 		{
+			// PvP: the local player hit this player, so it shows on the local player's Scan as an enemy. (The attacker's
+			// game applies PvP hits, so this runs there for the victim.)
+			if (info.PvP && info.DamageSource.SourcePlayerIndex == Main.myPlayer && Player.whoAmI != Main.myPlayer)
+			{
+				var me = Main.LocalPlayer.GetModPlayer<AbilityPlayer>();
+				me.ScanPlayer = Player.whoAmI;
+				me.ScanPlayerEnemy = true;
+				me.ScanPlayerTick = Main.GameUpdateCount;
+				me.ScanTarget = -1;
+			}
+			if (Player.whoAmI != Main.myPlayer && Main.netMode != NetmodeID.Server)
+				return; // the rest tracks the local player's own activity
 			lastCombatTick = Main.GameUpdateCount;
 			if (info.DamageSource.SourceNPCIndex >= 0)
 			{
 				ScanTarget = info.DamageSource.SourceNPCIndex;
 				ScanTick = Main.GameUpdateCount;
+				ScanPlayer = -1;
 			}
 			if (info.DamageSource.SourceOtherIndex == 0)
 				Add("falls");
@@ -597,6 +619,10 @@ namespace RPGLeveling.Common.Abilities
 
 			if (ScanTarget >= 0 && (!Main.npc[ScanTarget].active || Main.GameUpdateCount - ScanTick > 600))
 				ScanTarget = -1;
+			// A PvP enemy drops off 10 s after your last hit; a clicked party member stays until they leave or die.
+			if (ScanPlayer >= 0 && (!Main.player[ScanPlayer].active || Main.player[ScanPlayer].dead
+				|| (ScanPlayerEnemy && Main.GameUpdateCount - ScanPlayerTick > 600)))
+				ScanPlayer = -1;
 
 			if (Main.GameUpdateCount % 60 == 0)
 			{

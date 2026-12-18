@@ -1075,6 +1075,11 @@ Configs: {
 			Tooltip: Moves the Scan enemy panel down (or up if negative) from the top of the screen.
 		}
 
+		ShowPartyScan: {
+			Label: Show party Scan
+			Tooltip: Multiplayer, with Scan equipped: shows up to 3 party members on screen as small panels on the left. Click a portrait for their full Scan.
+		}
+
 		ScanHiddenLevelGap: {
 			Label: Scan hides levels this far above you
 			Tooltip: An enemy this many levels or more above you shows its level as a red "???" on Scan. 0 always shows the level.
