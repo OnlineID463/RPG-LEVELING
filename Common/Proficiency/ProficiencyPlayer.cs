@@ -824,7 +824,7 @@ namespace RPGLeveling.Common.Proficiency
 		// ---------- Saving ----------
 
 		/// <summary>Save layout version. 3 = radial webs (19 Dec 2026); older saves get every web reset for free.</summary>
-		private const int LayoutVersion = 3;
+		private const int LayoutVersion = 4; // 4: junction nodes where links crossed (19 Dec)
 		private bool freeRespec;
 
 		public override void SaveData(TagCompound tag)

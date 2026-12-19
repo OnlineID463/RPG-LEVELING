@@ -933,10 +933,13 @@ namespace RPGLeveling.Common.UI
 				return level.TrimEnd();
 			// A sub node's parent is a main node; a main node's parents are the sub nodes on its links, so name the
 			// main nodes those links come from.
+			// A junction (a sub node where two links cross) has two main nodes behind it: either one opens it.
 			if (ProficiencyData.IsSub(t, node))
-				return level + $"Needs {ProficiencyData.ParentNeed(t, w.Parents[0])} ranks in {ProficiencyData.Trees[(int)t][w.Parents[0]].Name}";
-			string names = string.Join(w.RequireAll ? " and " : " or ",
-				Array.ConvertAll(w.Parents, p => ProficiencyData.Trees[(int)t][ProficiencyData.SubSource(t, p)].Name));
+				return level + "Needs " + string.Join(" or ", Array.ConvertAll(w.Parents,
+					p => $"{ProficiencyData.ParentNeed(t, p)} ranks in {ProficiencyData.Trees[(int)t][p].Name}"));
+			string names = string.Join(w.RequireAll ? " and " : " or ", System.Linq.Enumerable.Distinct(
+				System.Linq.Enumerable.SelectMany(w.Parents, p => ProficiencyData.LayoutOf(t)[p].Parents)
+					.Select(m => ProficiencyData.Trees[(int)t][m].Name)));
 			return level + $"Needs the link from {(w.RequireAll && w.Parents.Length > 1 ? "both " : "")}{names}";
 		}
 
