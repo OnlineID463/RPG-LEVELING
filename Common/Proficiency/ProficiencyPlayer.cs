@@ -18,16 +18,19 @@ namespace RPGLeveling.Common.Proficiency
 		public int[] Level = new int[ProficiencyData.TypeCount];
 		public int[][] Ranks = NewRanks();
 
-		private static int[][] NewRanks() => Enumerable.Range(0, ProficiencyData.TypeCount).Select(_ => new int[ProficiencyData.NodesPerTree]).ToArray();
+		private static int[][] NewRanks() => Enumerable.Range(0, ProficiencyData.TypeCount).Select(t => new int[ProficiencyData.NodeCount((WeaponType)t)]).ToArray();
 
 		private static LevelingConfig Cfg => LevelingConfig.Instance;
 
 		public static int MaxRanks => Cfg.ProficiencyRanksPerNode;
-		/// <summary>Points a web can ever earn: enough to max one capstone and the nodes leading to it, never the whole web.</summary>
-		public static int MaxLevel => MaxRanks * Math.Clamp(Cfg.ProficiencyMaxNodes, 1, ProficiencyData.NodesPerTree);
+		/// <summary>Points a weapon web can ever earn (90 by default): a capstone path and some breadth, never the whole web.</summary>
+		public static int MaxLevel => Cfg.ProficiencyMaxPoints;
 
-		/// <summary>Mining and Fishing webs earn at most 6 nodes' worth (one capstone and its path, never the whole web).</summary>
-		public static int MaxLevelFor(WeaponType t) => ProficiencyData.IsGathering(t) ? MaxRanks * Math.Min(6, Math.Max(1, Cfg.ProficiencyMaxNodes)) : MaxLevel;
+		/// <summary>Mining and Fishing use the smaller web and their own cap (50 by default).</summary>
+		public static int MaxLevelFor(WeaponType t) => ProficiencyData.IsGathering(t) ? Cfg.ProficiencyGatheringMaxPoints : MaxLevel;
+
+		/// <summary>Sub nodes have one rank, main nodes the configured ranks.</summary>
+		public static int MaxRanksFor(WeaponType t, int node) => ProficiencyData.IsSub(t, node) ? 1 : MaxRanks;
 
 		public int Unspent(WeaponType t) => Level[(int)t] - Ranks[(int)t].Sum();
 
@@ -43,7 +46,8 @@ namespace RPGLeveling.Common.Proficiency
 		};
 
 		/// <summary>Tiers (rows) a web has: 6 for weapon webs, fewer for Mining and Fishing.</summary>
-		public static int TierCount(WeaponType t) => ProficiencyData.LayoutOf(t).Max(n => n.Row) + 1;
+		public static int TierCount(WeaponType t) => ProficiencyData.IsGathering(t) ? SmallTiers : BigTiers;
+		private static readonly int BigTiers = ProficiencyData.BigLayout.Max(n => n.Row) + 1, SmallTiers = ProficiencyData.SmallLayout.Max(n => n.Row) + 1;
 
 		/// <summary>Tiers of this web the character's level has opened (tier 1 is always open).</summary>
 		public int UnlockedTiers(WeaponType t)
@@ -76,24 +80,38 @@ namespace RPGLeveling.Common.Proficiency
 		{
 			if (node >= ProficiencyData.NodeCount(t))
 				return false;
-			var (_, _, parents, requireAll) = ProficiencyData.LayoutOf(t)[node];
+			WebNode w = ProficiencyData.LayoutOf(t)[node];
+			int[] parents = w.Parents;
+			bool requireAll = w.RequireAll;
 			// Each row is a tier: the player's level must be high enough as well as the links below it.
 			if (!LevelMet(t, node))
 				return false;
 			if (parents.Length == 0)
 				return true;
 			// Only one capstone per web: taking a rank in one locks the other.
-			if (ProficiencyData.IsCapstone(t, node) && Ranks[(int)t][ProficiencyData.OtherCapstone(t, node)] > 0)
+			if (OtherCapstoneTaken(t, node))
 				return false;
-			int need = ProficiencyData.NodeUnlockRanks(t, node);
 			int met = 0;
 			foreach (int p in parents)
-				if (Ranks[(int)t][p] >= need)
+				if (Ranks[(int)t][p] >= ProficiencyData.ParentNeed(t, p))
 					met++;
 			return requireAll ? met == parents.Length : met > 0;
 		}
 
-		public bool CanRankUp(WeaponType t, int node) => Unspent(t) > 0 && Ranks[(int)t][node] < MaxRanks && IsUnlocked(t, node);
+		public bool CanRankUp(WeaponType t, int node) => Unspent(t) > 0 && Ranks[(int)t][node] < MaxRanksFor(t, node) && IsUnlocked(t, node);
+
+		/// <summary>True if this is a capstone and another capstone of the web already has a rank (one capstone per web).</summary>
+		public bool OtherCapstoneTaken(WeaponType t, int node)
+		{
+			if (!ProficiencyData.IsCapstone(t, node))
+				return false;
+			int[] r = Ranks[(int)t];
+			var layout = ProficiencyData.LayoutOf(t);
+			for (int i = 0; i < r.Length; i++)
+				if (i != node && r[i] > 0 && layout[i].Kind == 2)
+					return true;
+			return false;
+		}
 
 		public void RankUp(WeaponType t, int node)
 		{
@@ -122,35 +140,85 @@ namespace RPGLeveling.Common.Proficiency
 		public float Value(WeaponType t, NodeEffect effect)
 		{
 			// Value is asked for dozens of times per player every tick (stats, hits, regen, tooltips), so the totals
-			// of every tree are worked out once per tick, and again whenever ranks change.
-			if (valueCache == null || valueCacheTick != Main.GameUpdateCount || valueCachePower != Cfg.ProficiencyPower)
-				RebuildValueCache();
+			// of every tree are kept, and worked out again only when ranks or the power setting change.
+			EnsureCache();
 			return valueCache[(int)t * EffectCount + (int)effect];
 		}
 
+		/// <summary>
+		/// A sub node bonus with the item's buckets (bits from ProficiencyData.BucketMask). Most items are in one bucket,
+		/// so this is one or two array reads.
+		/// </summary>
+		public float SubValue(WeaponType t, int mask, NodeEffect effect)
+		{
+			if (mask == 0)
+				return 0f;
+			EnsureCache();
+			float total = 0f;
+			int baseIndex = (int)t * ProficiencyData.MaxBuckets;
+			for (int b = 0; mask != 0 && b < ProficiencyData.MaxBuckets; b++, mask >>= 1)
+				if ((mask & 1) != 0)
+					total += subCache[(baseIndex + b) * EffectCount + (int)effect];
+			return total;
+		}
+
+		/// <summary>Main node value plus the sub node bonus for these buckets.</summary>
+		public float V(WeaponType t, int mask, NodeEffect effect) => Value(t, effect) + SubValue(t, mask, effect);
+
+		/// <summary>Stat points from "+1 stat" sub nodes over every web.</summary>
+		public int StatBonus(StatType stat)
+		{
+			EnsureCache();
+			return statBonus[(int)stat];
+		}
+
+		/// <summary>Buckets of the held item (cached per item type).</summary>
+		public int HeldMask => ProficiencyData.BucketMask(Player.HeldItem);
+
 		private static readonly int EffectCount = (int)Enum.GetValues<NodeEffect>().Max() + 1;
-		private float[] valueCache;
-		private uint valueCacheTick;
+		private float[] valueCache, subCache;
+		private readonly int[] statBonus = new int[StatInfo.Count];
 		private float valueCachePower;
 
 		/// <summary>Call after changing Ranks so Value() picks it up straight away (the game may be paused).</summary>
 		private void InvalidateValues() => valueCache = null;
 
+		private void EnsureCache()
+		{
+			if (valueCache == null || valueCachePower != Cfg.ProficiencyPower)
+				RebuildValueCache();
+		}
+
 		private void RebuildValueCache()
 		{
 			valueCache ??= new float[ProficiencyData.TypeCount * EffectCount];
+			subCache ??= new float[ProficiencyData.TypeCount * ProficiencyData.MaxBuckets * EffectCount];
 			Array.Clear(valueCache);
+			Array.Clear(subCache);
+			Array.Clear(statBonus);
 			for (int t = 0; t < ProficiencyData.TypeCount; t++)
 			{
 				Node[] tree = ProficiencyData.Trees[t];
 				int[] ranks = Ranks[t];
-				for (int i = 0; i < tree.Length; i++)
-					valueCache[t * EffectCount + (int)tree[i].Effect] += tree[i].PerRank * ranks[i];
+				var layout = ProficiencyData.LayoutOf((WeaponType)t);
+				for (int i = 0; i < tree.Length && i < ranks.Length; i++)
+				{
+					if (ranks[i] <= 0)
+						continue;
+					Node n = tree[i];
+					if (n.Effect == NodeEffect.StatPoint)
+						statBonus[n.Bucket] += (int)n.PerRank * ranks[i]; // stat points are not scaled by power
+					else if (layout[i].Kind == 3 && n.Bucket >= 0)
+						subCache[(t * ProficiencyData.MaxBuckets + n.Bucket) * EffectCount + (int)n.Effect] += n.PerRank * ranks[i];
+					else
+						valueCache[t * EffectCount + (int)n.Effect] += n.PerRank * ranks[i];
+				}
 			}
 			float power = Cfg.ProficiencyPower;
 			for (int i = 0; i < valueCache.Length; i++)
 				valueCache[i] *= power;
-			valueCacheTick = Main.GameUpdateCount;
+			for (int i = 0; i < subCache.Length; i++)
+				subCache[i] *= power;
 			valueCachePower = power;
 		}
 
@@ -226,8 +294,7 @@ namespace RPGLeveling.Common.Proficiency
 		{
 			WeaponType? type = ProficiencyData.Classify(item);
 			Train(type, target, Player.itemAnimationMax > 0 ? Player.itemAnimationMax : item.useAnimation);
-			AfterHit(type, target);
-			HealOnKill(type, target);
+			AfterHit(type, target, hit);
 		}
 
 		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
@@ -236,96 +303,183 @@ namespace RPGLeveling.Common.Proficiency
 			{
 				Train(g.Type, target, g.HitTicks(proj), g.PierceFactor());
 				g.Hits++;
-				AfterHit(g.Type, target);
-				HealOnKill(g.Type, target);
+				AfterHit(g.Type, target, hit);
 			}
 		}
 
-		private void AfterHit(WeaponType? type, NPC target)
+		private void AfterHit(WeaponType? type, NPC target, NPC.HitInfo hit)
 		{
-			if (type == WeaponType.Whips && Value(WeaponType.Whips, NodeEffect.WhipRally) > 0f)
-				rallyTimer = 180;
-			float suppress = type is WeaponType t ? Value(t, NodeEffect.Suppress) : 0f;
+			if (type is not WeaponType t)
+				return;
+			if (t == WeaponType.Whips)
+			{
+				if (Value(t, NodeEffect.WhipRally) > 0f)
+					rallyTimer = 180;
+				whipHitTimer = 180;
+				float heal = Value(t, NodeEffect.WhipHeal);
+				if (heal > 0f && healCooldown <= 0 && Player.whoAmI == Main.myPlayer)
+				{
+					Player.Heal((int)heal);
+					healCooldown = 60;
+				}
+			}
+			float suppress = Value(t, NodeEffect.Suppress);
 			if (suppress > 0f && target.TryGetGlobalNPC(out SuppressedNPC s))
 			{
 				s.Timer = 120;
 				s.Amount = Math.Min(suppress, 0.08f); // Suppressing Fire caps at 8% (Damar)
 				s.By = Player.whoAmI;
 			}
+
+			// Hits in a row (Rhythm, Flow State): each hit within 1.5s of the last adds a stack, up to 5.
+			streakStacks = streakTimer > 0 ? Math.Min(streakStacks + 1, 5) : 1;
+			streakTimer = 90;
+			streakType = t;
+
+			if (hit.Crit)
+			{
+				if (Value(t, NodeEffect.CritChain) > 0f)
+					critChainTimer = 180;
+				float lifeOnCrit = Value(t, NodeEffect.LifeOnCrit);
+				if (lifeOnCrit > 0f && critHealCooldown <= 0 && Player.whoAmI == Main.myPlayer)
+				{
+					Player.Heal((int)lifeOnCrit);
+					critHealCooldown = 60;
+				}
+			}
+
+			if (target.life <= 0 && !target.CountsAsACritter && !target.SpawnedFromStatue && target.lifeMax > 5)
+				OnKill(t);
 		}
 
-		private void HealOnKill(WeaponType? type, NPC target)
+		/// <summary>Kill effects for the weapon type that landed the killing blow.</summary>
+		private void OnKill(WeaponType t)
 		{
-			if (type == null || target.life > 0 || target.CountsAsACritter || target.SpawnedFromStatue || Player.whoAmI != Main.myPlayer)
+			killType = t;
+			killTimer = 240;
+			frenzyStacks = frenzyTimer > 0 ? Math.Min(frenzyStacks + 1, 5) : 1;
+			frenzyTimer = 300;
+			if (Player.whoAmI != Main.myPlayer)
 				return;
-			int heal = (int)Value(type.Value, NodeEffect.LifeOnKill);
+			int heal = (int)Value(t, NodeEffect.LifeOnKill);
 			if (heal > 0)
 				Player.Heal(heal);
+			int mana = (int)Value(t, NodeEffect.ManaOnKill);
+			if (mana > 0 && Player.statMana < Player.statManaMax2)
+			{
+				Player.statMana = Math.Min(Player.statManaMax2, Player.statMana + mana);
+				Player.ManaEffect(mana);
+			}
 		}
 
 		// ---------- Effects ----------
 
-		private void ApplyHitBonuses(WeaponType? type, NPC target, ref NPC.HitModifiers modifiers)
+		private bool Still => Math.Abs(Player.velocity.X) < 0.2f && Math.Abs(Player.velocity.Y) < 0.2f;
+		private bool Airborne => Player.velocity.Y != 0f && !Player.mount.Active;
+
+		private void ApplyHitBonuses(WeaponType? type, int mask, NPC target, ref NPC.HitModifiers modifiers)
 		{
 			if (type == null)
 				return;
 			WeaponType t = type.Value;
-			modifiers.FlatBonusDamage += Value(t, NodeEffect.FlatDamage);
-			modifiers.ArmorPenetration += Value(t, NodeEffect.ArmorPen);
-			modifiers.SourceDamage += Value(t, NodeEffect.HitDamagePct);
-			modifiers.CritDamage += Value(t, NodeEffect.CritDamage);
+			modifiers.FlatBonusDamage += V(t, mask, NodeEffect.FlatDamage);
+			modifiers.ArmorPenetration += V(t, mask, NodeEffect.ArmorPen);
+			float damage = V(t, mask, NodeEffect.HitDamagePct);
+			modifiers.CritDamage += V(t, mask, NodeEffect.CritDamage);
 
 			float life = Player.statLifeMax2 > 0 ? (float)Player.statLife / Player.statLifeMax2 : 1f;
 			float berserk = Value(t, NodeEffect.LowHpDamage);
 			if (berserk > 0f && life < 0.3f)
-				modifiers.SourceDamage += berserk * (1f + 2f * (0.3f - life) / 0.3f);
+				damage += berserk * (1f + 2f * (0.3f - life) / 0.3f);
 			float composure = Value(t, NodeEffect.HighHpDamage);
 			if (composure > 0f && life >= 0.75f)
-				modifiers.SourceDamage += composure * (Player.statLife >= Player.statLifeMax2 ? 1.5f : (life - 0.75f) / 0.25f);
+				damage += composure * (Player.statLife >= Player.statLifeMax2 ? 1.5f : (life - 0.75f) / 0.25f);
 			if (dodgeTimer > 0)
-				modifiers.SourceDamage += Value(t, NodeEffect.DodgeDamage);
+				damage += Value(t, NodeEffect.DodgeDamage);
 
-			// Class keystones. Each effect only exists in one web, so Value() is 0 for every other weapon type.
 			float targetLife = target.lifeMax > 0 ? (float)target.life / target.lifeMax : 1f;
 			float tiles = Vector2.Distance(Player.Center, target.Center) / 16f;
+			if (target.boss || NPCID.Sets.ShouldBeCountedAsBoss[target.type])
+				damage += V(t, mask, NodeEffect.BossDamage);
+			if (targetLife < 0.25f)
+				damage += Value(t, NodeEffect.FinisherDamage);
+			if (target.defense >= 20)
+				damage += Value(t, NodeEffect.ArmoredDamage);
+			if (killTimer > 0)
+				damage += Value(t, NodeEffect.KillRushDamage);
+			damage += Value(t, Main.dayTime ? NodeEffect.DayDamage : NodeEffect.NightDamage);
+			float crowd = Value(t, NodeEffect.CrowdDamage);
+			if (crowd > 0f)
+				damage += crowd * EnemiesWithin(12f * 16f, 3);
+			if (frenzyTimer > 0)
+				damage += Value(t, NodeEffect.KillFrenzy) * frenzyStacks;
+			if (fireHeld > 0)
+				damage += Value(t, NodeEffect.SustainedFire) * Math.Min(fireHeld / 60f, 4f);
+			if (Airborne)
+				damage += Value(t, NodeEffect.AirborneDamage);
+
+			// Class keystones. Each effect only exists in one web, so Value() is 0 for every other weapon type.
 			if (targetLife < 0.5f)
-				modifiers.SourceDamage += Value(t, NodeEffect.ExecuteDamage);
+				damage += Value(t, NodeEffect.ExecuteDamage);
 			if (targetLife >= 0.9f)
-				modifiers.SourceDamage += Value(t, NodeEffect.OpenerDamage);
+				damage += Value(t, NodeEffect.OpenerDamage);
 			if (tiles <= 14f) // Point Blank range (Damar: 14 tiles)
-				modifiers.SourceDamage += Value(t, NodeEffect.CloseRangeDamage);
+				damage += Value(t, NodeEffect.CloseRangeDamage);
 			if (tiles > 30f)
-				modifiers.SourceDamage += Value(t, NodeEffect.LongRangeDamage);
+				damage += Value(t, NodeEffect.LongRangeDamage);
 			if (t == WeaponType.Sentries && tiles <= 15f)
-				modifiers.SourceDamage += Value(t, NodeEffect.NearYouDamage);
+				damage += Value(t, NodeEffect.NearYouDamage);
+			if (t == WeaponType.Sentries && tiles > 20f)
+				damage += Value(t, NodeEffect.FarSentryDamage);
 			if (hurtTimer > 0)
-				modifiers.SourceDamage += Value(t, NodeEffect.HurtDamage);
+				damage += Value(t, NodeEffect.HurtDamage) + Value(t, NodeEffect.HurtMinionDamage);
 			if (Player.velocity.Length() > 4f)
-				modifiers.SourceDamage += Value(t, NodeEffect.MovingDamage);
+				damage += Value(t, NodeEffect.MovingDamage);
 			if (Player.statManaMax2 > 0)
-				modifiers.SourceDamage += Value(t, NodeEffect.ManaFractionDamage) * Player.statMana / Player.statManaMax2;
+				damage += Value(t, NodeEffect.ManaFractionDamage) * Player.statMana / Player.statManaMax2;
 			if (placeTimer > 0)
-				modifiers.SourceDamage += Value(t, NodeEffect.PlaceRush);
+				damage += Value(t, NodeEffect.PlaceRush);
 			if (t == WeaponType.Minions)
 			{
 				if (rallyTimer > 0)
-					modifiers.SourceDamage += Value(WeaponType.Whips, NodeEffect.WhipRally);
+					damage += Value(WeaponType.Whips, NodeEffect.WhipRally);
 				float used = Player.slotsMinions;
-				modifiers.SourceDamage += Value(t, NodeEffect.UnusedSlotDamage) * Math.Clamp(Player.maxMinions - used, 0f, 5f);
-				modifiers.SourceDamage += Value(t, NodeEffect.PerMinionDamage) * Math.Clamp(used, 0f, 10f);
+				damage += Value(t, NodeEffect.UnusedSlotDamage) * Math.Clamp(Player.maxMinions - used, 0f, 5f);
+				damage += Value(t, NodeEffect.PerMinionDamage) * Math.Clamp(used, 0f, 10f);
 			}
+			// Minions and sentries take their knockback bonus here (their weapon's knockback isn't used per hit).
+			if (t is WeaponType.Minions or WeaponType.Sentries)
+				modifiers.Knockback += V(t, mask, NodeEffect.Knockback);
 			float focus = Value(t, NodeEffect.FocusStack);
 			if (focus > 0f)
 			{
 				focusStacks = target.whoAmI == focusTarget ? Math.Min(focusStacks + 1, 5) : 1;
 				focusTarget = target.whoAmI;
-				modifiers.SourceDamage += Math.Min(focus * focusStacks, 0.04f); // Hunter's Mark caps at +4% (Damar)
+				damage += Math.Min(focus * focusStacks, 0.04f); // Hunter's Mark caps at +4% (Damar)
 			}
+			modifiers.SourceDamage += damage;
+		}
+
+		/// <summary>Enemies within range of the player, counted up to a limit.</summary>
+		private int EnemiesWithin(float range, int max)
+		{
+			int count = 0;
+			float r2 = range * range;
+			for (int i = 0; i < Main.maxNPCs && count < max; i++)
+			{
+				NPC n = Main.npc[i];
+				if (n.active && !n.friendly && n.lifeMax > 5 && !n.CountsAsACritter && Vector2.DistanceSquared(n.Center, Player.Center) <= r2)
+					count++;
+			}
+			return count;
 		}
 
 		// ---------- Keystone state ----------
 
 		private int hurtTimer, rallyTimer, placeTimer, fireStacks, fireTimer, castStacks, castTimer, focusTarget = -1, focusStacks;
+		private int whipHitTimer, healCooldown, critHealCooldown, critChainTimer, streakTimer, streakStacks, killTimer, frenzyTimer,
+			frenzyStacks, shootTimer, fireHeld;
+		private WeaponType streakType, killType;
 
 		/// <summary>Overclock: called when this player places a sentry.</summary>
 		public void OnSentryPlaced() => placeTimer = 300;
@@ -335,6 +489,21 @@ namespace RPGLeveling.Common.Proficiency
 		public override void ModifyHitByNPC(NPC npc, ref Player.HurtModifiers modifiers) => ApplyDecoy(npc.Center, ref modifiers);
 
 		public override void ModifyHitByProjectile(Projectile proj, ref Player.HurtModifiers modifiers) => ApplyDecoy(proj.Center, ref modifiers);
+
+		/// <summary>Evasion (while holding) and Shadowstep (after a throwing kill): a chance to take no damage.</summary>
+		public override bool FreeDodge(Player.HurtInfo info)
+		{
+			float chance = 0f;
+			if (ProficiencyData.Classify(Player.HeldItem) is WeaponType held)
+				chance += Value(held, NodeEffect.HeldDodge);
+			if (killTimer > 180) // the 2s after a kill
+				chance += Value(killType, NodeEffect.KillDodge);
+			if (chance <= 0f || Main.rand.NextFloat() >= Math.Min(chance, 0.25f))
+				return false;
+			Player.SetImmuneTimeForAllTypes(Player.longInvince ? 80 : 40);
+			OnDodge();
+			return true;
+		}
 
 		/// <summary>Decoy: an attack from near one of your sentries hurts less.</summary>
 		private void ApplyDecoy(Vector2 from, ref Player.HurtModifiers modifiers)
@@ -358,7 +527,7 @@ namespace RPGLeveling.Common.Proficiency
 		{
 			if (ProficiencyData.Classify(item) is not WeaponType t)
 				return 0f;
-			return Value(t, NodeEffect.ManaCostHeld) + (castTimer > 0 ? Value(t, NodeEffect.CastStack) * castStacks : 0f);
+			return V(t, ProficiencyData.BucketMask(item), NodeEffect.ManaCostHeld) + (castTimer > 0 ? Value(t, NodeEffect.CastStack) * castStacks : 0f);
 		}
 
 		public override void OnConsumeMana(Item item, int manaConsumed)
@@ -378,96 +547,151 @@ namespace RPGLeveling.Common.Proficiency
 		public void OnDodge() => dodgeTimer = 240;
 
 		public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers) =>
-			ApplyHitBonuses(ProficiencyData.Classify(item), target, ref modifiers);
+			ApplyHitBonuses(ProficiencyData.Classify(item), ProficiencyData.BucketMask(item), target, ref modifiers);
 
 		public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
 		{
 			if (proj.TryGetGlobalProjectile(out ProficiencyGlobalProjectile g))
-				ApplyHitBonuses(g.Type, target, ref modifiers);
+				ApplyHitBonuses(g.Type, g.Mask, target, ref modifiers);
 		}
 
 		public override void ModifyWeaponCrit(Item item, ref float crit)
 		{
 			if (ProficiencyData.Classify(item) is WeaponType t)
 			{
-				crit += Value(t, NodeEffect.Crit);
+				crit += V(t, ProficiencyData.BucketMask(item), NodeEffect.Crit);
 				if (dodgeTimer > 0)
 					crit += Value(t, NodeEffect.DodgeCrit);
+				if (critChainTimer > 0)
+					crit += Value(t, NodeEffect.CritChain);
+				if (Still)
+					crit += Value(t, NodeEffect.StillCrit);
+				if (Airborne)
+					crit += Value(t, NodeEffect.AirborneCrit);
 			}
 		}
 
 		public override void ModifyWeaponKnockback(Item item, ref StatModifier knockback)
 		{
 			if (ProficiencyData.Classify(item) is WeaponType t)
-				knockback += Value(t, NodeEffect.Knockback);
+				knockback += V(t, ProficiencyData.BucketMask(item), NodeEffect.Knockback);
 		}
 
 		public override void UpdateLifeRegen()
 		{
 			float hpPerSecond = ValueAll(NodeEffect.LifeRegen);
 			if (ProficiencyData.Classify(Player.HeldItem) is WeaponType held)
-				hpPerSecond += Value(held, NodeEffect.LifeRegenHeld);
+				hpPerSecond += V(held, HeldMask, NodeEffect.LifeRegenHeld);
 			if (Player.HeldItem.fishingPole > 0)
-				hpPerSecond += Value(WeaponType.Fishing, NodeEffect.LifeRegenRod);
+				hpPerSecond += V(WeaponType.Fishing, 1, NodeEffect.LifeRegenRod);
+			if (HoldingSummonWeapon())
+				hpPerSecond += Value(WeaponType.Minions, NodeEffect.PerMinionRegen) * Math.Clamp(Player.numMinions, 0, 5);
 			Player.lifeRegen += (int)(hpPerSecond * 2f);
 		}
 
 		public override void ModifyItemScale(Item item, ref float scale)
 		{
 			if (ProficiencyData.Classify(item) is WeaponType t)
-				scale *= 1f + Value(t, NodeEffect.ItemScale);
+				scale *= 1f + V(t, ProficiencyData.BucketMask(item), NodeEffect.ItemScale);
 		}
 
 		public override float UseSpeedMultiplier(Item item)
 		{
-			if (ProficiencyData.Classify(item) is WeaponType t)
-				return 1f + Value(t, NodeEffect.UseSpeed) + (fireTimer > 0 ? Math.Min(Value(t, NodeEffect.FireRateStack) * fireStacks, 0.07f) : 0f) /* Hair Trigger caps at +7% */;
-			return 1f;
+			if (ProficiencyData.Classify(item) is not WeaponType t)
+				return 1f;
+			float speed = 1f + V(t, ProficiencyData.BucketMask(item), NodeEffect.UseSpeed)
+				+ (fireTimer > 0 ? Math.Min(Value(t, NodeEffect.FireRateStack) * fireStacks, 0.07f) : 0f); // Hair Trigger caps at +7%
+			if (killTimer > 60) // the 3s after a kill
+				speed += Value(t, NodeEffect.KillRushSpeed);
+			if (streakTimer > 0 && streakType == t)
+				speed += (Value(t, NodeEffect.HitStreakSpeed) + Value(t, NodeEffect.FlowStack)) * streakStacks;
+			if (Player.velocity.Length() > 4f)
+				speed += Value(t, NodeEffect.MovingSpeed);
+			return speed;
 		}
 
 		public override void ModifyShootStats(Item item, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
 		{
 			if (ProficiencyData.Classify(item) is WeaponType t)
 			{
-				velocity *= 1f + Value(t, NodeEffect.Velocity);
+				velocity *= 1f + V(t, ProficiencyData.BucketMask(item), NodeEffect.Velocity);
 				if (Value(t, NodeEffect.FireRateStack) > 0f)
 				{
 					fireStacks = fireTimer > 0 ? Math.Min(fireStacks + 1, 5) : 1;
 					fireTimer = Math.Max(item.useAnimation, item.useTime) + 20;
 				}
+				shootTimer = 60;
 			}
 		}
 
 		public override bool CanConsumeAmmo(Item weapon, Item ammo)
 		{
 			if (ProficiencyData.Classify(weapon) is WeaponType t)
-				return Main.rand.NextFloat() >= Value(t, NodeEffect.AmmoSave);
+				return Main.rand.NextFloat() >= V(t, ProficiencyData.BucketMask(weapon), NodeEffect.AmmoSave);
 			return true;
 		}
 
 		public override void PostUpdateEquips()
 		{
+			bool summoning = HoldingSummonWeapon();
 			if (ProficiencyData.Classify(Player.HeldItem) is WeaponType held)
 			{
-				Player.endurance += Value(held, NodeEffect.HeldDR);
-				Player.statDefense += (int)Value(held, NodeEffect.HeldDefense);
-				Player.moveSpeed += Value(held, NodeEffect.MoveSpeedHeld);
+				int mask = HeldMask;
+				Player.endurance += V(held, mask, NodeEffect.HeldDR);
+				Player.statDefense += (int)V(held, mask, NodeEffect.HeldDefense);
+				Player.moveSpeed += V(held, mask, NodeEffect.MoveSpeedHeld);
 				Player.statLifeMax2 += (int)Value(held, NodeEffect.MaxLifeHeld);
+				Player.thorns += Value(held, NodeEffect.ThornsHeld);
+				Player.jumpSpeedBoost += Value(held, NodeEffect.JumpHeld);
+				Player.runAcceleration *= 1f + Value(held, NodeEffect.AccelHeld);
+				if (Still)
+					Player.endurance += Value(held, NodeEffect.BastionDR);
+				float unbreakable = Value(held, NodeEffect.Unbreakable);
+				if (unbreakable > 0f)
+				{
+					Player.noKnockback = true;
+					Player.statDefense += (int)unbreakable;
+				}
+				Player.aggro -= (int)Value(held, NodeEffect.LowAggroHeld);
+				if (held == WeaponType.Mining)
+				{
+					Player.pickSpeed -= SubValue(held, mask, NodeEffect.MiningSpeed);
+					if (Player.ZoneDirtLayerHeight || Player.ZoneRockLayerHeight || Player.ZoneUnderworldHeight)
+						Player.moveSpeed += SubValue(held, mask, NodeEffect.UndergroundMoveSpeed);
+				}
 			}
 
 			Player.statDefense += (int)ValueAll(NodeEffect.Defense);
 			Player.endurance += ValueAll(NodeEffect.DamageReduction);
 			Player.statLifeMax2 += (int)ValueAll(NodeEffect.MaxLife);
 			Player.moveSpeed += ValueAll(NodeEffect.MoveSpeed);
+			if (Player.statLifeMax2 > 0 && Player.statLife < Player.statLifeMax2 * 0.35f)
+				Player.endurance += ValueAll(NodeEffect.LowHpDR);
+			if (hurtTimer > 0)
+				Player.statDefense += (int)ValueAll(NodeEffect.HurtDefense);
+			if (killTimer > 60)
+				Player.moveSpeed += Value(killType, NodeEffect.KillRushSpeed);
+			if (killTimer > 120) // the 2s after a kill
+				Player.endurance += Value(killType, NodeEffect.KillDR);
+			if (whipHitTimer > 60)
+				Player.moveSpeed += Value(WeaponType.Whips, NodeEffect.WhipHaste);
+			if (whipHitTimer > 0)
+				Player.endurance += Value(WeaponType.Whips, NodeEffect.WhipWard);
+			if (shootTimer > 0)
+				Player.moveSpeed += Value(WeaponType.Guns, NodeEffect.ShootMoveSpeed);
+			if (Still)
+				Player.manaRegenBonus += (int)Value(WeaponType.Magic, NodeEffect.StillManaRegen);
 
 			// Minions and sentries never die in Terraria, so "while you have minions/sentries out" would be free and
 			// permanent, even for a melee player who summons one just for the defense. These defensive bonuses only
 			// count while a summon weapon or whip is held, so they stay part of playing a summoner.
-			bool summoning = HoldingSummonWeapon();
 			if (summoning && Player.numMinions > 0)
 				Player.endurance += Value(WeaponType.Whips, NodeEffect.MinionsOutDR);
 			if (summoning)
+			{
 				Player.endurance += Value(WeaponType.Minions, NodeEffect.PerMinionDR) * Math.Clamp(Player.slotsMinions, 0f, 5f);
+				Player.moveSpeed += Value(WeaponType.Minions, NodeEffect.PerMinionMove) * Math.Clamp(Player.numMinions, 0, 5);
+			}
 			if (Player.statManaMax2 > 0 && Player.statMana > Player.statManaMax2 / 2)
 				Player.endurance += Value(WeaponType.Magic, NodeEffect.HighManaDR);
 			float distanceDR = Value(WeaponType.Bows, NodeEffect.NoNearbyDR);
@@ -476,49 +700,83 @@ namespace RPGLeveling.Common.Proficiency
 
 			Player.manaRegenBonus += (int)ValueAll(NodeEffect.ManaRegen);
 			Player.statManaMax2 += (int)ValueAll(NodeEffect.MaxMana);
-			Player.whipRangeMultiplier += ValueAll(NodeEffect.WhipRange);
+			Player.whipRangeMultiplier += ValueAll(NodeEffect.WhipRange) + (Player.HeldItem.CountsAsClass(DamageClass.SummonMeleeSpeed)
+				? SubValue(WeaponType.Whips, HeldMask, NodeEffect.WhipRange) : 0f);
 			Player.GetKnockback(DamageClass.Summon) += ValueAll(NodeEffect.SummonKnockback);
 			Player.GetDamage(DamageClass.Summon) += ValueAll(NodeEffect.SummonDamage);
 			Player.maxMinions += (int)ValueAll(NodeEffect.MinionSlots);
 			Player.maxTurrets += (int)ValueAll(NodeEffect.SentrySlots);
 
+			// Sentry counts and range checks only when something uses them (one pass over projectiles).
+			bool wantSentries = summoning && (ValueAll(NodeEffect.DefensePerSentry) > 0f || ValueAll(NodeEffect.DRPerSentry) > 0f
+				|| Value(WeaponType.Sentries, NodeEffect.SentryMoveSpeed) > 0f || Value(WeaponType.Sentries, NodeEffect.NearSentryDR) > 0f);
 			int sentries = 0;
-			for (int i = 0; summoning && i < Main.maxProjectiles && sentries < 3; i++)
+			bool nearSentry = false;
+			for (int i = 0; wantSentries && i < Main.maxProjectiles; i++)
 			{
 				Projectile p = Main.projectile[i];
 				if (p.active && p.sentry && p.owner == Player.whoAmI)
+				{
 					sentries++;
+					if (Vector2.DistanceSquared(p.Center, Player.Center) <= 240f * 240f)
+						nearSentry = true;
+				}
 			}
-			Player.statDefense += (int)(ValueAll(NodeEffect.DefensePerSentry) * sentries);
-			Player.endurance += ValueAll(NodeEffect.DRPerSentry) * sentries;
+			int counted = Math.Min(sentries, 3);
+			Player.statDefense += (int)(ValueAll(NodeEffect.DefensePerSentry) * counted);
+			Player.endurance += ValueAll(NodeEffect.DRPerSentry) * counted;
+			if (sentries > 0)
+				Player.moveSpeed += Value(WeaponType.Sentries, NodeEffect.SentryMoveSpeed);
+			if (nearSentry)
+				Player.endurance += Value(WeaponType.Sentries, NodeEffect.NearSentryDR);
 
 			// Mining web
 			Player.pickSpeed -= Value(WeaponType.Mining, NodeEffect.MiningSpeed) + Value(WeaponType.Mining, NodeEffect.SpelunkerSight);
 			Player.breathMax += (int)Value(WeaponType.Mining, NodeEffect.BreathMax);
+			int reach = (int)Value(WeaponType.Mining, NodeEffect.TileReach);
+			Player.tileRangeX += reach;
+			Player.tileRangeY += reach;
 			bool underground = Player.ZoneDirtLayerHeight || Player.ZoneRockLayerHeight || Player.ZoneUnderworldHeight;
 			if (underground)
 			{
 				Player.moveSpeed += Value(WeaponType.Mining, NodeEffect.UndergroundMoveSpeed);
-				Player.statDefense += (int)Value(WeaponType.Mining, NodeEffect.UndergroundDefense);
+				Player.statDefense += (int)(Value(WeaponType.Mining, NodeEffect.UndergroundDefense) + Value(WeaponType.Mining, NodeEffect.DangerSense));
+				Player.endurance += Value(WeaponType.Mining, NodeEffect.UndergroundDR);
 				if (Value(WeaponType.Mining, NodeEffect.SpelunkerSight) > 0f)
 					Player.findTreasure = true;
+				if (Value(WeaponType.Mining, NodeEffect.DangerSense) > 0f)
+					Player.dangerSense = true;
+				if (Value(WeaponType.Mining, NodeEffect.NightVisionUnder) > 0f)
+					Player.nightVision = true;
 			}
 
 			// Fishing web
 			if (Value(WeaponType.Fishing, NodeEffect.SonarSight) > 0f)
 				Player.sonarPotion = true;
+			if (Value(WeaponType.Fishing, NodeEffect.FishingLineSafe) > 0f)
+				Player.accFishingLine = true;
+			if (Value(WeaponType.Fishing, NodeEffect.LavaFishing) > 0f)
+				Player.accLavaFishing = true;
+			if (Value(WeaponType.Fishing, NodeEffect.FishFinder) > 0f)
+				Player.accFishFinder = true;
+			if (Player.HeldItem.fishingPole > 0)
+			{
+				Player.statDefense += (int)Value(WeaponType.Fishing, NodeEffect.RodDefense);
+				Player.moveSpeed += Value(WeaponType.Fishing, NodeEffect.RodMoveSpeed);
+			}
 		}
 
 		// ---------- Fishing web ----------
 
 		public override void GetFishingLevel(Item fishingRod, Item bait, ref float fishingLevel)
 		{
-			fishingLevel += Value(WeaponType.Fishing, NodeEffect.FishingPower) + Value(WeaponType.Fishing, NodeEffect.SonarSight);
+			fishingLevel += V(WeaponType.Fishing, 1, NodeEffect.FishingPower) + Value(WeaponType.Fishing, NodeEffect.SonarSight)
+				+ Value(WeaponType.Fishing, NodeEffect.FishingLineSafe) + Value(WeaponType.Fishing, NodeEffect.LavaFishing) + Value(WeaponType.Fishing, NodeEffect.FishFinder);
 		}
 
 		public override bool? CanConsumeBait(Item bait)
 		{
-			float save = Value(WeaponType.Fishing, NodeEffect.BaitSave);
+			float save = V(WeaponType.Fishing, 1, NodeEffect.BaitSave);
 			if (save > 0f && Main.rand.NextFloat() < save)
 				return false;
 			return null;
@@ -526,7 +784,7 @@ namespace RPGLeveling.Common.Proficiency
 
 		public override void ModifyFishingAttempt(ref Terraria.DataStructures.FishingAttempt attempt)
 		{
-			float up = Value(WeaponType.Fishing, NodeEffect.RarityUp);
+			float up = V(WeaponType.Fishing, 1, NodeEffect.RarityUp);
 			if (up > 0f && Main.rand.NextFloat() < up)
 			{
 				if (!attempt.uncommon) attempt.uncommon = true;
@@ -534,7 +792,7 @@ namespace RPGLeveling.Common.Proficiency
 				else if (!attempt.veryrare) attempt.veryrare = true;
 				else attempt.legendary = true;
 			}
-			float crate = Value(WeaponType.Fishing, NodeEffect.CrateChance);
+			float crate = V(WeaponType.Fishing, 1, NodeEffect.CrateChance);
 			if (crate > 0f && !attempt.crate && Main.rand.NextFloat() < crate)
 				attempt.crate = true;
 		}
@@ -542,7 +800,7 @@ namespace RPGLeveling.Common.Proficiency
 		public override void ModifyCaughtFish(Item fish)
 		{
 			bool questFish = Main.anglerQuestItemNetIDs != null && Main.anglerQuestItemNetIDs.Contains(fish.type);
-			float twin = Value(WeaponType.Fishing, NodeEffect.DoubleCatch);
+			float twin = V(WeaponType.Fishing, 1, NodeEffect.DoubleCatch);
 			if (twin > 0f && !questFish && fish.maxStack > 1 && Main.rand.NextFloat() < twin)
 				fish.stack *= 2;
 			// Training: every catch counts, rarer catches and quest fish count more.
@@ -565,12 +823,17 @@ namespace RPGLeveling.Common.Proficiency
 
 		// ---------- Saving ----------
 
+		/// <summary>Save layout version. 3 = radial webs (19 Dec 2026); older saves get every web reset for free.</summary>
+		private const int LayoutVersion = 3;
+		private bool freeRespec;
+
 		public override void SaveData(TagCompound tag)
 		{
 			tag["profXp"] = XP.ToList();
 			tag["profLevel"] = Level;
-			tag["profRanks"] = Ranks.SelectMany(r => r).ToArray();
-			tag["profLayout"] = ProficiencyData.NodesPerTree;
+			tag["profLayoutV"] = LayoutVersion;
+			for (int t = 0; t < ProficiencyData.TypeCount; t++)
+				tag["profRanks" + t] = Ranks[t];
 		}
 
 		public override void LoadData(TagCompound tag)
@@ -580,21 +843,27 @@ namespace RPGLeveling.Common.Proficiency
 				XP[i] = xp[i];
 			int[] lv = tag.GetIntArray("profLevel");
 			Array.Copy(lv, Level, Math.Min(lv.Length, Level.Length));
-			int[] flat = tag.GetIntArray("profRanks");
 			Ranks = NewRanks();
 			InvalidateValues();
-			if (tag.GetInt("profLayout") == ProficiencyData.NodesPerTree)
+			if (tag.GetInt("profLayoutV") != LayoutVersion)
 			{
-				for (int i = 0; i < flat.Length && i < ProficiencyData.TypeCount * ProficiencyData.NodesPerTree; i++)
-					Ranks[i / ProficiencyData.NodesPerTree][i % ProficiencyData.NodesPerTree] = flat[i];
+				// The webs changed shape: every point comes back to spend again (Damar: free respec).
+				freeRespec = tag.ContainsKey("profRanks") && tag.GetIntArray("profRanks").Any(r => r > 0);
+				return;
 			}
-			else
+			for (int t = 0; t < ProficiencyData.TypeCount; t++)
 			{
-				// Saves from before v0.2 had 6 nodes per tree: move those ranks to their place in the new web.
-				int oldCount = ProficiencyData.OldNodeMap.Length;
-				for (int i = 0; i < flat.Length && i < ProficiencyData.TypeCount * oldCount; i++)
-					Ranks[i / oldCount][ProficiencyData.OldNodeMap[i % oldCount]] = flat[i];
+				int[] saved = tag.GetIntArray("profRanks" + t);
+				if (saved.Length == Ranks[t].Length)
+					Array.Copy(saved, Ranks[t], saved.Length);
 			}
+		}
+
+		public override void OnEnterWorld()
+		{
+			if (freeRespec && Player.whoAmI == Main.myPlayer)
+				Main.NewText("Weapon proficiency webs have a new shape: your points are back to spend again, free of charge (menu key, Proficiency tab).", new Color(180, 255, 140));
+			freeRespec = false;
 		}
 
 		public override void PostUpdate()
@@ -611,6 +880,16 @@ namespace RPGLeveling.Common.Proficiency
 				fireTimer--;
 			if (castTimer > 0)
 				castTimer--;
+			if (whipHitTimer > 0) whipHitTimer--;
+			if (healCooldown > 0) healCooldown--;
+			if (critHealCooldown > 0) critHealCooldown--;
+			if (critChainTimer > 0) critChainTimer--;
+			if (streakTimer > 0) streakTimer--;
+			if (killTimer > 0) killTimer--;
+			if (frenzyTimer > 0) frenzyTimer--;
+			if (shootTimer > 0) shootTimer--;
+			// Overheat: ticks of nonstop firing with a gun (reset as soon as you stop).
+			fireHeld = Player.itemAnimation > 0 && ProficiencyData.Classify(Player.HeldItem) == WeaponType.Guns ? fireHeld + 1 : 0;
 
 			// Keep things valid if the ranks-per-node setting is lowered. (Plain loops: this runs every tick for every player.)
 			int maxRanks = MaxRanks;
@@ -618,19 +897,24 @@ namespace RPGLeveling.Common.Proficiency
 			{
 				WeaponType wt = (WeaponType)t;
 				Level[t] = Math.Min(Level[t], MaxLevelFor(wt));
-				int a = ProficiencyData.IsGathering(wt) ? 6 : 14;
 				int[] ranks = Ranks[t];
-				int nodeCount = ProficiencyData.NodeCount(wt);
-				int sum = 0;
-				bool invalid = false;
-				for (int i = 0; i < ranks.Length; i++)
+				var layout = ProficiencyData.LayoutOf(wt);
+				int sum = 0, capstones = 0;
+				bool invalid = ranks.Length != layout.Length;
+				for (int i = 0; !invalid && i < ranks.Length; i++)
 				{
 					sum += ranks[i];
-					if (ranks[i] > maxRanks || (i >= nodeCount && ranks[i] > 0))
+					if (ranks[i] > (layout[i].Kind == 3 ? 1 : maxRanks))
 						invalid = true;
+					if (layout[i].Kind == 2 && ranks[i] > 0)
+						capstones++;
 				}
-				if (invalid || sum > Level[t] || ranks[a] > 0 && ranks[a + 1] > 0)
+				if (invalid || sum > Level[t] || capstones > 1)
+				{
+					if (ranks.Length != layout.Length)
+						Ranks[t] = new int[layout.Length];
 					ResetTree(wt);
+				}
 			}
 		}
 	}
@@ -639,6 +923,9 @@ namespace RPGLeveling.Common.Proficiency
 	public class ProficiencyGlobalProjectile : GlobalProjectile
 	{
 		public WeaponType? Type;
+
+		/// <summary>Weapon buckets of the item that fired this (for sub node bonuses).</summary>
+		public int Mask;
 
 		/// <summary>Ticks per use of the weapon that made this projectile (0 if unknown), and the hits it has landed.</summary>
 		public float UseTicks;
@@ -680,6 +967,7 @@ namespace RPGLeveling.Common.Proficiency
 			if (source is Terraria.DataStructures.EntitySource_ItemUse use)
 			{
 				Type = ProficiencyData.Classify(use.Item);
+				Mask = ProficiencyData.BucketMask(use.Item);
 				Player owner = use.Player ?? (projectile.owner >= 0 && projectile.owner < Main.maxPlayers ? Main.player[projectile.owner] : null);
 				UseTicks = owner != null && owner.itemTimeMax > 0 ? owner.itemTimeMax : use.Item.useTime;
 				if (ProjectileID.Sets.IsAWhip[projectile.type] || UseTicks <= 0)
@@ -688,6 +976,7 @@ namespace RPGLeveling.Common.Proficiency
 			else if (source is Terraria.DataStructures.EntitySource_Parent { Entity: Projectile parent } && parent.TryGetGlobalProjectile(out ProficiencyGlobalProjectile pg))
 			{
 				Type = pg.Type;
+				Mask = pg.Mask;
 				UseTicks = pg.UseTicks;
 			}
 
@@ -743,7 +1032,7 @@ namespace RPGLeveling.Common.Proficiency
 		{
 			if (ProficiencyData.Classify(item) != WeaponType.Throwing)
 				return true;
-			float save = player.GetModPlayer<ProficiencyPlayer>().Value(WeaponType.Throwing, NodeEffect.ConsumeSave);
+			float save = player.GetModPlayer<ProficiencyPlayer>().V(WeaponType.Throwing, ProficiencyData.BucketMask(item), NodeEffect.ConsumeSave);
 			return Main.rand.NextFloat() >= save;
 		}
 	}

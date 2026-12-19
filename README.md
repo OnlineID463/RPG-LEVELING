@@ -2,10 +2,27 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.19)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.25)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.25
+
+* **New skill webs for all ten weapon types:** round webs with three branches (Fury, Tempo, Guard), two keystones and one capstone per branch, and small 1-point **sub nodes** on every link that boost one weapon group (shortswords, spears, yoyos, shotguns, staves and so on). Two sub nodes per web give **+1 to a stat**. See [Weapon proficiency](#weapon-proficiency-skill-webs) for every node.
+* **12 new keystones** (two per branch now), for example Blood Frenzy, Flow State and Unbreakable on Melee, Overheat and Recoil Step on Guns, Surge and Spellthief on Magic.
+* **Point caps** are now 90 per weapon web and 50 for Mining and Fishing. You still can't fill a web, and still only one capstone per web.
+* **Free proficiency respec** once for existing characters, because the old webs are gone.
+* Axes and hammers train Melee, pickaxes and drills train Mining. Boomerangs and the Shadowflame Knife stay in Melee. Odd Melee weapons are called **special weapons**, odd guns **specialty weapons**.
+* **Damage reduction cap:** total damage reduction, from this mod and the game together, can't go above **75%** (config: Damage reduction cap). The Overview tab shows your damage reduction against the cap.
+* Config: *Proficiency max nodes* is replaced by *Proficiency max points* and *Proficiency gathering max points*.
+
+## What's new in 0.2.20 to 0.2.24
+
+* Looking at a teammate's profile is view-only: no + buttons, resets, equip or loadout buttons.
+* The banner buff's enemy list no longer flickers.
+* Menu cleanup: darker unselected filters, a small **Hide locked** checkbox, a padlock badge on locked abilities, level-locked web nodes drawn darker, square + buttons, tidy damage-type columns, and long text that shrinks or scrolls instead of being cut off.
+* The hearts under the Scan bar are the game's Fancy hearts, each one shrinking as its part of the bar drains.
 
 ## What's new in 0.2.19
 
@@ -385,239 +402,513 @@ Vanilla bosses also get +10% health and +10% damage on top of level scaling, and
 
 **Moving around the web:** drag the web with the mouse to pan it, and use the **+** and **-** buttons in its top-right corner to zoom in and out. **Reset view** fits the whole web back in the box. A drag never ranks up the node it started on.
 
-Landing hits on enemies with a weapon type trains that type. XP depends on the weapon's speed, not its damage: slow weapons earn more per hit, fast ones less, so every weapon trains at about the same rate (see What's new in 0.2.15). Damage over time, target dummies and statue mobs give none. Each proficiency level is one point for that type's web, and each rank costs 1 point. Every node has 5 ranks.
+Landing hits on enemies with a weapon type trains that type. XP depends on the weapon's speed, not its damage: slow weapons earn more per hit, fast ones less, so every weapon trains at about the same rate (see What's new in 0.2.15). Damage over time, target dummies and statue mobs give none. Each proficiency level is one point for that type's web.
 
-**Tiers:** each row of a web is a tier with a player level requirement, on top of needing 3 ranks in the linked node(s) below (the Guard core instead needs one of its two links at the full 5 ranks): row 2 needs level 15, row 3 level 30, row 4 level 45, row 5 (keystones) level 60, row 6 (capstones) level 75 (config: Proficiency tier N level). Each open tier also opens a share of the web's points: a weapon web holds 10 points at tier 1, then 19, 28, 37, 46 and all 55 at level 75; Mining and Fishing (4 tiers) hold 8, 15, 23 and all 30 at level 45. A web at its cap earns no XP until your level opens the next tier.
+**Shape (since 0.2.25):** every web is round. A centre node opens three branches, and each branch grows outwards in tiers to **two keystones** and **one capstone**:
 
-**Point cap:** a web can earn at most 55 points (11 full nodes). That is exactly enough to max one capstone and every node on the way to it, so no web can ever be filled. **Only one capstone per web:** putting a rank in one locks the other until you reset the web. Both are config options.
+* **Fury**: damage. **Tempo**: speed and movement. **Guard**: defense and sustain. (Mining uses Delve, Haste and Grit; Fishing uses Luck, Patience and Calm.)
+* Weapon webs: 40 main nodes (centre, 10 nodes per branch, 2 keystones and 1 capstone per branch) and 72 sub nodes, in 6 tiers. Mining and Fishing: 13 main nodes (each branch 3 nodes and a capstone) and 18 sub nodes, in 4 tiers.
+* Neighbouring branches are linked near their tips, so you can cross from one branch into the next.
 
-Every weapon type has a web of 16 nodes that grows out from one starting node into three areas:
+**Sub nodes:** a small dot sits on every link between two main nodes. It costs 1 point, has 1 rank and has to be taken to walk that link. Most give a tiny bonus that only works with one **weapon group** of that web (for example +0.5% attack speed with spears). About 1 in 5 carries a bonus from another branch's theme, so every path mixes a little. Two sub nodes in each web give **+1 to a stat** that fits the web (Melee: Strength and Finesse). These stat points don't count against the stat cap.
 
-* **Fury** (left): raw damage.
-* **Guard** (middle): defense and sustain.
-* **Tempo** (right): speed and crit.
+**Main nodes** have up to 5 ranks (config: Proficiency ranks per node). A main node opens once 3 ranks are in a main node it links from, through the sub node between them. **Keystones** need **all** their links. A **capstone** opens from either keystone of its branch, and gives 1.5x a normal node.
 
-Each area ends in a **keystone**, and every weapon type has its own three keystones built around how that weapon plays (Berserker exists only on Melee):
+**Weapon groups:** the game's own item data decides most groups (yoyos, spears, flails, boomerangs, swing or stab use style, whether it shoots). Axes and hammers are Melee groups (hamaxes count as hammers); pickaxes and drills train Mining. Boomerangs are their own Melee group, and the Shadowflame Knife is a Melee special weapon. Odd Melee weapons (Zenith, Vampire Knives, Daybreak and the like) are **special weapons**; guns that don't fire bullets are **specialty weapons**.
 
-| Weapon | Fury keystone | Guard keystone | Tempo keystone |
-|---|---|---|---|
-| Melee | **Berserker**: +2% melee damage below 30% life, up to 3x near death | **Composure**: up to +1.5% melee damage above 75% life, x1.5 at full life | **Riposte**: +4% melee crit chance for 4s after a dodge |
-| Whips | **Flay Alive**: +3% whip damage to enemies below 50% life | **Ringmaster**: +1% damage reduction while you have a minion out (summon weapon held) | **Rally Cry**: whip hits give your minions +3% damage for 3s |
-| Guns | **Point Blank**: +3% gun damage to enemies within 10 tiles | **Suppressing Fire**: enemies you shoot deal 2% less damage to you for 2s | **Hair Trigger**: each shot in a row adds +0.6% fire rate, up to 5 stacks |
-| Bows | **Long Shot**: +3% bow damage to enemies over 30 tiles away | **Keep Your Distance**: +2% damage reduction while no enemy is within 10 tiles | **Hunter's Mark**: +0.6% bow damage per hit in a row on the same enemy, up to 5 |
-| Throwing | **Assassinate**: +5% throwing damage to enemies above 90% life | **Vengeful Toss**: +4% throwing damage for 3s after you are hit | **Strike and Fade**: +2% throwing damage while moving fast |
-| Magic | **Full Reservoir**: up to +3% magic damage, scaling with how full your mana is | **Aegis of Mind**: +1.5% damage reduction while above 50% mana | **Chain Casting**: each cast in a row cuts mana cost by 0.6%, up to 5 stacks |
-| Minions | **Alpha Bond**: +2% minion damage per unused minion slot (up to 5) | **Protective Pack**: +0.2% damage reduction per active minion (up to 5) (summon weapon held) | **Swarm Tactics**: +0.6% minion damage per active minion (up to 10) |
+**Tiers:** tier 2 of a web needs player level 15, tier 3 level 30, tier 4 level 45, tier 5 level 60 and tier 6 (keystones and capstones) level 75 (config: Proficiency tier N level). Mining and Fishing use the first four. Each open tier also opens a share of the web's points: a weapon web holds 15 points at tier 1, then 30, 45, 60, 75 and all 90 at level 75. Mining and Fishing hold 13, 25, 38 and all 50 at level 45. A web at its cap earns no XP until your level opens the next tier.
 
-**Minions and sentries never die in Terraria**, so the defensive bonuses that count minions or sentries (Ringmaster, Protective Pack, Bulwark, Entrenched) only work while you hold a summon weapon or whip. Otherwise any build could summon one minion for free, permanent defense.
+**Point cap:** a weapon web can earn at most **90 points**, Mining and Fishing **50** (config: Proficiency max points, Proficiency gathering max points). The shortest route to a capstone takes about 65 points on a weapon web (22 on a gathering web), so you have points to spare but can never fill a web. **Only one capstone per web:** putting a rank in one locks the other two until you reset the web.
 
-| Sentries | **Killzone**: +3% sentry damage to enemies within 15 tiles of you | **Decoy**: enemies near your sentries deal 3% less damage to you | **Overclock**: +4% sentry damage for 5s after you place a sentry |
+**Free respec:** characters made before 0.2.25 get every proficiency point back once, with a chat message, because the old 16-node webs are gone.
 
-Values in this table are per rank (x5 at max rank).
+**Minions and sentries never die in Terraria**, so the defensive bonuses that count minions or sentries only work while you hold a summon weapon or whip.
 
-Ordinary nodes open once **any** linked node above has 3 ranks, so the Guard links can be reached from two areas. Nodes marked ★ need 3 ranks in **every** linked node, often from two different areas (like Cyberpunk's perks). Capstones give about double a normal node. Every node in a web gives a different effect.
-
-```
-                    [Start]
-          /            |            \
-     [Fury 1]      [Guard 1]       [Tempo 1]
-      |     \       /     \       /      |
-  [Fury 2] [Link L]         [Link R]  [Tempo 2]
-      |          \         /              |
-  [Fury 3]       ★[Guard core]         [Tempo 3]
-      |  (+Link L)      |       (+Link R)  |
- ★[Fury key]    ★[Guard key]        ★[Tempo key]
-          \        /        \        /
-       ★[Capstone L]   or   ★[Capstone R]
-```
-
-Values are per rank (x5 at max rank).
+Values below are per rank (x5 at max rank for main nodes).
 
 ### Melee
 
-| Spot | Node | Effect per rank | Needs |
-|---|---|---|---|
-| Start | Melee Training | +1% melee damage |  |
-| Fury 1 | Whetstone | +1 melee damage | Start |
-| Guard 1 | Parry Stance | +0.5% damage reduction while holding a melee weapon | Start |
-| Tempo 1 | Rapid Strikes | +1% melee speed | Start |
-| Fury 2 | Crushing Blows | +1 armor penetration with melee | Fury 1 |
-| Guard link L | Iron Skin | +1 defense while holding a melee weapon | Fury 1 or Guard 1 |
-| Guard link R | Second Wind | +0.5 HP/s life regen while holding a melee weapon | Guard 1 or Tempo 1 |
-| Tempo 2 | Killer Instinct | +1% melee crit chance | Tempo 1 |
-| Fury 3 | Staggering Swings | +4% melee knockback | Fury 2 |
-| ★ Guard core | Stout Heart | +5 max life while holding a melee weapon | both Guard links |
-| Tempo 3 | Footwork | +2% move speed while holding a melee weapon | Tempo 2 |
-| ★ Keystone (Fury) | Berserker | +2% melee damage below 30% life, up to 3x near death | Fury 3 and Guard link L |
-| ★ Keystone (Guard) | Composure | up to +1.5% melee damage above 75% life, x1.5 at full life | Guard core |
-| ★ Keystone (Tempo) | Riposte | +4% melee crit chance for 4s after a dodge | Tempo 3 and Guard link R |
-| ★ Capstone L | Executioner | +6% melee crit damage | both Berserker and Composure; locks Capstone R |
-| ★ Capstone R | Extended Reach | +6% melee weapon size | both Composure and Riposte; locks Capstone L |
+Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: shortswords, broadswords, projectile swords, claws, spears, lances, yoyos, flails, boomerangs, axes, hammers, special weapons.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Melee Training** | +1% melee damage |  |
+| Fury | 2 | **Whetstone** | +1 melee damage | Melee Training |
+| Fury | 2 | **Crushing Blows** | +1 armor penetration with a melee weapon | Melee Training |
+| Fury | 3 | **Killer Instinct** | +1% melee crit chance | Whetstone |
+| Fury | 3 | **Shatter** | +1% melee damage to bosses | Whetstone or Crushing Blows |
+| Fury | 3 | **Deep Cuts** | +2% melee damage to enemies below 25% life | Crushing Blows |
+| Fury | 4 | **Bleeding Edge** | +1% melee damage for 4s after a kill | Killer Instinct or Staggering Swings |
+| Fury | 4 | **Cleave** | +0.4% melee damage per enemy within 12 tiles (up to 3) | Shatter or Killer Instinct or Deep Cuts |
+| Fury | 4 | **Bulwark Breaker** | +2% melee damage to enemies with 20+ defense | Deep Cuts or Momentum |
+| Fury | 5 | **Honed Grip** | heal 1 life on a melee crit (once a second) | Bleeding Edge or Cleave |
+| Fury | 5 | **Whirlwind** | heal 1 life when a melee attack kills an enemy | Cleave or Bulwark Breaker or Quick Feet |
+| Fury | 6 | ★ keystone **Berserker** | +2% melee damage below 30% life, up to 3x near death | all of: Bleeding Edge and Honed Grip |
+| Fury | 6 | ★ keystone **Blood Frenzy** | +1% melee damage per kill in the last 5s, up to 5 stacks | all of: Bulwark Breaker and Whirlwind |
+| Fury | 6 | ◆ capstone **Executioner** | +9% melee crit damage | Berserker or Blood Frenzy |
+| Tempo | 2 | **Rapid Strikes** | +1% melee speed | Melee Training |
+| Tempo | 2 | **Footwork** | +2% move speed while holding a melee weapon | Melee Training |
+| Tempo | 3 | **Momentum** | +1.2% melee speed and move speed for 3s after a kill | Rapid Strikes |
+| Tempo | 3 | **Combat Rhythm** | +0.3% melee speed per hit in a row, up to 5 | Rapid Strikes or Footwork |
+| Tempo | 3 | **Sidestep** | 0.3% chance to dodge a hit while holding a melee weapon | Footwork |
+| Tempo | 4 | **Quick Feet** | +0.2 jump speed while holding a melee weapon | Momentum or Deep Cuts |
+| Tempo | 4 | **Battle Trance** | +1.5% move speed | Combat Rhythm or Momentum or Sidestep |
+| Tempo | 4 | **Quick Start** | +5% acceleration while holding a melee weapon | Sidestep or Second Wind |
+| Tempo | 5 | **Long Arm** | +4% melee projectile speed | Quick Feet or Battle Trance |
+| Tempo | 5 | **Catch Your Breath** | +0.3 HP/s life regen | Battle Trance or Quick Start or Last Stand |
+| Tempo | 6 | ★ keystone **Riposte** | +4% melee crit chance for 4s after a dodge | all of: Quick Feet and Long Arm |
+| Tempo | 6 | ★ keystone **Flow State** | +0.6% melee speed per hit in a row (up to 5), lost after 1.5s without a hit | all of: Quick Start and Catch Your Breath |
+| Tempo | 6 | ◆ capstone **Extended Reach** | +9% melee weapon size | Riposte or Flow State |
+| Guard | 2 | **Parry Stance** | +0.5% damage reduction while holding a melee weapon | Melee Training |
+| Guard | 2 | **Iron Skin** | +1 defense while holding a melee weapon | Melee Training |
+| Guard | 3 | **Second Wind** | +0.5 HP/s life regen while holding a melee weapon | Parry Stance |
+| Guard | 3 | **Stout Heart** | +5 max life while holding a melee weapon | Parry Stance or Iron Skin |
+| Guard | 3 | **Staggering Swings** | +4% melee knockback | Iron Skin |
+| Guard | 4 | **Last Stand** | +1% damage reduction below 35% life | Second Wind or Sidestep |
+| Guard | 4 | **Guard Break** | attackers take 5% of their contact damage while you hold a melee weapon | Stout Heart or Second Wind or Staggering Swings |
+| Guard | 4 | **Iron Will** | +2 defense for 3s after you are hit | Staggering Swings or Killer Instinct |
+| Guard | 5 | **Steady Guard** | +1 defense | Last Stand or Guard Break |
+| Guard | 5 | **Counterweight** | +5 max life | Guard Break or Iron Will or Bleeding Edge |
+| Guard | 6 | ★ keystone **Composure** | up to +1.5% melee damage above 75% life, x1.5 at full life | all of: Last Stand and Steady Guard |
+| Guard | 6 | ★ keystone **Unbreakable** | no knockback and +1 defense while holding a melee weapon | all of: Iron Will and Counterweight |
+| Guard | 6 | ◆ capstone **Bastion** | +2.2% damage reduction while standing still with a melee weapon | Composure or Unbreakable |
+
+**Sub nodes** (72, 1 point and 1 rank each, no icon): **+1 Strength**, **+1 Finesse**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Shortswords** (6): +0.5% crit chance with shortswords; +0.5% damage to bosses with shortswords; +1% projectile speed with shortswords; +0.2 HP/s life regen while holding shortswords; +0.5% damage with shortswords; +1 defense while holding shortswords
+* **Broadswords** (6): +0.5% damage to bosses with broadswords; +0.5% damage with broadswords; +1% projectile speed with broadswords; +1 defense while holding broadswords; +0.2 HP/s life regen while holding broadswords; +0.5% move speed while holding broadswords
+* **Projectile swords** (5): +1% crit damage with projectile swords; +0.5% damage with projectile swords; +0.5% attack speed with projectile swords; +0.5% move speed while holding projectile swords; +2% knockback with projectile swords
+* **Claws** (6): +0.5% damage with claws; +1% crit damage with claws; +1% size with claws; +0.2 HP/s life regen while holding claws; +0.3% damage reduction while holding claws; +1 defense while holding claws
+* **Spears** (6): +0.5 armor penetration with spears; +1% projectile speed with spears; +0.5% damage to bosses with spears; +0.3% damage reduction while holding spears; +1 defense while holding spears; +0.2 HP/s life regen while holding spears
+* **Lances** (6): +0.5% damage with lances; +1% size with lances; +0.5% move speed while holding lances; +0.5% crit chance with lances; +2% knockback with lances; +0.3% damage reduction while holding lances
+* **Yoyos** (6): +0.5% damage to bosses with yoyos; +2% knockback with yoyos; +0.5% attack speed with yoyos; +0.5% crit chance with yoyos; +0.5% move speed while holding yoyos; +1% projectile speed with yoyos
+* **Flails** (6): +1% crit damage with flails; +0.5% damage to bosses with flails; +2% knockback with flails; +1% projectile speed with flails; +0.5% move speed while holding flails; +0.5 armor penetration with flails
+* **Boomerangs** (5): +1% crit damage with boomerangs; +0.5% attack speed with boomerangs; +1% size with boomerangs; +1% projectile speed with boomerangs; +2% knockback with boomerangs
+* **Axes** (6): +0.2 HP/s life regen while holding axes; +0.3% damage reduction while holding axes; +1% size with axes; +0.5% move speed while holding axes; +2% knockback with axes; +1 defense while holding axes
+* **Hammers** (6): +1% crit damage with hammers; +0.5% crit chance with hammers; +1% size with hammers; +0.5% attack speed with hammers; +1 defense while holding hammers; +0.5% move speed while holding hammers
+* **Special weapons** (6): +0.5% damage to bosses with special weapons; +0.5% attack speed with special weapons; +1% projectile speed with special weapons; +0.2 HP/s life regen while holding special weapons; +2% knockback with special weapons; +1 defense while holding special weapons
 
 ### Whips
 
-| Spot | Node | Effect per rank | Needs |
-|---|---|---|---|
-| Start | Whip Training | +1% whip damage |  |
-| Fury 1 | Spiked Cord | +1 whip damage | Start |
-| Guard 1 | Coiled Guard | +0.5% damage reduction while holding a whip | Start |
-| Tempo 1 | Crack | +1.5% whip speed | Start |
-| Fury 2 | Flesh Ripper | +1 armor penetration with whips | Fury 1 |
-| Guard link L | Tough Hide | +1 defense while holding a whip | Fury 1 or Guard 1 |
-| Guard link R | Handler | +1% summon damage | Guard 1 or Tempo 1 |
-| Tempo 2 | Cruel Tip | +1% whip crit chance | Tempo 1 |
-| Fury 3 | Knockdown | +5% whip knockback | Fury 2 |
-| ★ Guard core | Taskmaster | +0.2 minion slots (whole slots only) | both Guard links |
-| Tempo 3 | Whirling Step | +2% move speed while holding a whip | Tempo 2 |
-| ★ Keystone (Fury) | Flay Alive | +3% whip damage to enemies below 50% life | Fury 3 and Guard link L |
-| ★ Keystone (Guard) | Ringmaster | +1% damage reduction while you have a minion out (summon weapon held) | Guard core |
-| ★ Keystone (Tempo) | Rally Cry | whip hits give your minions +3% damage for 3s | Tempo 3 and Guard link R |
-| ★ Capstone L | Barbs | +6% whip crit damage | both Flay Alive and Ringmaster; locks Capstone R |
-| ★ Capstone R | Far Lash | +6% whip range | both Ringmaster and Rally Cry; locks Capstone L |
+Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: tag whips, effect whips.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Whip Training** | +1% whip damage |  |
+| Fury | 2 | **Spiked Cord** | +1 whip damage | Whip Training |
+| Fury | 2 | **Flesh Ripper** | +1 armor penetration with a whip | Whip Training |
+| Fury | 3 | **Cruel Tip** | +1% whip crit chance | Spiked Cord |
+| Fury | 3 | **Giant Slayer** | +1% whip damage to bosses | Spiked Cord or Flesh Ripper |
+| Fury | 3 | **Coup de Grace** | +2% whip damage to enemies below 25% life | Flesh Ripper |
+| Fury | 4 | **Bloodlust** | +1% whip damage for 4s after a kill | Cruel Tip or Knockdown |
+| Fury | 4 | **Into the Fray** | +0.4% whip damage per enemy within 12 tiles (up to 3) | Giant Slayer or Cruel Tip or Coup de Grace |
+| Fury | 4 | **Shell Cracker** | +2% whip damage to enemies with 20+ defense | Coup de Grace or Adrenaline Rush |
+| Fury | 5 | **Crimson Strike** | heal 1 life on a whip crit (once a second) | Bloodlust or Into the Fray |
+| Fury | 5 | **Reaping** | heal 1 life when a whip attack kills an enemy | Into the Fray or Shell Cracker or Spring Step |
+| Fury | 6 | ★ keystone **Flay Alive** | +3% whip damage to enemies below 50% life | all of: Bloodlust and Crimson Strike |
+| Fury | 6 | ★ keystone **Bloodlash** | whip hits heal 1 life (once a second) | all of: Shell Cracker and Reaping |
+| Fury | 6 | ◆ capstone **Barbs** | +9% whip crit damage | Flay Alive or Bloodlash |
+| Tempo | 2 | **Crack** | +1% whip speed | Whip Training |
+| Tempo | 2 | **Whirling Step** | +2% move speed while holding a whip | Whip Training |
+| Tempo | 3 | **Adrenaline Rush** | +1.2% whip speed and move speed for 3s after a kill | Crack |
+| Tempo | 3 | **Rhythm** | +0.3% whip speed per hit in a row, up to 5 | Crack or Whirling Step |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a whip | Whirling Step |
+| Tempo | 4 | **Spring Step** | +0.2 jump speed while holding a whip | Adrenaline Rush or Coup de Grace |
+| Tempo | 4 | **Fleet Foot** | +1.5% move speed | Rhythm or Adrenaline Rush or Evasion |
+| Tempo | 4 | **Quick Start** | +5% acceleration while holding a whip | Evasion or Second Breath |
+| Tempo | 5 | **Handler** | +2% summon damage | Spring Step or Fleet Foot |
+| Tempo | 5 | **Steady Breath** | +0.3 HP/s life regen | Fleet Foot or Quick Start or Last Stand |
+| Tempo | 6 | ★ keystone **Rally Cry** | whip hits give your minions +3% damage for 3s | all of: Spring Step and Handler |
+| Tempo | 6 | ★ keystone **Whip Haste** | +2% move speed for 2s after a whip hit | all of: Quick Start and Steady Breath |
+| Tempo | 6 | ◆ capstone **Far Lash** | +9% whip range | Rally Cry or Whip Haste |
+| Guard | 2 | **Coiled Guard** | +0.5% damage reduction while holding a whip | Whip Training |
+| Guard | 2 | **Tough Hide** | +1 defense while holding a whip | Whip Training |
+| Guard | 3 | **Second Breath** | +0.5 HP/s life regen while holding a whip | Coiled Guard |
+| Guard | 3 | **Stout Heart** | +5 max life while holding a whip | Coiled Guard or Tough Hide |
+| Guard | 3 | **Knockdown** | +4% whip knockback | Tough Hide |
+| Guard | 4 | **Last Stand** | +1% damage reduction below 35% life | Second Breath or Evasion |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a whip | Stout Heart or Second Breath or Knockdown |
+| Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Knockdown or Cruel Tip |
+| Guard | 5 | **Hardened** | +1 defense | Last Stand or Spiked Guard |
+| Guard | 5 | **Toughness** | +0.5% damage reduction | Spiked Guard or Grit or Bloodlust |
+| Guard | 6 | ★ keystone **Ringmaster** | +1% damage reduction while you have a minion out and hold a summon weapon or whip | all of: Last Stand and Hardened |
+| Guard | 6 | ★ keystone **Whip Ward** | +0.5% damage reduction for 3s after a whip hit | all of: Grit and Toughness |
+| Guard | 6 | ◆ capstone **Iron Ring** | +7.5 max life | Ringmaster or Whip Ward |
+
+**Sub nodes** (72, 1 point and 1 rank each, no icon): **+1 Command**, **+1 Spirit**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Tag whips** (35): +2% crit chance with tag whips (4 nodes); +1% damage with tag whips (2 nodes); +0.5% damage to bosses with tag whips; +1 armor penetration with tag whips (2 nodes); +4% crit damage with tag whips (4 nodes); +4% move speed while holding tag whips (8 nodes); +4% range with tag whips (4 nodes); +0.5% attack speed with tag whips; +0.6% damage reduction while holding tag whips (2 nodes); +4% knockback with tag whips (2 nodes); +2 defense while holding tag whips (2 nodes); +0.6 HP/s life regen while holding tag whips (3 nodes)
+* **Effect whips** (35): +1% crit damage with effect whips; +1% damage to bosses with effect whips (2 nodes); +3 armor penetration with effect whips (6 nodes); +1% crit chance with effect whips (2 nodes); +0.5% damage with effect whips; +4% range with effect whips (4 nodes); +3% attack speed with effect whips (6 nodes); +1.5% move speed while holding effect whips (3 nodes); +0.8 HP/s life regen while holding effect whips (4 nodes); +0.6% damage reduction while holding effect whips (2 nodes); +6% knockback with effect whips (3 nodes); +1 defense while holding effect whips
 
 ### Guns
 
-| Spot | Node | Effect per rank | Needs |
-|---|---|---|---|
-| Start | Gun Training | +1% gun damage |  |
-| Fury 1 | Hot Loads | +1 damage per bullet | Start |
-| Guard 1 | Ammo Discipline | 2% chance not to use ammo with guns | Start |
-| Tempo 1 | Quickdraw | +1% gun fire rate | Start |
-| Fury 2 | AP Rounds | +1 armor penetration with guns | Fury 1 |
-| Guard link L | Ballistic Plate | +1 defense while holding a gun | Fury 1 or Guard 1 |
-| Guard link R | Field Dressing | +0.5 HP/s life regen while holding a gun | Guard 1 or Tempo 1 |
-| Tempo 2 | Marksman | +1% gun crit chance | Tempo 1 |
-| Fury 3 | Stopping Power | +5% gun knockback | Fury 2 |
-| ★ Guard core | Bulletproof Vest | +0.5% damage reduction while holding a gun | both Guard links |
-| Tempo 3 | Run and Gun | +2% move speed while holding a gun | Tempo 2 |
-| ★ Keystone (Fury) | Point Blank | +3% gun damage to enemies within 10 tiles | Fury 3 and Guard link L |
-| ★ Keystone (Guard) | Suppressing Fire | enemies you shoot deal 2% less damage to you for 2s | Guard core |
-| ★ Keystone (Tempo) | Hair Trigger | each shot in a row adds +0.6% fire rate, up to 5 stacks | Tempo 3 and Guard link R |
-| ★ Capstone L | Hollow Points | +6% gun crit damage | both Point Blank and Suppressing Fire; locks Capstone R |
-| ★ Capstone R | Muzzle Velocity | +6% bullet speed | both Suppressing Fire and Hair Trigger; locks Capstone L |
+Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: precision guns, shotguns, automatics, launchers, specialty weapons.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Gun Training** | +1% gun damage |  |
+| Fury | 2 | **Hot Loads** | +1 gun damage | Gun Training |
+| Fury | 2 | **AP Rounds** | +1 armor penetration with a gun | Gun Training |
+| Fury | 3 | **Marksman** | +1% gun crit chance | Hot Loads |
+| Fury | 3 | **Giant Slayer** | +1% gun damage to bosses | Hot Loads or AP Rounds |
+| Fury | 3 | **Coup de Grace** | +2% gun damage to enemies below 25% life | AP Rounds |
+| Fury | 4 | **Bloodlust** | +1% gun damage for 4s after a kill | Marksman or Stopping Power |
+| Fury | 4 | **Into the Fray** | +0.4% gun damage per enemy within 12 tiles (up to 3) | Giant Slayer or Marksman or Coup de Grace |
+| Fury | 4 | **Shell Cracker** | +2% gun damage to enemies with 20+ defense | Coup de Grace or Adrenaline Rush |
+| Fury | 5 | **Crimson Strike** | heal 1 life on a gun crit (once a second) | Bloodlust or Into the Fray |
+| Fury | 5 | **Reaping** | heal 1 life when a gun attack kills an enemy | Into the Fray or Shell Cracker or Spring Step |
+| Fury | 6 | ★ keystone **Point Blank** | +3% gun damage to enemies within 14 tiles | all of: Bloodlust and Crimson Strike |
+| Fury | 6 | ★ keystone **Overheat** | +0.5% gun damage per second of nonstop firing, up to 4s | all of: Shell Cracker and Reaping |
+| Fury | 6 | ◆ capstone **Hollow Points** | +9% gun crit damage | Point Blank or Overheat |
+| Tempo | 2 | **Quickdraw** | +1% gun speed | Gun Training |
+| Tempo | 2 | **Run and Gun** | +2% move speed while holding a gun | Gun Training |
+| Tempo | 3 | **Adrenaline Rush** | +1.2% gun speed and move speed for 3s after a kill | Quickdraw |
+| Tempo | 3 | **Rhythm** | +0.3% gun speed per hit in a row, up to 5 | Quickdraw or Run and Gun |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a gun | Run and Gun |
+| Tempo | 4 | **Spring Step** | +0.2 jump speed while holding a gun | Adrenaline Rush or Coup de Grace |
+| Tempo | 4 | **Fleet Foot** | +1.5% move speed | Rhythm or Adrenaline Rush or Evasion |
+| Tempo | 4 | **Quick Start** | +5% acceleration while holding a gun | Evasion or Field Dressing |
+| Tempo | 5 | **Ammo Discipline** | 2% chance not to use ammo with a gun | Spring Step or Fleet Foot |
+| Tempo | 5 | **Steady Breath** | +0.3 HP/s life regen | Fleet Foot or Quick Start or Last Stand |
+| Tempo | 6 | ★ keystone **Hair Trigger** | each shot in a row adds +0.6% fire rate, up to 5 stacks (max +7%) | all of: Spring Step and Ammo Discipline |
+| Tempo | 6 | ★ keystone **Recoil Step** | +1.5% move speed for 1s after you fire a gun | all of: Quick Start and Steady Breath |
+| Tempo | 6 | ◆ capstone **Muzzle Velocity** | +6% gun projectile speed | Hair Trigger or Recoil Step |
+| Guard | 2 | **Bulletproof Vest** | +0.5% damage reduction while holding a gun | Gun Training |
+| Guard | 2 | **Ballistic Plate** | +1 defense while holding a gun | Gun Training |
+| Guard | 3 | **Field Dressing** | +0.5 HP/s life regen while holding a gun | Bulletproof Vest |
+| Guard | 3 | **Stout Heart** | +5 max life while holding a gun | Bulletproof Vest or Ballistic Plate |
+| Guard | 3 | **Stopping Power** | +4% gun knockback | Ballistic Plate |
+| Guard | 4 | **Last Stand** | +1% damage reduction below 35% life | Field Dressing or Evasion |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a gun | Stout Heart or Field Dressing or Stopping Power |
+| Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Stopping Power or Marksman |
+| Guard | 5 | **Hardened** | +1 defense | Last Stand or Spiked Guard |
+| Guard | 5 | **Vigor** | +5 max life | Spiked Guard or Grit or Bloodlust |
+| Guard | 6 | ★ keystone **Suppressing Fire** | enemies you shoot deal 2.7% less damage to you for 2s (max 8%) | all of: Last Stand and Hardened |
+| Guard | 6 | ★ keystone **Gunsmoke** | +1% damage reduction for 2s after a gun kill | all of: Grit and Vigor |
+| Guard | 6 | ◆ capstone **Flak Jacket** | +0.8% damage reduction | Suppressing Fire or Gunsmoke |
+
+**Sub nodes** (72, 1 point and 1 rank each, no icon): **+1 Dexterity**, **+1 Agility**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Precision guns** (14): +0.5% damage with precision guns; +0.5% damage to bosses with precision guns; +0.5% crit chance with precision guns; +0.5 armor penetration with precision guns; +0.5% attack speed with precision guns; +0.5% move speed while holding precision guns; +1% projectile speed with precision guns; +1% crit damage with precision guns; +4% knockback with precision guns (2 nodes); +0.2 HP/s life regen while holding precision guns; +1 defense while holding precision guns; +0.6% damage reduction while holding precision guns (2 nodes)
+* **Shotguns** (14): +1% crit damage with shotguns; +0.5 armor penetration with shotguns; +0.5% crit chance with shotguns; +1% damage with shotguns (2 nodes); +1% projectile speed with shotguns; +0.5% move speed while holding shotguns; +0.5% damage to bosses with shotguns; 1% chance not to use ammo with shotguns; +0.2 HP/s life regen while holding shotguns; +2% knockback with shotguns; +0.5% attack speed with shotguns; +0.3% damage reduction while holding shotguns; +1 defense while holding shotguns
+* **Automatics** (14): +0.5 armor penetration with automatics; +0.5% damage with automatics; 1% chance not to use ammo with automatics; +0.5% damage to bosses with automatics; +0.3% damage reduction while holding automatics; +0.5% attack speed with automatics; +3% projectile speed with automatics (3 nodes); +0.5% move speed while holding automatics; +0.5% crit chance with automatics; +1 defense while holding automatics; +2% knockback with automatics; +0.2 HP/s life regen while holding automatics
+* **Launchers** (14): +0.2 HP/s life regen while holding launchers; +0.5% damage to bosses with launchers; +4% knockback with launchers (2 nodes); +1% crit damage with launchers; +1% projectile speed with launchers; 1% chance not to use ammo with launchers; +0.5% move speed while holding launchers; +0.5% attack speed with launchers; +0.3% damage reduction while holding launchers; +2 defense while holding launchers (2 nodes); +0.5% crit chance with launchers; +0.5% damage with launchers
+* **Specialty weapons** (14): +1% crit damage with specialty weapons; +0.5% damage with specialty weapons; +0.5 armor penetration with specialty weapons; +1% move speed while holding specialty weapons (2 nodes); 1% chance not to use ammo with specialty weapons; +0.5% attack speed with specialty weapons; +2% projectile speed with specialty weapons (2 nodes); +1 defense while holding specialty weapons; +0.3% damage reduction while holding specialty weapons; +2% knockback with specialty weapons; +0.2 HP/s life regen while holding specialty weapons; +0.5% crit chance with specialty weapons
 
 ### Bows
 
-| Spot | Node | Effect per rank | Needs |
-|---|---|---|---|
-| Start | Archery Training | +1% bow damage |  |
-| Fury 1 | Broadheads | +1 damage per arrow | Start |
-| Guard 1 | Arrow Recovery | 2% chance not to use arrows | Start |
-| Tempo 1 | Draw Speed | +1% bow fire rate | Start |
-| Fury 2 | Bodkin Arrows | +1 armor penetration with bows | Fury 1 |
-| Guard link L | Leather Bracer | +1 defense while holding a bow | Fury 1 or Guard 1 |
-| Guard link R | Campfire Calm | +0.5 HP/s life regen while holding a bow | Guard 1 or Tempo 1 |
-| Tempo 2 | Eagle Eye | +1% bow crit chance | Tempo 1 |
-| Fury 3 | Bowstring Snap | +5% bow knockback | Fury 2 |
-| ★ Guard core | Ranger's Cloak | +0.5% damage reduction while holding a bow | both Guard links |
-| Tempo 3 | Skirmisher | +2% move speed while holding a bow | Tempo 2 |
-| ★ Keystone (Fury) | Long Shot | +3% bow damage to enemies over 30 tiles away | Fury 3 and Guard link L |
-| ★ Keystone (Guard) | Keep Your Distance | +2% damage reduction while no enemy is within 10 tiles | Guard core |
-| ★ Keystone (Tempo) | Hunter's Mark | +0.6% bow damage per hit in a row on the same enemy, up to 5 | Tempo 3 and Guard link R |
-| ★ Capstone L | Heartseeker | +6% bow crit damage | both Long Shot and Keep Your Distance; locks Capstone R |
-| ★ Capstone R | Taut String | +6% arrow speed | both Keep Your Distance and Hunter's Mark; locks Capstone L |
+Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: shortbows, trick bows, volley bows, repeaters.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Archery Training** | +1% bow damage |  |
+| Fury | 2 | **Broadheads** | +1 bow damage | Archery Training |
+| Fury | 2 | **Bodkin Arrows** | +1 armor penetration with a bow | Archery Training |
+| Fury | 3 | **Eagle Eye** | +1% bow crit chance | Broadheads |
+| Fury | 3 | **Giant Slayer** | +1% bow damage to bosses | Broadheads or Bodkin Arrows |
+| Fury | 3 | **Coup de Grace** | +2% bow damage to enemies below 25% life | Bodkin Arrows |
+| Fury | 4 | **Bloodlust** | +1% bow damage for 4s after a kill | Eagle Eye or Bowstring Snap |
+| Fury | 4 | **Into the Fray** | +0.4% bow damage per enemy within 12 tiles (up to 3) | Giant Slayer or Eagle Eye or Coup de Grace |
+| Fury | 4 | **Shell Cracker** | +2% bow damage to enemies with 20+ defense | Coup de Grace or Adrenaline Rush |
+| Fury | 5 | **Crimson Strike** | heal 1 life on a bow crit (once a second) | Bloodlust or Into the Fray |
+| Fury | 5 | **Reaping** | heal 1 life when a bow attack kills an enemy | Into the Fray or Shell Cracker or Spring Step |
+| Fury | 6 | ★ keystone **Long Shot** | +3% bow damage to enemies over 30 tiles away | all of: Bloodlust and Crimson Strike |
+| Fury | 6 | ★ keystone **Windrunner** | +1.5% bow damage while in the air | all of: Shell Cracker and Reaping |
+| Fury | 6 | ◆ capstone **Heartseeker** | +9% bow crit damage | Long Shot or Windrunner |
+| Tempo | 2 | **Draw Speed** | +1% bow speed | Archery Training |
+| Tempo | 2 | **Skirmisher** | +2% move speed while holding a bow | Archery Training |
+| Tempo | 3 | **Adrenaline Rush** | +1.2% bow speed and move speed for 3s after a kill | Draw Speed |
+| Tempo | 3 | **Rhythm** | +0.3% bow speed per hit in a row, up to 5 | Draw Speed or Skirmisher |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a bow | Skirmisher |
+| Tempo | 4 | **Spring Step** | +0.2 jump speed while holding a bow | Adrenaline Rush or Coup de Grace |
+| Tempo | 4 | **Fleet Foot** | +1.5% move speed | Rhythm or Adrenaline Rush or Evasion |
+| Tempo | 4 | **Quick Start** | +5% acceleration while holding a bow | Evasion or Campfire Calm |
+| Tempo | 5 | **Arrow Recovery** | 2% chance not to use ammo with a bow | Spring Step or Fleet Foot |
+| Tempo | 5 | **Steady Breath** | +0.3 HP/s life regen | Fleet Foot or Quick Start or Last Stand |
+| Tempo | 6 | ★ keystone **Hunter's Mark** | +0.6% bow damage per hit in a row on the same enemy, up to 5 (max +4%) | all of: Spring Step and Arrow Recovery |
+| Tempo | 6 | ★ keystone **Steady Draw** | +2% bow crit chance while standing still | all of: Quick Start and Steady Breath |
+| Tempo | 6 | ◆ capstone **Taut String** | +6% bow projectile speed | Hunter's Mark or Steady Draw |
+| Guard | 2 | **Ranger's Cloak** | +0.5% damage reduction while holding a bow | Archery Training |
+| Guard | 2 | **Leather Bracer** | +1 defense while holding a bow | Archery Training |
+| Guard | 3 | **Campfire Calm** | +0.5 HP/s life regen while holding a bow | Ranger's Cloak |
+| Guard | 3 | **Stout Heart** | +5 max life while holding a bow | Ranger's Cloak or Leather Bracer |
+| Guard | 3 | **Bowstring Snap** | +4% bow knockback | Leather Bracer |
+| Guard | 4 | **Last Stand** | +1% damage reduction below 35% life | Campfire Calm or Evasion |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a bow | Stout Heart or Campfire Calm or Bowstring Snap |
+| Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Bowstring Snap or Eagle Eye |
+| Guard | 5 | **Hardened** | +1 defense | Last Stand or Spiked Guard |
+| Guard | 5 | **Vigor** | +5 max life | Spiked Guard or Grit or Bloodlust |
+| Guard | 6 | ★ keystone **Keep Your Distance** | +2% damage reduction while no enemy is within 10 tiles | all of: Last Stand and Hardened |
+| Guard | 6 | ★ keystone **Camouflage** | enemies notice you less while you hold a bow (-80 aggro) | all of: Grit and Vigor |
+| Guard | 6 | ◆ capstone **Hunter's Hide** | +0.8% damage reduction | Keep Your Distance or Camouflage |
+
+**Sub nodes** (72, 1 point and 1 rank each, no icon): **+1 Dexterity**, **+1 Agility**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Shortbows** (18): +0.5% damage to bosses with shortbows; +0.5% damage with shortbows; +1.5% crit chance with shortbows (3 nodes); +2% crit damage with shortbows (2 nodes); +0.5 armor penetration with shortbows; +0.5% attack speed with shortbows; 1% chance not to use ammo with shortbows; +2% projectile speed with shortbows (2 nodes); +2% knockback with shortbows; +1% move speed while holding shortbows (2 nodes); +0.2 HP/s life regen while holding shortbows; +0.3% damage reduction while holding shortbows; +1 defense while holding shortbows
+* **Trick bows** (17): +1% attack speed with trick bows (2 nodes); +1% projectile speed with trick bows; +0.5% damage to bosses with trick bows; +0.5 armor penetration with trick bows; +0.5% crit chance with trick bows; +1.5% move speed while holding trick bows (3 nodes); 4% chance not to use ammo with trick bows (4 nodes); +0.2 HP/s life regen while holding trick bows; +2% knockback with trick bows; +0.3% damage reduction while holding trick bows; +0.5% damage with trick bows
+* **Volley bows** (17): +1% attack speed with volley bows (2 nodes); +1% crit damage with volley bows; +0.5% crit chance with volley bows; +0.5% damage to bosses with volley bows; +0.5% damage with volley bows; 1% chance not to use ammo with volley bows; +1% move speed while holding volley bows (2 nodes); +1% projectile speed with volley bows; +4% knockback with volley bows (2 nodes); +0.3% damage reduction while holding volley bows; +0.4 HP/s life regen while holding volley bows (2 nodes); +1 defense while holding volley bows; +0.5 armor penetration with volley bows
+* **Repeaters** (18): +0.5% damage to bosses with repeaters; +0.5% damage with repeaters; +0.5% crit chance with repeaters; +0.5 armor penetration with repeaters; +1% move speed while holding repeaters (2 nodes); +0.5% attack speed with repeaters; +1% projectile speed with repeaters; +0.4 HP/s life regen while holding repeaters (2 nodes); +1 defense while holding repeaters; 1% chance not to use ammo with repeaters; +6% knockback with repeaters (3 nodes); +0.6% damage reduction while holding repeaters (2 nodes); +1% crit damage with repeaters
 
 ### Throwing
 
-| Spot | Node | Effect per rank | Needs |
-|---|---|---|---|
-| Start | Throwing Training | +1% throwing damage |  |
-| Fury 1 | Weighted | +1 throwing damage | Start |
-| Guard 1 | Retrieval | 3% chance not to use up a thrown weapon | Start |
-| Tempo 1 | Flick of the Wrist | +1% throwing speed | Start |
-| Fury 2 | Hardened Steel | +1 armor penetration with thrown weapons | Fury 1 |
-| Guard link L | Padded Jerkin | +1 defense while holding a thrown weapon | Fury 1 or Guard 1 |
-| Guard link R | Catch Breath | +0.5 HP/s life regen while holding a thrown weapon | Guard 1 or Tempo 1 |
-| Tempo 2 | Deadeye | +1% throwing crit chance | Tempo 1 |
-| Fury 3 | Heavy Hand | +5% throwing knockback | Fury 2 |
-| ★ Guard core | Braced | +0.5% damage reduction while holding a thrown weapon | both Guard links |
-| Tempo 3 | Light Feet | +2% move speed while holding a thrown weapon | Tempo 2 |
-| ★ Keystone (Fury) | Assassinate | +5% throwing damage to enemies above 90% life | Fury 3 and Guard link L |
-| ★ Keystone (Guard) | Vengeful Toss | +4% throwing damage for 3s after you are hit | Guard core |
-| ★ Keystone (Tempo) | Strike and Fade | +2% throwing damage while moving fast | Tempo 3 and Guard link R |
-| ★ Capstone L | Vital Spots | +6% throwing crit damage | both Assassinate and Vengeful Toss; locks Capstone R |
-| ★ Capstone R | Momentum | +6% flight speed of thrown weapons | both Vengeful Toss and Strike and Fade; locks Capstone L |
+Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: knives and stars, javelins and bones, explosives.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Throwing Training** | +1% throwing damage |  |
+| Fury | 2 | **Weighted** | +1 throwing damage | Throwing Training |
+| Fury | 2 | **Hardened Steel** | +1 armor penetration with a thrown weapon | Throwing Training |
+| Fury | 3 | **Deadeye** | +1% throwing crit chance | Weighted |
+| Fury | 3 | **Giant Slayer** | +1% throwing damage to bosses | Weighted or Hardened Steel |
+| Fury | 3 | **Coup de Grace** | +2% throwing damage to enemies below 25% life | Hardened Steel |
+| Fury | 4 | **Bloodlust** | +1% throwing damage for 4s after a kill | Deadeye or Heavy Hand |
+| Fury | 4 | **Into the Fray** | +0.4% throwing damage per enemy within 12 tiles (up to 3) | Giant Slayer or Deadeye or Coup de Grace |
+| Fury | 4 | **Shell Cracker** | +2% throwing damage to enemies with 20+ defense | Coup de Grace or Adrenaline Rush |
+| Fury | 5 | **Crimson Strike** | heal 1 life on a throwing crit (once a second) | Bloodlust or Into the Fray |
+| Fury | 5 | **Reaping** | heal 1 life when a throwing attack kills an enemy | Into the Fray or Shell Cracker or Spring Step |
+| Fury | 6 | ★ keystone **Assassinate** | +5% throwing damage to enemies above 90% life | all of: Bloodlust and Crimson Strike |
+| Fury | 6 | ★ keystone **Skyfall** | +2% throwing crit chance while in the air | all of: Shell Cracker and Reaping |
+| Fury | 6 | ◆ capstone **Vital Spots** | +9% throwing crit damage | Assassinate or Skyfall |
+| Tempo | 2 | **Flick of the Wrist** | +1% throwing speed | Throwing Training |
+| Tempo | 2 | **Light Feet** | +2% move speed while holding a thrown weapon | Throwing Training |
+| Tempo | 3 | **Adrenaline Rush** | +1.2% throwing speed and move speed for 3s after a kill | Flick of the Wrist |
+| Tempo | 3 | **Rhythm** | +0.3% throwing speed per hit in a row, up to 5 | Flick of the Wrist or Light Feet |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a thrown weapon | Light Feet |
+| Tempo | 4 | **Spring Step** | +0.2 jump speed while holding a thrown weapon | Adrenaline Rush or Coup de Grace |
+| Tempo | 4 | **Fleet Foot** | +1.5% move speed | Rhythm or Adrenaline Rush or Evasion |
+| Tempo | 4 | **Quick Start** | +5% acceleration while holding a thrown weapon | Evasion or Catch Breath |
+| Tempo | 5 | **Retrieval** | 3% chance not to use up a thrown weapon | Spring Step or Fleet Foot |
+| Tempo | 5 | **Steady Breath** | +0.3 HP/s life regen | Fleet Foot or Quick Start or Last Stand |
+| Tempo | 6 | ★ keystone **Strike and Fade** | +2% throwing damage while moving fast | all of: Spring Step and Retrieval |
+| Tempo | 6 | ★ keystone **Quickhands** | +1% throwing speed while moving fast | all of: Quick Start and Steady Breath |
+| Tempo | 6 | ◆ capstone **Momentum** | +6% throwing projectile speed | Strike and Fade or Quickhands |
+| Guard | 2 | **Braced** | +0.5% damage reduction while holding a thrown weapon | Throwing Training |
+| Guard | 2 | **Padded Jerkin** | +1 defense while holding a thrown weapon | Throwing Training |
+| Guard | 3 | **Catch Breath** | +0.5 HP/s life regen while holding a thrown weapon | Braced |
+| Guard | 3 | **Stout Heart** | +5 max life while holding a thrown weapon | Braced or Padded Jerkin |
+| Guard | 3 | **Heavy Hand** | +4% throwing knockback | Padded Jerkin |
+| Guard | 4 | **Last Stand** | +1% damage reduction below 35% life | Catch Breath or Evasion |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a thrown weapon | Stout Heart or Catch Breath or Heavy Hand |
+| Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Heavy Hand or Deadeye |
+| Guard | 5 | **Hardened** | +1 defense | Last Stand or Spiked Guard |
+| Guard | 5 | **Vigor** | +5 max life | Spiked Guard or Grit or Bloodlust |
+| Guard | 6 | ★ keystone **Vengeful Toss** | +4% throwing damage for 3s after you are hit | all of: Last Stand and Hardened |
+| Guard | 6 | ★ keystone **Shadowstep** | 4% chance to dodge a hit for 2s after a throwing kill | all of: Grit and Vigor |
+| Guard | 6 | ◆ capstone **Smoke Screen** | +0.8% damage reduction | Vengeful Toss or Shadowstep |
+
+**Sub nodes** (72, 1 point and 1 rank each, no icon): **+1 Deftness**, **+1 Agility**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Knives and stars** (23): +0.5 armor penetration with knives and stars; 3% chance not to use up knives and stars (3 nodes); +0.5% crit chance with knives and stars; +1% move speed while holding knives and stars (2 nodes); +1% crit damage with knives and stars; +1% damage to bosses with knives and stars (2 nodes); +2.5% attack speed with knives and stars (5 nodes); +1% projectile speed with knives and stars; +0.5% damage with knives and stars; +2% knockback with knives and stars; +0.3% damage reduction while holding knives and stars; +2 defense while holding knives and stars (2 nodes); +0.4 HP/s life regen while holding knives and stars (2 nodes)
+* **Javelins and bones** (24): +0.5% damage to bosses with javelins and bones; +2% crit damage with javelins and bones (2 nodes); +0.5% attack speed with javelins and bones; +1.5% damage with javelins and bones (3 nodes); +0.5 armor penetration with javelins and bones; +1.5% crit chance with javelins and bones (3 nodes); +1% projectile speed with javelins and bones; +0.5% move speed while holding javelins and bones; 3% chance not to use up javelins and bones (3 nodes); +4% knockback with javelins and bones (2 nodes); +3 defense while holding javelins and bones (3 nodes); +0.4 HP/s life regen while holding javelins and bones (2 nodes); +0.3% damage reduction while holding javelins and bones
+* **Explosives** (23): +0.5 armor penetration with explosives; 2% chance not to use up explosives (2 nodes); +1% crit chance with explosives (2 nodes); +2% crit damage with explosives (2 nodes); +0.5% damage with explosives; +0.5% damage to bosses with explosives; +1 defense while holding explosives; +2% projectile speed with explosives (2 nodes); +1% attack speed with explosives (2 nodes); +1.5% move speed while holding explosives (3 nodes); +0.8 HP/s life regen while holding explosives (4 nodes); +0.3% damage reduction while holding explosives; +2% knockback with explosives
 
 ### Magic
 
-| Spot | Node | Effect per rank | Needs |
-|---|---|---|---|
-| Start | Spell Training | +1% magic damage |  |
-| Fury 1 | Potency | +1 magic damage | Start |
-| Guard 1 | Efficiency | -1% mana cost while holding a magic weapon | Start |
-| Tempo 1 | Quick Incantation | +1% casting speed | Start |
-| Fury 2 | Piercing Hex | +1 armor penetration with magic | Fury 1 |
-| Guard link L | Tranquility | +2 mana regeneration | Fury 1 or Guard 1 |
-| Guard link R | Mana Shield | +0.5% damage reduction while holding a magic weapon | Guard 1 or Tempo 1 |
-| Tempo 2 | Pinpoint | +1% magic crit chance | Tempo 1 |
-| Fury 3 | Overload | +3% magic crit damage | Fury 2 |
-| ★ Guard core | Meditation | +0.5 HP/s life regen while holding a magic weapon | both Guard links |
-| Tempo 3 | Fleet Caster | +2% move speed while holding a magic weapon | Tempo 2 |
-| ★ Keystone (Fury) | Full Reservoir | up to +3% magic damage, scaling with how full your mana is | Fury 3 and Guard link L |
-| ★ Keystone (Guard) | Aegis of Mind | +1.5% damage reduction while above 50% mana | Guard core |
-| ★ Keystone (Tempo) | Chain Casting | each cast in a row cuts mana cost by 0.6%, up to 5 stacks | Tempo 3 and Guard link R |
-| ★ Capstone L | Wellspring | +6 max mana | both Full Reservoir and Aegis of Mind; locks Capstone R |
-| ★ Capstone R | Spellweave Robes | +2 defense while holding a magic weapon | both Aegis of Mind and Chain Casting; locks Capstone L |
+Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: staves, spell tomes, magic guns, magic relics.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Spell Training** | +1% magic damage |  |
+| Fury | 2 | **Potency** | +1 magic damage | Spell Training |
+| Fury | 2 | **Piercing Hex** | +1 armor penetration with a magic weapon | Spell Training |
+| Fury | 3 | **Pinpoint** | +1% magic crit chance | Potency |
+| Fury | 3 | **Giant Slayer** | +1% magic damage to bosses | Potency or Piercing Hex |
+| Fury | 3 | **Coup de Grace** | +2% magic damage to enemies below 25% life | Piercing Hex |
+| Fury | 4 | **Bloodlust** | +1% magic damage for 4s after a kill | Pinpoint or Last Stand |
+| Fury | 4 | **Into the Fray** | +0.4% magic damage per enemy within 12 tiles (up to 3) | Giant Slayer or Pinpoint or Coup de Grace |
+| Fury | 4 | **Shell Cracker** | +2% magic damage to enemies with 20+ defense | Coup de Grace or Adrenaline Rush |
+| Fury | 5 | **Crimson Strike** | heal 1 life on a magic crit (once a second) | Bloodlust or Into the Fray |
+| Fury | 5 | **Reaping** | heal 1 life when a magic attack kills an enemy | Into the Fray or Shell Cracker or Spring Step |
+| Fury | 6 | ★ keystone **Full Reservoir** | up to +3% magic damage, scaling with how full your mana is | all of: Bloodlust and Crimson Strike |
+| Fury | 6 | ★ keystone **Surge** | +2% magic crit chance for 3s after a magic crit | all of: Shell Cracker and Reaping |
+| Fury | 6 | ◆ capstone **Overload** | +9% magic crit damage | Full Reservoir or Surge |
+| Tempo | 2 | **Quick Incantation** | +1% magic speed | Spell Training |
+| Tempo | 2 | **Fleet Caster** | +2% move speed while holding a magic weapon | Spell Training |
+| Tempo | 3 | **Adrenaline Rush** | +1.2% magic speed and move speed for 3s after a kill | Quick Incantation |
+| Tempo | 3 | **Rhythm** | +0.3% magic speed per hit in a row, up to 5 | Quick Incantation or Fleet Caster |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a magic weapon | Fleet Caster |
+| Tempo | 4 | **Spring Step** | +0.2 jump speed while holding a magic weapon | Adrenaline Rush or Coup de Grace |
+| Tempo | 4 | **Fleet Foot** | +1.5% move speed | Rhythm or Adrenaline Rush or Evasion |
+| Tempo | 4 | **Quick Start** | +5% acceleration while holding a magic weapon | Evasion or Stout Heart |
+| Tempo | 5 | **Efficiency** | -1% mana cost while holding a magic weapon | Spring Step or Fleet Foot |
+| Tempo | 5 | **Tranquility** | +2 mana regeneration | Fleet Foot or Quick Start or Spiked Guard |
+| Tempo | 6 | ★ keystone **Chain Casting** | each cast in a row cuts mana cost by 0.6%, up to 5 stacks | all of: Spring Step and Efficiency |
+| Tempo | 6 | ★ keystone **Ley Line** | +3 mana regeneration while standing still | all of: Quick Start and Tranquility |
+| Tempo | 6 | ◆ capstone **Wellspring** | +9 max mana | Chain Casting or Ley Line |
+| Guard | 2 | **Mana Shield** | +0.5% damage reduction while holding a magic weapon | Spell Training |
+| Guard | 2 | **Meditation** | +0.5 HP/s life regen while holding a magic weapon | Spell Training |
+| Guard | 3 | **Stout Heart** | +5 max life while holding a magic weapon | Mana Shield |
+| Guard | 3 | **Arcane Push** | +4% magic knockback | Mana Shield or Meditation |
+| Guard | 3 | **Last Stand** | +1% damage reduction below 35% life | Meditation |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a magic weapon | Stout Heart or Evasion |
+| Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Arcane Push or Stout Heart or Last Stand |
+| Guard | 4 | **Hardened** | +1 defense | Last Stand or Pinpoint |
+| Guard | 5 | **Vigor** | +5 max life | Spiked Guard or Grit |
+| Guard | 5 | **Toughness** | +0.5% damage reduction | Grit or Hardened or Bloodlust |
+| Guard | 6 | ★ keystone **Aegis of Mind** | +1.5% damage reduction while above 50% mana | all of: Spiked Guard and Vigor |
+| Guard | 6 | ★ keystone **Spellthief** | restore 5 mana when magic kills an enemy | all of: Hardened and Toughness |
+| Guard | 6 | ◆ capstone **Spellweave Robes** | +1.5 defense while holding a magic weapon | Aegis of Mind or Spellthief |
+
+**Sub nodes** (72, 1 point and 1 rank each, no icon): **+1 Intelligence**, **+1 Wisdom**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Staves** (18): +0.5 armor penetration with staves; +1 defense while holding staves; +0.5% damage to bosses with staves; +0.5% move speed while holding staves; +1% crit damage with staves; +0.5% attack speed with staves; +3% projectile speed with staves (3 nodes); +2% knockback with staves; -0.5% mana cost with staves; +0.4 HP/s life regen while holding staves (2 nodes); +1.2% damage reduction while holding staves (4 nodes); +0.5% damage with staves
+* **Spell tomes** (18): +1% damage to bosses with spell tomes (2 nodes); +0.5 armor penetration with spell tomes; +0.5% crit chance with spell tomes; +1 defense while holding spell tomes; +1% crit damage with spell tomes; -0.5% mana cost with spell tomes; +2% projectile speed with spell tomes (2 nodes); +1% attack speed with spell tomes (2 nodes); +0.5% move speed while holding spell tomes; +4% knockback with spell tomes (2 nodes); +0.6% damage reduction while holding spell tomes (2 nodes); +0.2 HP/s life regen while holding spell tomes; +0.5% damage with spell tomes
+* **Magic guns** (17): +0.5% damage with magic guns; +0.5% attack speed with magic guns; +0.5% crit chance with magic guns; +1% crit damage with magic guns; +0.4 HP/s life regen while holding magic guns (2 nodes); +1% projectile speed with magic guns; +0.9% damage reduction while holding magic guns (3 nodes); +4% knockback with magic guns (2 nodes); +1% move speed while holding magic guns (2 nodes); -1% mana cost with magic guns (2 nodes); +1 defense while holding magic guns
+* **Magic relics** (17): +1 defense while holding magic relics; +0.5% crit chance with magic relics; +0.5% damage to bosses with magic relics; +0.6 HP/s life regen while holding magic relics (3 nodes); +1 armor penetration with magic relics (2 nodes); +0.3% damage reduction while holding magic relics; +1% crit damage with magic relics; +0.5% attack speed with magic relics; +0.5% move speed while holding magic relics; -0.5% mana cost with magic relics; +2% knockback with magic relics; +1% damage with magic relics (2 nodes); +1% projectile speed with magic relics
 
 ### Minions
 
-| Spot | Node | Effect per rank | Needs |
-|---|---|---|---|
-| Start | Minion Training | +1% minion damage |  |
-| Fury 1 | Sharp Fangs | +1 minion damage | Start |
-| Guard 1 | Guardian Familiar | +1 defense | Start |
-| Tempo 1 | Nimble Stride | +2% move speed | Start |
-| Fury 2 | Rending Bites | +1 armor penetration for minions | Fury 1 |
-| Guard link L | Huddle | +0.5% damage reduction | Fury 1 or Guard 1 |
-| Guard link R | Soothing Presence | +0.5 HP/s life regen | Guard 1 or Tempo 1 |
-| Tempo 2 | Deep Reserves | +3 max mana | Tempo 1 |
-| Fury 3 | Pounce | +3% summon knockback | Fury 2 |
-| ★ Guard core | Legion | +0.2 minion slots (whole slots only) | both Guard links |
-| Tempo 3 | Soul Feast | heal 1 life when a minion kills an enemy | Tempo 2 |
-| ★ Keystone (Fury) | Alpha Bond | +2% minion damage per unused minion slot (up to 5) | Fury 3 and Guard link L |
-| ★ Keystone (Guard) | Protective Pack | +0.2% damage reduction per active minion (up to 5) (summon weapon held) | Guard core |
-| ★ Keystone (Tempo) | Swarm Tactics | +0.6% minion damage per active minion (up to 10) | Tempo 3 and Guard link R |
-| ★ Capstone L | Overseer | +2% summon damage | both Alpha Bond and Protective Pack; locks Capstone R |
-| ★ Capstone R | Kindred Life | +10 max life | both Protective Pack and Swarm Tactics; locks Capstone L |
+Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: brawler minions, shooter minions, growing minions.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Minion Training** | +1% minion damage |  |
+| Fury | 2 | **Sharp Fangs** | +1 minion damage | Minion Training |
+| Fury | 2 | **Rending Bites** | +1 armor penetration with a summon weapon | Minion Training |
+| Fury | 3 | **Giant Slayer** | +1% minion damage to bosses | Sharp Fangs |
+| Fury | 3 | **Coup de Grace** | +2% minion damage to enemies below 25% life | Sharp Fangs or Rending Bites |
+| Fury | 3 | **Bloodlust** | +1% minion damage for 4s after a kill | Rending Bites |
+| Fury | 4 | **Into the Fray** | +0.4% minion damage per enemy within 12 tiles (up to 3) | Giant Slayer or Last Stand |
+| Fury | 4 | **Shell Cracker** | +2% minion damage to enemies with 20+ defense | Coup de Grace or Giant Slayer or Bloodlust |
+| Fury | 4 | **Soul Feast** | heal 1 life when a minion attack kills an enemy | Bloodlust or Spring Step |
+| Fury | 5 | **Night Hunter** | +1% minion damage at night | Into the Fray or Shell Cracker |
+| Fury | 5 | **Sunlit Fury** | +1% minion damage during the day | Shell Cracker or Soul Feast or Rhythm |
+| Fury | 6 | ★ keystone **Swarm Tactics** | +0.6% minion damage per active minion (up to 10) | all of: Into the Fray and Night Hunter |
+| Fury | 6 | ★ keystone **Alpha Bond** | +2% minion damage per unused minion slot (up to 5) | all of: Soul Feast and Sunlit Fury |
+| Fury | 6 | ◆ capstone **Overseer** | +3% summon damage | Swarm Tactics or Alpha Bond |
+| Tempo | 2 | **Nimble Stride** | +1.5% move speed | Minion Training |
+| Tempo | 2 | **Light Step** | +2% move speed while holding a summon weapon | Minion Training |
+| Tempo | 3 | **Spring Step** | +0.2 jump speed while holding a summon weapon | Nimble Stride |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a summon weapon | Nimble Stride or Light Step |
+| Tempo | 3 | **Adrenaline Rush** | +1.2% minion speed and move speed for 3s after a kill | Light Step |
+| Tempo | 4 | **Rhythm** | +0.3% minion speed per hit in a row, up to 5 | Spring Step or Bloodlust |
+| Tempo | 4 | **Pounce** | +3% summon knockback | Evasion or Spring Step or Adrenaline Rush |
+| Tempo | 4 | **Deep Reserves** | +6 max mana | Adrenaline Rush or Second Breath |
+| Tempo | 5 | **Tranquility** | +2 mana regeneration | Rhythm or Pounce |
+| Tempo | 5 | **Soothing Presence** | +0.3 HP/s life regen | Pounce or Deep Reserves or Spiked Guard |
+| Tempo | 6 | ★ keystone **Pack Leader** | +0.5% move speed per active minion (up to 5) while holding a summon weapon or whip | all of: Rhythm and Tranquility |
+| Tempo | 6 | ★ keystone **Martyr** | +2% minion damage for 3s after you are hit | all of: Deep Reserves and Soothing Presence |
+| Tempo | 6 | ◆ capstone **Legion** | +0.3 minion slots (whole slots only) | Pack Leader or Martyr |
+| Guard | 2 | **Guarded Stance** | +0.5% damage reduction while holding a summon weapon | Minion Training |
+| Guard | 2 | **Plated Grip** | +1 defense while holding a summon weapon | Minion Training |
+| Guard | 3 | **Second Breath** | +0.5 HP/s life regen while holding a summon weapon | Guarded Stance |
+| Guard | 3 | **Stout Heart** | +5 max life while holding a summon weapon | Guarded Stance or Plated Grip |
+| Guard | 3 | **Last Stand** | +1% damage reduction below 35% life | Plated Grip |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a summon weapon | Second Breath or Adrenaline Rush |
+| Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Stout Heart or Second Breath or Last Stand |
+| Guard | 4 | **Guardian Familiar** | +1 defense | Last Stand or Giant Slayer |
+| Guard | 5 | **Huddle** | +0.5% damage reduction | Spiked Guard or Grit |
+| Guard | 5 | **Heavy Blows** | +4% minion knockback | Grit or Guardian Familiar or Into the Fray |
+| Guard | 6 | ★ keystone **Protective Pack** | +0.2% damage reduction per active minion (up to 5) while holding a summon weapon or whip | all of: Spiked Guard and Huddle |
+| Guard | 6 | ★ keystone **Lifelink** | +0.1 HP/s life regen per active minion (up to 5) while holding a summon weapon or whip | all of: Guardian Familiar and Heavy Blows |
+| Guard | 6 | ◆ capstone **Kindred Life** | +7.5 max life | Protective Pack or Lifelink |
+
+**Sub nodes** (72, 1 point and 1 rank each, no icon): **+1 Spirit**, **+1 Command**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Brawler minions** (24): +1 armor penetration with brawler minions (2 nodes); +10% knockback with brawler minions (5 nodes); +1 damage with brawler minions (2 nodes); +0.5% damage to bosses with brawler minions; +0.5% damage with brawler minions; +1.5% move speed while holding brawler minions (3 nodes); +0.6 HP/s life regen while holding brawler minions (3 nodes); +1.2% damage reduction while holding brawler minions (4 nodes); +3 defense while holding brawler minions (3 nodes)
+* **Shooter minions** (23): +1.5 armor penetration with shooter minions (3 nodes); +1.5 damage with shooter minions (3 nodes); +0.4 HP/s life regen while holding shooter minions (2 nodes); +1% damage to bosses with shooter minions (2 nodes); +0.5% damage with shooter minions; +2% move speed while holding shooter minions (4 nodes); +8% knockback with shooter minions (4 nodes); +0.3% damage reduction while holding shooter minions; +3 defense while holding shooter minions (3 nodes)
+* **Growing minions** (23): +0.5% damage with growing minions; +0.5 armor penetration with growing minions; +0.3% damage reduction while holding growing minions; +0.5 damage with growing minions; +1.5% damage to bosses with growing minions (3 nodes); +4 defense while holding growing minions (4 nodes); +6% knockback with growing minions (3 nodes); +2.5% move speed while holding growing minions (5 nodes); +0.8 HP/s life regen while holding growing minions (4 nodes)
 
 ### Sentries
 
-| Spot | Node | Effect per rank | Needs |
-|---|---|---|---|
-| Start | Sentry Training | +1% sentry damage |  |
-| Fury 1 | Bigger Payload | +1 sentry damage | Start |
-| Guard 1 | Bulwark | +0.4 defense per active sentry (up to 3) (summon weapon held) | Start |
-| Tempo 1 | Mobile Engineer | +2% move speed | Start |
-| Fury 2 | Armor Breaker | +1 armor penetration for sentries | Fury 1 |
-| Guard link L | Entrenched | +0.4% damage reduction per active sentry (up to 3) (summon weapon held) | Fury 1 or Guard 1 |
-| Guard link R | Repair Kit | +0.5 HP/s life regen | Guard 1 or Tempo 1 |
-| Tempo 2 | Spare Battery | +3 max mana | Tempo 1 |
-| Fury 3 | Impact Charges | +3% summon knockback | Fury 2 |
-| ★ Guard core | Architect | +0.2 sentry slots (whole slots only) | both Guard links |
-| Tempo 3 | Scrap Salvage | heal 1 life when a sentry kills an enemy | Tempo 2 |
-| ★ Keystone (Fury) | Killzone | +3% sentry damage to enemies within 15 tiles of you | Fury 3 and Guard link L |
-| ★ Keystone (Guard) | Decoy | enemies near your sentries deal 3% less damage to you | Guard core |
-| ★ Keystone (Tempo) | Overclock | +4% sentry damage for 5s after you place a sentry | Tempo 3 and Guard link R |
-| ★ Capstone L | Reinforced Frame | +10 max life | both Killzone and Decoy; locks Capstone R |
-| ★ Capstone R | Armored Casing | +2 defense | both Decoy and Overclock; locks Capstone L |
+Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: turrets, traps and auras.
 
-### Mining and Fishing (gathering webs)
-
-Two smaller webs of 8 nodes in 4 tiers, ending in two capstones (only one can be taken). They use the same tier levels (rows 2 to 4 need level 5, 15 and 28) and need 3 ranks in a linked node. Each can earn at most 30 points (6 full nodes), so the web can never be filled.
-
-* **Mining** trains from blocks you mine with a pickaxe or drill (2 XP each; blocks you placed don't count) and more from ore and gems.
-* **Fishing** trains from every catch (30 XP plus 15 per rarity level, quest fish 120) and from finishing Angler quests (300).
-
-| Spot | Mining node | Effect per rank | Fishing node | Effect per rank |
+| Branch | Tier | Node | Effect per rank | Opens from |
 |---|---|---|---|---|
-| Start | Miner's Grip | +2% mining speed | Steady Line | +2 fishing power |
-| Tier 2 left | Tunnel Runner | +2% move speed underground | Bait Saver | 5% chance not to use bait |
-| Tier 2 right | Rock Study | +3% XP from mining | Logbook | +5% XP from fishing and Angler quests |
-| Tier 3 left | Stone Skin | +1 defense underground | Lucky Lure | 2% chance for a catch to roll one rarity higher |
-| Tier 3 middle (either link) | Hardy Lungs | +10 breath | Calm Waters | +0.4 HP/s life regen while holding a fishing rod |
-| Tier 3 right | Rich Vein | 2% chance for mined ore to drop an extra ore | Twin Hook | 2% chance to catch double (not quest fish) |
-| ★ Capstone L | Glittering Stone | 0.4% chance for mined stone to drop a random gem | Treasure Diver | +3% chance to fish up a crate |
-| ★ Capstone R | Deep Vision | ore and treasure glow underground; +2% mining speed | Sonar Sense | see what's on the hook; +2 fishing power |
+| Centre | 1 | **Sentry Training** | +1% sentry damage |  |
+| Fury | 2 | **Bigger Payload** | +1 sentry damage | Sentry Training |
+| Fury | 2 | **Armor Breaker** | +1 armor penetration with a summon weapon | Sentry Training |
+| Fury | 3 | **Giant Slayer** | +1% sentry damage to bosses | Bigger Payload |
+| Fury | 3 | **Coup de Grace** | +2% sentry damage to enemies below 25% life | Bigger Payload or Armor Breaker |
+| Fury | 3 | **Bloodlust** | +1% sentry damage for 4s after a kill | Armor Breaker |
+| Fury | 4 | **Into the Fray** | +0.4% sentry damage per enemy within 12 tiles (up to 3) | Giant Slayer or Last Stand |
+| Fury | 4 | **Plate Splitter** | +2% sentry damage to enemies with 20+ defense | Coup de Grace or Giant Slayer or Bloodlust |
+| Fury | 4 | **Scrap Salvage** | heal 1 life when a sentry attack kills an enemy | Bloodlust or Spring Step |
+| Fury | 5 | **Night Hunter** | +1% sentry damage at night | Into the Fray or Plate Splitter |
+| Fury | 5 | **Sunlit Fury** | +1% sentry damage during the day | Plate Splitter or Scrap Salvage or Rhythm |
+| Fury | 6 | ★ keystone **Killzone** | +3% sentry damage to enemies within 15 tiles of you | all of: Into the Fray and Night Hunter |
+| Fury | 6 | ★ keystone **Long Watch** | +2% sentry damage to enemies over 20 tiles from you | all of: Scrap Salvage and Sunlit Fury |
+| Fury | 6 | ◆ capstone **Overcharge** | +3% summon damage | Killzone or Long Watch |
+| Tempo | 2 | **Mobile Engineer** | +1.5% move speed | Sentry Training |
+| Tempo | 2 | **Light Step** | +2% move speed while holding a summon weapon | Sentry Training |
+| Tempo | 3 | **Spring Step** | +0.2 jump speed while holding a summon weapon | Mobile Engineer |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a summon weapon | Mobile Engineer or Light Step |
+| Tempo | 3 | **Adrenaline Rush** | +1.2% sentry speed and move speed for 3s after a kill | Light Step |
+| Tempo | 4 | **Rhythm** | +0.3% sentry speed per hit in a row, up to 5 | Spring Step or Bloodlust |
+| Tempo | 4 | **Impact Charges** | +3% summon knockback | Evasion or Spring Step or Adrenaline Rush |
+| Tempo | 4 | **Spare Battery** | +6 max mana | Adrenaline Rush or Second Breath |
+| Tempo | 5 | **Tranquility** | +2 mana regeneration | Rhythm or Impact Charges |
+| Tempo | 5 | **Repair Kit** | +0.3 HP/s life regen | Impact Charges or Spare Battery or Spiked Guard |
+| Tempo | 6 | ★ keystone **Overclock** | +4% sentry damage for 5s after you place a sentry | all of: Rhythm and Tranquility |
+| Tempo | 6 | ★ keystone **Turret Haste** | +1.5% move speed while you have a sentry out and hold a summon weapon or whip | all of: Spare Battery and Repair Kit |
+| Tempo | 6 | ◆ capstone **Architect** | +0.3 sentry slots (whole slots only) | Overclock or Turret Haste |
+| Guard | 2 | **Guarded Stance** | +0.5% damage reduction while holding a summon weapon | Sentry Training |
+| Guard | 2 | **Plated Grip** | +1 defense while holding a summon weapon | Sentry Training |
+| Guard | 3 | **Second Breath** | +0.5 HP/s life regen while holding a summon weapon | Guarded Stance |
+| Guard | 3 | **Stout Heart** | +5 max life while holding a summon weapon | Guarded Stance or Plated Grip |
+| Guard | 3 | **Last Stand** | +1% damage reduction below 35% life | Plated Grip |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a summon weapon | Second Breath or Adrenaline Rush |
+| Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Stout Heart or Second Breath or Last Stand |
+| Guard | 4 | **Armored Casing** | +1 defense | Last Stand or Giant Slayer |
+| Guard | 5 | **Toughness** | +0.5% damage reduction | Spiked Guard or Grit |
+| Guard | 5 | **Heavy Blows** | +4% sentry knockback | Grit or Armored Casing or Into the Fray |
+| Guard | 6 | ★ keystone **Decoy** | enemies near your sentries deal 3% less damage to you | all of: Spiked Guard and Toughness |
+| Guard | 6 | ★ keystone **Fortify** | +1% damage reduction within 15 tiles of your sentry while holding a summon weapon or whip | all of: Armored Casing and Heavy Blows |
+| Guard | 6 | ◆ capstone **Reinforced Frame** | +7.5 max life | Decoy or Fortify |
+
+**Sub nodes** (72, 1 point and 1 rank each, no icon): **+1 Command**, **+1 Endurance**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Turrets** (35): +4.5% move speed while holding turrets (9 nodes); +3 defense while holding turrets (3 nodes); +0.5% damage to bosses with turrets; +2 armor penetration with turrets (4 nodes); +1% damage with turrets (2 nodes); +2 damage with turrets (4 nodes); +8% knockback with turrets (4 nodes); +1.2% damage reduction while holding turrets (4 nodes); +0.8 HP/s life regen while holding turrets (4 nodes)
+* **Traps and auras** (35): +1% damage to bosses with traps and auras (2 nodes); +1% damage with traps and auras (2 nodes); +1 armor penetration with traps and auras (2 nodes); +3 damage with traps and auras (6 nodes); +1.2% damage reduction while holding traps and auras (4 nodes); +0.8 HP/s life regen while holding traps and auras (4 nodes); +5 defense while holding traps and auras (5 nodes); +6% knockback with traps and auras (3 nodes); +3.5% move speed while holding traps and auras (7 nodes)
+
+### Mining
+
+Branches: **Delve**, **Haste**, **Grit**. Weapon groups: pickaxes, drills.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Miner's Grip** | +2% mining speed |  |
+| Delve | 2 | **Rich Vein** | 2% chance for mined ore to drop an extra ore | Miner's Grip |
+| Delve | 2 | **Pick Fighter** | +2% damage with pickaxes and drills | Miner's Grip |
+| Delve | 3 | **Rock Study** | +3% XP from mining | Rich Vein or Pick Fighter or Hardy Lungs |
+| Delve | 4 | ◆ capstone **Glittering Stone** | 0.4% chance for mined stone to drop a random gem | Rock Study |
+| Haste | 2 | **Tunnel Runner** | +2% move speed underground | Miner's Grip |
+| Haste | 2 | **Long Reach** | +1 tile mining reach | Miner's Grip |
+| Haste | 3 | **Night Owl** | night vision underground; +1 breath | Tunnel Runner or Long Reach or Pick Fighter |
+| Haste | 4 | ◆ capstone **Deep Vision** | ore and treasure glow underground; +2% mining speed | Night Owl |
+| Grit | 2 | **Stone Skin** | +1 defense underground | Miner's Grip |
+| Grit | 2 | **Hardy Lungs** | +10 breath | Miner's Grip |
+| Grit | 3 | **Danger Sense** | see traps underground; +1 defense underground | Stone Skin or Hardy Lungs or Long Reach |
+| Grit | 4 | ◆ capstone **Cave Dweller** | +1% damage reduction underground | Danger Sense |
+
+**Sub nodes** (18, 1 point and 1 rank each, no icon): **+1 Endurance**, **+1 Vitality**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Pickaxes** (8): +2 defense while holding pickaxes (2 nodes); +0.5% damage with pickaxes; +1% move speed underground while holding pickaxes; +1% mining speed with pickaxes; +0.6% damage reduction while holding pickaxes (2 nodes); 0.5% chance for extra ore with pickaxes
+* **Drills** (8): +2 defense while holding drills (2 nodes); +1% mining speed with drills; 0.5% chance for extra ore with drills; +1% move speed underground while holding drills; +0.9% damage reduction while holding drills (3 nodes)
+
+### Fishing
+
+Branches: **Luck**, **Patience**, **Calm**. Weapon groups: fishing rods.
+
+| Branch | Tier | Node | Effect per rank | Opens from |
+|---|---|---|---|---|
+| Centre | 1 | **Steady Line** | +2 fishing power |  |
+| Luck | 2 | **Lucky Lure** | 2% chance for a catch to roll one rarity higher | Steady Line |
+| Luck | 2 | **Twin Hook** | 2% chance to catch double (not quest fish) | Steady Line |
+| Luck | 3 | **Logbook** | +5% XP from fishing and Angler quests | Lucky Lure or Twin Hook or Waders |
+| Luck | 4 | ◆ capstone **Treasure Diver** | +3% chance to fish up a crate | Logbook |
+| Patience | 2 | **Bait Saver** | 5% chance not to use bait | Steady Line |
+| Patience | 2 | **High Test Line** | your line never breaks; +1 fishing power | Steady Line |
+| Patience | 3 | **Lava Angler** | fish in lava; +1 fishing power | Bait Saver or High Test Line or Twin Hook |
+| Patience | 4 | ◆ capstone **Sonar Sense** | see what's on the hook; +2 fishing power | Lava Angler |
+| Calm | 2 | **Calm Waters** | +0.4 HP/s life regen while holding a fishing rod | Steady Line |
+| Calm | 2 | **Waders** | +1 defense while holding a fishing rod | Steady Line |
+| Calm | 3 | **Shore Stroll** | +2% move speed while holding a fishing rod | Calm Waters or Waders or High Test Line |
+| Calm | 4 | ◆ capstone **Fish Finder** | shows weather, moon and fishing power; +2 fishing power | Shore Stroll |
+
+**Sub nodes** (18, 1 point and 1 rank each, no icon): **+1 Wisdom**, **+1 Vitality**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
+
+* **Fishing rods** (16): +0.4 HP/s life regen while holding fishing rods (4 nodes); 1% chance to catch double with fishing rods (2 nodes); 0.5% chance for a rarer catch with fishing rods; +0.5% crate chance with fishing rods; +6 fishing power with fishing rods (6 nodes); 2% chance not to use bait with fishing rods (2 nodes)
 
 ### Mana balance
 
@@ -648,7 +939,7 @@ Resets cost coins, and the price grows with the square of the points you've inve
 | | 150 (level 50, Hardmode) | about 7.2 platinum |
 | | 240 (level 80, Hardmode) | about 18 platinum |
 | One skill web | 10 points | 12 gold (24 in Hardmode) |
-| | 55 points (full) | about 2.2 platinum (4.3 in Hardmode) |
+| | 90 points (a full weapon web) | about 5.4 platinum (10.8 in Hardmode) |
 
 ## Multiplayer
 

@@ -336,7 +336,7 @@ namespace RPGLeveling.Common.UI
 			{
 				StatType s = stat;
 				UIElement row = MakeRow(Icons.Stat(s), StatInfo.Name(s), StatInfo.Description(s),
-					() => $"{LP.Stat(s)} / {LP.CurrentStatCap}",
+					() => { int web = Viewed.GetModPlayer<ProficiencyPlayer>().StatBonus(s); return web > 0 && !LP.Synced ? $"{LP.Stats[(int)s]} +{web} / {LP.CurrentStatCap}" : $"{LP.Stat(s)} / {LP.CurrentStatCap}"; },
 					() => LP.CanAddPoint(s),
 					n => LP.AddPoints(s, n),
 					UIArt.Gold);
@@ -751,7 +751,7 @@ namespace RPGLeveling.Common.UI
 				("Life regen", () => $"{P().lifeRegen / 2f:0.#}/s"),
 				("Defense", () => $"{(int)P().statDefense}"),
 				("Defense blocks per hit", () => $"{(int)Math.Ceiling((int)P().statDefense * P().DefenseEffectiveness.Value)}"),
-				("Damage reduction", () => Pct(P().endurance)),
+				("Damage reduction", () => Pct(P().endurance) + (P().endurance >= global::RPGLeveling.Common.Players.DamageReductionCap.Cap - 0.0005f ? " (cap)" : $" / {(global::RPGLeveling.Common.Players.DamageReductionCap.Cap * 100f):0}%")),
 				("Dodge chance", () => Pct(LP.DodgeChance)),
 				("Healing received", () => Signed(LP.HealingMultiplier - 1f)),
 				("Lifesteal", () => Pct(LP.LifestealShare)),
@@ -925,15 +925,19 @@ namespace RPGLeveling.Common.UI
 
 		private static string NeedsText(WeaponType t, int node)
 		{
-			if (ProficiencyData.IsCapstone(t, node) && PP.Ranks[(int)t][ProficiencyData.OtherCapstone(t, node)] > 0)
-				return "Locked: you chose the other capstone (reset the web to swap)";
-			int row = ProficiencyData.LayoutOf(t)[node].Row;
-			string level = PP.LevelMet(t, node) ? "" : $"Needs level {ProficiencyPlayer.TierLevel(row)} (tier {row + 1}). ";
-			var (_, _, parents, requireAll) = ProficiencyData.LayoutOf(t)[node];
-			string names = string.Join(requireAll ? " and " : " or ", Array.ConvertAll(parents, p => ProficiencyData.Trees[(int)t][p].Name));
-			if (parents.Length == 0)
+			if (PP.OtherCapstoneTaken(t, node))
+				return "Locked: you chose another capstone (reset the web to swap)";
+			WebNode w = ProficiencyData.LayoutOf(t)[node];
+			string level = PP.LevelMet(t, node) ? "" : $"Needs level {ProficiencyPlayer.TierLevel(w.Row)} (tier {w.Row + 1}). ";
+			if (w.Parents.Length == 0)
 				return level.TrimEnd();
-			return level + $"Needs {ProficiencyData.NodeUnlockRanks(t, node)} ranks in {(requireAll && parents.Length > 1 ? "both " : "")}{names}";
+			// A sub node's parent is a main node; a main node's parents are the sub nodes on its links, so name the
+			// main nodes those links come from.
+			if (ProficiencyData.IsSub(t, node))
+				return level + $"Needs {ProficiencyData.ParentNeed(t, w.Parents[0])} ranks in {ProficiencyData.Trees[(int)t][w.Parents[0]].Name}";
+			string names = string.Join(w.RequireAll ? " and " : " or ",
+				Array.ConvertAll(w.Parents, p => ProficiencyData.Trees[(int)t][ProficiencyData.SubSource(t, p)].Name));
+			return level + $"Needs the link from {(w.RequireAll && w.Parents.Length > 1 ? "both " : "")}{names}";
 		}
 
 		private UIElement BuildProficiencyTab()
@@ -974,13 +978,13 @@ namespace RPGLeveling.Common.UI
 				title.SetText($"{selectedTree} proficiency {pp.Level[t]}  ({xp}){(ReadOnly ? "" : $"   Points: {pp.Unspent(selectedTree)}")}");
 			});
 
-			var note = new UIText("Click a node to rank it up. Nodes open from linked nodes above; hexagon keystones and diamond capstones need every link, and only one capstone can be taken. Hover for details.", 0.6f)
+			var note = new UIText("", 0.6f)
 			{ TextColor = UIArt.Muted, IsWrapped = true };
 			note.Left.Set(webLeft, 0f);
 			note.Top.Set(20f, 0f);
 			note.Width.Set(-webLeft, 1f);
 			area.Append(note);
-			const string noteText = "Click a node to rank it up. Nodes open from linked nodes above; hexagon keystones and diamond capstones need every link, and only one capstone can be taken. Hover for details.";
+			const string noteText = "Click a node to rank it up. Small dots on the links are 1-point bonuses for one kind of weapon; take one to reach the next node. Hexagon keystones need both links; only one diamond capstone per web. Hover for details.";
 			updaters.Add(() => note.SetText(ReadOnly ? "A snapshot of this web. Drag to look around and hover a node for details." : noteText));
 
 			// The web: a starry field with the links drawn first and the nodes on top.
@@ -1003,7 +1007,7 @@ namespace RPGLeveling.Common.UI
 				}
 				WebView.Update(field);
 			});
-			for (int n = 0; n < ProficiencyData.NodesPerTree; n++)
+			for (int n = 0; n < ProficiencyData.MaxNodes; n++)
 			{
 				int node = n;
 				var box = new SkillNode(() => selectedTree, node);
@@ -1020,14 +1024,18 @@ namespace RPGLeveling.Common.UI
 					placedSize = fieldSize;
 					placedZoom = WebView.Zoom;
 					placedPan = WebView.Pan;
-					var layout = ProficiencyData.LayoutOf(selectedTree);
-					var (col, row, _, _) = node < layout.Length ? layout[node] : (0, 0, null, false);
-					Vector2 c = WebView.Map(TreeLines.NodeCenter(selectedTree, col, row, fieldSize), fieldSize);
-					float z = WebView.Zoom;
-					box.Width.Set(SkillNode.Size * z, 0f);
-					box.Height.Set((SkillNode.Size + 8f) * z, 0f);
-					box.Left.Set(c.X - SkillNode.Size * z / 2f, 0f);
-					box.Top.Set(c.Y - SkillNode.Size * z / 2f, 0f);
+					if (node >= ProficiencyData.NodeCount(selectedTree))
+					{
+						box.Left.Set(-10000f, 0f); // not part of this (smaller) web
+						box.Recalculate();
+						return;
+					}
+					Vector2 c = WebView.Map(TreeLines.NodeCenter(selectedTree, node, fieldSize), fieldSize);
+					float d = SkillNode.DrawSize(selectedTree, node, fieldSize) * WebView.Zoom;
+					box.Width.Set(d, 0f);
+					box.Height.Set(d, 0f);
+					box.Left.Set(c.X - d / 2f, 0f);
+					box.Top.Set(c.Y - d / 2f, 0f);
 					box.Recalculate();
 				}
 				Place();
@@ -1047,12 +1055,13 @@ namespace RPGLeveling.Common.UI
 					ProficiencyPlayer pp = PP;
 					Node def = ProficiencyData.Trees[(int)selectedTree][node];
 					int rank = pp.Ranks[(int)selectedTree][node];
-					int max = ProficiencyPlayer.MaxRanks;
-					float power = LevelingConfig.Instance.ProficiencyPower;
-					bool unlocked = pp.IsUnlocked(selectedTree, node);
 					if (node >= ProficiencyData.NodeCount(selectedTree))
 						return;
-					string kind = ProficiencyData.IsCapstone(selectedTree, node) ? " (capstone)" : ProficiencyData.IsKeystone(selectedTree, node) ? " (keystone)" : "";
+					int max = ProficiencyPlayer.MaxRanksFor(selectedTree, node);
+					float power = def.Effect == NodeEffect.StatPoint ? 1f : LevelingConfig.Instance.ProficiencyPower;
+					bool unlocked = pp.IsUnlocked(selectedTree, node);
+					string kind = ProficiencyData.IsCapstone(selectedTree, node) ? " (capstone)" : ProficiencyData.IsKeystone(selectedTree, node) ? " (keystone)"
+						: ProficiencyData.IsSub(selectedTree, node) ? (def.Effect == NodeEffect.StatPoint ? " (stat bonus)" : " (weapon bonus)") : "";
 					string now = rank > 0 ? "Now: " + string.Format(def.Text, def.PerRank * rank * power) : "Per rank: " + string.Format(def.Text, def.PerRank * power);
 					string next = rank >= max ? "Maxed" : unlocked ? "Next: " + string.Format(def.Text, def.PerRank * (rank + 1) * power) : NeedsText(selectedTree, node);
 					hoverText = $"{def.Name}{kind}  {rank}/{max}\n{now}\n{next}";
@@ -1176,7 +1185,7 @@ namespace RPGLeveling.Common.UI
 	/// </summary>
 	public static class WebView
 	{
-		public const float MinZoom = 0.6f, MaxZoom = 2.5f;
+		public const float MinZoom = 0.6f, MaxZoom = 4f;
 		public static float Zoom = 1f;
 		public static Vector2 Pan;
 		public static bool Dragged;
@@ -1238,23 +1247,17 @@ namespace RPGLeveling.Common.UI
 	public class TreeLines : UIElement
 	{
 		/// <summary>
-		/// Centre of a node inside the star field, spread to fit the field's size with a margin, so every node and its
-		/// rank pips stay inside on any panel size and UI scale. The web's own column and row counts set the spacing.
+		/// Centre of a node inside the star field, before panning and zooming. The radial web is fitted to the field with a
+		/// margin, so the whole web shows in the default view on any panel size and UI scale.
 		/// </summary>
-		public static Vector2 NodeCenter(WeaponType t, int col, int row, Vector2 field)
+		public static Vector2 NodeCenter(WeaponType t, int node, Vector2 field)
 		{
-			var layout = ProficiencyData.LayoutOf(t);
-			int maxCol = Math.Max(1, layout.Max(n => n.Col)), maxRow = Math.Max(1, layout.Max(n => n.Row));
-			float half = SkillNode.Size / 2f, marginX = half + 14f, top = half + 8f, bottom = half + 22f; // pips hang below
-			float w = Math.Max(field.X - 2 * marginX, 1f), h = Math.Max(field.Y - top - bottom, 1f);
-			// Keep the old spacing as the most, so a big panel doesn't stretch the web too far apart.
-			float stepX = Math.Min(w / maxCol, 112f), stepY = Math.Min(h / maxRow, 68f);
-			float offX = marginX + (w - stepX * maxCol) / 2f, offY = top + (h - stepY * maxRow) / 2f;
-			return new(offX + col * stepX, offY + row * stepY);
+			WebNode w = ProficiencyData.LayoutOf(t)[node];
+			return field / 2f + new Vector2(w.X, w.Y) * Radius(field);
 		}
 
-		/// <summary>Distance between two rows of the web in the field, before panning and zooming.</summary>
-		public static float RowStep(WeaponType t, Vector2 field) => NodeCenter(t, 0, 1, field).Y - NodeCenter(t, 0, 0, field).Y;
+		/// <summary>Radius of the web (centre to capstone) in the default view.</summary>
+		public static float Radius(Vector2 field) => Math.Max(20f, Math.Min(field.X, field.Y) / 2f - 34f);
 
 		private readonly Func<WeaponType> tree;
 
@@ -1272,22 +1275,33 @@ namespace RPGLeveling.Common.UI
 			var pp = LevelingMenu.Viewed.GetModPlayer<ProficiencyPlayer>();
 			WeaponType t = tree();
 			var layout = ProficiencyData.LayoutOf(t);
-			Vector2 fieldSize = GetDimensions().ToRectangle().Size();
+			Vector2 size = GetDimensions().ToRectangle().Size();
+			int[] ranks = pp.Ranks[(int)t];
+			// Thinner links for the big weapon webs, so 112 nodes stay readable when zoomed out.
+			float z = WebView.Zoom * (layout.Length > 40 ? 0.5f : 0.75f);
 			for (int n = 0; n < layout.Length; n++)
 			{
-				int need = ProficiencyData.NodeUnlockRanks(t, n);
-				var (col, row, parents, _) = layout[n];
-				Vector2 size = GetDimensions().ToRectangle().Size();
-				Vector2 to = origin + WebView.Map(NodeCenter(t, col, row, size), size);
-				foreach (int p in parents)
+				Vector2 to = origin + WebView.Map(NodeCenter(t, n, size), size);
+				foreach (int p in layout[n].Parents)
 				{
-					var (pc, pr, _, _) = layout[p];
-					Vector2 from = origin + WebView.Map(NodeCenter(t, pc, pr, size), size);
-					bool linkOpen = pp.Ranks[(int)t][p] >= need;
-					float z = WebView.Zoom;
+					Vector2 from = origin + WebView.Map(NodeCenter(t, p, size), size);
+					bool linkOpen = p < ranks.Length && ranks[p] >= ProficiencyData.ParentNeed(t, p);
 					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5), 8f * z);
 					UIArt.Line(spriteBatch, from, to, linkOpen ? new Color(226, 184, 90) : new Color(90, 96, 130), 4f * z);
 				}
+			}
+
+			// Branch names just outside each branch's capstone.
+			string[] branches = ProficiencyData.BranchNames[(int)t];
+			for (int n = 0; n < layout.Length; n++)
+			{
+				if (layout[n].Kind != 2 || layout[n].Branch < 0)
+					continue;
+				Vector2 dir = new(layout[n].X, layout[n].Y);
+				Vector2 at = origin + WebView.Map(size / 2f + dir * Radius(size), size) + dir * 26f * WebView.Zoom;
+				string text = branches[layout[n].Branch].ToUpperInvariant();
+				Vector2 ts = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * 0.8f;
+				Utils.DrawBorderString(spriteBatch, text, at - ts / 2f, new Color(226, 184, 90) * 0.85f, 0.8f);
 			}
 		}
 	}

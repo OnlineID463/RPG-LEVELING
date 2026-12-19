@@ -883,7 +883,7 @@ namespace RPGLeveling.Common.Abilities
 				return;
 			ap.Add("ore");
 			prof.TrainGathering(Proficiency.WeaponType.Mining, 8 + (long)(MiningXPTile.OreValue(type) * 4f));
-			float twinOre = prof.Value(Proficiency.WeaponType.Mining, Proficiency.NodeEffect.DoubleOre);
+			float twinOre = prof.V(Proficiency.WeaponType.Mining, prof.HeldMask, Proficiency.NodeEffect.DoubleOre);
 			if (!noItem && twinOre > 0f && Main.rand.NextFloat() < twinOre)
 			{
 				int extra = TileLoader.GetItemDropFromTypeAndStyle(type);

@@ -63,7 +63,8 @@ namespace RPGLeveling.Common.Players
 
 		public int Stat(StatType stat)
 		{
-			int v = Stats[(int)stat];
+			// "+1 stat" sub nodes in the proficiency webs count like spent points.
+			int v = Stats[(int)stat] + Player.GetModPlayer<global::RPGLeveling.Common.Proficiency.ProficiencyPlayer>().StatBonus(stat);
 			if (!Synced || Level <= 1)
 				return v;
 			return (int)Math.Floor(v * (EffectiveLevel - 1) / (double)(Level - 1));
@@ -223,7 +224,7 @@ namespace RPGLeveling.Common.Players
 
 		// ---------- Spending points ----------
 
-		public bool CanAddPoint(StatType stat) => UnspentPoints > 0 && Stat(stat) < CurrentStatCap;
+		public bool CanAddPoint(StatType stat) => UnspentPoints > 0 && Stats[(int)stat] < CurrentStatCap; // web "+1 stat" bonuses go past the cap
 
 		public void AddPoints(StatType stat, int amount)
 		{

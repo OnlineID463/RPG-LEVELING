@@ -227,6 +227,10 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 90)]
 		public int MaxManaCostReductionPercent;
 
+		[DefaultValue(75)]
+		[Range(10, 100)]
+		public int MaxDamageReductionPercent;
+
 		[Header("Resonance")]
 		[DefaultValue(25)]
 		[Range(1, 1000)]
@@ -295,9 +299,13 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(60)] [Range(1, 200)] public int ProficiencyTier5Level;
 		[DefaultValue(75)] [Range(1, 200)] public int ProficiencyTier6Level;
 
-		[DefaultValue(11)]
-		[Range(1, 16)]
-		public int ProficiencyMaxNodes;
+		[DefaultValue(90)]
+		[Range(10, 300)]
+		public int ProficiencyMaxPoints;
+
+		[DefaultValue(50)]
+		[Range(5, 100)]
+		public int ProficiencyGatheringMaxPoints;
 
 		[Header("Imbues")]
 		[DefaultValue(1.5f)]

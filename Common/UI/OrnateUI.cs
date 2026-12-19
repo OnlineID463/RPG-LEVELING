@@ -382,6 +382,57 @@ namespace RPGLeveling.Common.UI
 			NodeEffect.DoubleCatch => ItemID.Tuna,
 			NodeEffect.CrateChance => ItemID.WoodenCrate,
 			NodeEffect.SonarSight => ItemID.SonarPotion,
+			NodeEffect.BossDamage => ItemID.SuspiciousLookingEye,
+			NodeEffect.FinisherDamage => ItemID.DeathSickle,
+			NodeEffect.KillRushDamage => ItemID.RagePotion,
+			NodeEffect.CrowdDamage => ItemID.WarTable,
+			NodeEffect.ArmoredDamage => ItemID.Pwnhammer,
+			NodeEffect.LifeOnCrit => ItemID.VampireKnives,
+			NodeEffect.NightDamage => ItemID.MoonCharm,
+			NodeEffect.DayDamage => ItemID.SunStone,
+			NodeEffect.KillRushSpeed => ItemID.SwiftnessPotion,
+			NodeEffect.HitStreakSpeed => ItemID.PowerGlove,
+			NodeEffect.HeldDodge => ItemID.Tabi,
+			NodeEffect.JumpHeld => ItemID.FrogLeg,
+			NodeEffect.AccelHeld => ItemID.SailfishBoots,
+			NodeEffect.LowHpDR => ItemID.PaladinsShield,
+			NodeEffect.ThornsHeld => ItemID.ThornsPotion,
+			NodeEffect.HurtDefense => ItemID.CrossNecklace,
+			NodeEffect.BastionDR => ItemID.AnkhShield,
+			NodeEffect.KillFrenzy => ItemID.BloodButcherer,
+			NodeEffect.FlowStack => ItemID.Katana,
+			NodeEffect.Unbreakable => ItemID.CobaltShield,
+			NodeEffect.WhipHeal => ItemID.ScytheWhip,
+			NodeEffect.WhipHaste => ItemID.CoolWhip,
+			NodeEffect.WhipWard => ItemID.BoneWhip,
+			NodeEffect.SustainedFire => ItemID.ChainGun,
+			NodeEffect.ShootMoveSpeed => ItemID.Uzi,
+			NodeEffect.KillDR => ItemID.TacticalShotgun,
+			NodeEffect.AirborneDamage => ItemID.HarpyWings,
+			NodeEffect.StillCrit => ItemID.MagicQuiver,
+			NodeEffect.LowAggroHeld => ItemID.InvisibilityPotion,
+			NodeEffect.AirborneCrit => ItemID.Shuriken,
+			NodeEffect.MovingSpeed => ItemID.HermesBoots,
+			NodeEffect.KillDodge => ItemID.BlackBelt,
+			NodeEffect.CritChain => ItemID.ManaCrystal,
+			NodeEffect.StillManaRegen => ItemID.ManaRegenerationPotion,
+			NodeEffect.ManaOnKill => ItemID.Star,
+			NodeEffect.PerMinionMove => ItemID.FlinxStaff,
+			NodeEffect.HurtMinionDamage => ItemID.VampireFrogStaff,
+			NodeEffect.PerMinionRegen => ItemID.AbigailsFlower,
+			NodeEffect.FarSentryDamage => ItemID.DD2BallistraTowerT3Popper,
+			NodeEffect.SentryMoveSpeed => ItemID.DD2FlameburstTowerT1Popper,
+			NodeEffect.NearSentryDR => ItemID.DD2SquireDemonSword,
+			NodeEffect.TileReach => ItemID.Toolbelt,
+			NodeEffect.NightVisionUnder => ItemID.NightOwlPotion,
+			NodeEffect.DangerSense => ItemID.TrapsightPotion,
+			NodeEffect.UndergroundDR => ItemID.ObsidianSkinPotion,
+			NodeEffect.FishingLineSafe => ItemID.HighTestFishingLine,
+			NodeEffect.LavaFishing => ItemID.LavaFishingHook,
+			NodeEffect.RodDefense => ItemID.DivingHelmet,
+			NodeEffect.RodMoveSpeed => ItemID.FlipperPotion,
+			NodeEffect.FishFinder => ItemID.FishFinder,
+			NodeEffect.StatPoint => ItemID.LifeCrystal,
 			_ => ItemID.FallenStar,
 		};
 
@@ -502,7 +553,10 @@ namespace RPGLeveling.Common.UI
 		}
 	}
 
-	/// <summary>One skill node: circle, purple hexagon (keystone) or gold diamond (capstone), with rank pips under it.</summary>
+	/// <summary>
+	/// One skill node: circle, purple hexagon (keystone) or gold diamond (capstone) with its icon and rank pips, or a small
+	/// sub node dot on a link (1 rank, no icon).
+	/// </summary>
 	public class SkillNode : UIElement
 	{
 		public const float Size = 56f;
@@ -514,7 +568,21 @@ namespace RPGLeveling.Common.UI
 			this.tree = tree;
 			this.node = node;
 			Width.Set(Size, 0f);
-			Height.Set(Size + 8f, 0f);
+			Height.Set(Size, 0f);
+		}
+
+		/// <summary>
+		/// Size of a node in the default view. Main nodes shrink with the web's radius so the 112-node weapon webs fit
+		/// when zoomed out (zoom in to see them full size); sub nodes are about a third of that.
+		/// </summary>
+		public static float DrawSize(WeaponType t, int node, Vector2 field)
+		{
+			float r = TreeLines.Radius(field);
+			bool big = ProficiencyData.NodeCount(t) > 40;
+			float main = MathHelper.Clamp(r * (big ? 0.13f : 0.2f), 18f, Size);
+			if (!ProficiencyData.IsSub(t, node))
+				return main;
+			return Math.Max(10f, main * (ProficiencyData.Trees[(int)t][node].Effect == NodeEffect.StatPoint ? 0.5f : 0.4f));
 		}
 
 		// Nodes panned outside the web box can't be hovered or clicked.
@@ -525,19 +593,29 @@ namespace RPGLeveling.Common.UI
 		{
 			var pp = LevelingMenu.Viewed.GetModPlayer<ProficiencyPlayer>();
 			WeaponType t = tree();
-			if (node >= ProficiencyData.NodeCount(t))
+			if (node >= ProficiencyData.NodeCount(t) || node >= pp.Ranks[(int)t].Length)
 				return; // not part of this (smaller) web
 			int rank = pp.Ranks[(int)t][node];
+			bool sub = ProficiencyData.IsSub(t, node);
 			string shape = ProficiencyData.IsCapstone(t, node) ? "Capstone" : ProficiencyData.IsKeystone(t, node) ? "Keystone" : "Node";
 			string state = rank > 0 ? "Learned" : pp.IsUnlocked(t, node) ? "Open" : "Locked";
 			Texture2D tex = UIArt.Tex(shape + state);
 
-			float z = WebView.Zoom;
-			Vector2 centre = GetDimensions().Position() + new Vector2(Size * z / 2f, Size * z / 2f);
-			float scale = (IsMouseHovering && pp.CanRankUp(t, node) ? 1.12f : 1f) * z;
+			Rectangle box = GetDimensions().ToRectangle();
+			Vector2 centre = box.Center.ToVector2();
+			float hover = IsMouseHovering && pp.CanRankUp(t, node) ? 1.12f : 1f;
 			// Nodes in a tier your level hasn't reached are drawn darker (Damar, 19 Dec).
 			bool levelLocked = !pp.LevelMet(t, node);
 			Color dim = levelLocked ? new Color(78, 74, 84) : Color.White;
+			float scale = box.Width / (float)Math.Max(tex.Width, 1) * hover;
+			if (sub)
+			{
+				// Stat sub nodes get a green rim so the two "+1 stat" dots stand out.
+				if (ProficiencyData.Trees[(int)t][node].Effect == NodeEffect.StatPoint)
+					sb.Draw(tex, centre, null, new Color(120, 230, 140) * (levelLocked ? 0.4f : 0.9f), 0f, tex.Size() / 2f, scale * 1.3f, SpriteEffects.None, 0f);
+				sb.Draw(tex, centre, null, dim, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
+				return;
+			}
 			sb.Draw(tex, centre, null, dim, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
 
 			// The node's own item icon on top (dimmed until it can be learned).
@@ -554,10 +632,11 @@ namespace RPGLeveling.Common.UI
 			if (max <= 0)
 				return;
 			Texture2D on = UIArt.Tex("PipOn"), off = UIArt.Tex("PipOff");
-			float step = Math.Min(10f, (Size + 4f) / max) * z;
-			float x0 = centre.X - step * (max - 1) / 2f - on.Width * z / 2f;
+			float pipScale = MathHelper.Clamp(box.Width / Size, 0.35f, 1f) * 1.4f;
+			float step = Math.Min(10f * pipScale, (box.Width + 4f) / max);
+			float x0 = centre.X - step * (max - 1) / 2f - on.Width * pipScale / 2f;
 			for (int k = 0; k < max; k++)
-				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + Size * z / 2f), null, dim, 0f, Vector2.Zero, z, SpriteEffects.None, 0f);
+				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + box.Height / 2f), null, dim, 0f, Vector2.Zero, pipScale, SpriteEffects.None, 0f);
 		}
 	}
 

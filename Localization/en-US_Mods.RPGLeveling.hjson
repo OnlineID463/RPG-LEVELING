@@ -79,14 +79,19 @@ Configs: {
 			Tooltip: Scales every proficiency node's effect.
 		}
 
-		ProficiencyMaxNodes: {
-			Label: Proficiency point cap (in full nodes)
-			Tooltip: Each web can earn at most this many nodes' worth of points. 11 is exactly enough to max one capstone and the nodes leading to it.
+		ProficiencyMaxPoints: {
+			Label: Weapon web point cap
+			Tooltip: Each weapon web can earn at most this many points: enough for a capstone path and some breadth, never the whole web.
+		}
+
+		ProficiencyGatheringMaxPoints: {
+			Label: Mining and Fishing web point cap
+			Tooltip: The Mining and Fishing webs are smaller and earn at most this many points.
 		}
 
 		ProficiencyRanksPerNode: {
 			Label: Ranks per proficiency node
-			Tooltip: Max ranks in each node. Max proficiency level = 6 x this.
+			Tooltip: Max ranks in each main node. Sub nodes always have 1 rank.
 		}
 
 		ProficiencyTier2Level: {
@@ -332,6 +337,11 @@ Configs: {
 		StatCapBase: {
 			Label: Stat cap at start
 			Tooltip: Max points in one stat before any boss.
+		}
+
+		MaxDamageReductionPercent: {
+			Label: Damage reduction cap (%)
+			Tooltip: Total damage reduction can't go above this. Counts this mod and vanilla together (potions, Worm Scarf, Frozen Turtle Shell, armour sets). 100 = no cap.
 		}
 
 		MaxManaCostReductionPercent: {
