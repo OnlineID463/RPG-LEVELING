@@ -79,7 +79,7 @@ namespace RPGLeveling.Content.Imbues
 				tooltips.Add(new TooltipLine(Mod, "ImbueUpgrade", $"Combine two at a Work Bench with materials to make tier {ImbueData.Roman(Tier + 1)}"));
 			if (Tier == Math.Clamp(Common.Configs.LevelingConfig.Instance.CraftedGemTier, 1, ImbueData.MaxTier))
 				tooltips.Add(new TooltipLine(Mod, "ImbueCraft", "In Hardmode it can also be crafted at a Mythril Anvil from a Large Gem") { OverrideColor = Color.Gray });
-			tooltips.Add(new TooltipLine(Mod, "ImbueCap", $"Total from all {ImbueData.Name(Kind)} gems is capped at {ImbueData.Format(Kind, ImbueData.Cap(Kind))}") { OverrideColor = Color.Gray });
+			tooltips.Add(new TooltipLine(Mod, "ImbueCap", $"Total from all {ImbueData.Name(Kind)} gems is capped at {ImbueData.Format(Kind, ImbueData.Cap(Kind) * Common.Progression.CurrentCapScale)} now ({ImbueData.Format(Kind, ImbueData.Cap(Kind))} after Moon Lord)") { OverrideColor = Color.Gray });
 		}
 
 		public override Color? GetAlpha(Color lightColor) => ImbueData.IsCursed(Tier)

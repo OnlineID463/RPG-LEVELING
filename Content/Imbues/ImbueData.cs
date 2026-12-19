@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 
 namespace RPGLeveling.Content.Imbues
@@ -108,7 +109,7 @@ namespace RPGLeveling.Content.Imbues
 		{
 			new("Precision", new Color(160, 80, 255), 1f, 12f, 30f),             // crit chance %
 			new("Ferocity", new Color(215, 70, 235), 0.05f, 0.50f, 0.75f),        // crit damage
-			new("Edge", new Color(255, 105, 60), 1f, 30f, 60f),                  // flat damage
+			new("Edge", new Color(255, 105, 60), 1f, 20f, 40f),                  // flat damage at a 20-tick weapon (Damar 19 Dec: was 1-30, cap 60)
 			new("Might", new Color(225, 45, 45), 0.01f, 0.15f, 0.30f),           // % damage
 			new("Resilience", new Color(110, 175, 255), 0.01f, 0.10f, 0.25f),       // damage reduction
 			new("Fortitude", new Color(55, 115, 255), 1f, 20f, 40f),            // defense
@@ -116,7 +117,7 @@ namespace RPGLeveling.Content.Imbues
 			new("Swiftness", new Color(255, 215, 50), 0.02f, 0.20f, 0.40f),      // move speed
 			new("Vigor", new Color(55, 205, 85), 10f, 150f, 200f),             // max life
 			new("Arcana", new Color(40, 215, 235), 5f, 60f, 100f),               // max mana
-			new("Renewal", new Color(120, 240, 150), 0.5f, 6f, 12f),              // life regen HP/s
+			new("Renewal", new Color(120, 240, 150), 0.5f, 4f, 8f),               // life regen HP/s (19 Dec: was 6, cap 12)
 			new("Thirst", new Color(25, 140, 75), 0.003f, 0.03f, 0.05f),         // lifesteal (weak on purpose)
 			new("Mending", new Color(175, 255, 120), 0.02f, 0.25f, 0.40f),       // healing received (not potions)
 			new("Brambles", new Color(40, 70, 190), 0.05f, 0.50f, 1.00f),       // thorns
@@ -139,7 +140,10 @@ namespace RPGLeveling.Content.Imbues
 			Def d = Defs[(int)type];
 			if (IsCursed(tier))
 				return d.Tier10 * Common.Configs.LevelingConfig.Instance.CursedGemPowerPercent / 100f;
-			return d.Tier1 + (d.Tier10 - d.Tier1) * (tier - 1) / (MaxTier - 1f);
+			// Damar (19 Dec): early tiers were too strong. Progress from tier I to X follows a curve (config, 1.5 by
+			// default), so tier III gives about half of what a straight line gave, while tier I and X stay put.
+			float curve = Math.Clamp(Common.Configs.LevelingConfig.Instance.GemTierCurve, 1f, 3f);
+			return d.Tier1 + (d.Tier10 - d.Tier1) * MathF.Pow((tier - 1) / (MaxTier - 1f), curve);
 		}
 
 		/// <summary>
@@ -176,7 +180,7 @@ namespace RPGLeveling.Content.Imbues
 		{
 			ImbueType.Crit => $"+{v:0.#}% critical strike chance",
 			ImbueType.CritDamage => $"+{v * 100:0.#}% critical strike damage",
-			ImbueType.FlatDamage => $"+{v:0.#} damage",
+			ImbueType.FlatDamage => $"+{v:0.#} damage (at a 20-tick weapon; faster weapons get less per hit)",
 			ImbueType.Damage => $"+{v * 100:0.#}% damage",
 			ImbueType.DamageReduction => $"+{v * 100:0.#}% damage reduction",
 			ImbueType.Defense => $"+{v:0.#} defense",

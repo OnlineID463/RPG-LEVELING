@@ -13,6 +13,8 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 - **More proficiency points.** Each weapon proficiency level now gives **2 points** (Mining and Fishing still 1), and a weapon web holds up to **168 points** (was 90). That is one full branch to its capstone (92 points with the centre) plus about 87% of a second branch, and never enough to finish the second. Nothing in your web changes, you just get more points. Config: Weapon web point cap, Weapon web points per proficiency level.
 - **New ability: Counterbalance** (2 AP, Combat): +1.5% yoyo damage for each kind of counterweight you have **equipped** as an accessory (the six colours, and the Yoyo Bag counts as one). Carried ones don't count. Unlock: kill 300 enemies with a yoyo.
 - **Overview:** the Dmg / Crit / Speed heads in "By damage type" have their own line, so "Dmg" no longer sits on the title, and numbers shrink to fit when a label is long.
+- **Gem rebalance.** Gem tiers now grow slowly at first (tier III is about 10% of the way to tier X, was 22%). **Edge** gives +20 at tier X (was 30, cap 40, was 60) and scales with weapon speed, so fast guns like the Minishark no longer get the full bonus on every bullet. **Renewal** gives 4 HP/s at tier X (was 6, cap 8, was 12). Other tier X values and caps are unchanged.
+- **Caps open with progress.** Every gem cap and the 75% damage reduction cap start at 40% of their full value and rise with each boss, reaching 100% after Moon Lord.
 - **Scan** now reads "Shows the portrait, level and life bar of enemies and allies".
 
 ## What's new in 0.2.30
@@ -46,7 +48,7 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 * **Point caps** are now 90 per weapon web and 50 for Mining and Fishing. You still can't fill a web, and still only one capstone per web.
 * **Free proficiency respec** once for existing characters, because the old webs are gone.
 * Axes and hammers train Melee, pickaxes and drills train Mining. Boomerangs and the Shadowflame Knife stay in Melee. Odd Melee weapons are called **special weapons**, odd guns **specialty weapons**.
-* **Damage reduction cap:** total damage reduction, from this mod and the game together, can't go above **75%** (config: Damage reduction cap). The Overview tab shows your damage reduction against the cap.
+* **Damage reduction cap:** total damage reduction, from this mod and the game together, can't go above **75%** after Moon Lord (config: Damage reduction cap); since 0.2.31 it opens with progress like the gem caps (30% at the start, 48% in Hardmode). The Overview tab shows your damage reduction against the cap.
 * Config: *Proficiency max nodes* is replaced by *Proficiency max points* and *Proficiency gathering max points*.
 
 ## What's new in 0.2.20 to 0.2.24
@@ -312,7 +314,7 @@ To use one, hold it in the Socketing window and left-click any socket on the ite
 |---|---|---|---|---|
 | Precision (crit chance) | Weapons | +1% | +12% | 30% |
 | Ferocity (crit damage) | Weapons | +5% | +50% | 75% |
-| Edge (flat damage) | Weapons | +1 | +30 | 60 |
+| Edge (flat damage, at a 20-tick weapon) | Weapons | +1 | +20 | 40 |
 | Might (% damage) | Weapons, accessories | +1% | +15% | 30% |
 | Resilience (damage reduction) | Armor | +1% | +10% | 25% |
 | Fortitude (defense) | Armor | +1 | +20 | 40 |
@@ -320,12 +322,18 @@ To use one, hold it in the Socketing window and left-click any socket on the ite
 | Swiftness (move speed) | Armor, accessories | +2% | +20% | 40% |
 | Vigor (max life) | Armor, accessories | +10 | +150 | 200 |
 | Arcana (max mana) | Armor, accessories | +5 | +60 | 100 |
-| Renewal (life regen) | Armor, accessories | +0.5/s | +6/s | 12/s |
+| Renewal (life regen) | Armor, accessories | +0.5/s | +4/s | 8/s |
 | Thirst (lifesteal, weak) | Weapons | 0.3% | 3% | 5%, max 12 HP/s |
 | Mending (healing received, not potions) | Armor, accessories | +2% | +25% | 40% |
 | Brambles (thorns) | Armor | 5% | 50% | 100% |
 | Insight (experience from kills and mining) | Accessories | +2% | +20% | 40% |
 | Stasis (no experience at all) | All gear | one tier only | | |
+
+**Tier curve (0.2.31):** tiers grow slowly at first and faster near the top (config: Gem tier curve, 1.5; 1 = a straight line). Tier I and X are as listed. Edge, for example: I 1, II 1.7, III 3, IV 4.7, V 6.6, VI 8.9, VII 11.3, VIII 14, IX 16.9, X 20. Vigor: 10, 15, 25, 37, 51, 68, 86, 106, 127, 150.
+
+**Edge and weapon speed:** Edge is listed for a weapon with a 20-tick use time. Faster weapons get less per hit and slower ones more (x0.25 to x2), so its damage per second is about the same on every weapon (config: Edge gem reference use time; 0 turns it off). A tier III Edge gives a Minishark about +1.2 per bullet.
+
+**Caps open with progress (0.2.31):** every gem total cap, and the damage reduction cap, starts at 40% of its full value and rises evenly with each boss milestone: 40% at the start, 46% after the Eye, 52% after the evil boss, 58% after Skeletron, 64% in Hardmode, 70% / 76% after one / all mechanical bosses, 82% after Plantera, 88% after Golem, 94% after the Cultist and 100% after Moon Lord (config: Caps grow with progression, Caps at the start). Item tooltips show the cap right now.
 
 ### Cursed gems (a tier above X)
 
@@ -337,7 +345,7 @@ A Cursed gem is stronger than tier X but always costs you something. One Cursed 
 |---|---|---|---|
 | Precision (crit chance) | +18% | 36% | -5% max life |
 | Ferocity (crit damage) | +75% | 90% | +5% damage taken |
-| Edge (flat damage) | +45 | 72 | -5% attack speed |
+| Edge (flat damage) | +30 | 48 | -5% attack speed |
 | Might (% damage) | +22.5% | 36% | -5% max life |
 | Resilience (damage reduction) | +15% | 30% | -8% movement speed |
 | Fortitude (defense) | +30 | 48 | -8% movement speed |
@@ -345,7 +353,7 @@ A Cursed gem is stronger than tier X but always costs you something. One Cursed 
 | Swiftness (move speed) | +30% | 48% | -6 defense |
 | Vigor (max life) | +225 | 240 | -1 life regen per second |
 | Arcana (max mana) | +90 | 120 | +5% mana cost |
-| Renewal (life regen) | +9/s | 14.4/s | -5% max life |
+| Renewal (life regen) | +6/s | 9.6/s | -5% max life |
 | Thirst (lifesteal) | +4.5% | 6% | -1 life regen per second |
 | Mending (healing received) | +37.5% | 48% | -5% damage |
 | Brambles (thorns) | +75% | 120% | +5% damage taken |

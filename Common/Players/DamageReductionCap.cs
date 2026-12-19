@@ -11,7 +11,7 @@ namespace RPGLeveling.Common.Players
 	/// </summary>
 	public class DamageReductionCap : ModPlayer
 	{
-		public static float Cap => (LevelingConfig.Instance?.MaxDamageReductionPercent ?? 75) / 100f;
+		public static float Cap => (LevelingConfig.Instance?.MaxDamageReductionPercent ?? 75) / 100f * global::RPGLeveling.Common.Progression.CurrentCapScale;
 
 		private void Clamp()
 		{

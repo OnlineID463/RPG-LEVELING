@@ -337,6 +337,22 @@ namespace RPGLeveling.Common.Configs
 		[ReloadRequired]
 		public int CraftedGemTier;
 
+		[DefaultValue(1.5f)]
+		[Range(1f, 3f)]
+		[Increment(0.1f)]
+		public float GemTierCurve;
+
+		[DefaultValue(true)]
+		public bool ProgressiveCaps;
+
+		[DefaultValue(40)]
+		[Range(10, 100)]
+		public int ProgressiveCapStartPercent;
+
+		[DefaultValue(20)]
+		[Range(0, 60)]
+		public int EdgeReferenceUseTime;
+
 		[DefaultValue(150)]
 		[Range(100, 300)]
 		public int CursedGemPowerPercent;

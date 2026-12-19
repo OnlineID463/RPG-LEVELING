@@ -408,6 +408,26 @@ Configs: {
 			Tooltip: Tier of the gems you can craft in Hardmode from a Large Gem, potion materials and souls.
 		}
 
+		ProgressiveCaps: {
+			Label: Caps grow with progression
+			Tooltip: The damage reduction cap and every gem total cap start lower and rise with each boss milestone, reaching their full value after Moon Lord.
+		}
+
+		ProgressiveCapStartPercent: {
+			Label: Caps at the start (% of full)
+			Tooltip: How much of each cap is open before any boss. It rises evenly to 100% at Moon Lord (40% gives 46% after the Eye, 64% in Hardmode, 82% after Plantera).
+		}
+
+		GemTierCurve: {
+			Label: Gem tier curve
+			Tooltip: How gem power grows from tier I to tier X. 1 is a straight line; 1.5 (default) keeps early tiers small and saves the big jumps for late tiers. Tier I and X don't change.
+		}
+
+		EdgeReferenceUseTime: {
+			Label: Edge gem reference use time (ticks)
+			Tooltip: Edge's flat damage is listed for a weapon with this use time. Faster weapons get less per hit (down to 25%), slower ones more (up to 2x), so damage per second is about equal. 0 turns the scaling off.
+		}
+
 		CursedGemPowerPercent: {
 			Label: Cursed gem power (% of tier X)
 			Tooltip: How strong one Cursed gem is, as a percent of the same gem at tier X. Every Cursed gem also carries a penalty.

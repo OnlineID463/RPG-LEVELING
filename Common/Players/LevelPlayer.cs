@@ -76,7 +76,7 @@ namespace RPGLeveling.Common.Players
 		public float Imbue(ImbueType t) => Math.Min(ImbueTotals[(int)t], ImbueCap(t));
 
 		/// <summary>A gem type's cap, raised while at least one Cursed gem of that type is socketed.</summary>
-		public float ImbueCap(ImbueType t) => ImbueData.Cap(t) * (CursedGems[(int)t] > 0 ? 1f + Cfg.CursedGemCapRaisePercent / 100f : 1f);
+		public float ImbueCap(ImbueType t) => ImbueData.Cap(t) * Progression.CurrentCapScale * (CursedGems[(int)t] > 0 ? 1f + Cfg.CursedGemCapRaisePercent / 100f : 1f);
 
 		// ---------- XP and levels ----------
 
@@ -384,7 +384,7 @@ namespace RPGLeveling.Common.Players
 				weaponImbues.AddTotals(this, held);
 
 			Player.GetCritChance(DamageClass.Generic) += Imbue(ImbueType.Crit);
-			Player.GetDamage(DamageClass.Generic).Flat += Imbue(ImbueType.FlatDamage);
+			// Edge (flat damage) is added per weapon in ModifyWeaponDamage, scaled by how fast the weapon is.
 			Player.GetDamage(DamageClass.Generic) += Imbue(ImbueType.Damage);
 			Player.endurance += Imbue(ImbueType.DamageReduction);
 			Player.statDefense += (int)Imbue(ImbueType.Defense);
@@ -437,7 +437,7 @@ namespace RPGLeveling.Common.Players
 		public float CritDamageBonus => Imbue(ImbueType.CritDamage) + Res(ResonanceType.CritDamage) * 0.02f;
 		public float BossDamageBonus => Res(ResonanceType.BossSlayer) * 0.01f;
 		public float DodgeChance => Stat(StatType.Agility) * 0.001f * Cfg.StatPowerMultiplier + Res(ResonanceType.Dodge) * 0.002f;
-		public float LifestealShare => Math.Min(Imbue(ImbueType.Lifesteal) + Res(ResonanceType.Lifesteal) * 0.001f, ImbueData.Cap(ImbueType.Lifesteal));
+		public float LifestealShare => Math.Min(Imbue(ImbueType.Lifesteal) + Res(ResonanceType.Lifesteal) * 0.001f, ImbueCap(ImbueType.Lifesteal));
 
 		public float HealingMultiplier => 1f + Imbue(ImbueType.HealingReceived) + Stat(StatType.Devotion) * 0.015f * Cfg.StatPowerMultiplier;
 
@@ -492,8 +492,25 @@ namespace RPGLeveling.Common.Players
 			modifiers.SourceDamage += Stat(StatType.Strength) * 0.02f * Cfg.StatPowerMultiplier;
 		}
 
+		/// <summary>
+		/// Edge per hit for this weapon. Flat damage on a fast weapon (Minishark: 8 ticks) used to beat everything, so
+		/// it scales by use time against EdgeReferenceUseTime (20 ticks): x0.25 at 5 ticks, up to x2 at 40 or slower.
+		/// Damage per second from Edge is then about the same for every weapon.
+		/// </summary>
+		public float EdgeFor(Item item)
+		{
+			float edge = Imbue(ImbueType.FlatDamage);
+			int reference = Cfg.EdgeReferenceUseTime;
+			if (edge <= 0f || reference <= 0 || item == null)
+				return edge;
+			int use = item.useAnimation > 0 ? item.useAnimation : item.useTime;
+			return edge * Math.Clamp(use / (float)reference, 0.25f, 2f);
+		}
+
 		public override void ModifyWeaponDamage(Item item, ref StatModifier damage)
 		{
+			if (item.damage > 0)
+				damage.Flat += EdgeFor(item);
 			// Vanilla throwing weapons count as ranged, so give Throwing to them too.
 			if (item.DamageType != DamageClass.Throwing && IsThrown(item))
 				damage += Stat(StatType.Throwing) * 0.02f * Cfg.StatPowerMultiplier;
@@ -530,7 +547,7 @@ namespace RPGLeveling.Common.Players
 			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter)
 				return;
 
-			float steal = Math.Min(Imbue(ImbueType.Lifesteal) + Res(ResonanceType.Lifesteal) * 0.001f, ImbueData.Cap(ImbueType.Lifesteal));
+			float steal = Math.Min(Imbue(ImbueType.Lifesteal) + Res(ResonanceType.Lifesteal) * 0.001f, ImbueCap(ImbueType.Lifesteal));
 			if (steal <= 0f)
 				return;
 

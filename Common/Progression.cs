@@ -59,6 +59,21 @@ namespace RPGLeveling.Common
 			return Math.Clamp((int)Math.Round(LevelCapByTier[tier] * cfg.MaxLevel / 80.0), 1, cfg.MaxLevel);
 		}
 
+		/// <summary>
+		/// Damar (19 Dec): caps such as damage reduction and the gem totals grow with progression too. They start at
+		/// ProgressiveCapStartPercent (40%) of their full value and rise evenly to 100% at Moon Lord.
+		/// </summary>
+		public static float CapScale(int tier)
+		{
+			var cfg = LevelingConfig.Instance;
+			if (cfg == null || !cfg.ProgressiveCaps)
+				return 1f;
+			float start = Math.Clamp(cfg.ProgressiveCapStartPercent, 10, 100) / 100f;
+			return start + (1f - start) * Math.Clamp(tier, 0, MaxTier) / (float)MaxTier;
+		}
+
+		public static float CurrentCapScale => CapScale(CurrentTier);
+
 		public static int StatCap(int tier)
 		{
 			var cfg = LevelingConfig.Instance;
