@@ -66,6 +66,9 @@ namespace RPGLeveling.Common.UI
 			panel.Append(help);
 		}
 
+		/// <summary>Left edge while a chest is open: past the chest's 10 columns and its button column.</summary>
+		private const float ChestOpenLeft = 640f;
+
 		internal Item GearItem => gearSlot.Item;
 
 		public void ReturnGear()
@@ -92,6 +95,14 @@ namespace RPGLeveling.Common.UI
 					panel.Append(socket);
 				else if (!show && socket.Parent != null)
 					socket.Remove();
+			}
+			// Damar (19 Dec): the chest and this window can be open together. With a chest open, the window moves to
+			// the right of the chest's buttons (Loot All, Deposit All...) instead of sitting on the chest's slots.
+			float left = Main.LocalPlayer.chest != -1 ? ChestOpenLeft : 72f;
+			if (panel.Left.Pixels != left)
+			{
+				panel.Left.Set(left, 0f);
+				Recalculate();
 			}
 			if (Elements[0].ContainsPoint(Main.MouseScreen))
 				Main.LocalPlayer.mouseInterface = true;

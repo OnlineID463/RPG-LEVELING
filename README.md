@@ -9,7 +9,7 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 
 ## What's new in 0.2.32
 
-- **Socketing window fixed.** It is now solid instead of see-through, each socket shows its gem on one line and the effect and removal cost on a second, so nothing runs past the edge, and opening it closes any open chest (opening a chest closes it), so it never covers the chest buttons.
+- **Socketing window fixed.** It is now solid instead of see-through, each socket shows its gem on one line and the effect and removal cost on a second, so nothing runs past the edge, and it can stay open with a chest: while a chest is open, the window moves to the right of the chest's buttons instead of covering its slots.
 - **Party Scan life bar:** gold segments now mean Life Fruit only, one segment per fruit eaten, like the game's own bar. A teammate with 450 life from stats and no fruit shows an all-red bar. The bar still drains with current life, gold included (the gold segments are on the left, so they empty last, as in vanilla). The fruit count is sent with the level sync in multiplayer.
 
 ## What's new in 0.2.31
