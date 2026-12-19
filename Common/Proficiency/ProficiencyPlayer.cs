@@ -501,8 +501,9 @@ namespace RPGLeveling.Common.Proficiency
 		public override bool FreeDodge(Player.HurtInfo info)
 		{
 			float chance = 0f;
-			if (ProficiencyData.Classify(Player.HeldItem) is WeaponType held)
-				chance += Value(held, NodeEffect.HeldDodge);
+			int heldCount = HeldTypes();
+			for (int i = 0; i < heldCount; i++)
+				chance += Value(heldBuf[i].Type, NodeEffect.HeldDodge);
 			if (killTimer > 180) // the 2s after a kill
 				chance += Value(killType, NodeEffect.KillDodge);
 			if (chance <= 0f || Main.rand.NextFloat() >= Math.Min(chance, 0.25f))
@@ -587,12 +588,12 @@ namespace RPGLeveling.Common.Proficiency
 		public override void UpdateLifeRegen()
 		{
 			float hpPerSecond = ValueAll(NodeEffect.LifeRegen);
-			if (ProficiencyData.Classify(Player.HeldItem) is WeaponType held)
-				hpPerSecond += V(held, HeldMask, NodeEffect.LifeRegenHeld);
+			int heldCount = HeldTypes();
+			for (int i = 0; i < heldCount; i++)
+				hpPerSecond += V(heldBuf[i].Type, heldBuf[i].Mask, NodeEffect.LifeRegenHeld);
 			if (Player.HeldItem.fishingPole > 0)
 				hpPerSecond += V(WeaponType.Fishing, 1, NodeEffect.LifeRegenRod);
-			if (HoldingSummonWeapon())
-				hpPerSecond += Value(WeaponType.Minions, NodeEffect.PerMinionRegen) * Math.Clamp(Player.numMinions, 0, 5);
+			hpPerSecond += Value(WeaponType.Minions, NodeEffect.PerMinionRegen) * Math.Clamp(Player.numMinions, 0, 5);
 			Player.lifeRegen += (int)(hpPerSecond * 2f);
 		}
 
@@ -638,35 +639,88 @@ namespace RPGLeveling.Common.Proficiency
 			return true;
 		}
 
+		/// <summary>The "while holding" effects of one web.</summary>
+		private void ApplyHeld(WeaponType held, int mask)
+		{
+			Player.endurance += V(held, mask, NodeEffect.HeldDR);
+			Player.statDefense += (int)V(held, mask, NodeEffect.HeldDefense);
+			Player.moveSpeed += V(held, mask, NodeEffect.MoveSpeedHeld);
+			Player.statLifeMax2 += (int)Value(held, NodeEffect.MaxLifeHeld);
+			Player.thorns += Value(held, NodeEffect.ThornsHeld);
+			Player.jumpSpeedBoost += Value(held, NodeEffect.JumpHeld);
+			Player.runAcceleration *= 1f + Value(held, NodeEffect.AccelHeld);
+			if (Still)
+				Player.endurance += Value(held, NodeEffect.BastionDR);
+			float unbreakable = Value(held, NodeEffect.Unbreakable);
+			if (unbreakable > 0f)
+			{
+				Player.noKnockback = true;
+				Player.statDefense += (int)unbreakable;
+			}
+			Player.aggro -= (int)Value(held, NodeEffect.LowAggroHeld);
+			if (held == WeaponType.Mining)
+			{
+				Player.pickSpeed -= SubValue(held, mask, NodeEffect.MiningSpeed);
+				if (Player.ZoneDirtLayerHeight || Player.ZoneRockLayerHeight || Player.ZoneUnderworldHeight)
+					Player.moveSpeed += SubValue(held, mask, NodeEffect.UndergroundMoveSpeed);
+			}
+		}
+
+		private readonly (WeaponType Type, int Mask)[] heldBuf = new (WeaponType, int)[3];
+		private int minionMask, sentryMask, sentryCount;
+		private bool nearSentry;
+
+		/// <summary>One pass over this player's minions and sentries: how many sentries, whether one is near, and the weapon buckets out.</summary>
+		private void ScanSummons()
+		{
+			minionMask = sentryMask = sentryCount = 0;
+			nearSentry = false;
+			for (int i = 0; i < Main.maxProjectiles; i++)
+			{
+				Projectile p = Main.projectile[i];
+				if (!p.active || p.owner != Player.whoAmI || !(p.minion || p.sentry))
+					continue;
+				int m = p.TryGetGlobalProjectile(out ProficiencyGlobalProjectile g) ? g.Mask : 0;
+				if (p.sentry)
+				{
+					sentryCount++;
+					sentryMask |= m;
+					if (Vector2.DistanceSquared(p.Center, Player.Center) <= 240f * 240f)
+						nearSentry = true;
+				}
+				else
+					minionMask |= m;
+			}
+		}
+
+		/// <summary>
+		/// The webs whose "while holding" effects count now: the held weapon's, plus Minions while a minion is out and
+		/// Sentries while a sentry is out (Damar, 19 Dec). Filled into heldBuf; returns how many.
+		/// </summary>
+		private int HeldTypes()
+		{
+			int n = 0;
+			WeaponType? held = ProficiencyData.Classify(Player.HeldItem);
+			if (held is WeaponType h)
+			{
+				int m = HeldMask | (h == WeaponType.Minions ? minionMask : 0) | (h == WeaponType.Sentries ? sentryMask : 0);
+				heldBuf[n++] = (h, m);
+			}
+			if (held != WeaponType.Minions && Player.numMinions > 0)
+				heldBuf[n++] = (WeaponType.Minions, minionMask);
+			if (held != WeaponType.Sentries && sentryCount > 0)
+				heldBuf[n++] = (WeaponType.Sentries, sentryMask);
+			return n;
+		}
+
 		public override void PostUpdateEquips()
 		{
+			ScanSummons();
 			bool summoning = HoldingSummonWeapon();
-			if (ProficiencyData.Classify(Player.HeldItem) is WeaponType held)
-			{
-				int mask = HeldMask;
-				Player.endurance += V(held, mask, NodeEffect.HeldDR);
-				Player.statDefense += (int)V(held, mask, NodeEffect.HeldDefense);
-				Player.moveSpeed += V(held, mask, NodeEffect.MoveSpeedHeld);
-				Player.statLifeMax2 += (int)Value(held, NodeEffect.MaxLifeHeld);
-				Player.thorns += Value(held, NodeEffect.ThornsHeld);
-				Player.jumpSpeedBoost += Value(held, NodeEffect.JumpHeld);
-				Player.runAcceleration *= 1f + Value(held, NodeEffect.AccelHeld);
-				if (Still)
-					Player.endurance += Value(held, NodeEffect.BastionDR);
-				float unbreakable = Value(held, NodeEffect.Unbreakable);
-				if (unbreakable > 0f)
-				{
-					Player.noKnockback = true;
-					Player.statDefense += (int)unbreakable;
-				}
-				Player.aggro -= (int)Value(held, NodeEffect.LowAggroHeld);
-				if (held == WeaponType.Mining)
-				{
-					Player.pickSpeed -= SubValue(held, mask, NodeEffect.MiningSpeed);
-					if (Player.ZoneDirtLayerHeight || Player.ZoneRockLayerHeight || Player.ZoneUnderworldHeight)
-						Player.moveSpeed += SubValue(held, mask, NodeEffect.UndergroundMoveSpeed);
-				}
-			}
+			// Damar (19 Dec): the minion and sentry webs' "while holding" effects also work while that kind of summon is out.
+			int heldCount = HeldTypes();
+			for (int i = 0; i < heldCount; i++)
+				ApplyHeld(heldBuf[i].Type, heldBuf[i].Mask);
 
 			Player.statDefense += (int)ValueAll(NodeEffect.Defense);
 			Player.endurance += ValueAll(NodeEffect.DamageReduction);
@@ -694,11 +748,9 @@ namespace RPGLeveling.Common.Proficiency
 			// count while a summon weapon or whip is held, so they stay part of playing a summoner.
 			if (summoning && Player.numMinions > 0)
 				Player.endurance += Value(WeaponType.Whips, NodeEffect.MinionsOutDR);
-			if (summoning)
-			{
-				Player.endurance += Value(WeaponType.Minions, NodeEffect.PerMinionDR) * Math.Clamp(Player.slotsMinions, 0f, 5f);
-				Player.moveSpeed += Value(WeaponType.Minions, NodeEffect.PerMinionMove) * Math.Clamp(Player.numMinions, 0, 5);
-			}
+			// Damar (19 Dec): minion and sentry web bonuses count while the summons are out, staff held or not.
+			Player.endurance += Value(WeaponType.Minions, NodeEffect.PerMinionDR) * Math.Clamp(Player.slotsMinions, 0f, 5f);
+			Player.moveSpeed += Value(WeaponType.Minions, NodeEffect.PerMinionMove) * Math.Clamp(Player.numMinions, 0, 5);
 			if (Player.statManaMax2 > 0 && Player.statMana > Player.statManaMax2 / 2)
 				Player.endurance += Value(WeaponType.Magic, NodeEffect.HighManaDR);
 			float distanceDR = Value(WeaponType.Bows, NodeEffect.NoNearbyDR);
@@ -714,25 +766,10 @@ namespace RPGLeveling.Common.Proficiency
 			Player.maxMinions += (int)ValueAll(NodeEffect.MinionSlots);
 			Player.maxTurrets += (int)ValueAll(NodeEffect.SentrySlots);
 
-			// Sentry counts and range checks only when something uses them (one pass over projectiles).
-			bool wantSentries = summoning && (ValueAll(NodeEffect.DefensePerSentry) > 0f || ValueAll(NodeEffect.DRPerSentry) > 0f
-				|| Value(WeaponType.Sentries, NodeEffect.SentryMoveSpeed) > 0f || Value(WeaponType.Sentries, NodeEffect.NearSentryDR) > 0f);
-			int sentries = 0;
-			bool nearSentry = false;
-			for (int i = 0; wantSentries && i < Main.maxProjectiles; i++)
-			{
-				Projectile p = Main.projectile[i];
-				if (p.active && p.sentry && p.owner == Player.whoAmI)
-				{
-					sentries++;
-					if (Vector2.DistanceSquared(p.Center, Player.Center) <= 240f * 240f)
-						nearSentry = true;
-				}
-			}
-			int counted = Math.Min(sentries, 3);
+			int counted = Math.Min(sentryCount, 3);
 			Player.statDefense += (int)(ValueAll(NodeEffect.DefensePerSentry) * counted);
 			Player.endurance += ValueAll(NodeEffect.DRPerSentry) * counted;
-			if (sentries > 0)
+			if (sentryCount > 0)
 				Player.moveSpeed += Value(WeaponType.Sentries, NodeEffect.SentryMoveSpeed);
 			if (nearSentry)
 				Player.endurance += Value(WeaponType.Sentries, NodeEffect.NearSentryDR);
@@ -934,6 +971,9 @@ namespace RPGLeveling.Common.Proficiency
 		/// <summary>Weapon buckets of the item that fired this (for sub node bonuses).</summary>
 		public int Mask;
 
+		/// <summary>The minion or sentry staff that summoned this (or its parent), for that staff's gems. Null otherwise.</summary>
+		public Item SourceItem;
+
 		/// <summary>Ticks per use of the weapon that made this projectile (0 if unknown), and the hits it has landed.</summary>
 		public float UseTicks;
 		public int Hits;
@@ -975,6 +1015,8 @@ namespace RPGLeveling.Common.Proficiency
 			{
 				Type = ProficiencyData.Classify(use.Item);
 				Mask = ProficiencyData.BucketMask(use.Item);
+				if (Type is WeaponType.Minions or WeaponType.Sentries)
+					SourceItem = use.Item;
 				Player owner = use.Player ?? (projectile.owner >= 0 && projectile.owner < Main.maxPlayers ? Main.player[projectile.owner] : null);
 				UseTicks = owner != null && owner.itemTimeMax > 0 ? owner.itemTimeMax : use.Item.useTime;
 				if (ProjectileID.Sets.IsAWhip[projectile.type] || UseTicks <= 0)
@@ -984,6 +1026,7 @@ namespace RPGLeveling.Common.Proficiency
 			{
 				Type = pg.Type;
 				Mask = pg.Mask;
+				SourceItem = pg.SourceItem;
 				UseTicks = pg.UseTicks;
 			}
 

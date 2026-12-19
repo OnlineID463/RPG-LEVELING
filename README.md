@@ -2,10 +2,17 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.33)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.34)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.34
+
+- **Minion and sentry webs work while the summons are out.** Their "while holding" nodes, the per-minion keystones (Pack Leader, Protective Pack, Lifelink) and the sentry nodes (Turret Haste, Fortify, sentry defense and damage reduction) now count while that kind of summon is out, staff in hand or not. Sub nodes for a kind of minion (brawler, shooter, growing, turrets, traps and auras) count while one of that kind is out.
+- **Gems in a summon staff work on its summons.** Precision, Ferocity, Edge, Might, Thirst and Impact socketed in a minion or sentry staff boost only that staff's minions or sentries, whether you hold the staff or not. They don't add to your own stats, and each stays within its gem cap on top of what your other gear gives. Edge on a summon scales with how often it hits, like weapon speed. A Cursed one keeps its curse while its summons are out.
+- **Minions and sentries can crit.** They crit with your own crit chance (config: Minion crit chance, 100% of yours by default; the toggle turns it off) plus any Precision gems in their staff, and share your crit damage. Ferocity in the staff adds crit damage for its summons only.
+- **Pitch Perfect** (the Bard ability) now needs Devotion 14 (was 10).
 
 ## What's new in 0.2.33
 
@@ -293,7 +300,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Lucky Find | Utility | 2 | +0.05 luck | Open 25 Gold Chests |
 | Thrifty Brewer | Utility | 1 | Buff potions last 15% longer | Drink 200 buff potions |
 | Hearty Meals | Utility | 1 | Well Fed lasts 30% longer | Eat 50 foods |
-| Bard | Utility | 3 | Playing an instrument rolls a random song buff (30 s) for you and players within 50 tiles; 12 s cooldown per instrument. Bell: Shine/Lifeforce/Ironskin. Ivy: Titan/Regeneration/Water Walking. Rain Song: Thorns/Wrath/Swiftness. Stellar Tune: Rage/Endurance/Battle. The Axe: Thorns/Titan/Wrath. Drum Set: Heartreach/Gravitation/Featherfall for 3 min, 30 s cooldown. Harp and Magical Harp roll from 10 weighted buffs (Magical Harp leans a little more to strong ones) and heal the party 30 / 45 HP on use, every 40 s; each Magical Harp crit brings that heal back 5 s sooner. Hits with Magical Harp, The Axe or Stellar Tune have a 10% (40% on crit) chance to replay the song early, 8 s cooldown | Play instruments 200 times + Devotion 10 |
+| Pitch Perfect | Utility | 3 | Playing an instrument rolls a random song buff (30 s) for you and players within 50 tiles; 12 s cooldown per instrument. Bell: Shine/Lifeforce/Ironskin. Ivy: Titan/Regeneration/Water Walking. Rain Song: Thorns/Wrath/Swiftness. Stellar Tune: Rage/Endurance/Battle. The Axe: Thorns/Titan/Wrath. Drum Set: Heartreach/Gravitation/Featherfall for 3 min, 30 s cooldown. Harp and Magical Harp roll from 10 weighted buffs (Magical Harp leans a little more to strong ones) and heal the party 30 / 45 HP on use, every 40 s; each Magical Harp crit brings that heal back 5 s sooner. Hits with Magical Harp, The Axe or Stellar Tune have a 10% (40% on crit) chance to replay the song early, 8 s cooldown | Play instruments 200 times + Devotion 14 |
 | Plunder | Events | 3 | +8% coins from enemies | Defeat the Pirate Invasion + Take part in a Flying Dutchman kill |
 | Harvest Moon | Events | 3 | +5% damage at night | Reach wave 15 of the Pumpkin Moon |
 | Frostbite | Events | 3 | Hits have a 6% chance to inflict Frostburn | Reach wave 15 of the Frost Moon |
@@ -317,7 +324,7 @@ Every weapon, armor piece and accessory starts with **1 socket** and can be open
 | Socket 2 | **Socket Chisel** | 8 Demonite/Crimtane Bars, 6 Shadow Scales/Tissue Samples, 3 Fallen Stars |
 | Socket 3 | **Runed Socket Chisel** (after Plantera) | 10 Chlorophyte Bars, 10 Ectoplasm, 5 Souls of Might, 5 Souls of Sight, 5 Souls of Fright, 1 Life Fruit |
 
-To use one, hold it in the Socketing window and left-click any socket on the item. A gem already in that socket stays. Each gem only fits certain gear (config: Gems only fit some gear): weapon gems on weapons, tools and accessories, armor gems on armor and accessories, and a few on accessories only (see What's new). One gem of each type per item. Weapon gems work while the weapon is held. Totals from all your gems are capped so stacking can't break the game.
+To use one, hold it in the Socketing window and left-click any socket on the item. A gem already in that socket stays. Each gem only fits certain gear (config: Gems only fit some gear): weapon gems on weapons, tools and accessories, armor gems on armor and accessories, and a few on accessories only (see What's new). One gem of each type per item. Weapon gems work while the weapon is held, except in a minion or sentry staff: there Precision, Ferocity, Edge, Might, Thirst and Impact work on that staff's summons while they are out, held or not, and not on you (each still within its gem cap, on top of your other gear). Totals from all your gems are capped so stacking can't break the game.
 
 | Gem | Fits | Tier I | Tier X | Cap (all gems) |
 |---|---|---|---|---|
@@ -522,7 +529,7 @@ Landing hits on enemies with a weapon type trains that type. XP depends on the w
 
 **Free respec:** characters made before 0.2.25 get every proficiency point back once, with a chat message, because the old 16-node webs are gone.
 
-**Minions and sentries never die in Terraria**, so the defensive bonuses that count minions or sentries only work while you hold a summon weapon or whip.
+**Minion and sentry webs work while that kind of summon is out**, staff held or not. The Whips web's Ringmaster still needs a summon weapon or whip in hand.
 
 Values below are per rank (x5 at max rank for main nodes).
 
@@ -864,7 +871,7 @@ Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: brawler minions, shoote
 |---|---|---|---|---|
 | Centre | 1 | **Minion Training** | +1% minion damage |  |
 | Fury | 2 | **Sharp Fangs** | +1 minion damage | Minion Training |
-| Fury | 2 | **Rending Bites** | +1 armor penetration with a summon weapon | Minion Training |
+| Fury | 2 | **Rending Bites** | +1 armor penetration for your minions | Minion Training |
 | Fury | 3 | **Giant Slayer** | +1% minion damage to bosses | Sharp Fangs |
 | Fury | 3 | **Coup de Grace** | +2% minion damage to enemies below 25% life | Sharp Fangs or Rending Bites |
 | Fury | 3 | **Bloodlust** | +1% minion damage for 4s after a kill | Rending Bites |
@@ -877,37 +884,37 @@ Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: brawler minions, shoote
 | Fury | 6 | ★ keystone **Alpha Bond** | +2% minion damage per unused minion slot (up to 5) | all of: Sunlit Fury and Soul Feast and Rhythm |
 | Fury | 6 | ◆ capstone **Overseer** | +3% summon damage | Swarm Tactics or Alpha Bond |
 | Tempo | 2 | **Nimble Stride** | +1.5% move speed | Minion Training |
-| Tempo | 2 | **Light Step** | +2% move speed while holding a summon weapon | Minion Training |
-| Tempo | 3 | **Spring Step** | +0.2 jump speed while holding a summon weapon | Nimble Stride |
-| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a summon weapon | Nimble Stride or Light Step |
+| Tempo | 2 | **Light Step** | +2% move speed while you have a minion out | Minion Training |
+| Tempo | 3 | **Spring Step** | +0.2 jump speed while you have a minion out | Nimble Stride |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while you have a minion out | Nimble Stride or Light Step |
 | Tempo | 3 | **Adrenaline Rush** | +1.2% minion speed and move speed for 3s after a kill | Light Step |
 | Tempo | 4 | **Rhythm** | +0.3% minion speed per hit in a row, up to 5 | Spring Step or Bloodlust |
 | Tempo | 4 | **Pounce** | +3% summon knockback | Evasion or Spring Step or Adrenaline Rush |
 | Tempo | 4 | **Deep Reserves** | +6 max mana | Adrenaline Rush or Second Breath |
 | Tempo | 5 | **Tranquility** | +2 mana regeneration | Rhythm or Pounce |
 | Tempo | 5 | **Soothing Presence** | +0.3 HP/s life regen | Pounce or Deep Reserves or Spiked Guard |
-| Tempo | 6 | ★ keystone **Pack Leader** | +0.5% move speed per active minion (up to 5) while holding a summon weapon or whip | all of: Rhythm and Tranquility |
+| Tempo | 6 | ★ keystone **Pack Leader** | +0.5% move speed per active minion (up to 5) | all of: Rhythm and Tranquility |
 | Tempo | 6 | ★ keystone **Martyr** | +2% minion damage for 3s after you are hit | all of: Soothing Presence and Deep Reserves and Spiked Guard |
 | Tempo | 6 | ◆ capstone **Legion** | +0.3 minion slots (whole slots only) | Pack Leader or Martyr |
-| Guard | 2 | **Guarded Stance** | +0.5% damage reduction while holding a summon weapon | Minion Training |
-| Guard | 2 | **Plated Grip** | +1 defense while holding a summon weapon | Minion Training |
-| Guard | 3 | **Second Breath** | +0.5 HP/s life regen while holding a summon weapon | Guarded Stance |
-| Guard | 3 | **Stout Heart** | +5 max life while holding a summon weapon | Guarded Stance or Plated Grip |
+| Guard | 2 | **Guarded Stance** | +0.5% damage reduction while you have a minion out | Minion Training |
+| Guard | 2 | **Plated Grip** | +1 defense while you have a minion out | Minion Training |
+| Guard | 3 | **Second Breath** | +0.5 HP/s life regen while you have a minion out | Guarded Stance |
+| Guard | 3 | **Stout Heart** | +5 max life while you have a minion out | Guarded Stance or Plated Grip |
 | Guard | 3 | **Last Stand** | +1% damage reduction below 35% life | Plated Grip |
-| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a summon weapon | Second Breath or Adrenaline Rush |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you have a minion out | Second Breath or Adrenaline Rush |
 | Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Stout Heart or Second Breath or Last Stand |
 | Guard | 4 | **Guardian Familiar** | +1 defense | Last Stand or Giant Slayer |
 | Guard | 5 | **Huddle** | +0.5% damage reduction | Spiked Guard or Grit |
 | Guard | 5 | **Heavy Blows** | +4% minion knockback | Grit or Guardian Familiar or Into the Fray |
-| Guard | 6 | ★ keystone **Protective Pack** | +0.2% damage reduction per active minion (up to 5) while holding a summon weapon or whip | all of: Spiked Guard and Huddle |
-| Guard | 6 | ★ keystone **Lifelink** | +0.1 HP/s life regen per active minion (up to 5) while holding a summon weapon or whip | all of: Heavy Blows and Guardian Familiar and Into the Fray |
+| Guard | 6 | ★ keystone **Protective Pack** | +0.2% damage reduction per active minion (up to 5) | all of: Spiked Guard and Huddle |
+| Guard | 6 | ★ keystone **Lifelink** | +0.1 HP/s life regen per active minion (up to 5) | all of: Heavy Blows and Guardian Familiar and Into the Fray |
 | Guard | 6 | ◆ capstone **Kindred Life** | +7.5 max life | Protective Pack or Lifelink |
 
 **Sub nodes** (66, 1 point and 1 rank each, no icon): **+1 Spirit**, **+1 Command**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
 
-* **Brawler minions** (21): +0.5 armor penetration with brawler minions; +1 damage with brawler minions (2 nodes); +0.4 HP/s life regen while holding brawler minions (2 nodes); +0.5% damage to bosses with brawler minions; +0.5% damage with brawler minions; +2.5% move speed while holding brawler minions (5 nodes); +4 defense while holding brawler minions (4 nodes); +6% knockback with brawler minions (3 nodes); +0.6% damage reduction while holding brawler minions (2 nodes)
-* **Shooter minions** (22): +0.5% damage with shooter minions; +1 armor penetration with shooter minions (2 nodes); +0.6% damage reduction while holding shooter minions (2 nodes); +1 damage with shooter minions (2 nodes); +0.5% damage to bosses with shooter minions; +1% move speed while holding shooter minions (2 nodes); +10% knockback with shooter minions (5 nodes); +3 defense while holding shooter minions (3 nodes); +0.8 HP/s life regen while holding shooter minions (4 nodes)
-* **Growing minions** (21): +0.9% damage reduction while holding growing minions (3 nodes); +1.5 armor penetration with growing minions (3 nodes); +10% knockback with growing minions (5 nodes); +1% damage to bosses with growing minions (2 nodes); +0.5% damage with growing minions; +0.5 damage with growing minions; +1.5% move speed while holding growing minions (3 nodes); +1 defense while holding growing minions; +0.4 HP/s life regen while holding growing minions (2 nodes)
+* **Brawler minions** (21): +0.5 armor penetration with brawler minions; +1 damage with brawler minions (2 nodes); +0.4 HP/s life regen while you have brawler minions out (2 nodes); +0.5% damage to bosses with brawler minions; +0.5% damage with brawler minions; +2.5% move speed while you have brawler minions out (5 nodes); +4 defense while you have brawler minions out (4 nodes); +6% knockback with brawler minions (3 nodes); +0.6% damage reduction while you have brawler minions out (2 nodes)
+* **Shooter minions** (22): +0.5% damage with shooter minions; +1 armor penetration with shooter minions (2 nodes); +0.6% damage reduction while you have shooter minions out (2 nodes); +1 damage with shooter minions (2 nodes); +0.5% damage to bosses with shooter minions; +1% move speed while you have shooter minions out (2 nodes); +10% knockback with shooter minions (5 nodes); +3 defense while you have shooter minions out (3 nodes); +0.8 HP/s life regen while you have shooter minions out (4 nodes)
+* **Growing minions** (21): +0.9% damage reduction while you have growing minions out (3 nodes); +1.5 armor penetration with growing minions (3 nodes); +10% knockback with growing minions (5 nodes); +1% damage to bosses with growing minions (2 nodes); +0.5% damage with growing minions; +0.5 damage with growing minions; +1.5% move speed while you have growing minions out (3 nodes); +1 defense while you have growing minions out; +0.4 HP/s life regen while you have growing minions out (2 nodes)
 
 ### Sentries
 
@@ -917,7 +924,7 @@ Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: turrets, traps and aura
 |---|---|---|---|---|
 | Centre | 1 | **Sentry Training** | +1% sentry damage |  |
 | Fury | 2 | **Bigger Payload** | +1 sentry damage | Sentry Training |
-| Fury | 2 | **Armor Breaker** | +1 armor penetration with a summon weapon | Sentry Training |
+| Fury | 2 | **Armor Breaker** | +1 armor penetration for your sentries | Sentry Training |
 | Fury | 3 | **Giant Slayer** | +1% sentry damage to bosses | Bigger Payload |
 | Fury | 3 | **Coup de Grace** | +2% sentry damage to enemies below 25% life | Bigger Payload or Armor Breaker |
 | Fury | 3 | **Bloodlust** | +1% sentry damage for 4s after a kill | Armor Breaker |
@@ -930,9 +937,9 @@ Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: turrets, traps and aura
 | Fury | 6 | ★ keystone **Long Watch** | +2% sentry damage to enemies over 20 tiles from you | all of: Sunlit Fury and Scrap Salvage and Rhythm |
 | Fury | 6 | ◆ capstone **Overcharge** | +3% summon damage | Killzone or Long Watch |
 | Tempo | 2 | **Mobile Engineer** | +1.5% move speed | Sentry Training |
-| Tempo | 2 | **Light Step** | +2% move speed while holding a summon weapon | Sentry Training |
-| Tempo | 3 | **Spring Step** | +0.2 jump speed while holding a summon weapon | Mobile Engineer |
-| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while holding a summon weapon | Mobile Engineer or Light Step |
+| Tempo | 2 | **Light Step** | +2% move speed while you have a sentry out | Sentry Training |
+| Tempo | 3 | **Spring Step** | +0.2 jump speed while you have a sentry out | Mobile Engineer |
+| Tempo | 3 | **Evasion** | 0.3% chance to dodge a hit while you have a sentry out | Mobile Engineer or Light Step |
 | Tempo | 3 | **Adrenaline Rush** | +1.2% sentry speed and move speed for 3s after a kill | Light Step |
 | Tempo | 4 | **Rhythm** | +0.3% sentry speed per hit in a row, up to 5 | Spring Step or Bloodlust |
 | Tempo | 4 | **Impact Charges** | +3% summon knockback | Evasion or Spring Step or Adrenaline Rush |
@@ -940,26 +947,26 @@ Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: turrets, traps and aura
 | Tempo | 5 | **Tranquility** | +2 mana regeneration | Rhythm or Impact Charges |
 | Tempo | 5 | **Repair Kit** | +0.3 HP/s life regen | Impact Charges or Spare Battery or Spiked Guard |
 | Tempo | 6 | ★ keystone **Overclock** | +4% sentry damage for 5s after you place a sentry | all of: Rhythm and Tranquility |
-| Tempo | 6 | ★ keystone **Turret Haste** | +1.5% move speed while you have a sentry out and hold a summon weapon or whip | all of: Repair Kit and Spare Battery and Spiked Guard |
+| Tempo | 6 | ★ keystone **Turret Haste** | +1.5% move speed while you have a sentry out | all of: Repair Kit and Spare Battery and Spiked Guard |
 | Tempo | 6 | ◆ capstone **Architect** | +0.3 sentry slots (whole slots only) | Overclock or Turret Haste |
-| Guard | 2 | **Guarded Stance** | +0.5% damage reduction while holding a summon weapon | Sentry Training |
-| Guard | 2 | **Plated Grip** | +1 defense while holding a summon weapon | Sentry Training |
-| Guard | 3 | **Second Breath** | +0.5 HP/s life regen while holding a summon weapon | Guarded Stance |
-| Guard | 3 | **Stout Heart** | +5 max life while holding a summon weapon | Guarded Stance or Plated Grip |
+| Guard | 2 | **Guarded Stance** | +0.5% damage reduction while you have a sentry out | Sentry Training |
+| Guard | 2 | **Plated Grip** | +1 defense while you have a sentry out | Sentry Training |
+| Guard | 3 | **Second Breath** | +0.5 HP/s life regen while you have a sentry out | Guarded Stance |
+| Guard | 3 | **Stout Heart** | +5 max life while you have a sentry out | Guarded Stance or Plated Grip |
 | Guard | 3 | **Last Stand** | +1% damage reduction below 35% life | Plated Grip |
-| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you hold a summon weapon | Second Breath or Adrenaline Rush |
+| Guard | 4 | **Spiked Guard** | attackers take 5% of their contact damage while you have a sentry out | Second Breath or Adrenaline Rush |
 | Guard | 4 | **Grit** | +2 defense for 3s after you are hit | Stout Heart or Second Breath or Last Stand |
 | Guard | 4 | **Armored Casing** | +1 defense | Last Stand or Giant Slayer |
 | Guard | 5 | **Toughness** | +0.5% damage reduction | Spiked Guard or Grit |
 | Guard | 5 | **Heavy Blows** | +4% sentry knockback | Grit or Armored Casing or Into the Fray |
 | Guard | 6 | ★ keystone **Decoy** | enemies near your sentries deal 3% less damage to you | all of: Spiked Guard and Toughness |
-| Guard | 6 | ★ keystone **Fortify** | +1% damage reduction within 15 tiles of your sentry while holding a summon weapon or whip | all of: Heavy Blows and Armored Casing and Into the Fray |
+| Guard | 6 | ★ keystone **Fortify** | +1% damage reduction within 15 tiles of your sentry | all of: Heavy Blows and Armored Casing and Into the Fray |
 | Guard | 6 | ◆ capstone **Reinforced Frame** | +7.5 max life | Decoy or Fortify |
 
 **Sub nodes** (66, 1 point and 1 rank each, no icon): **+1 Command**, **+1 Endurance**, plus small weapon bonuses that only work with their group. Totals if you took every sub node of that group:
 
-* **Turrets** (32): +0.5% damage to bosses with turrets; +1% damage with turrets (2 nodes); +3 defense while holding turrets (3 nodes); +0.5 armor penetration with turrets; +3 damage with turrets (6 nodes); +1 HP/s life regen while holding turrets (5 nodes); +1.2% damage reduction while holding turrets (4 nodes); +4% knockback with turrets (2 nodes); +4% move speed while holding turrets (8 nodes)
-* **Traps and auras** (32): +0.8 HP/s life regen while holding traps and auras (4 nodes); +3% move speed while holding traps and auras (6 nodes); +0.5% damage to bosses with traps and auras; +2 armor penetration with traps and auras (4 nodes); +1% damage with traps and auras (2 nodes); +1 damage with traps and auras (2 nodes); +1.5% damage reduction while holding traps and auras (5 nodes); +8% knockback with traps and auras (4 nodes); +4 defense while holding traps and auras (4 nodes)
+* **Turrets** (32): +0.5% damage to bosses with turrets; +1% damage with turrets (2 nodes); +3 defense while you have turrets out (3 nodes); +0.5 armor penetration with turrets; +3 damage with turrets (6 nodes); +1 HP/s life regen while you have turrets out (5 nodes); +1.2% damage reduction while you have turrets out (4 nodes); +4% knockback with turrets (2 nodes); +4% move speed while you have turrets out (8 nodes)
+* **Traps and auras** (32): +0.8 HP/s life regen while you have traps and auras out (4 nodes); +3% move speed while you have traps and auras out (6 nodes); +0.5% damage to bosses with traps and auras; +2 armor penetration with traps and auras (4 nodes); +1% damage with traps and auras (2 nodes); +1 damage with traps and auras (2 nodes); +1.5% damage reduction while you have traps and auras out (5 nodes); +8% knockback with traps and auras (4 nodes); +4 defense while you have traps and auras out (4 nodes)
 
 ### Mining
 

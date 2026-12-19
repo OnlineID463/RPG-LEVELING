@@ -353,6 +353,13 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 60)]
 		public int EdgeReferenceUseTime;
 
+		[DefaultValue(true)]
+		public bool MinionCrit;
+
+		[DefaultValue(100)]
+		[Range(0, 200)]
+		public int MinionCritPercentOfYours;
+
 		[DefaultValue(150)]
 		[Range(100, 300)]
 		public int CursedGemPowerPercent;

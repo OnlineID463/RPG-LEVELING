@@ -57,16 +57,33 @@ namespace RPGLeveling.Content.Imbues
 		}
 
 		/// <summary>Adds this item's gems. Gems left in sockets past the item's current count do nothing.</summary>
-		public void AddTotals(LevelPlayer lp, Item item)
+		/// <param name="summonStaff">A minion or sentry staff: its summon gems (see ImbueData.IsSummonGem) are left out,
+		/// because they work on the staff's summons instead. Their curses still count.</param>
+		/// <param name="cursesOnly">Only count Cursed gems (a staff whose summons are out but which isn't held).</param>
+		public void AddTotals(LevelPlayer lp, Item item, bool summonStaff = false, bool cursesOnly = false)
 		{
 			int count = SocketCount(item);
 			for (int i = 0; i < count && i < Sockets.Length; i++)
 				if (ImbueData.Unpack(Sockets[i], out ImbueType type, out int tier))
 				{
-					lp.ImbueTotals[(int)type] += ImbueData.Value(type, tier);
-					if (ImbueData.IsCursed(tier))
+					if (!cursesOnly && !(summonStaff && ImbueData.IsSummonGem(type)))
+						lp.ImbueTotals[(int)type] += ImbueData.Value(type, tier);
+					if (ImbueData.IsCursed(tier) && (!cursesOnly || ImbueData.IsSummonGem(type)))
 						lp.CursedGems[(int)type]++;
 				}
+		}
+
+		/// <summary>The total of one gem type socketed in this item's open sockets.</summary>
+		public static float GemTotal(Item item, ImbueType type)
+		{
+			if (item == null || item.IsAir || !item.TryGetGlobalItem(out ImbueGlobalItem g))
+				return 0f;
+			float sum = 0f;
+			int count = SocketCount(item);
+			for (int i = 0; i < count && i < g.Sockets.Length; i++)
+				if (ImbueData.Unpack(g.Sockets[i], out ImbueType t, out int tier) && t == type)
+					sum += ImbueData.Value(t, tier);
+			return sum;
 		}
 
 		public override void UpdateEquip(Item item, Player player)
@@ -88,7 +105,12 @@ namespace RPGLeveling.Content.Imbues
 					tooltips.Add(new TooltipLine(Mod, "ImbueSocketCurse" + i, $"    Curse: {ImbueData.CurseText(type)}") { OverrideColor = new Color(255, 80, 80) });
 			}
 			if (IsWeapon(item) && used > 0)
-				tooltips.Add(new TooltipLine(Mod, "ImbueHeld", "  Weapon gems work while the weapon is held") { OverrideColor = Color.Gray });
+			{
+				bool staff = LevelPlayer.IsSummonStaff(item);
+				tooltips.Add(new TooltipLine(Mod, "ImbueHeld", staff
+					? "  Precision, Ferocity, Edge, Might, Thirst and Impact gems work on this staff's summons while they are out"
+					: "  Weapon gems work while the weapon is held") { OverrideColor = Color.Gray });
+			}
 		}
 
 		/// <summary>

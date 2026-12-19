@@ -241,7 +241,7 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.BargainHunter, "Bargain Hunter", U, 2, ItemID.PiggyBank, "Shop prices 5% lower", N("coinsSpent", 500000, "Spend 50 gold in shops"));
 			Add(AbilityId.LuckyFind, "Lucky Find", U, 2, ItemID.LuckyCoin, "+0.05 luck", N("goldChests", 25, "Open 25 Gold Chests"));
 			Add(AbilityId.ThriftyBrewer, "Thrifty Brewer", U, 1, ItemID.TitanPotion, "Buff potions last 15% longer", N("buffPotions", 200, "Drink 200 buff potions"));
-			Add(AbilityId.Bard, "Pitch Perfect", U, 3, ItemID.Harp, "You can wield music itself. Playing an instrument gives you and players within 50 tiles a random song buff for 30 s (12 s cooldown per instrument; Drum Set 3 min, 30 s cooldown). Harps also heal the party on use (30 / Magical Harp 45 HP, every 40 s; Magical Harp crits cut that by 5 s). Hits with damaging instruments can replay the song early (10%, 40% on crit, 8 s cooldown)", N("songs", 200, "Play instruments 200 times"), Requirement.Stat(StatType.Devotion, 10));
+			Add(AbilityId.Bard, "Pitch Perfect", U, 3, ItemID.Harp, "You can wield music itself. Playing an instrument gives you and players within 50 tiles a random song buff for 30 s (12 s cooldown per instrument; Drum Set 3 min, 30 s cooldown). Harps also heal the party on use (30 / Magical Harp 45 HP, every 40 s; Magical Harp crits cut that by 5 s). Hits with damaging instruments can replay the song early (10%, 40% on crit, 8 s cooldown)", N("songs", 200, "Play instruments 200 times"), Requirement.Stat(StatType.Devotion, 14));
 
 			// Added 18 Dec (Damar)
 			string[] hmBosses = { BossKey(NPCID.QueenSlimeBoss), BossKey(NPCID.Spazmatism), BossKey(NPCID.TheDestroyer), BossKey(NPCID.SkeletronPrime),

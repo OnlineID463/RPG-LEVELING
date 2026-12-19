@@ -381,7 +381,8 @@ namespace RPGLeveling.Common.Players
 			// Imbues on the held weapon (armor and accessories are added in ImbueGlobalItem.UpdateEquip)
 			Item held = Player.HeldItem;
 			if (held != null && !held.IsAir && ImbueGlobalItem.IsWeapon(held) && held.TryGetGlobalItem(out ImbueGlobalItem weaponImbues))
-				weaponImbues.AddTotals(this, held);
+				weaponImbues.AddTotals(this, held, IsSummonStaff(held));
+			AddSummonStaffCurses(held);
 
 			Player.GetCritChance(DamageClass.Generic) += Imbue(ImbueType.Crit);
 			// Edge (flat damage) is added per weapon in ModifyWeaponDamage, scaled by how fast the weapon is.
@@ -484,6 +485,83 @@ namespace RPGLeveling.Common.Players
 			return true;
 		}
 
+		// ---------- Minions and sentries (Damar, 19 Dec) ----------
+
+		public static bool IsSummonStaff(Item item) =>
+			Proficiency.ProficiencyData.Classify(item) is Proficiency.WeaponType.Minions or Proficiency.WeaponType.Sentries;
+
+		private readonly System.Collections.Generic.List<Item> staffsOut = new();
+
+		/// <summary>A Cursed summon gem in a staff whose summons are out keeps its curse while they are out, held or not.</summary>
+		private void AddSummonStaffCurses(Item held)
+		{
+			staffsOut.Clear();
+			for (int i = 0; i < Main.maxProjectiles; i++)
+			{
+				Projectile p = Main.projectile[i];
+				if (!p.active || p.owner != Player.whoAmI || !(p.minion || p.sentry)
+					|| !p.TryGetGlobalProjectile(out Proficiency.ProficiencyGlobalProjectile g) || g.SourceItem == null)
+					continue;
+				Item staff = g.SourceItem;
+				if (ReferenceEquals(staff, held) || staff.IsAir || staffsOut.Contains(staff))
+					continue;
+				staffsOut.Add(staff);
+				if (staff.TryGetGlobalItem(out ImbueGlobalItem gems))
+					gems.AddTotals(this, staff, cursesOnly: true);
+			}
+		}
+
+		/// <summary>How much of a gem type a summon staff adds on top of what you already have, within the gem's cap.</summary>
+		private float StaffGem(Item staff, ImbueType t, float alreadyHave)
+		{
+			if (staff == null)
+				return 0f;
+			float room = Math.Max(0f, ImbueCap(t) - alreadyHave);
+			return Math.Min(ImbueGlobalItem.GemTotal(staff, t), room);
+		}
+
+		/// <summary>True for a minion or sentry and the shots they make (not whips).</summary>
+		private static bool IsSummonHit(Projectile proj, out Proficiency.ProficiencyGlobalProjectile g) =>
+			proj.TryGetGlobalProjectile(out g) && g.Type is Proficiency.WeaponType.Minions or Proficiency.WeaponType.Sentries
+			&& !ProjectileID.Sets.IsAWhip[proj.type];
+
+		public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
+		{
+			if (!IsSummonHit(proj, out Proficiency.ProficiencyGlobalProjectile g))
+				return;
+			Item staff = g.SourceItem;
+			// Gems in the staff work on its summons only, within each gem's cap (on top of what your other gear gives).
+			modifiers.SourceDamage += StaffGem(staff, ImbueType.Damage, ImbueTotals[(int)ImbueType.Damage]);
+			modifiers.CritDamage += StaffGem(staff, ImbueType.CritDamage, ImbueTotals[(int)ImbueType.CritDamage]);
+			modifiers.Knockback += StaffGem(staff, ImbueType.Knockback, ImbueTotals[(int)ImbueType.Knockback]);
+			float edge = StaffGem(staff, ImbueType.FlatDamage, ImbueTotals[(int)ImbueType.FlatDamage]);
+			if (edge > 0f)
+			{
+				int reference = Cfg.EdgeReferenceUseTime;
+				modifiers.FlatBonusDamage += reference <= 0 ? edge : edge * Math.Clamp(g.HitTicks(proj) / reference, 0.25f, 2f);
+			}
+			// Minions and sentries can't crit in vanilla. Here they crit with your own crit chance (all of it, from any
+			// source, scaled by the config) plus Precision gems in their staff.
+			if (Cfg.MinionCrit)
+			{
+				float chance = Player.GetTotalCritChance(DamageClass.Generic) * Cfg.MinionCritPercentOfYours / 100f
+					+ StaffGem(staff, ImbueType.Crit, ImbueTotals[(int)ImbueType.Crit]);
+				if (Main.rand.NextFloat(100f) < chance)
+					modifiers.SetCrit();
+			}
+		}
+
+		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
+		{
+			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter)
+				return;
+			if (IsSummonHit(proj, out Proficiency.ProficiencyGlobalProjectile g) && g.SourceItem != null)
+			{
+				float have = ImbueTotals[(int)ImbueType.Lifesteal] + Res(ResonanceType.Lifesteal) * 0.001f;
+				GiveLifesteal(damageDone, StaffGem(g.SourceItem, ImbueType.Lifesteal, have));
+			}
+		}
+
 		// ---------- Hitting enemies ----------
 
 		public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers)
@@ -548,6 +626,12 @@ namespace RPGLeveling.Common.Players
 				return;
 
 			float steal = Math.Min(Imbue(ImbueType.Lifesteal) + Res(ResonanceType.Lifesteal) * 0.001f, ImbueCap(ImbueType.Lifesteal));
+			GiveLifesteal(damageDone, steal);
+		}
+
+		/// <summary>Heals a share of damage dealt, at most 12 HP a second from all lifesteal together.</summary>
+		private void GiveLifesteal(int damageDone, float steal)
+		{
 			if (steal <= 0f)
 				return;
 

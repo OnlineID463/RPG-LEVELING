@@ -423,6 +423,16 @@ Configs: {
 			Tooltip: How gem power grows from tier I to tier X. 1 is a straight line; 1.5 (default) keeps early tiers small and saves the big jumps for late tiers. Tier I and X don't change.
 		}
 
+		MinionCrit: {
+			Label: Minions and sentries can crit
+			Tooltip: Minions and sentries can't crit in vanilla. With this on they crit with your crit chance plus any Precision gems in their staff.
+		}
+
+		MinionCritPercentOfYours: {
+			Label: Minion crit chance (% of yours)
+			Tooltip: How much of your own crit chance your minions and sentries get. Precision gems in their staff are added on top.
+		}
+
 		EdgeReferenceUseTime: {
 			Label: Edge gem reference use time (ticks)
 			Tooltip: Edge's flat damage is listed for a weapon with this use time. Faster weapons get less per hit (down to 25%), slower ones more (up to 2x), so damage per second is about equal. 0 turns the scaling off.

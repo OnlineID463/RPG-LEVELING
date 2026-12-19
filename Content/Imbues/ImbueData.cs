@@ -164,6 +164,12 @@ namespace RPGLeveling.Content.Imbues
 			_ => GearKind.Accessory, // Insight, Lure, Fortune
 		};
 
+		/// <summary>
+		/// Gems that, socketed in a minion or sentry staff, work on that staff's summons only (Damar, 19 Dec), not on you.
+		/// </summary>
+		public static bool IsSummonGem(ImbueType type) => type is ImbueType.Crit or ImbueType.CritDamage or ImbueType.FlatDamage
+			or ImbueType.Lifesteal or ImbueType.Damage or ImbueType.Knockback;
+
 		public static string FitsText(GearKind kind)
 		{
 			var parts = new System.Collections.Generic.List<string>();
