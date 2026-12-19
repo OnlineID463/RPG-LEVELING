@@ -166,7 +166,7 @@ namespace RPGLeveling.Common.UI
 				}
 				subtitle.SetText(lp.AtMaxLevel ? "Max level"
 					: tier >= Progression.MaxTier ? $"Level cap {lp.CurrentLevelCap}"
-					: $"Level cap {lp.CurrentLevelCap}  ·  next: defeat {Progression.TierNames[tier + 1]}");
+					: $"Cap {lp.CurrentLevelCap}  ·  next: {Progression.TierNames[tier + 1]}");
 				xpBar.SetText("");
 				pointsBox.SetText(ReadOnly ? "" : lp.ResonanceEarned > 0
 					? $"Points [c/8CFF6A:{lp.UnspentPoints}]  ·  Asc. [c/8CFF6A:{lp.UnspentResonance}]"
@@ -715,16 +715,29 @@ namespace RPGLeveling.Common.UI
 					l.Left.Set(10f, 0f);
 					l.Top.Set(32f + i * 21f, 0f);
 					box.Append(l);
-					var v = new UIText("", 0.72f) { HAlign = 1f };
-					v.Left.Set(-10f, 0f);
-					v.Top.Set(32f + i * 21f, 0f);
-					box.Append(v);
+					// A value written "a|b|c" goes into three fixed right-aligned columns (By damage type: damage, crit, speed),
+					// so long labels and numbers never run into each other (Damar, 19 Dec).
+					var cells = new UIText[ColumnRights.Length];
+					for (int c = 0; c < cells.Length; c++)
+					{
+						cells[c] = new UIText("", 0.7f) { HAlign = 1f };
+						cells[c].Left.Set(ColumnRights[c], 0f);
+						cells[c].Top.Set(32f + i * 21f, 0f);
+						box.Append(cells[c]);
+					}
 					string key = title + "/" + label;
 					OverviewLines[key] = value;
 					updaters.Add(() =>
 					{
 						var snap = Players.OverviewSnapshot.Current;
-						v.SetText(snap == null ? value() : snap.Values.TryGetValue(key, out string sv) ? sv : "-");
+						string text = snap == null ? value() : snap.Values.TryGetValue(key, out string sv) ? sv : "-";
+						string[] parts = text.Split('|');
+						for (int c = 0; c < cells.Length; c++)
+						{
+							// One value sits in the last column; three values fill the columns right to left.
+							int from = parts.Length - (cells.Length - c);
+							cells[c].SetText(from >= 0 && from < parts.Length ? parts[from] : "");
+						}
 					});
 				}
 				area.Append(box);
@@ -781,14 +794,22 @@ namespace RPGLeveling.Common.UI
 					StatModifier m = P().GetTotalDamage(c);
 					float dmg = (m.Additive * m.Multiplicative) - 1f;
 					string crit = c == DamageClass.Summon ? "-" : $"{P().GetTotalCritChance(c):0}%";
-					return $"{Signed(dmg)} dmg  {crit} crit  {Signed(P().GetTotalAttackSpeed(c) - 1f)} spd";
+					return $"{Signed(dmg)}|{crit}|{Signed(P().GetTotalAttackSpeed(c) - 1f)}";
 				}));
 			}
 			classLines.Add(("Boss damage", () => Signed(LP.BossDamageBonus)));
 			classLines.Add(("Whip range", () => Pct(P().whipRangeMultiplier)));
 			float typesHeight = 32f + classLines.Count * 21f + 6f;
-			Section("By damage type", 2 * (col + gap), -2 * (col + gap), 24f, typesHeight, classLines.ToArray())
-				.Width.Set(-2 * (col + gap), 1f);
+			var typesBox = Section("By damage type", 2 * (col + gap), -2 * (col + gap), 24f, typesHeight, classLines.ToArray());
+			typesBox.Width.Set(-2 * (col + gap), 1f);
+			string[] heads = { "Dmg", "Crit", "Speed" };
+			for (int c = 0; c < heads.Length; c++)
+			{
+				var head = new UIText(heads[c], 0.6f) { HAlign = 1f, TextColor = UIArt.Muted };
+				head.Left.Set(ColumnRights[c], 0f);
+				head.Top.Set(12f, 0f);
+				typesBox.Append(head);
+			}
 
 			// Build shape: the five-sided chart of where your points went.
 			var chartBox = new OrnateBox("Card");
@@ -806,18 +827,22 @@ namespace RPGLeveling.Common.UI
 			return area;
 		}
 
+		/// <summary>Right edges of the value columns in the Overview boxes (last one is the normal value column).</summary>
+		private static readonly float[] ColumnRights = { -128f, -72f, -10f };
+
 		/// <summary>Banners tab: every enemy banner, your kills toward it and whether you've earned it.</summary>
 		private UIElement BuildBannersTab()
 		{
 			UIElement area = MakeTabArea();
-			var info = new UIText("", 0.75f) { TextColor = UIArt.Muted };
+			// Two short lines that stay inside the box (Damar, 19 Dec: one long line ran past the edge).
+			var info = new UIText("", 0.72f) { TextColor = UIArt.Muted };
 			area.Append(info);
-			updaters.Add(() => info.SetText($"Banners earned: {Viewed.GetModPlayer<Players.BannerPlayer>().EarnedCount}. An earned banner always gives its banner bonus, plus {Players.BannerPlayer.XPBonus * 100:0.#}% XP from that enemy. Click an earned banner to turn it on or off."));
+			updaters.Add(() => info.SetText($"Banners earned: {Viewed.GetModPlayer<Players.BannerPlayer>().EarnedCount}. Each earned banner gives its banner bonus plus {Players.BannerPlayer.XPBonus * 100:0.#}% XP from that enemy.\nClick an earned banner to turn it on or off."));
 
 			var list = new UIList();
-			list.Top.Set(28f, 0f);
+			list.Top.Set(44f, 0f);
 			list.Width.Set(-24f, 1f);
-			list.Height.Set(-28f, 1f);
+			list.Height.Set(-44f, 1f);
 			list.ListPadding = 3f;
 			list.ManualSortMethod = _ => { };
 			area.Append(list);

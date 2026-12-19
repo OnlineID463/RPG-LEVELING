@@ -415,9 +415,31 @@ namespace RPGLeveling.Common.UI
 
 		protected override void DrawSelf(SpriteBatch sb)
 		{
+			// Damar (19 Dec): a square button with rounded corners in the wood-and-gold theme instead of the green circle.
 			bool on = enabled();
-			Color tint = on && IsMouseHovering ? new Color(255, 255, 210) : Color.White;
-			sb.Draw(UIArt.Tex(on ? "Plus" : "PlusOff"), GetDimensions().Position(), tint);
+			bool hover = on && IsMouseHovering;
+			var r = GetDimensions().ToRectangle();
+			var px = TextureAssets.MagicPixel.Value;
+			Color edge = !on ? new Color(96, 84, 68) : hover ? new Color(255, 230, 160) : new Color(226, 184, 90);
+			Color top = !on ? new Color(40, 32, 26) : hover ? new Color(92, 62, 34) : new Color(70, 46, 26);
+			Color bottom = !on ? new Color(30, 24, 20) : hover ? new Color(70, 46, 26) : new Color(48, 31, 18);
+			Color mark = !on ? new Color(110, 98, 80) : hover ? new Color(255, 244, 205) : new Color(240, 204, 120);
+			const int R = 3; // corner radius in pixels
+			// Border: a rounded rectangle made of a cross of two rectangles plus the corner steps.
+			sb.Draw(px, new Rectangle(r.X + R, r.Y, r.Width - 2 * R, r.Height), edge);
+			sb.Draw(px, new Rectangle(r.X, r.Y + R, r.Width, r.Height - 2 * R), edge);
+			sb.Draw(px, new Rectangle(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2), edge);
+			// Fill, darker toward the bottom.
+			var inner = new Rectangle(r.X + 2, r.Y + 2, r.Width - 4, r.Height - 4);
+			sb.Draw(px, new Rectangle(inner.X + 1, inner.Y, inner.Width - 2, inner.Height), bottom);
+			sb.Draw(px, new Rectangle(inner.X, inner.Y + 1, inner.Width, inner.Height - 2), bottom);
+			sb.Draw(px, new Rectangle(inner.X + 1, inner.Y, inner.Width - 2, inner.Height / 2), top);
+			sb.Draw(px, new Rectangle(inner.X, inner.Y + 1, inner.Width, inner.Height / 2 - 1), top);
+			// The plus.
+			int len = r.Width / 2, thick = 3;
+			var c = r.Center;
+			sb.Draw(px, new Rectangle(c.X - len / 2, c.Y - thick / 2, len, thick), mark);
+			sb.Draw(px, new Rectangle(c.X - thick / 2, c.Y - len / 2, thick, len), mark);
 		}
 	}
 
