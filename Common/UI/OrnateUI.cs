@@ -200,7 +200,14 @@ namespace RPGLeveling.Common.UI
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			CalculatedStyle box = GetInnerDimensions();
+			float scale = this.scale;
 			float width = FontAssets.MouseText.Value.MeasureString(text).X * scale;
+			// Damar (19 Dec): text that is only a little too long shrinks (down to 80%) to fit instead of being cut.
+			if (width > box.Width - 4f && width * 0.8f <= box.Width - 4f)
+			{
+				scale *= (box.Width - 4f) / width;
+				width = box.Width - 4f;
+			}
 			float overflow = width - box.Width + 4f;
 			float offset = 0f;
 			if (overflow > 0f)

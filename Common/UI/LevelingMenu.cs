@@ -90,6 +90,10 @@ namespace RPGLeveling.Common.UI
 				if (text.Length > 18)
 					text = text.Substring(0, 17) + "…";
 				ribbonText.SetText(text.Length <= 10 ? string.Join(" ", text.ToUpperInvariant().ToCharArray()) : text.ToUpperInvariant());
+				// Long names widen the ribbon instead of running past its ends.
+				float textWidth = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(ribbonText.Text).X * 0.95f;
+				ribbon.Width.Set(Math.Max(270f, textWidth + 56f), 0f);
+				ribbon.Recalculate();
 			});
 
 			// Viewing a party member: a note and a way back, shown on every tab.
@@ -1498,9 +1502,13 @@ namespace RPGLeveling.Common.UI
 			sb.Draw(tex, new Microsoft.Xna.Framework.Vector2(r.X + 18, r.Center.Y), null, earned ? Microsoft.Xna.Framework.Color.White : Microsoft.Xna.Framework.Color.White * 0.45f,
 				0f, tex.Size() / 2f, scale, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
 
-			Terraria.Utils.DrawBorderString(sb, Name, new Microsoft.Xna.Framework.Vector2(r.X + 40, r.Y + 3), earned ? UIArt.Gold : UIArt.Muted, 0.75f);
 			string count = on ? "Earned: On" : earned ? "Earned: Off" : $"{kills:N0} / {need:N0}";
 			var size = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(count) * 0.72f;
+			// Damar (19 Dec): long banner names ran into the count. Shrink the name to fit the room left of it.
+			float room = r.Width - 48 - size.X - 10;
+			float nameWidth = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(Name).X;
+			float nameScale = System.Math.Min(0.75f, room / System.Math.Max(1f, nameWidth));
+			Terraria.Utils.DrawBorderString(sb, Name, new Microsoft.Xna.Framework.Vector2(r.X + 40, r.Y + 3 + (0.75f - nameScale) * 12f), earned ? UIArt.Gold : UIArt.Muted, nameScale);
 			Terraria.Utils.DrawBorderString(sb, count, new Microsoft.Xna.Framework.Vector2(r.Right - 8 - size.X, r.Y + 3), on ? new Microsoft.Xna.Framework.Color(150, 255, 120) : earned ? new Microsoft.Xna.Framework.Color(230, 110, 90) : UIArt.Muted, 0.72f);
 
 			// Progress bar along the bottom of the row.
