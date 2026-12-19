@@ -111,6 +111,54 @@ namespace RPGLeveling.Common.Abilities
 				modifiers.SourceDamage *= 1.08f;
 		}
 
+		/// <summary>Kinds of counterweight the player has (inventory or equipped), counted once a second.</summary>
+		public int Counterweights;
+
+		private static readonly int[] CounterweightItems =
+		{
+			ItemID.BlackCounterweight, ItemID.BlueCounterweight, ItemID.GreenCounterweight,
+			ItemID.PurpleCounterweight, ItemID.RedCounterweight, ItemID.YellowCounterweight, ItemID.YoyoBag,
+		};
+
+		public override void PostUpdateEquips()
+		{
+			if (Player.whoAmI != Main.myPlayer && Main.netMode == NetmodeID.MultiplayerClient)
+				return;
+			if (!Has(AbilityId.Counterbalance))
+			{
+				Counterweights = 0;
+				return;
+			}
+			if (Main.GameUpdateCount % 60 != 0)
+				return;
+			int count = 0;
+			foreach (int id in CounterweightItems)
+			{
+				bool found = false;
+				for (int i = 0; i < Player.inventory.Length && !found; i++)
+					found = Player.inventory[i].type == id && Player.inventory[i].stack > 0;
+				for (int i = 0; i < Player.armor.Length && !found; i++)
+					found = Player.armor[i].type == id;
+				if (found)
+					count++;
+			}
+			Counterweights = count;
+		}
+
+		public static bool IsYoyo(Projectile proj) => proj.aiStyle == ProjAIStyleID.Yoyo;
+
+		public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
+		{
+			if (IsYoyo(proj) && Counterweights > 0 && Has(AbilityId.Counterbalance))
+				modifiers.SourceDamage *= 1f + 0.015f * Counterweights;
+		}
+
+		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
+		{
+			if (Player.whoAmI == Main.myPlayer && IsYoyo(proj) && target.life <= 0 && !target.friendly && target.lifeMax > 5)
+				AP.Add("yoyoKills");
+		}
+
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			if (Player.whoAmI == Main.myPlayer && target.life <= 0 && !target.friendly && target.lifeMax > 5 && HasDebuff(target))

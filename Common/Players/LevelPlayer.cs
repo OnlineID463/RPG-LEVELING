@@ -31,6 +31,9 @@ namespace RPGLeveling.Common.Players
 		/// <summary>Raw imbue totals from gear this tick, before caps. Filled by ImbueGlobalItem.</summary>
 		public float[] ImbueTotals = new float[ImbueData.Count];
 
+		/// <summary>Cursed gems socketed this tick, per gem type (each one adds its penalty).</summary>
+		public int[] CursedGems = new int[ImbueData.Count];
+
 		private int levelCheckTimer;
 		private float lifestealPool;
 		private int lifestealHealedThisSecond;
@@ -70,7 +73,10 @@ namespace RPGLeveling.Common.Players
 			return (int)Math.Floor(v * (EffectiveLevel - 1) / (double)(Level - 1));
 		}
 		public int Res(ResonanceType r) => Synced ? 0 : Resonance[(int)r];
-		public float Imbue(ImbueType t) => Math.Min(ImbueTotals[(int)t], ImbueData.Cap(t));
+		public float Imbue(ImbueType t) => Math.Min(ImbueTotals[(int)t], ImbueCap(t));
+
+		/// <summary>A gem type's cap, raised while at least one Cursed gem of that type is socketed.</summary>
+		public float ImbueCap(ImbueType t) => ImbueData.Cap(t) * (CursedGems[(int)t] > 0 ? 1f + Cfg.CursedGemCapRaisePercent / 100f : 1f);
 
 		// ---------- XP and levels ----------
 
@@ -312,6 +318,7 @@ namespace RPGLeveling.Common.Players
 		public override void ResetEffects()
 		{
 			Array.Clear(ImbueTotals);
+			Array.Clear(CursedGems);
 		}
 
 		public override void ModifyMaxStats(out StatModifier health, out StatModifier mana)
@@ -390,6 +397,39 @@ namespace RPGLeveling.Common.Players
 			// lifeRegen is in half-HP per second. Healing received boosts the regen this mod adds.
 			float modRegen = Imbue(ImbueType.LifeRegen) * 2 + (int)(Stat(StatType.Vitality) * p) / 10;
 			Player.lifeRegen += (int)(modRegen * HealingMultiplier);
+
+			ApplyCurses();
+		}
+
+		/// <summary>Total of one curse kind from every Cursed gem socketed.</summary>
+		public float CurseTotal(ImbueData.CurseKind kind)
+		{
+			float sum = 0f;
+			for (int t = 0; t < ImbueData.Count; t++)
+				if (CursedGems[t] > 0)
+				{
+					var (k, a) = ImbueData.Curse((ImbueType)t);
+					if (k == kind)
+						sum += a * CursedGems[t];
+				}
+			return sum;
+		}
+
+		/// <summary>Cursed gem penalties. They always apply, whatever the cap, and stack per gem.</summary>
+		private void ApplyCurses()
+		{
+			if (CursedGems.All(c => c == 0))
+				return;
+			float life = CurseTotal(ImbueData.CurseKind.MaxLifePercent);
+			if (life > 0f)
+				Player.statLifeMax2 = Math.Max(20, (int)(Player.statLifeMax2 * (1f - Math.Min(life, 0.9f))));
+			Player.endurance -= CurseTotal(ImbueData.CurseKind.DamageTakenPercent);
+			Player.GetAttackSpeed(DamageClass.Generic) -= CurseTotal(ImbueData.CurseKind.AttackSpeedPercent);
+			Player.moveSpeed -= CurseTotal(ImbueData.CurseKind.MoveSpeedPercent);
+			Player.statDefense -= (int)CurseTotal(ImbueData.CurseKind.Defense);
+			Player.lifeRegen -= (int)(CurseTotal(ImbueData.CurseKind.LifeRegen) * 2f);
+			Player.manaCost += CurseTotal(ImbueData.CurseKind.ManaCostPercent);
+			Player.GetDamage(DamageClass.Generic) -= CurseTotal(ImbueData.CurseKind.DamagePercent);
 		}
 
 		/// <summary>Healing received bonus. Applies to regen, hearts and lifesteal, never to potions.</summary>

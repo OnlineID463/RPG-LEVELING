@@ -15,7 +15,11 @@ Items: {
 	}
 }
 
-Imbues.GemName: "{0} Gem {1}"
+Imbues: {
+	GemName: "{0} Gem {1}"
+	CursedGemName: Cursed {0} Gem
+}
+
 Conditions.EocOrEvil: After defeating the Eye of Cthulhu or the Eater of Worlds/Brain of Cthulhu
 
 Configs: {
@@ -79,9 +83,14 @@ Configs: {
 			Tooltip: Scales every proficiency node's effect.
 		}
 
-		ProficiencyMaxPoints: {
+		ProficiencyWeaponPointCap: {
 			Label: Weapon web point cap
-			Tooltip: Each weapon web can earn at most this many points: enough for a capstone path and some breadth, never the whole web.
+			Tooltip: Each weapon web can earn at most this many points. 168 is one full branch to its capstone plus about 87% of a second branch, never two full branches.
+		}
+
+		ProficiencyPointsPerLevel: {
+			Label: Weapon web points per proficiency level
+			Tooltip: Points each weapon proficiency level gives. Mining and Fishing always give 1.
 		}
 
 		ProficiencyGatheringMaxPoints: {
@@ -397,6 +406,26 @@ Configs: {
 		CraftedGemTier: {
 			Label: Crafted gem tier
 			Tooltip: Tier of the gems you can craft in Hardmode from a Large Gem, potion materials and souls.
+		}
+
+		CursedGemPowerPercent: {
+			Label: Cursed gem power (% of tier X)
+			Tooltip: How strong one Cursed gem is, as a percent of the same gem at tier X. Every Cursed gem also carries a penalty.
+		}
+
+		CursedGemCapRaisePercent: {
+			Label: Cursed gem cap raise (%)
+			Tooltip: While at least one Cursed gem of a type is socketed, that gem type's total cap rises by this percent.
+		}
+
+		CursedGemDropPercentOfNormal: {
+			Label: Cursed gem drop chance (% of normal gem chance)
+			Tooltip: After Plantera, enemies at or above the level below can drop a Cursed gem at this percent of the normal gem drop chance. 0 turns the drops off.
+		}
+
+		CursedGemMinEnemyLevel: {
+			Label: Cursed gem lowest enemy level
+			Tooltip: Enemies below this level never drop Cursed gems (50 is about where post-Plantera enemies start).
 		}
 
 		RestrictGemsByGearType: {

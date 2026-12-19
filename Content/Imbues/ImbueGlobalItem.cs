@@ -62,7 +62,11 @@ namespace RPGLeveling.Content.Imbues
 			int count = SocketCount(item);
 			for (int i = 0; i < count && i < Sockets.Length; i++)
 				if (ImbueData.Unpack(Sockets[i], out ImbueType type, out int tier))
+				{
 					lp.ImbueTotals[(int)type] += ImbueData.Value(type, tier);
+					if (ImbueData.IsCursed(tier))
+						lp.CursedGems[(int)type]++;
+				}
 		}
 
 		public override void UpdateEquip(Item item, Player player)
@@ -80,6 +84,8 @@ namespace RPGLeveling.Content.Imbues
 			{
 				if (ImbueData.Unpack(Sockets[i], out ImbueType type, out int tier))
 					tooltips.Add(new TooltipLine(Mod, "ImbueSocket" + i, $"  {ImbueData.Name(type)} {ImbueData.Roman(tier)}: {ImbueData.Describe(type, tier)}") { OverrideColor = ImbueData.Color(type) });
+				if (ImbueData.Unpack(Sockets[i], out type, out tier) && ImbueData.IsCursed(tier))
+					tooltips.Add(new TooltipLine(Mod, "ImbueSocketCurse" + i, $"    Curse: {ImbueData.CurseText(type)}") { OverrideColor = new Color(255, 80, 80) });
 			}
 			if (IsWeapon(item) && used > 0)
 				tooltips.Add(new TooltipLine(Mod, "ImbueHeld", "  Weapon gems work while the weapon is held") { OverrideColor = Color.Gray });

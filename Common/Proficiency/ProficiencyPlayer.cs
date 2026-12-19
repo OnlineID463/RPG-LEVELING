@@ -24,15 +24,22 @@ namespace RPGLeveling.Common.Proficiency
 
 		public static int MaxRanks => Cfg.ProficiencyRanksPerNode;
 		/// <summary>Points a weapon web can ever earn (90 by default): a capstone path and some breadth, never the whole web.</summary>
-		public static int MaxLevel => Cfg.ProficiencyMaxPoints;
+		public static int MaxPoints => Cfg.ProficiencyWeaponPointCap;
+
+		/// <summary>Points one proficiency level gives: 2 for weapon webs by default, always 1 for Mining and Fishing.</summary>
+		public static int PointsPerLevel(WeaponType t) => ProficiencyData.IsGathering(t) ? 1 : Math.Max(1, Cfg.ProficiencyPointsPerLevel);
 
 		/// <summary>Mining and Fishing use the smaller web and their own cap (50 by default).</summary>
-		public static int MaxLevelFor(WeaponType t) => ProficiencyData.IsGathering(t) ? Cfg.ProficiencyGatheringMaxPoints : MaxLevel;
+		public static int MaxLevelFor(WeaponType t) => ProficiencyData.IsGathering(t) ? Cfg.ProficiencyGatheringMaxPoints
+			: (MaxPoints + PointsPerLevel(t) - 1) / PointsPerLevel(t);
+
+		/// <summary>Points this web has earned (levels x points per level, never past the point cap).</summary>
+		public int Points(WeaponType t) => ProficiencyData.IsGathering(t) ? Level[(int)t] : Math.Min(Level[(int)t] * PointsPerLevel(t), MaxPoints);
 
 		/// <summary>Sub nodes have one rank, main nodes the configured ranks.</summary>
 		public static int MaxRanksFor(WeaponType t, int node) => ProficiencyData.IsSub(t, node) ? 1 : MaxRanks;
 
-		public int Unspent(WeaponType t) => Level[(int)t] - Ranks[(int)t].Sum();
+		public int Unspent(WeaponType t) => Points(t) - Ranks[(int)t].Sum();
 
 		/// <summary>Player level needed for each row (tier) of the web. Row 0, the start node, needs none.</summary>
 		public static int TierLevel(int row) => row switch
@@ -286,7 +293,7 @@ namespace RPGLeveling.Common.Proficiency
 				XP[t] -= ProficiencyData.XPToNext(type, Level[t]);
 				Level[t]++;
 				SoundEngine.PlaySound(SoundID.Item35, Player.Center);
-				CombatText.NewText(Player.getRect(), new Color(180, 255, 140), $"{type} proficiency {Level[t]}");
+				CombatText.NewText(Player.getRect(), new Color(180, 255, 140), $"{type} proficiency {Level[t]}" + (PointsPerLevel(type) > 1 ? $" (+{PointsPerLevel(type)} points)" : ""));
 			}
 		}
 
@@ -909,7 +916,7 @@ namespace RPGLeveling.Common.Proficiency
 					if (layout[i].Kind == 2 && ranks[i] > 0)
 						capstones++;
 				}
-				if (invalid || sum > Level[t] || capstones > 1)
+				if (invalid || sum > Points(wt) || capstones > 1)
 				{
 					if (ranks.Length != layout.Length)
 						Ranks[t] = new int[layout.Length];

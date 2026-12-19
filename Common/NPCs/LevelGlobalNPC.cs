@@ -334,12 +334,22 @@ namespace RPGLeveling.Common.NPCs
 			int tier = Math.Clamp(1 + Level / 10 - Main.rand.Next(2) + (Elite ? 1 : 0), 1, dropCap);
 
 			int count = 0;
+			float normalChance = (Cfg.ImbueDropChancePercent + Level * 0.02f) / 100f;
 			if (Elite)
 				count = 1; // elites always drop a gem, one tier better than usual
 			else if (npc.boss && Cfg.BossesAlwaysDropImbues)
 				count = Main.hardMode ? 2 : 1;
-			else if (Main.rand.NextFloat() * 100f < Cfg.ImbueDropChancePercent + Level * 0.02f)
+			else if (Main.rand.NextFloat() < normalChance)
 				count = 1;
+
+			// Damar (19 Dec): Cursed gems drop only after Plantera, from enemies of a fitting level, at half the
+			// normal gem chance (a separate roll, gem type by the same drop weights).
+			if (NPC.downedPlantBoss && Level >= Cfg.CursedGemMinEnemyLevel)
+			{
+				float baseChance = Elite || npc.boss && Cfg.BossesAlwaysDropImbues ? 1f : normalChance;
+				if (Main.rand.NextFloat() < baseChance * Cfg.CursedGemDropPercentOfNormal / 100f)
+					Item.NewItem(npc.GetSource_Loot(), npc.getRect(), ImbueItem.GetType(RollGemType(), ImbueData.CursedTier));
+			}
 
 			for (int i = 0; i < count; i++)
 			{

@@ -2,10 +2,17 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.30)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.31)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.31
+
+- **Cursed gems**, a tier above X. A Cursed gem gives 1.5x its tier X bonus and, while one is socketed, raises that gem's total cap by 20%. Every Cursed gem also carries a **curse** that always applies and adds up with each one you socket (Cursed Precision: +18% crit chance, -5% max life). Craft one from two tier X gems, 10 Lunar Bars, 15 Souls of Night and 5 Ectoplasm at an Ancient Manipulator after Moon Lord. After Plantera they also drop from enemies of level 50 and up, at half the normal gem drop chance. Stasis has no Cursed version. See **Cursed gems** under Socket gems. Config: Cursed gem power, cap raise, drop chance and lowest enemy level.
+- **More proficiency points.** Each weapon proficiency level now gives **2 points** (Mining and Fishing still 1), and a weapon web holds up to **168 points** (was 90). That is one full branch to its capstone (92 points with the centre) plus about 87% of a second branch, and never enough to finish the second. Nothing in your web changes, you just get more points. Config: Weapon web point cap, Weapon web points per proficiency level.
+- **New ability: Counterbalance** (2 AP, Combat): +1.5% yoyo damage for each kind of counterweight you have, in your inventory or equipped (the six colours, and the Yoyo Bag counts as one: up to +10.5%). Unlock: kill 300 enemies with a yoyo.
+- **Scan** now reads "Shows the portrait, level and life bar of enemies and allies".
 
 ## What's new in 0.2.30
 
@@ -218,9 +225,10 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 
 | Ability | Type | AP | Effect | Unlock |
 |---|---|---|---|---|
-| Scan | Combat | 1 | Shows the portrait, level and life bar of the enemy you're fighting | Reach level 5 |
+| Scan | Combat | 1 | Shows the portrait, level and life bar of enemies and allies | Reach level 5 |
 | Bloodrush | Combat | 4 | Your kills heal 0.8% of max life (once a second) | Kill 1,000 enemies + Devotion 10 + defeat the Eater of Worlds or Brain of Cthulhu 10 times |
 | Coup de Grace | Combat | 3 | +8% damage to enemies below 15% life | Finish 500 enemies with a critical hit |
+| Counterbalance | Combat | 2 | +1.5% yoyo damage for each kind of counterweight you have (6 colours, Yoyo Bag counts: up to +10.5%) | Kill 300 enemies with a yoyo |
 | Last Stand | Combat | 3 | +6% damage while below 20% life | Beat a boss while below 20% life |
 | Aerial Ace | Combat | 2 | +5% damage while in the air | Kill 300 enemies while airborne + Agility 10 |
 | Battle Trance | Combat | 4 | 10 kills within 10 seconds gives +6% attack speed for 6 seconds | Defeat the Goblin Army + Agility 15 |
@@ -284,7 +292,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 
 The Overview tab of the menu shows your totals with your current gear, held weapon and buffs: max life, life regen, defense and how much it blocks per hit, damage reduction, dodge, healing received, lifesteal, movement and run speed, luck, breath; for the held weapon its damage, crit chance, crit damage, attacks per second, knockback and armor penetration; max mana, mana cost, minion and sentry slots; and damage, crit and attack speed for each damage type, plus boss damage and whip range.
 
-## Socket gems (21 types, tiers I to X)
+## Socket gems (21 types, tiers I to X, plus Cursed)
 
 Taking a gem out of a socket costs 10 silver x tier squared (tier I 10s, tier V 2g 50s, tier X 10g; config Gem removal cost %, 0 = free). Stasis is free to remove. Stasis is a single-tier gem that never drops: craft it at a Work Bench from 1 Amethyst and 20 Stone Blocks. Gear that comes out of a boss Treasure Bag (Expert and Master) arrives with a random gem already in its first socket, rolled with the drop weights from the gems that fit it (config: Treasure Bag gear comes socketed). The gem can be taken out at a Tinkerer's Workshop.
 
@@ -317,6 +325,35 @@ To use one, hold it in the Socketing window and left-click any socket on the ite
 | Brambles (thorns) | Armor | 5% | 50% | 100% |
 | Insight (experience from kills and mining) | Accessories | +2% | +20% | 40% |
 | Stasis (no experience at all) | All gear | one tier only | | |
+
+### Cursed gems (a tier above X)
+
+A Cursed gem is stronger than tier X but always costs you something. One Cursed gem gives **1.5x its tier X bonus**, and while at least one of a type is socketed, that type's total cap rises by **20%**. Every Cursed gem also carries a **curse** that always applies, even past the cap, and stacks: two Cursed gems give the curse twice. Max life loss is limited to 90% and never takes you below 20 life.
+
+**Getting them:** craft one from **two tier X gems** of the same type, **10 Lunar Bars, 15 Souls of Night and 5 Ectoplasm** at an **Ancient Manipulator** after Moon Lord. After **Plantera** they also drop from enemies of **level 50 and up**, at **half** the normal gem drop chance (Elites and bosses: 50%), with the gem type rolled by the same drop weights. Cursed gems fit the same gear as their normal type. Stasis has no Cursed version. Config: Cursed gem power (150% of tier X), Cursed gem cap raise (20%), Cursed gem drop chance (50% of normal), Cursed gem lowest enemy level (50).
+
+| Cursed gem | Bonus | Cap with one socketed | Curse (per gem) |
+|---|---|---|---|
+| Precision (crit chance) | +18% | 36% | -5% max life |
+| Ferocity (crit damage) | +75% | 90% | +5% damage taken |
+| Edge (flat damage) | +45 | 72 | -5% attack speed |
+| Might (% damage) | +22.5% | 36% | -5% max life |
+| Resilience (damage reduction) | +15% | 30% | -8% movement speed |
+| Fortitude (defense) | +30 | 48 | -8% movement speed |
+| Haste (attack speed) | +15% | 30% | -6 defense |
+| Swiftness (move speed) | +30% | 48% | -6 defense |
+| Vigor (max life) | +225 | 240 | -1 life regen per second |
+| Arcana (max mana) | +90 | 120 | +5% mana cost |
+| Renewal (life regen) | +9/s | 14.4/s | -5% max life |
+| Thirst (lifesteal) | +4.5% | 6% | -1 life regen per second |
+| Mending (healing received) | +37.5% | 48% | -5% damage |
+| Brambles (thorns) | +75% | 120% | +5% damage taken |
+| Insight (XP) | +30% | 48% | -5% damage |
+| Impact (knockback) | +60% | 72% | -5% attack speed |
+| Delving (mining speed) | +37.5% | 48% | -5% movement speed |
+| Reach (tiles) | +6 | 7.2 | -4 defense |
+| Lure (fishing power) | +30 | 36 | -4 defense |
+| Fortune (luck) | +0.15 | 0.24 | -5% max life |
 
 **Crafting gems (Hardmode):** at a Mythril or Orichalcum Anvil, each gem can be crafted at **tier VI** (config: Crafted gem tier) from a Large Gem, the ingredients of the matching potion, and souls. Rarer gems (lower drop weight) cost rarer souls.
 
@@ -447,7 +484,7 @@ Each vanilla boss has its own health, damage (contact and projectiles) and defen
 
 **Moving around the web:** drag the web with the mouse to pan it, and use the **+** and **-** buttons in its top-right corner to zoom in and out. **Reset view** fits the whole web back in the box. A drag never ranks up the node it started on.
 
-Landing hits on enemies with a weapon type trains that type. XP depends on the weapon's speed, not its damage: slow weapons earn more per hit, fast ones less, so every weapon trains at about the same rate (see What's new in 0.2.15). Damage over time, target dummies and statue mobs give none. Each proficiency level is one point for that type's web.
+Landing hits on enemies with a weapon type trains that type. XP depends on the weapon's speed, not its damage: slow weapons earn more per hit, fast ones less, so every weapon trains at about the same rate (see What's new in 0.2.15). Damage over time, target dummies and statue mobs give none. Each weapon proficiency level gives **2 points** for that type's web (config: Weapon web points per proficiency level); Mining and Fishing give 1.
 
 **Shape (since 0.2.25):** every web is round. A centre node opens three branches, and each branch grows outwards in tiers to **two keystones** and **one capstone**:
 
@@ -461,9 +498,9 @@ Landing hits on enemies with a weapon type trains that type. XP depends on the w
 
 **Weapon groups:** the game's own item data decides most groups (yoyos, spears, flails, boomerangs, swing or stab use style, whether it shoots). Axes and hammers are Melee groups (hamaxes count as hammers); pickaxes and drills train Mining. Boomerangs are their own Melee group, and the Shadowflame Knife is a Melee special weapon. Odd Melee weapons (Zenith, Vampire Knives, Daybreak and the like) are **special weapons**; guns that don't fire bullets are **specialty weapons**.
 
-**Tiers:** tier 2 of a web needs player level 15, tier 3 level 30, tier 4 level 45, tier 5 level 60 and tier 6 (keystones and capstones) level 75 (config: Proficiency tier N level). Mining and Fishing use the first four. Each open tier also opens a share of the web's points: a weapon web holds 15 points at tier 1, then 30, 45, 60, 75 and all 90 at level 75. Mining and Fishing hold 13, 25, 38 and all 50 at level 45. A web at its cap earns no XP until your level opens the next tier.
+**Tiers:** tier 2 of a web needs player level 15, tier 3 level 30, tier 4 level 45, tier 5 level 60 and tier 6 (keystones and capstones) level 75 (config: Proficiency tier N level). Mining and Fishing use the first four. Each open tier also opens a share of the web's points: a weapon web holds 28 points at tier 1, then 56, 84, 112, 140 and all 168 at level 75. Mining and Fishing hold 13, 25, 38 and all 50 at level 45. A web at its cap earns no XP until your level opens the next tier.
 
-**Point cap:** a weapon web can earn at most **90 points**, Mining and Fishing **50** (config: Proficiency max points, Proficiency gathering max points). The shortest route to a capstone takes about 65 points on a weapon web (22 on a gathering web), so you have points to spare but can never fill a web. **Only one capstone per web:** putting a rank in one locks the other two until you reset the web.
+**Point cap:** a weapon web can earn at most **168 points**, Mining and Fishing **50** (config: Weapon web point cap, Proficiency gathering max points). A full branch to its capstone costs **92 points** with the centre, and a second branch costs 87 more (82 without its capstone, which you can't take anyway). So 168 buys one full branch plus about 87% of a second, never two full branches, and nothing for the third. On a gathering web a full branch is 31 points and 50 leaves 19 for a second. **Only one capstone per web:** putting a rank in one locks the other two until you reset the web.
 
 **Free respec:** characters made before 0.2.25 get every proficiency point back once, with a chat message, because the old 16-node webs are gone.
 
@@ -984,7 +1021,7 @@ Resets cost coins, and the price grows with the square of the points you've inve
 | | 150 (level 50, Hardmode) | about 7.2 platinum |
 | | 240 (level 80, Hardmode) | about 18 platinum |
 | One skill web | 10 points | 12 gold (24 in Hardmode) |
-| | 90 points (a full weapon web) | about 5.4 platinum (10.8 in Hardmode) |
+| | 168 points (a full weapon web) | about 19 platinum (38 in Hardmode) |
 
 ## Multiplayer
 

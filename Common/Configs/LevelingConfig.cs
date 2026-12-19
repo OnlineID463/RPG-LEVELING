@@ -299,9 +299,15 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(60)] [Range(1, 200)] public int ProficiencyTier5Level;
 		[DefaultValue(75)] [Range(1, 200)] public int ProficiencyTier6Level;
 
-		[DefaultValue(90)]
-		[Range(10, 300)]
-		public int ProficiencyMaxPoints;
+		// Damar (19 Dec): one full branch to its capstone (92 points with the centre) plus at least 85% of a second
+		// branch (74 of its 87), never enough to finish the second (92 + 82 = 174). Renamed so old saved 90s don't stick.
+		[DefaultValue(168)]
+		[Range(10, 400)]
+		public int ProficiencyWeaponPointCap;
+
+		[DefaultValue(2)]
+		[Range(1, 5)]
+		public int ProficiencyPointsPerLevel;
 
 		[DefaultValue(50)]
 		[Range(5, 100)]
@@ -330,6 +336,22 @@ namespace RPGLeveling.Common.Configs
 		[Range(1, 10)]
 		[ReloadRequired]
 		public int CraftedGemTier;
+
+		[DefaultValue(150)]
+		[Range(100, 300)]
+		public int CursedGemPowerPercent;
+
+		[DefaultValue(20)]
+		[Range(0, 100)]
+		public int CursedGemCapRaisePercent;
+
+		[DefaultValue(50)]
+		[Range(0, 100)]
+		public int CursedGemDropPercentOfNormal;
+
+		[DefaultValue(50)]
+		[Range(1, 200)]
+		public int CursedGemMinEnemyLevel;
 
 		public GemDropWeights GemWeights = new();
 

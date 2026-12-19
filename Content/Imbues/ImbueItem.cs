@@ -13,7 +13,7 @@ namespace RPGLeveling.Content.Imbues
 	public class ImbueItem : ModItem
 	{
 		/// <summary>Item type id for [imbue type, tier].</summary>
-		public static int[,] ItemTypes = new int[ImbueData.Count, ImbueData.MaxTier + 1];
+		public static int[,] ItemTypes = new int[ImbueData.Count, ImbueData.CursedTier + 1];
 
 		public readonly ImbueType Kind;
 		public readonly int Tier;
@@ -30,8 +30,9 @@ namespace RPGLeveling.Content.Imbues
 
 		public override string Texture => $"RPGLeveling/Content/Imbues/Gems/{Kind}";
 
-		public override LocalizedText DisplayName =>
-			Language.GetText("Mods.RPGLeveling.Imbues.GemName").WithFormatArgs(ImbueData.Name(Kind), ImbueData.Roman(Tier));
+		public override LocalizedText DisplayName => ImbueData.IsCursed(Tier)
+			? Language.GetText("Mods.RPGLeveling.Imbues.CursedGemName").WithFormatArgs(ImbueData.Name(Kind))
+			: Language.GetText("Mods.RPGLeveling.Imbues.GemName").WithFormatArgs(ImbueData.Name(Kind), ImbueData.Roman(Tier));
 
 		public override LocalizedText Tooltip => LocalizedText.Empty;
 
@@ -48,7 +49,7 @@ namespace RPGLeveling.Content.Imbues
 			Item.width = 20;
 			Item.height = 20;
 			Item.maxStack = Item.CommonMaxStack;
-			Item.rare = Tier;
+			Item.rare = ImbueData.IsCursed(Tier) ? ItemRarityID.Purple : Tier;
 			Item.value = Item.sellPrice(silver: 10 * Tier * Tier);
 		}
 
@@ -67,6 +68,13 @@ namespace RPGLeveling.Content.Imbues
 				tooltips.Add(new TooltipLine(Mod, "ImbueStasis", "For challenge runs, or to hold your level while you help a friend") { OverrideColor = Color.Gray });
 				return;
 			}
+			if (ImbueData.IsCursed(Tier))
+			{
+				tooltips.Add(new TooltipLine(Mod, "ImbueCurse", $"Curse: {ImbueData.CurseText(Kind)} (every Cursed gem adds its own)") { OverrideColor = new Color(255, 80, 80) });
+				tooltips.Add(new TooltipLine(Mod, "ImbueCurseCap", $"While one is socketed, the {ImbueData.Name(Kind)} cap rises by {Common.Configs.LevelingConfig.Instance.CursedGemCapRaisePercent}%") { OverrideColor = new Color(200, 140, 255) });
+			}
+			if (Tier == ImbueData.MaxTier && ImbueData.HasCursed(Kind))
+				tooltips.Add(new TooltipLine(Mod, "ImbueUpgrade", "Combine two at an Ancient Manipulator with Lunar Bars and souls to make a Cursed gem (after Moon Lord). They also drop rarely after Plantera"));
 			if (Tier < ImbueData.MaxTier)
 				tooltips.Add(new TooltipLine(Mod, "ImbueUpgrade", $"Combine two at a Work Bench with materials to make tier {ImbueData.Roman(Tier + 1)}"));
 			if (Tier == Math.Clamp(Common.Configs.LevelingConfig.Instance.CraftedGemTier, 1, ImbueData.MaxTier))
@@ -74,7 +82,25 @@ namespace RPGLeveling.Content.Imbues
 			tooltips.Add(new TooltipLine(Mod, "ImbueCap", $"Total from all {ImbueData.Name(Kind)} gems is capped at {ImbueData.Format(Kind, ImbueData.Cap(Kind))}") { OverrideColor = Color.Gray });
 		}
 
-		public override Color? GetAlpha(Color lightColor) => Color.Lerp(lightColor, Color.White, 0.4f);
+		public override Color? GetAlpha(Color lightColor) => ImbueData.IsCursed(Tier)
+			? Color.Lerp(lightColor, new Color(120, 30, 60), 0.45f)
+			: Color.Lerp(lightColor, Color.White, 0.4f);
+
+		public override bool PreDrawInInventory(Microsoft.Xna.Framework.Graphics.SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
+		{
+			if (!ImbueData.IsCursed(Tier))
+				return true;
+			// A dark red aura behind the gem marks it as Cursed.
+			var tex = Terraria.GameContent.TextureAssets.Item[Type].Value;
+			float pulse = 0.6f + 0.25f * (float)Math.Sin(Main.GlobalTimeWrappedHourly * 3f);
+			for (int i = 0; i < 4; i++)
+			{
+				Vector2 off = new Vector2(2f, 0f).RotatedBy(MathHelper.PiOver2 * i);
+				spriteBatch.Draw(tex, position + off, frame, new Color(170, 20, 40) * pulse, 0f, origin, scale, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
+			}
+			spriteBatch.Draw(tex, position, frame, Color.Lerp(drawColor, new Color(150, 40, 70), 0.4f), 0f, origin, scale, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
+			return false;
+		}
 
 		public override void AddRecipes()
 		{
@@ -93,6 +119,20 @@ namespace RPGLeveling.Content.Imbues
 			if (Tier == Math.Clamp(Common.Configs.LevelingConfig.Instance.CraftedGemTier, 1, ImbueData.MaxTier))
 				ImbueRecipes.AddGemCraft(CreateRecipe(), Kind);
 
+			if (ImbueData.IsCursed(Tier))
+			{
+				// Damar (19 Dec): Cursed gems are boss-gated like the other tiers: after Moon Lord, two tier X gems.
+				Recipe cursed = CreateRecipe();
+				cursed.AddIngredient(GetType(Kind, ImbueData.MaxTier), 2);
+				cursed.AddIngredient(ItemID.LunarBar, 10);
+				cursed.AddIngredient(ItemID.SoulofNight, 15);
+				cursed.AddIngredient(ItemID.Ectoplasm, 5);
+				cursed.AddCondition(Condition.DownedMoonLord);
+				cursed.AddTile(TileID.LunarCraftingStation);
+				cursed.Register();
+				return;
+			}
+
 			if (Tier < 2)
 				return;
 
@@ -110,13 +150,17 @@ namespace RPGLeveling.Content.Imbues
 		public void Load(Mod mod)
 		{
 			for (int t = 0; t < ImbueData.Count; t++)
+			{
 				for (int tier = 1; tier <= (ImbueData.SingleTier((ImbueType)t) ? 1 : ImbueData.MaxTier); tier++)
 					mod.AddContent(new ImbueItem((ImbueType)t, tier));
+				if (ImbueData.HasCursed((ImbueType)t))
+					mod.AddContent(new ImbueItem((ImbueType)t, ImbueData.CursedTier));
+			}
 		}
 
 		public void Unload()
 		{
-			ImbueItem.ItemTypes = new int[ImbueData.Count, ImbueData.MaxTier + 1];
+			ImbueItem.ItemTypes = new int[ImbueData.Count, ImbueData.CursedTier + 1];
 		}
 	}
 

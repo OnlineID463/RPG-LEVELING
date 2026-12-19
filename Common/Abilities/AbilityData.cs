@@ -28,7 +28,7 @@ namespace RPGLeveling.Common.Abilities
 		SwiftBuilder, Plasterer, ThriftyBuilder, LongArms, Bard, Lifeline,
 		Heroics, LastManStanding, Enmity, LowProfile, ExploitWeakness, SpareHand, Attunement,
 		Tidecaller, Ironhide, Borer, WatchfulEye, Stoneskin, Slayer,
-		Virulence, LingeringVenom,
+		Virulence, LingeringVenom, Counterbalance,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -131,6 +131,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Slayer] = AbilityTag.Offense,
 			[AbilityId.Virulence] = AbilityTag.Offense,
 			[AbilityId.LingeringVenom] = AbilityTag.Offense,
+			[AbilityId.Counterbalance] = AbilityTag.Offense,
 			[AbilityId.Plunder] = AbilityTag.Events | AbilityTag.Utility,
 			[AbilityId.HarvestMoon] = AbilityTag.Events | AbilityTag.Offense,
 			[AbilityId.Frostbite] = AbilityTag.Events | AbilityTag.Offense,
@@ -168,7 +169,7 @@ namespace RPGLeveling.Common.Abilities
 			Requirement N(string k, long t, string s) => Requirement.Count(k, t, s);
 
 			// Combat
-			Add(AbilityId.Scan, "Scan", C, 1, ItemID.LifeformAnalyzer, "Shows the portrait, level and life bar of the enemy you're fighting", Requirement.Level(5));
+			Add(AbilityId.Scan, "Scan", C, 1, ItemID.LifeformAnalyzer, "Shows the portrait, level and life bar of enemies and allies", Requirement.Level(5));
 			Add(AbilityId.Bloodrush, "Bloodrush", C, 4, ItemID.BloodySpine, "Your kills heal 0.8% of max life (once a second)", N("kills", 1000, "Kill 1,000 enemies"), Requirement.Stat(StatType.Devotion, 10),
 				N("evilBossDefeats", 10, "Defeat the Eater of Worlds or Brain of Cthulhu 10 times"));
 			Add(AbilityId.CoupDeGrace, "Coup de Grace", C, 3, ItemID.EyeoftheGolem, "+8% damage to enemies below 15% life", N("critKills", 500, "Finish 500 enemies with a critical hit"));
@@ -266,6 +267,9 @@ namespace RPGLeveling.Common.Abilities
 				N("debuffedKills", 1000, "Kill 1,000 enemies that have a debuff"), Requirement.Level(20));
 			Add(AbilityId.LingeringVenom, "Lingering Venom", C, 2, ItemID.FlaskofPoison, "Debuffs you inflict on enemies last 20% longer",
 				N("debuffedKills", 600, "Kill 600 enemies that have a debuff"));
+			// Added 19 Dec (Damar): yoyo damage per counterweight owned.
+			Add(AbilityId.Counterbalance, "Counterbalance", C, 2, ItemID.YoyoBag, "+1.5% yoyo damage for each kind of counterweight you have (6 colours, and the Yoyo Bag counts as one: up to +10.5%)",
+				N("yoyoKills", 300, "Kill 300 enemies with a yoyo"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
 			// Events

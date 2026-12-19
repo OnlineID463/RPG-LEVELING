@@ -42,6 +42,64 @@ namespace RPGLeveling.Content.Imbues
 		public const int Count = 21;
 		public const int MaxTier = 10;
 
+		/// <summary>
+		/// Damar (19 Dec): one tier above X. A Cursed gem gives more than tier X and raises that gem's total cap,
+		/// but every Cursed gem socketed also carries a penalty (see Curse). Stasis has no Cursed version.
+		/// </summary>
+		public const int CursedTier = 11;
+
+		public static bool IsCursed(int tier) => tier == CursedTier;
+
+		public static bool HasCursed(ImbueType type) => !SingleTier(type);
+
+		/// <summary>Penalties a Cursed gem can carry. Each Cursed gem adds its own, so two of them double it.</summary>
+		public enum CurseKind { MaxLifePercent, DamageTakenPercent, AttackSpeedPercent, MoveSpeedPercent, Defense, LifeRegen, ManaCostPercent, DamagePercent }
+
+		/// <summary>The penalty one Cursed gem of this type gives (amounts in the effect's units: 0.05 = 5%).</summary>
+		public static (CurseKind Kind, float Amount) Curse(ImbueType type) => type switch
+		{
+			ImbueType.Crit => (CurseKind.MaxLifePercent, 0.05f),
+			ImbueType.CritDamage => (CurseKind.DamageTakenPercent, 0.05f),
+			ImbueType.FlatDamage => (CurseKind.AttackSpeedPercent, 0.05f),
+			ImbueType.Damage => (CurseKind.MaxLifePercent, 0.05f),
+			ImbueType.DamageReduction => (CurseKind.MoveSpeedPercent, 0.08f),
+			ImbueType.Defense => (CurseKind.MoveSpeedPercent, 0.08f),
+			ImbueType.AttackSpeed => (CurseKind.Defense, 6f),
+			ImbueType.MoveSpeed => (CurseKind.Defense, 6f),
+			ImbueType.MaxLife => (CurseKind.LifeRegen, 1f),
+			ImbueType.MaxMana => (CurseKind.ManaCostPercent, 0.05f),
+			ImbueType.LifeRegen => (CurseKind.MaxLifePercent, 0.05f),
+			ImbueType.Lifesteal => (CurseKind.LifeRegen, 1f),
+			ImbueType.HealingReceived => (CurseKind.DamagePercent, 0.05f),
+			ImbueType.Thorns => (CurseKind.DamageTakenPercent, 0.05f),
+			ImbueType.Experience => (CurseKind.DamagePercent, 0.05f),
+			ImbueType.Knockback => (CurseKind.AttackSpeedPercent, 0.05f),
+			ImbueType.MiningSpeed => (CurseKind.MoveSpeedPercent, 0.05f),
+			ImbueType.Reach => (CurseKind.Defense, 4f),
+			ImbueType.FishingPower => (CurseKind.Defense, 4f),
+			ImbueType.Luck => (CurseKind.MaxLifePercent, 0.05f),
+			_ => (CurseKind.MaxLifePercent, 0f),
+		};
+
+		public static string CurseText(ImbueType type, float times = 1f)
+		{
+			var (kind, a) = Curse(type);
+			a *= times;
+			string pct = $"{a * 100f:0.#}%";
+			return kind switch
+			{
+				CurseKind.MaxLifePercent => $"-{pct} max life",
+				CurseKind.DamageTakenPercent => $"+{pct} damage taken",
+				CurseKind.AttackSpeedPercent => $"-{pct} attack speed",
+				CurseKind.MoveSpeedPercent => $"-{pct} movement speed",
+				CurseKind.Defense => $"-{a:0} defense",
+				CurseKind.LifeRegen => $"-{a:0.#} life regen per second",
+				CurseKind.ManaCostPercent => $"+{pct} mana cost",
+				CurseKind.DamagePercent => $"-{pct} damage",
+				_ => "",
+			};
+		}
+
 		private readonly record struct Def(string Name, Color Color, float Tier1, float Tier10, float Cap);
 
 		// Values in the units the effect uses: percents as 0.01 = 1%, crit chance in points,
@@ -79,6 +137,8 @@ namespace RPGLeveling.Content.Imbues
 		public static float Value(ImbueType type, int tier)
 		{
 			Def d = Defs[(int)type];
+			if (IsCursed(tier))
+				return d.Tier10 * Common.Configs.LevelingConfig.Instance.CursedGemPowerPercent / 100f;
 			return d.Tier1 + (d.Tier10 - d.Tier1) * (tier - 1) / (MaxTier - 1f);
 		}
 
@@ -146,7 +206,7 @@ namespace RPGLeveling.Content.Imbues
 		public static string Roman(int tier) => tier switch
 		{
 			1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V",
-			6 => "VI", 7 => "VII", 8 => "VIII", 9 => "IX", 10 => "X",
+			6 => "VI", 7 => "VII", 8 => "VIII", 9 => "IX", 10 => "X", CursedTier => "Cursed",
 			_ => tier.ToString(),
 		};
 
@@ -158,7 +218,7 @@ namespace RPGLeveling.Content.Imbues
 			type = default;
 			tier = packed / 100;
 			int t = packed % 100 - 1;
-			if (packed <= 0 || t < 0 || t >= Count || tier < 1 || tier > MaxTier)
+			if (packed <= 0 || t < 0 || t >= Count || tier < 1 || tier > CursedTier || (tier == CursedTier && !HasCursed((ImbueType)t)))
 				return false;
 			type = (ImbueType)t;
 			return true;
