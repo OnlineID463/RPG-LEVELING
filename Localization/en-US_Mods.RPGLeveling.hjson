@@ -479,11 +479,6 @@ Configs: {
 			Tooltip: ""
 		}
 
-		BossLevelNeverAboveCap: {
-			Label: Bosses never above the level cap
-			Tooltip: A boss fought before its milestone (e.g. Skeletron Prime as the first mech) comes down to the current level cap, with its health, damage and defense scaled down to match.
-		}
-
 		BossHealth: {
 			Label: Boss health % (vs vanilla)
 			Tooltip: Health of each boss at its own level, as a % of vanilla. Set midway between an optimised and a casual build's damage.

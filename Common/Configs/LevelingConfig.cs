@@ -398,11 +398,6 @@ namespace RPGLeveling.Common.Configs
 
 		public BossLevels Bosses = new();
 
-		// A boss fought early (a mech before Wall of Flesh's cap allows, Empress before Golem) comes down to the
-		// current level cap, and its health, damage and defense come down with it.
-		[DefaultValue(true)]
-		public bool BossLevelNeverAboveCap;
-
 		public BossHealthPercents BossHealth = new();
 
 		public BossDamagePercents BossDamage = new();

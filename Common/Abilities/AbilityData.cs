@@ -28,6 +28,7 @@ namespace RPGLeveling.Common.Abilities
 		SwiftBuilder, Plasterer, ThriftyBuilder, LongArms, Bard, Lifeline,
 		Heroics, LastManStanding, Enmity, LowProfile, ExploitWeakness, SpareHand, Attunement,
 		Tidecaller, Ironhide, Borer, WatchfulEye, Stoneskin, Slayer,
+		Virulence, LingeringVenom,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -128,6 +129,8 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.WatchfulEye] = AbilityTag.Utility,
 			[AbilityId.Stoneskin] = AbilityTag.Defense,
 			[AbilityId.Slayer] = AbilityTag.Offense,
+			[AbilityId.Virulence] = AbilityTag.Offense,
+			[AbilityId.LingeringVenom] = AbilityTag.Offense,
 			[AbilityId.Plunder] = AbilityTag.Events | AbilityTag.Utility,
 			[AbilityId.HarvestMoon] = AbilityTag.Events | AbilityTag.Offense,
 			[AbilityId.Frostbite] = AbilityTag.Events | AbilityTag.Offense,
@@ -258,6 +261,11 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.WatchfulEye, "Watchful Eye", U, 2, ItemID.MechanicalEye, "See in the dark, and enemies and treasure glow near you", N(BossKey(NPCID.Spazmatism), 10, "Beat The Twins 10 times"));
 			Add(AbilityId.Stoneskin, "Stoneskin", D, 4, ItemID.LihzahrdPowerCell, "+4% damage reduction", N(BossKey(NPCID.Golem), 10, "Beat Golem 10 times"));
 			Add(AbilityId.Slayer, "Slayer", C, 4, ItemID.Zenith, "+8% damage to bosses", Requirement.Sum(10, "Beat 10 Hardmode bosses", hmBosses));
+			// Added 19 Dec (Damar): damage-over-time abilities.
+			Add(AbilityId.Virulence, "Virulence", C, 3, ItemID.VialofVenom, "Your damage-over-time debuffs (poison, fire, bleeding...) deal 10% more damage",
+				N("debuffedKills", 1000, "Kill 1,000 enemies that have a debuff"), Requirement.Level(20));
+			Add(AbilityId.LingeringVenom, "Lingering Venom", C, 2, ItemID.FlaskofPoison, "Debuffs you inflict on enemies last 20% longer",
+				N("debuffedKills", 600, "Kill 600 enemies that have a debuff"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
 			// Events

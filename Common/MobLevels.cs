@@ -135,16 +135,14 @@ namespace RPGLeveling.Common
 				// Modded or unlisted boss: as strong as the current level cap allows.
 				return npc.boss ? Progression.LevelCap(Progression.CurrentTier) + cfg.Bosses.OtherBossLevelBonus : null;
 			}
-			int level = Field(cfg.Bosses, key);
-			// Never above the level cap the world allows yet (Damar, 19 Dec), e.g. Skeletron Prime as the first mech.
-			if (cfg.BossLevelNeverAboveCap)
-				level = Math.Min(level, Progression.LevelCap(Progression.CurrentTier));
-			return level;
+			// Always the boss's own level, even when fought early: an underlevelled player gets the underlevel
+			// penalties (Damar, 19 Dec).
+			return Field(cfg.Bosses, key);
 		}
 
 		/// <summary>
-		/// A listed boss's multiplier from one of the boss tables. The table holds the multiplier at the boss's own
-		/// level; a boss brought down to a lower level cap gets that share of the bonus.
+		/// A listed boss's multiplier from one of the boss tables, which hold it at the boss's own level. A boss part
+		/// given a lower level by the config (or a mismatch between tables) gets that share of the bonus.
 		/// </summary>
 		private static float BossFactor(object table, string key, int level)
 		{

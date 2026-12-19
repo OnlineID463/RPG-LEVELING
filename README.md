@@ -2,16 +2,20 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.27)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.28)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.28
+
+- **Two damage-over-time abilities.** **Virulence** (3 AP): your damage-over-time debuffs (poison, fire, bleeding...) deal 10% more damage. Unlock: kill 1,000 enemies that have a debuff, and reach level 20. **Lingering Venom** (2 AP): debuffs you inflict on enemies last 20% longer. Unlock: kill 600 enemies that have a debuff. Both count debuffs on an enemy you last hit.
+- **Bosses keep their own level.** A boss fought early keeps its full level and boosts, so an underlevelled player gets the underlevel penalties (Damar's call). The Skeletron level cap fix stays.
 
 ## What's new in 0.2.27
 
 - **Boss balance by boss.** Every vanilla boss now has its own health, damage and defense multiplier (config tables). Health sits midway between an optimised and a casual build's damage, capped so a casual build is never much more than about 25% slower than vanilla: from 1.4x health at the Eye of Cthulhu to 5x at Moon Lord, damage 1.2x to 2.25x, defense 1.1x to 1.6x. An optimised build still wins clearly faster. Full table under "Boss levels".
 - **Skeletron cap fix.** The level cap after the Eater of Worlds / Brain of Cthulhu is now 24 (was 22, below Skeletron's level 24).
-- **Bosses never above your cap.** A boss fought early (a mech right after Wall of Flesh, Empress before Golem) comes down to the current level cap, and its multipliers come down with it.
 
 ## What's new in 0.2.26
 
@@ -408,7 +412,7 @@ Enemy levels are not shown over enemies. Use the Scan ability (unlocked at level
 | | | | Lunatic Cultist | 72 |
 | | | | Moon Lord | 80 |
 
-Each vanilla boss has its own health, damage (contact and projectiles) and defense multiplier, all in the config (Boss health %, Boss damage %, Boss defense %). Health is set midway between what an optimised and a casual build deal at that boss's level, but never so high that a casual build (spread stats, gems a couple of tiers low, a few levels under the cap) takes much more than about 25% longer than vanilla. An optimised build kills bosses in roughly 45% to 75% of the vanilla time. A boss fought before its milestone (Skeletron Prime as your first mech, Empress before Golem) comes down to the current level cap, and its multipliers shrink to match (config: Bosses never above the level cap). Modded bosses spawn at the current level cap and use the older level-based boss settings. Boss parts (EoW segments, Skeletron hands, Prime arms, Golem fists, Moon Lord eyes...) share the boss's level and multipliers.
+Each vanilla boss has its own health, damage (contact and projectiles) and defense multiplier, all in the config (Boss health %, Boss damage %, Boss defense %). Health is set midway between what an optimised and a casual build deal at that boss's level, but never so high that a casual build (spread stats, gems a couple of tiers low, a few levels under the cap) takes much more than about 25% longer than vanilla. An optimised build kills bosses in roughly 45% to 75% of the vanilla time. A boss always keeps its own level: fight one early (Skeletron Prime as your first mech, Empress before Golem) and the underlevel penalties apply. Modded bosses spawn at the current level cap and use the older level-based boss settings. Boss parts (EoW segments, Skeletron hands, Prime arms, Golem fists, Moon Lord eyes...) share the boss's level and multipliers.
 
 | Boss | Level | Health | Damage | Defense |
 |---|---|---|---|---|
