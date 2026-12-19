@@ -129,3 +129,28 @@ section.web { gap:10px; }
 .bld .bar .val { width:44px; text-align:right; font-size:19px; line-height:1.3; font-weight:700; color:#1B2238; margin:0; }
 
 
+/* round skill webs (0.2.25) */
+section.web2 { padding:64px 112px; gap:14px; }
+.web2 .head h2 { font-size:52px; }
+.web2 .top { display:flex; justify-content:space-between; align-items:flex-end; gap:40px; }
+.web2 .wcols { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; align-items:start; }
+.web2 .wcol { display:flex; flex-direction:column; gap:5px; }
+.web2 .wn { background:#FBF8F1; border:2px solid #E2D9C4; border-radius:10px; padding:4px 12px; }
+.web2 .wn p { font-size:20px; line-height:1.22; color:#4A4E5E; }
+.web2 .wn p b { font-family:'Cinzel', Georgia, serif; font-weight:700; color:#1B2238; }
+.web2 .wn.key { border-color:#E8B54A; background:#1F2742; }
+.web2 .wn.key p { color:#CFC8B8; }
+.web2 .wn.key p b { color:#E8B54A; }
+.web2 .wn.cap { background:#E8B54A; border-color:#8A5E0C; }
+.web2 .wn.cap p, .web2 .wn.cap p b { color:#141A2E; }
+.web2 .start2 { max-width:760px; }
+.web2 .start2 p { font-size:22px; }
+.web2 .subs { font-size:20px; line-height:1.3; color:#4A4E5E; }
+.ks td { padding:6px 14px; line-height:1.25; font-size:21px; vertical-align:top; }
+.ks .wn1 { font-family:'Cinzel', Georgia, serif; color:#8A5E0C; font-size:24px; }
+.ks .cp { font-weight:700; color:#8A5E0C; }
+.wlab { position:absolute; margin:0; white-space:nowrap; font-family:'Cinzel', Georgia, serif; font-size:30px; font-weight:700; color:#E8B54A; }
+.web2.small { gap:20px; }
+.web2.small .wn p { font-size:24px; }
+.web2.small .wn { padding:8px 14px; }
+.web2.small .subs { font-size:22px; }
