@@ -191,7 +191,7 @@ namespace RPGLeveling.Common.UI
 				const string Fancy = "Images\\UI\\PlayerResourceSets\\FancyClassic\\";
 				Texture2D T(string n) => Main.Assets.Request<Texture2D>(Fancy + n, ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
 				Texture2D hLeft = T("Heart_Left"), hMid = T("Heart_Middle"), hRightFancy = T("Heart_Right_Fancy"), hFill = T("Heart_Fill");
-				const int HeartGap = 1;
+				const int HeartGap = 0; // Damar (19 Dec): exactly the game's Fancy hearts, no extra spacing
 				float startX = left.Width + 8, x = startX, y = 26;
 				for (int i = 0; i < bars; i++)
 				{
@@ -206,7 +206,7 @@ namespace RPGLeveling.Common.UI
 					}
 					sb.Draw(panelTex, P(x + off.X, y + off.Y), null, Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
 					// Stretch the frame across the extra gap with a slice of the middle piece.
-					if (!last)
+					if (!last && HeartGap > 0)
 					{
 						int pw = first ? hLeft.Width : hMid.Width;
 						sb.Draw(hMid, P(x + pw, y), new Rectangle(0, 0, HeartGap, hMid.Height), Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 0f);
