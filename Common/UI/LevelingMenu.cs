@@ -700,7 +700,7 @@ namespace RPGLeveling.Common.UI
 			string Pct(float v) => $"{v * 100f:0.#}%";
 			string Signed(float v) => (v >= 0 ? "+" : "") + Pct(v);
 
-			UIElement Section(string title, float left, float width, float top, float height, (string label, Func<string> value)[] lines)
+			UIElement Section(string title, float left, float width, float top, float height, (string label, Func<string> value)[] lines, float rowTop = 32f)
 			{
 				var box = new OrnateBox("Card");
 				box.Left.Set(left, 0f);
@@ -713,7 +713,7 @@ namespace RPGLeveling.Common.UI
 					var (label, value) = lines[i];
 					var l = new UIText(label, 0.72f) { TextColor = new Color(200, 220, 200) };
 					l.Left.Set(10f, 0f);
-					l.Top.Set(32f + i * 21f, 0f);
+					l.Top.Set(rowTop + i * 21f, 0f);
 					box.Append(l);
 					// A value written "a|b|c" goes into three fixed right-aligned columns (By damage type: damage, crit, speed),
 					// so long labels and numbers never run into each other (Damar, 19 Dec).
@@ -722,7 +722,7 @@ namespace RPGLeveling.Common.UI
 					{
 						cells[c] = new UIText("", 0.7f) { HAlign = 1f };
 						cells[c].Left.Set(ColumnRights[c], 0f);
-						cells[c].Top.Set(32f + i * 21f, 0f);
+						cells[c].Top.Set(rowTop + i * 21f, 0f);
 						box.Append(cells[c]);
 					}
 					string key = title + "/" + label;
@@ -732,11 +732,24 @@ namespace RPGLeveling.Common.UI
 						var snap = Players.OverviewSnapshot.Current;
 						string text = snap == null ? value() : snap.Values.TryGetValue(key, out string sv) ? sv : "-";
 						string[] parts = text.Split('|');
+						// Damar (19 Dec): numbers still ran into the labels on narrow layouts, so each cell now shrinks
+						// to fit between the label (or the cell to its left) and its own right edge.
+						var font = Terraria.GameContent.FontAssets.MouseText.Value;
+						float inner = box.GetInnerDimensions().Width;
+						float leftLimit = 10f + font.MeasureString(label).X * 0.72f + 8f;
 						for (int c = 0; c < cells.Length; c++)
 						{
 							// One value sits in the last column; three values fill the columns right to left.
 							int from = parts.Length - (cells.Length - c);
-							cells[c].SetText(from >= 0 && from < parts.Length ? parts[from] : "");
+							string t = from >= 0 && from < parts.Length ? parts[from] : "";
+							float right = inner + ColumnRights[c];
+							float width = font.MeasureString(t).X;
+							float scale = 0.7f;
+							if (t.Length > 0 && inner > 0f && width * scale > right - leftLimit)
+								scale = Math.Max(0.45f, (right - leftLimit) / Math.Max(1f, width));
+							cells[c].SetText(t, scale, false);
+							if (t.Length > 0)
+								leftLimit = right + 6f;
 						}
 					});
 				}
@@ -799,15 +812,17 @@ namespace RPGLeveling.Common.UI
 			}
 			classLines.Add(("Boss damage", () => Signed(LP.BossDamageBonus)));
 			classLines.Add(("Whip range", () => Pct(P().whipRangeMultiplier)));
-			float typesHeight = 32f + classLines.Count * 21f + 6f;
-			var typesBox = Section("By damage type", 2 * (col + gap), -2 * (col + gap), 24f, typesHeight, classLines.ToArray());
+			// The Dmg / Crit / Speed heads get their own line under the title (Damar, 19 Dec: "Dmg" ran into the title).
+			const float typesRowTop = 50f;
+			float typesHeight = typesRowTop + classLines.Count * 21f + 6f;
+			var typesBox = Section("By damage type", 2 * (col + gap), -2 * (col + gap), 24f, typesHeight, classLines.ToArray(), typesRowTop);
 			typesBox.Width.Set(-2 * (col + gap), 1f);
 			string[] heads = { "Dmg", "Crit", "Speed" };
 			for (int c = 0; c < heads.Length; c++)
 			{
 				var head = new UIText(heads[c], 0.6f) { HAlign = 1f, TextColor = UIArt.Muted };
 				head.Left.Set(ColumnRights[c], 0f);
-				head.Top.Set(12f, 0f);
+				head.Top.Set(30f, 0f);
 				typesBox.Append(head);
 			}
 
@@ -828,7 +843,7 @@ namespace RPGLeveling.Common.UI
 		}
 
 		/// <summary>Right edges of the value columns in the Overview boxes (last one is the normal value column).</summary>
-		private static readonly float[] ColumnRights = { -128f, -72f, -10f };
+		private static readonly float[] ColumnRights = { -116f, -64f, -8f };
 
 		/// <summary>Banners tab: every enemy banner, your kills toward it and whether you've earned it.</summary>
 		private UIElement BuildBannersTab()

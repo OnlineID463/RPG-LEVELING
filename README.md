@@ -11,7 +11,8 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 
 - **Cursed gems**, a tier above X. A Cursed gem gives 1.5x its tier X bonus and, while one is socketed, raises that gem's total cap by 20%. Every Cursed gem also carries a **curse** that always applies and adds up with each one you socket (Cursed Precision: +18% crit chance, -5% max life). Craft one from two tier X gems, 10 Lunar Bars, 15 Souls of Night and 5 Ectoplasm at an Ancient Manipulator after Moon Lord. After Plantera they also drop from enemies of level 50 and up, at half the normal gem drop chance. Stasis has no Cursed version. See **Cursed gems** under Socket gems. Config: Cursed gem power, cap raise, drop chance and lowest enemy level.
 - **More proficiency points.** Each weapon proficiency level now gives **2 points** (Mining and Fishing still 1), and a weapon web holds up to **168 points** (was 90). That is one full branch to its capstone (92 points with the centre) plus about 87% of a second branch, and never enough to finish the second. Nothing in your web changes, you just get more points. Config: Weapon web point cap, Weapon web points per proficiency level.
-- **New ability: Counterbalance** (2 AP, Combat): +1.5% yoyo damage for each kind of counterweight you have, in your inventory or equipped (the six colours, and the Yoyo Bag counts as one: up to +10.5%). Unlock: kill 300 enemies with a yoyo.
+- **New ability: Counterbalance** (2 AP, Combat): +1.5% yoyo damage for each kind of counterweight you have **equipped** as an accessory (the six colours, and the Yoyo Bag counts as one). Carried ones don't count. Unlock: kill 300 enemies with a yoyo.
+- **Overview:** the Dmg / Crit / Speed heads in "By damage type" have their own line, so "Dmg" no longer sits on the title, and numbers shrink to fit when a label is long.
 - **Scan** now reads "Shows the portrait, level and life bar of enemies and allies".
 
 ## What's new in 0.2.30
@@ -228,7 +229,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Scan | Combat | 1 | Shows the portrait, level and life bar of enemies and allies | Reach level 5 |
 | Bloodrush | Combat | 4 | Your kills heal 0.8% of max life (once a second) | Kill 1,000 enemies + Devotion 10 + defeat the Eater of Worlds or Brain of Cthulhu 10 times |
 | Coup de Grace | Combat | 3 | +8% damage to enemies below 15% life | Finish 500 enemies with a critical hit |
-| Counterbalance | Combat | 2 | +1.5% yoyo damage for each kind of counterweight you have (6 colours, Yoyo Bag counts: up to +10.5%) | Kill 300 enemies with a yoyo |
+| Counterbalance | Combat | 2 | +1.5% yoyo damage for each kind of counterweight you have equipped (Yoyo Bag counts as one) | Kill 300 enemies with a yoyo |
 | Last Stand | Combat | 3 | +6% damage while below 20% life | Beat a boss while below 20% life |
 | Aerial Ace | Combat | 2 | +5% damage while in the air | Kill 300 enemies while airborne + Agility 10 |
 | Battle Trance | Combat | 4 | 10 kills within 10 seconds gives +6% attack speed for 6 seconds | Defeat the Goblin Army + Agility 15 |

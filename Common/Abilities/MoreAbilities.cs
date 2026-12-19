@@ -111,7 +111,7 @@ namespace RPGLeveling.Common.Abilities
 				modifiers.SourceDamage *= 1.08f;
 		}
 
-		/// <summary>Kinds of counterweight the player has (inventory or equipped), counted once a second.</summary>
+		/// <summary>Kinds of counterweight the player has equipped, counted once a second.</summary>
 		public int Counterweights;
 
 		private static readonly int[] CounterweightItems =
@@ -135,10 +135,13 @@ namespace RPGLeveling.Common.Abilities
 			foreach (int id in CounterweightItems)
 			{
 				bool found = false;
-				for (int i = 0; i < Player.inventory.Length && !found; i++)
-					found = Player.inventory[i].type == id && Player.inventory[i].stack > 0;
-				for (int i = 0; i < Player.armor.Length && !found; i++)
-					found = Player.armor[i].type == id;
+				// Damar (19 Dec): only equipped accessories count (slots 3-9 and any modded accessory slots), not vanity.
+				for (int i = 3; i < 10 && !found; i++)
+					found = Player.armor[i].type == id && Player.IsItemSlotUnlockedAndUsable(i);
+				var loader = LoaderManager.Get<AccessorySlotLoader>();
+				var slots = Player.GetModPlayer<Terraria.ModLoader.Default.ModAccessorySlotPlayer>();
+				for (int i = 0; i < slots.SlotCount && !found; i++)
+					found = loader.ModdedIsItemSlotUnlockedAndUsable(i, Player) && loader.Get(i, Player).FunctionalItem.type == id;
 				if (found)
 					count++;
 			}

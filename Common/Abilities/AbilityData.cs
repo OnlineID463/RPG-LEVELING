@@ -268,7 +268,7 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.LingeringVenom, "Lingering Venom", C, 2, ItemID.FlaskofPoison, "Debuffs you inflict on enemies last 20% longer",
 				N("debuffedKills", 600, "Kill 600 enemies that have a debuff"));
 			// Added 19 Dec (Damar): yoyo damage per counterweight owned.
-			Add(AbilityId.Counterbalance, "Counterbalance", C, 2, ItemID.YoyoBag, "+1.5% yoyo damage for each kind of counterweight you have (6 colours, and the Yoyo Bag counts as one: up to +10.5%)",
+			Add(AbilityId.Counterbalance, "Counterbalance", C, 2, ItemID.YoyoBag, "+1.5% yoyo damage for each kind of counterweight you have equipped (the Yoyo Bag counts as one)",
 				N("yoyoKills", 300, "Kill 300 enemies with a yoyo"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
