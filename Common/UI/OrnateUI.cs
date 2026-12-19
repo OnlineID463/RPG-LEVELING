@@ -579,7 +579,7 @@ namespace RPGLeveling.Common.UI
 		{
 			float r = TreeLines.Radius(field);
 			bool big = ProficiencyData.NodeCount(t) > 40;
-			float main = MathHelper.Clamp(r * (big ? 0.13f : 0.2f), 18f, Size);
+			float main = MathHelper.Clamp(r * (big ? 0.105f : 0.2f), 16f, Size);
 			if (!ProficiencyData.IsSub(t, node))
 				return main;
 			return Math.Max(10f, main * (ProficiencyData.Trees[(int)t][node].Effect == NodeEffect.StatPoint ? 0.5f : 0.4f));

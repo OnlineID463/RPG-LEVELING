@@ -1031,7 +1031,7 @@ namespace RPGLeveling.Common.UI
 						return;
 					}
 					Vector2 c = WebView.Map(TreeLines.NodeCenter(selectedTree, node, fieldSize), fieldSize);
-					float d = SkillNode.DrawSize(selectedTree, node, fieldSize) * WebView.Zoom;
+					float d = SkillNode.DrawSize(selectedTree, node, fieldSize) * WebView.NodeScale;
 					box.Width.Set(d, 0f);
 					box.Height.Set(d, 0f);
 					box.Left.Set(c.X - d / 2f, 0f);
@@ -1173,7 +1173,11 @@ namespace RPGLeveling.Common.UI
 				: "Points from levels go into stats. Use a weapon type to earn its proficiency points.");
 
 			if (panel.ContainsPoint(Main.MouseScreen))
+			{
 				Main.LocalPlayer.mouseInterface = true;
+				// The wheel belongs to the panel while the cursor is over it: no hotbar or crafting list scrolling behind it.
+				Terraria.GameInput.PlayerInput.LockVanillaMouseScroll("RPGLeveling/CharacterPanel");
+			}
 		}
 	}
 
@@ -1195,6 +1199,12 @@ namespace RPGLeveling.Common.UI
 		private static Vector2 pressAt, panAt;
 
 		public static Vector2 Map(Vector2 basePos, Vector2 field) => field / 2f + (basePos - field / 2f) * Zoom + Pan;
+
+		/// <summary>
+		/// How much nodes and links grow with the zoom. Zooming in spreads the nodes faster than it grows them, so there is
+		/// more room between them the closer you look.
+		/// </summary>
+		public static float NodeScale => Zoom <= 1f ? Zoom : (float)Math.Sqrt(Zoom);
 
 		public static void Reset()
 		{
@@ -1221,6 +1231,10 @@ namespace RPGLeveling.Common.UI
 		{
 			bool down = Main.mouseLeft;
 			Rectangle r = field.GetDimensions().ToRectangle();
+			// Mouse wheel zooms the web, but only while the cursor is over it (Damar, 19 Dec).
+			int wheel = Terraria.GameInput.PlayerInput.ScrollWheelDeltaForUI;
+			if (wheel != 0 && field.IsMouseHovering)
+				ZoomAt(wheel > 0 ? 1.15f : 1f / 1.15f, Main.MouseScreen - r.Center.ToVector2(), r.Size());
 			if (down && !wasDown)
 			{
 				Dragged = false;
@@ -1253,7 +1267,19 @@ namespace RPGLeveling.Common.UI
 		public static Vector2 NodeCenter(WeaponType t, int node, Vector2 field)
 		{
 			WebNode w = ProficiencyData.LayoutOf(t)[node];
-			return field / 2f + new Vector2(w.X, w.Y) * Radius(field);
+			return field / 2f + new Vector2(w.X, w.Y) * RadiusXY(t, field);
+		}
+
+		/// <summary>
+		/// The web's radius across and down. The big weapon webs stretch up to 1.35x sideways to use the wide web box
+		/// (Damar, 19 Dec: nodes were too close together).
+		/// </summary>
+		public static Vector2 RadiusXY(WeaponType t, Vector2 field)
+		{
+			float r = Radius(field);
+			if (ProficiencyData.NodeCount(t) <= 40)
+				return new Vector2(r, r);
+			return new Vector2(Math.Max(r, Math.Min(field.X / 2f - 34f, r * 1.35f)), r);
 		}
 
 		/// <summary>Radius of the web (centre to capstone) in the default view.</summary>
@@ -1278,7 +1304,7 @@ namespace RPGLeveling.Common.UI
 			Vector2 size = GetDimensions().ToRectangle().Size();
 			int[] ranks = pp.Ranks[(int)t];
 			// Thinner links for the big weapon webs, so 112 nodes stay readable when zoomed out.
-			float z = WebView.Zoom * (layout.Length > 40 ? 0.5f : 0.75f);
+			float z = WebView.NodeScale * (layout.Length > 40 ? 0.5f : 0.75f);
 			for (int n = 0; n < layout.Length; n++)
 			{
 				Vector2 to = origin + WebView.Map(NodeCenter(t, n, size), size);
@@ -1297,8 +1323,8 @@ namespace RPGLeveling.Common.UI
 			{
 				if (layout[n].Kind != 2 || layout[n].Branch < 0)
 					continue;
-				Vector2 dir = new(layout[n].X, layout[n].Y);
-				Vector2 at = origin + WebView.Map(size / 2f + dir * Radius(size), size) + dir * 26f * WebView.Zoom;
+				Vector2 dir = Vector2.Normalize(new Vector2(layout[n].X, layout[n].Y));
+				Vector2 at = origin + WebView.Map(NodeCenter(t, n, size), size) + dir * 30f * WebView.NodeScale;
 				string text = branches[layout[n].Branch].ToUpperInvariant();
 				Vector2 ts = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * 0.8f;
 				Utils.DrawBorderString(spriteBatch, text, at - ts / 2f, new Color(226, 184, 90) * 0.85f, 0.8f);
