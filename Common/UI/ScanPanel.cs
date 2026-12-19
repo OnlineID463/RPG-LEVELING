@@ -181,15 +181,18 @@ namespace RPGLeveling.Common.UI
 			// Hearts under the bar, one per bar, nearest the portrait first, drawn like the game's Fancy life display
 			// (Damar, 18 Dec: the middle row of the life styles): gold-bordered panels with the heart inside. The heart of
 			// the bar that is draining shrinks and pulses like the game's; lost bars stay as small dim hearts.
-			// The panels are spaced HeartGap px further apart than the game's, with the frame stretched to fill the gap.
+			// Placed exactly like the game's FancyClassic set (Damar, 19 Dec: the hearts sat off-centre in their frames):
+			// frame pieces follow each other by their own widths, and hearts are centred at start + (15, 15), each one
+			// (fill width + 2) further on. They are not placed per frame piece: the left piece is wider than the middle
+			// ones, so a heart at "piece + 15" drifts off its frame. HeartGap px are added to both, so they stay locked.
 			float heartsEnd = 0f;
 			if (bars > 1)
 			{
 				const string Fancy = "Images\\UI\\PlayerResourceSets\\FancyClassic\\";
 				Texture2D T(string n) => Main.Assets.Request<Texture2D>(Fancy + n, ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
 				Texture2D hLeft = T("Heart_Left"), hMid = T("Heart_Middle"), hRightFancy = T("Heart_Right_Fancy"), hFill = T("Heart_Fill");
-				const int HeartGap = 3;
-				float x = left.Width + 8, y = 26;
+				const int HeartGap = 1;
+				float startX = left.Width + 8, x = startX, y = 26;
 				for (int i = 0; i < bars; i++)
 				{
 					bool first = i == 0, last = i == bars - 1;
@@ -217,7 +220,7 @@ namespace RPGLeveling.Common.UI
 					if (barNumber == remaining)
 						hs *= Math.Max(current, 0.15f) + (Main.cursorScale - 1f);
 					if (barNumber <= remaining)
-						sb.Draw(hFill, P(x + 15, y + 15), null, col, 0f, hFill.Size() / 2f, hs, SpriteEffects.None, 0f);
+						sb.Draw(hFill, P(startX + 15 + i * (hFill.Width + 2 + HeartGap), y + 15), null, col, 0f, hFill.Size() / 2f, hs, SpriteEffects.None, 0f);
 
 					heartsEnd = x + panelTex.Width + off.X;
 					x += (first ? hLeft.Width : hMid.Width) + HeartGap;
