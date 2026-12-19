@@ -86,8 +86,8 @@ namespace RPGLeveling.Common.UI
 		{
 			base.Update(gameTime);
 			string name = gearSlot.Item.IsAir ? "(empty)" : $"{gearSlot.Item.Name}: {ImbueGlobalItem.SocketCount(gearSlot.Item)} socket(s)";
-			if (name != itemName.Text)
-				itemName.SetText(name);
+			// Damar (19 Dec): long item names overran the panel; shrink the line to fit beside the item slot.
+			SocketButton.FitText(itemName, name, 0.9f, panel.GetInnerDimensions().Width - 64f);
 			foreach (SocketButton socket in sockets)
 			{
 				bool show = socket.ShouldShow();

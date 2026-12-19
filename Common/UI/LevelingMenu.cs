@@ -1537,8 +1537,27 @@ namespace RPGLeveling.Common.UI
 				text.SetText($"Socket {index + 1}: empty (click with a gem)");
 				text.TextColor = Color.White;
 			}
+			// Damar (19 Dec): long gem names and effects (Cursed gems, coin costs) ran past the row. Shrink to fit.
+			FitText(text, text.Text, 0.8f, GetInnerDimensions().Width - 16f);
 			BackgroundColor = IsMouseHovering ? new Color(73, 94, 171) : new Color(63, 82, 151) * 0.8f;
 		}
+
+		/// <summary>Sets the text at the largest scale up to maxScale whose widest line fits in width pixels.</summary>
+		internal static void FitText(UIText ui, string value, float maxScale, float width)
+		{
+			if (width <= 0f)
+				return;
+			float raw = Terraria.UI.Chat.ChatManager.GetStringSize(Terraria.GameContent.FontAssets.MouseText.Value, value, Vector2.One).X;
+			float scale = raw * maxScale > width ? MathF.Max(0.45f, width / raw) : maxScale;
+			var last = fitScales.GetOrCreateValue(ui);
+			if (ui.Text != value || MathF.Abs(last.Value - scale) > 0.001f)
+			{
+				ui.SetText(value, scale, false);
+				last.Value = scale;
+			}
+		}
+
+		private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<UIText, System.Runtime.CompilerServices.StrongBox<float>> fitScales = new();
 	}
 }
 
