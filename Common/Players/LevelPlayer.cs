@@ -704,6 +704,11 @@ namespace RPGLeveling.Common.Players
 
 		// ---------- Multiplayer ----------
 
+		/// <summary>Life Fruit this player has eaten, as other clients know it (sent with the level sync; Scan's gold segments).</summary>
+		public int LifeFruitSeen;
+
+		public int LifeFruit => Player.whoAmI == Main.myPlayer ? Player.ConsumedLifeFruit : LifeFruitSeen;
+
 		public void SendSync(int toWho, int fromWho)
 		{
 			ModPacket packet = Mod.GetPacket();
@@ -714,6 +719,7 @@ namespace RPGLeveling.Common.Players
 				packet.Write(s);
 			foreach (int r in Resonance)
 				packet.Write(r);
+			packet.Write((byte)(Player.whoAmI == Main.myPlayer ? Player.ConsumedLifeFruit : LifeFruitSeen));
 			packet.Send(toWho, fromWho);
 		}
 
@@ -724,6 +730,7 @@ namespace RPGLeveling.Common.Players
 				Stats[i] = reader.ReadInt32();
 			for (int i = 0; i < Resonance.Length; i++)
 				Resonance[i] = reader.ReadInt32();
+			LifeFruitSeen = reader.ReadByte();
 		}
 
 		public override void SyncPlayer(int toWho, int fromWho, bool newPlayer) => SendSync(toWho, fromWho);
@@ -734,12 +741,13 @@ namespace RPGLeveling.Common.Players
 			clone.Level = Level;
 			clone.Stats = (int[])Stats.Clone();
 			clone.Resonance = (int[])Resonance.Clone();
+			clone.LifeFruitSeen = Player.ConsumedLifeFruit;
 		}
 
 		public override void SendClientChanges(ModPlayer clientPlayer)
 		{
 			var clone = (LevelPlayer)clientPlayer;
-			if (clone.Level != Level || !clone.Stats.SequenceEqual(Stats) || !clone.Resonance.SequenceEqual(Resonance))
+			if (clone.Level != Level || !clone.Stats.SequenceEqual(Stats) || !clone.Resonance.SequenceEqual(Resonance) || clone.LifeFruitSeen != Player.ConsumedLifeFruit)
 				SendSync(-1, -1);
 		}
 	}

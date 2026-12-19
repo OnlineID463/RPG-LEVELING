@@ -50,7 +50,8 @@ namespace RPGLeveling.Common.UI
 			float s = LevelingClientConfig.Instance.HudScale * 1.12f;
 			DrawCore(sb, s, null, target.name, enemy ? "Enemy" : "Party", enemy ? new Color(255, 70, 60) : Main.teamColor[target.team],
 				target.statLife, target.statLifeMax2, target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel,
-				plus ? $"Defense {target.statDefense}" : null, (r, sc) => PlayerHead(target, r, sc), true, playerBar: true);
+				plus ? $"Defense {target.statDefense}" : null, (r, sc) => PlayerHead(target, r, sc), true, playerBar: true,
+				lifeFruit: target.GetModPlayer<LevelPlayer>().LifeFruit);
 		}
 
 		/// <summary>One smaller party entry on the left of the screen. Returns the portrait's box, for clicking.</summary>
@@ -58,7 +59,8 @@ namespace RPGLeveling.Common.UI
 		{
 			float s = LevelingClientConfig.Instance.HudScale * 0.9f; // Damar (18 Dec): a little bigger (was 0.8)
 			return DrawCore(sb, s, anchor, target.name, "Party", Main.teamColor[target.team], target.statLife, target.statLifeMax2,
-				target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel, null, (r, sc) => PlayerHead(target, r, sc), false, playerBar: true);
+				target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel, null, (r, sc) => PlayerHead(target, r, sc), false, playerBar: true,
+				lifeFruit: target.GetModPlayer<LevelPlayer>().LifeFruit);
 		}
 
 		private static void PlayerHead(Player target, Rectangle r, float sc) =>
@@ -74,7 +76,7 @@ namespace RPGLeveling.Common.UI
 		/// <param name="fixedAnchor">Where to draw; null = the main Scan spot (beside the hotbar, or where the player dragged it).</param>
 		private static Rectangle DrawCore(SpriteBatch sb, float s, Vector2? fixedAnchor, string name, string tag, Color tagColor,
 			float lifeNow, int lifeMaxNow, int level, int playerLevel, string extraLine, Action<Rectangle, float> drawPortrait, bool movable,
-			bool playerBar = false)
+			bool playerBar = false, int lifeFruit = 0)
 		{
 			bool plus = extraLine != null;
 			Texture2D left = Bar("Panel_Left"), mid = Bar("HP_Panel_Middle"), right = Bar("HP_Panel_Right"), fill = Bar("HP_Fill");
@@ -86,15 +88,16 @@ namespace RPGLeveling.Common.UI
 			float perBar = lifeMaxNow / (float)bars;
 			int segments = Math.Clamp((int)Math.Ceiling(perBar / perSegment), MinSegments, MaxSegments);
 			// Players: the bar looks like their own life bar in the game. One segment per 20 max life up to 20
-			// segments (400 life), so less life is a shorter bar; Life Fruit life past 400 turns segments gold from
-			// the left, 5 life per segment, like the game's golden hearts.
+			// segments (400 life), so less life is a shorter bar; each Life Fruit eaten turns one segment gold from
+			// the left, like the game's golden hearts.
 			int goldSegments = 0;
 			if (playerBar)
 			{
 				bars = 1;
 				perBar = lifeMaxNow;
 				segments = Math.Clamp(Math.Min(lifeMaxNow, 400) / 20, 1, 20);
-				goldSegments = Math.Clamp((lifeMaxNow - 400) / 5, 0, segments);
+				// Damar (19 Dec): gold means Life Fruit only, one segment per fruit eaten. Life from stats past 400 stays red.
+				goldSegments = Math.Clamp(lifeFruit, 0, segments);
 			}
 
 			float life = Math.Clamp(lifeNow, 0, lifeMaxNow);
