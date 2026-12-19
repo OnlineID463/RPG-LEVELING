@@ -140,7 +140,7 @@ namespace RPGLeveling.Common.NPCs
 				npc.value *= 3f;
 				ApplyEliteScale(npc);
 			}
-			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthMultiplier(Level, IsBossLike(npc))));
+			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level)));
 			npc.life = Math.Max(1, (int)(npc.lifeMax * lifeFraction));
 			npc.netUpdate = true;
 		}
@@ -170,9 +170,17 @@ namespace RPGLeveling.Common.NPCs
 		public override void ModifyHitPlayer(NPC npc, Player target, ref Player.HurtModifiers modifiers)
 		{
 			if (Level > 0)
-				modifiers.SourceDamage *= MobLevels.DamageMultiplier(Level, IsBossLike(npc));
+				modifiers.SourceDamage *= MobLevels.DamageFor(npc, Level);
 			if (Elite)
 				modifiers.SourceDamage *= Cfg.EliteDamageMultiplier;
+		}
+
+		// Boss defense scales with the boss tables. Done per hit so bosses that change their own defense mid-fight
+		// (Eye of Cthulhu's second phase, Golem) keep the scaling.
+		public override void ModifyIncomingHit(NPC npc, ref NPC.HitModifiers modifiers)
+		{
+			if (Level > 0)
+				modifiers.Defense *= MobLevels.DefenseFor(npc, Level);
 		}
 
 		// ---------- Rewards ----------

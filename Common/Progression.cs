@@ -13,8 +13,9 @@ namespace RPGLeveling.Common
 		public const int MaxTier = 10;
 
 		// Level cap at each tier when ProgressionLevelCap is on, for MaxLevel = 80.
-		// Each cap is at least the level of the next boss in the default boss table.
-		private static readonly int[] LevelCapByTier = { 10, 16, 22, 30, 40, 48, 56, 64, 72, 80, 80 };
+		// Each cap is at least the level of the next boss in the default boss table (Skeletron 24 after the evil boss;
+		// it was 22, a bug Damar found on 19 Dec). Bosses fought out of order come down to the cap (BossLevelNeverAboveCap).
+		private static readonly int[] LevelCapByTier = { 10, 16, 24, 30, 40, 48, 56, 64, 72, 80, 80 };
 
 		public static readonly string[] TierNames =
 		{

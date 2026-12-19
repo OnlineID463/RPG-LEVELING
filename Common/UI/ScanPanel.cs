@@ -38,7 +38,7 @@ namespace RPGLeveling.Common.UI
 				sb.Draw(tex, r.Center.ToVector2(), frame, npc.GetAlpha(Color.White), 0f, frame.Size() / 2f, pscale, SpriteEffects.None, 0f);
 			}
 			DrawCore(sb, s, null, npc.GivenOrTypeName, null, default, npc.life, npc.lifeMax, level, playerLevel,
-				plus ? $"Defense {npc.defense}   Contact damage {npc.damage}" : null, Portrait, true);
+				plus ? $"Defense {(int)(npc.defense * MobLevels.DefenseFor(npc, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.LevelOf(npc)))}   Contact damage {npc.damage}" : null, Portrait, true);
 		}
 
 		/// <summary>

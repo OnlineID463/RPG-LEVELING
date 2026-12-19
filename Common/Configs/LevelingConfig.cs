@@ -398,6 +398,17 @@ namespace RPGLeveling.Common.Configs
 
 		public BossLevels Bosses = new();
 
+		// A boss fought early (a mech before Wall of Flesh's cap allows, Empress before Golem) comes down to the
+		// current level cap, and its health, damage and defense come down with it.
+		[DefaultValue(true)]
+		public bool BossLevelNeverAboveCap;
+
+		public BossHealthPercents BossHealth = new();
+
+		public BossDamagePercents BossDamage = new();
+
+		public BossDefensePercents BossDefense = new();
+
 		public EventLevels Events = new();
 
 		[Header("Underlevel")]
@@ -570,6 +581,90 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(60)] [Range(1, 200)] public int PumpkinMoon;
 		[DefaultValue(68)] [Range(1, 200)] public int FrostMoon;
 		[DefaultValue(66)] [Range(1, 200)] public int MartianMadness;
+	}
+
+	/// <summary>Boss health as a % of vanilla at the boss's own level (Damar, 19 Dec: midway between an optimised and a casual player's damage, never much slower than vanilla for a casual player).</summary>
+	public class BossHealthPercents
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is BossHealthPercents other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(130)] [Range(50, 2000)] public int KingSlime;
+		[DefaultValue(140)] [Range(50, 2000)] public int EyeOfCthulhu;
+		[DefaultValue(150)] [Range(50, 2000)] public int EaterOfWorlds;
+		[DefaultValue(150)] [Range(50, 2000)] public int BrainOfCthulhu;
+		[DefaultValue(160)] [Range(50, 2000)] public int QueenBee;
+		[DefaultValue(165)] [Range(50, 2000)] public int Deerclops;
+		[DefaultValue(170)] [Range(50, 2000)] public int Skeletron;
+		[DefaultValue(210)] [Range(50, 2000)] public int WallOfFlesh;
+		[DefaultValue(235)] [Range(50, 2000)] public int QueenSlime;
+		[DefaultValue(250)] [Range(50, 2000)] public int TheDestroyer;
+		[DefaultValue(260)] [Range(50, 2000)] public int TheTwins;
+		[DefaultValue(275)] [Range(50, 2000)] public int SkeletronPrime;
+		[DefaultValue(350)] [Range(50, 2000)] public int Plantera;
+		[DefaultValue(400)] [Range(50, 2000)] public int Golem;
+		[DefaultValue(430)] [Range(50, 2000)] public int DukeFishron;
+		[DefaultValue(460)] [Range(50, 2000)] public int EmpressOfLight;
+		[DefaultValue(475)] [Range(50, 2000)] public int LunaticCultist;
+		[DefaultValue(500)] [Range(50, 2000)] public int MoonLord;
+	}
+
+	/// <summary>Boss damage (contact and projectiles) as a % of vanilla at the boss's own level.</summary>
+	public class BossDamagePercents
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is BossDamagePercents other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(115)] [Range(50, 2000)] public int KingSlime;
+		[DefaultValue(120)] [Range(50, 2000)] public int EyeOfCthulhu;
+		[DefaultValue(120)] [Range(50, 2000)] public int EaterOfWorlds;
+		[DefaultValue(120)] [Range(50, 2000)] public int BrainOfCthulhu;
+		[DefaultValue(125)] [Range(50, 2000)] public int QueenBee;
+		[DefaultValue(130)] [Range(50, 2000)] public int Deerclops;
+		[DefaultValue(130)] [Range(50, 2000)] public int Skeletron;
+		[DefaultValue(145)] [Range(50, 2000)] public int WallOfFlesh;
+		[DefaultValue(155)] [Range(50, 2000)] public int QueenSlime;
+		[DefaultValue(160)] [Range(50, 2000)] public int TheDestroyer;
+		[DefaultValue(160)] [Range(50, 2000)] public int TheTwins;
+		[DefaultValue(165)] [Range(50, 2000)] public int SkeletronPrime;
+		[DefaultValue(185)] [Range(50, 2000)] public int Plantera;
+		[DefaultValue(200)] [Range(50, 2000)] public int Golem;
+		[DefaultValue(205)] [Range(50, 2000)] public int DukeFishron;
+		[DefaultValue(215)] [Range(50, 2000)] public int EmpressOfLight;
+		[DefaultValue(220)] [Range(50, 2000)] public int LunaticCultist;
+		[DefaultValue(225)] [Range(50, 2000)] public int MoonLord;
+	}
+
+	/// <summary>Boss defense as a % of vanilla at the boss's own level.</summary>
+	public class BossDefensePercents
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is BossDefensePercents other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(110)] [Range(50, 2000)] public int KingSlime;
+		[DefaultValue(110)] [Range(50, 2000)] public int EyeOfCthulhu;
+		[DefaultValue(110)] [Range(50, 2000)] public int EaterOfWorlds;
+		[DefaultValue(110)] [Range(50, 2000)] public int BrainOfCthulhu;
+		[DefaultValue(110)] [Range(50, 2000)] public int QueenBee;
+		[DefaultValue(115)] [Range(50, 2000)] public int Deerclops;
+		[DefaultValue(115)] [Range(50, 2000)] public int Skeletron;
+		[DefaultValue(125)] [Range(50, 2000)] public int WallOfFlesh;
+		[DefaultValue(125)] [Range(50, 2000)] public int QueenSlime;
+		[DefaultValue(130)] [Range(50, 2000)] public int TheDestroyer;
+		[DefaultValue(130)] [Range(50, 2000)] public int TheTwins;
+		[DefaultValue(130)] [Range(50, 2000)] public int SkeletronPrime;
+		[DefaultValue(140)] [Range(50, 2000)] public int Plantera;
+		[DefaultValue(150)] [Range(50, 2000)] public int Golem;
+		[DefaultValue(150)] [Range(50, 2000)] public int DukeFishron;
+		[DefaultValue(160)] [Range(50, 2000)] public int EmpressOfLight;
+		[DefaultValue(160)] [Range(50, 2000)] public int LunaticCultist;
+		[DefaultValue(160)] [Range(50, 2000)] public int MoonLord;
 	}
 
 	public class BossLevels

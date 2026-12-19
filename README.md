@@ -2,10 +2,16 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.26)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.27)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.27
+
+- **Boss balance by boss.** Every vanilla boss now has its own health, damage and defense multiplier (config tables). Health sits midway between an optimised and a casual build's damage, capped so a casual build is never much more than about 25% slower than vanilla: from 1.4x health at the Eye of Cthulhu to 5x at Moon Lord, damage 1.2x to 2.25x, defense 1.1x to 1.6x. An optimised build still wins clearly faster. Full table under "Boss levels".
+- **Skeletron cap fix.** The level cap after the Eater of Worlds / Brain of Cthulhu is now 24 (was 22, below Skeletron's level 24).
+- **Bosses never above your cap.** A boss fought early (a mech right after Wall of Flesh, Empress before Golem) comes down to the current level cap, and its multipliers come down with it.
 
 ## What's new in 0.2.26
 
@@ -141,7 +147,7 @@ Config: Kills per level (base 5, growth 1.9), Boss XP (% of a level, 60), XP mul
 |---|---|---|
 | Start | 10 | 5 |
 | Eye of Cthulhu | 16 | 10 |
-| Eater of Worlds / Brain of Cthulhu | 22 | 15 |
+| Eater of Worlds / Brain of Cthulhu | 24 | 15 |
 | Skeletron | 30 | 20 |
 | Wall of Flesh | 40 | 25 |
 | Any mechanical boss | 48 | 30 |
@@ -402,7 +408,28 @@ Enemy levels are not shown over enemies. Use the Scan ability (unlocked at level
 | | | | Lunatic Cultist | 72 |
 | | | | Moon Lord | 80 |
 
-Vanilla bosses also get +10% health and +10% damage on top of level scaling, and their health gains only half as much per level as other enemies (Eye of Cthulhu about 1.2x its normal health, Moon Lord about 1.8x) (config: Boss health bonus %, Boss damage bonus %), so they stay beatable unsocketed but socketed gear makes them clearly easier. Modded bosses spawn at the current level cap. Boss parts (EoW segments, Skeletron hands, Prime arms, Golem fists, Moon Lord eyes...) share the boss's level.
+Each vanilla boss has its own health, damage (contact and projectiles) and defense multiplier, all in the config (Boss health %, Boss damage %, Boss defense %). Health is set midway between what an optimised and a casual build deal at that boss's level, but never so high that a casual build (spread stats, gems a couple of tiers low, a few levels under the cap) takes much more than about 25% longer than vanilla. An optimised build kills bosses in roughly 45% to 75% of the vanilla time. A boss fought before its milestone (Skeletron Prime as your first mech, Empress before Golem) comes down to the current level cap, and its multipliers shrink to match (config: Bosses never above the level cap). Modded bosses spawn at the current level cap and use the older level-based boss settings. Boss parts (EoW segments, Skeletron hands, Prime arms, Golem fists, Moon Lord eyes...) share the boss's level and multipliers.
+
+| Boss | Level | Health | Damage | Defense |
+|---|---|---|---|---|
+| King Slime | 8 | 1.30x | 1.15x | 1.10x |
+| Eye of Cthulhu | 10 | 1.40x | 1.20x | 1.10x |
+| Eater of Worlds | 15 | 1.50x | 1.20x | 1.10x |
+| Brain of Cthulhu | 15 | 1.50x | 1.20x | 1.10x |
+| Queen Bee | 20 | 1.60x | 1.25x | 1.10x |
+| Deerclops | 22 | 1.65x | 1.30x | 1.15x |
+| Skeletron | 24 | 1.70x | 1.30x | 1.15x |
+| Wall of Flesh | 30 | 2.10x | 1.45x | 1.25x |
+| Queen Slime | 36 | 2.35x | 1.55x | 1.25x |
+| The Destroyer | 40 | 2.50x | 1.60x | 1.30x |
+| The Twins | 43 | 2.60x | 1.60x | 1.30x |
+| Skeletron Prime | 46 | 2.75x | 1.65x | 1.30x |
+| Plantera | 54 | 3.50x | 1.85x | 1.40x |
+| Golem | 62 | 4.00x | 2.00x | 1.50x |
+| Duke Fishron | 66 | 4.30x | 2.05x | 1.50x |
+| Empress of Light | 70 | 4.60x | 2.15x | 1.60x |
+| Lunatic Cultist | 72 | 4.75x | 2.20x | 1.60x |
+| Moon Lord | 80 | 5.00x | 2.25x | 1.60x |
 
 ## Weapon proficiency (skill webs)
 

@@ -146,12 +146,12 @@ Configs: {
 
 		BossExtraHealthPercent: {
 			Label: Boss health bonus %
-			Tooltip: Flat extra health for every boss (on top of level scaling), so socketed gear matters.
+			Tooltip: Flat extra health for every boss (on top of level scaling), so socketed gear matters. Only for bosses not in the boss tables (modded bosses).
 		}
 
 		BossExtraDamagePercent: {
 			Label: Boss damage bonus %
-			Tooltip: Flat extra damage for every boss (on top of level scaling).
+			Tooltip: Flat extra damage for every boss (on top of level scaling). Only for bosses not in the boss tables (modded bosses).
 		}
 
 		AnglerQuestPercentOfLevel: {
@@ -456,12 +456,12 @@ Configs: {
 
 		BossHealthLevelScaling: {
 			Label: Boss health scaling
-			Tooltip: Multiplies the per-level health bonus for bosses.
+			Tooltip: Multiplies the per-level health bonus for bosses. Only for bosses not in the boss tables (modded bosses).
 		}
 
 		BossDamageScaling: {
 			Label: Boss damage scaling
-			Tooltip: Multiplies the per-level damage bonus for bosses.
+			Tooltip: Multiplies the per-level damage bonus for bosses. Only for bosses not in the boss tables (modded bosses).
 		}
 
 		PreHardmodeBiomes: {
@@ -477,6 +477,26 @@ Configs: {
 		Bosses: {
 			Label: Boss levels (recommended player level)
 			Tooltip: ""
+		}
+
+		BossLevelNeverAboveCap: {
+			Label: Bosses never above the level cap
+			Tooltip: A boss fought before its milestone (e.g. Skeletron Prime as the first mech) comes down to the current level cap, with its health, damage and defense scaled down to match.
+		}
+
+		BossHealth: {
+			Label: Boss health % (vs vanilla)
+			Tooltip: Health of each boss at its own level, as a % of vanilla. Set midway between an optimised and a casual build's damage.
+		}
+
+		BossDamage: {
+			Label: Boss damage % (vs vanilla)
+			Tooltip: Contact and projectile damage of each boss at its own level, as a % of vanilla.
+		}
+
+		BossDefense: {
+			Label: Boss defense % (vs vanilla)
+			Tooltip: Defense of each boss at its own level, as a % of vanilla.
 		}
 
 		Events: {
@@ -997,6 +1017,288 @@ Configs: {
 
 		MartianMadness: {
 			Label: Martian Madness
+			Tooltip: ""
+		}
+	}
+
+	BossHealthPercents: {
+		Tooltip: Health % of vanilla for each boss
+
+		KingSlime: {
+			Label: King Slime
+			Tooltip: ""
+		}
+
+		EyeOfCthulhu: {
+			Label: Eye of Cthulhu
+			Tooltip: ""
+		}
+
+		EaterOfWorlds: {
+			Label: Eater of Worlds
+			Tooltip: ""
+		}
+
+		BrainOfCthulhu: {
+			Label: Brain of Cthulhu
+			Tooltip: ""
+		}
+
+		QueenBee: {
+			Label: Queen Bee
+			Tooltip: ""
+		}
+
+		Deerclops: {
+			Label: Deerclops
+			Tooltip: ""
+		}
+
+		Skeletron: {
+			Label: Skeletron
+			Tooltip: ""
+		}
+
+		WallOfFlesh: {
+			Label: Wall of Flesh
+			Tooltip: ""
+		}
+
+		QueenSlime: {
+			Label: Queen Slime
+			Tooltip: ""
+		}
+
+		TheDestroyer: {
+			Label: The Destroyer
+			Tooltip: ""
+		}
+
+		TheTwins: {
+			Label: The Twins
+			Tooltip: ""
+		}
+
+		SkeletronPrime: {
+			Label: Skeletron Prime
+			Tooltip: ""
+		}
+
+		Plantera: {
+			Label: Plantera
+			Tooltip: ""
+		}
+
+		Golem: {
+			Label: Golem
+			Tooltip: ""
+		}
+
+		DukeFishron: {
+			Label: Duke Fishron
+			Tooltip: ""
+		}
+
+		EmpressOfLight: {
+			Label: Empress of Light
+			Tooltip: ""
+		}
+
+		LunaticCultist: {
+			Label: Lunatic Cultist
+			Tooltip: ""
+		}
+
+		MoonLord: {
+			Label: Moon Lord
+			Tooltip: ""
+		}
+	}
+
+	BossDamagePercents: {
+		Tooltip: Damage % of vanilla for each boss
+
+		KingSlime: {
+			Label: King Slime
+			Tooltip: ""
+		}
+
+		EyeOfCthulhu: {
+			Label: Eye of Cthulhu
+			Tooltip: ""
+		}
+
+		EaterOfWorlds: {
+			Label: Eater of Worlds
+			Tooltip: ""
+		}
+
+		BrainOfCthulhu: {
+			Label: Brain of Cthulhu
+			Tooltip: ""
+		}
+
+		QueenBee: {
+			Label: Queen Bee
+			Tooltip: ""
+		}
+
+		Deerclops: {
+			Label: Deerclops
+			Tooltip: ""
+		}
+
+		Skeletron: {
+			Label: Skeletron
+			Tooltip: ""
+		}
+
+		WallOfFlesh: {
+			Label: Wall of Flesh
+			Tooltip: ""
+		}
+
+		QueenSlime: {
+			Label: Queen Slime
+			Tooltip: ""
+		}
+
+		TheDestroyer: {
+			Label: The Destroyer
+			Tooltip: ""
+		}
+
+		TheTwins: {
+			Label: The Twins
+			Tooltip: ""
+		}
+
+		SkeletronPrime: {
+			Label: Skeletron Prime
+			Tooltip: ""
+		}
+
+		Plantera: {
+			Label: Plantera
+			Tooltip: ""
+		}
+
+		Golem: {
+			Label: Golem
+			Tooltip: ""
+		}
+
+		DukeFishron: {
+			Label: Duke Fishron
+			Tooltip: ""
+		}
+
+		EmpressOfLight: {
+			Label: Empress of Light
+			Tooltip: ""
+		}
+
+		LunaticCultist: {
+			Label: Lunatic Cultist
+			Tooltip: ""
+		}
+
+		MoonLord: {
+			Label: Moon Lord
+			Tooltip: ""
+		}
+	}
+
+	BossDefensePercents: {
+		Tooltip: Defense % of vanilla for each boss
+
+		KingSlime: {
+			Label: King Slime
+			Tooltip: ""
+		}
+
+		EyeOfCthulhu: {
+			Label: Eye of Cthulhu
+			Tooltip: ""
+		}
+
+		EaterOfWorlds: {
+			Label: Eater of Worlds
+			Tooltip: ""
+		}
+
+		BrainOfCthulhu: {
+			Label: Brain of Cthulhu
+			Tooltip: ""
+		}
+
+		QueenBee: {
+			Label: Queen Bee
+			Tooltip: ""
+		}
+
+		Deerclops: {
+			Label: Deerclops
+			Tooltip: ""
+		}
+
+		Skeletron: {
+			Label: Skeletron
+			Tooltip: ""
+		}
+
+		WallOfFlesh: {
+			Label: Wall of Flesh
+			Tooltip: ""
+		}
+
+		QueenSlime: {
+			Label: Queen Slime
+			Tooltip: ""
+		}
+
+		TheDestroyer: {
+			Label: The Destroyer
+			Tooltip: ""
+		}
+
+		TheTwins: {
+			Label: The Twins
+			Tooltip: ""
+		}
+
+		SkeletronPrime: {
+			Label: Skeletron Prime
+			Tooltip: ""
+		}
+
+		Plantera: {
+			Label: Plantera
+			Tooltip: ""
+		}
+
+		Golem: {
+			Label: Golem
+			Tooltip: ""
+		}
+
+		DukeFishron: {
+			Label: Duke Fishron
+			Tooltip: ""
+		}
+
+		EmpressOfLight: {
+			Label: Empress of Light
+			Tooltip: ""
+		}
+
+		LunaticCultist: {
+			Label: Lunatic Cultist
+			Tooltip: ""
+		}
+
+		MoonLord: {
+			Label: Moon Lord
 			Tooltip: ""
 		}
 	}

@@ -99,60 +99,79 @@ namespace RPGLeveling.Common
 			return Main.rand.Next(min, max + 1); // any level in the biome's range
 		}
 
+		/// <summary>The boss tables' field name for this NPC type (boss and its parts), or null if it isn't a listed boss.</summary>
+		public static string BossKey(int type) => type switch
+		{
+			NPCID.KingSlime => "KingSlime",
+			NPCID.EyeofCthulhu => "EyeOfCthulhu",
+			NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail => "EaterOfWorlds",
+			NPCID.BrainofCthulhu or NPCID.Creeper => "BrainOfCthulhu",
+			NPCID.QueenBee => "QueenBee",
+			NPCID.Deerclops => "Deerclops",
+			NPCID.SkeletronHead or NPCID.SkeletronHand => "Skeletron",
+			NPCID.WallofFlesh or NPCID.WallofFleshEye => "WallOfFlesh",
+			NPCID.QueenSlimeBoss => "QueenSlime",
+			NPCID.TheDestroyer or NPCID.TheDestroyerBody or NPCID.TheDestroyerTail or NPCID.Probe => "TheDestroyer",
+			NPCID.Retinazer or NPCID.Spazmatism => "TheTwins",
+			NPCID.SkeletronPrime or NPCID.PrimeCannon or NPCID.PrimeSaw or NPCID.PrimeVice or NPCID.PrimeLaser => "SkeletronPrime",
+			NPCID.Plantera or NPCID.PlanterasTentacle => "Plantera",
+			NPCID.Golem or NPCID.GolemHead or NPCID.GolemHeadFree or NPCID.GolemFistLeft or NPCID.GolemFistRight => "Golem",
+			NPCID.DukeFishron => "DukeFishron",
+			NPCID.HallowBoss => "EmpressOfLight",
+			NPCID.CultistBoss or NPCID.CultistBossClone => "LunaticCultist",
+			NPCID.MoonLordCore or NPCID.MoonLordHand or NPCID.MoonLordHead or NPCID.MoonLordFreeEye => "MoonLord",
+			_ => null,
+		};
+
+		private static int Field(object table, string key) => (int)table.GetType().GetField(key).GetValue(table);
+
 		/// <summary>Boss level from the config table, or null if this NPC isn't a known boss.</summary>
 		public static int? BossLevel(NPC npc)
 		{
-			var b = LevelingConfig.Instance.Bosses;
-			switch (npc.type)
-			{
-				case NPCID.KingSlime: return b.KingSlime;
-				case NPCID.EyeofCthulhu: return b.EyeOfCthulhu;
-				case NPCID.EaterofWorldsHead:
-				case NPCID.EaterofWorldsBody:
-				case NPCID.EaterofWorldsTail: return b.EaterOfWorlds;
-				case NPCID.BrainofCthulhu:
-				case NPCID.Creeper: return b.BrainOfCthulhu;
-				case NPCID.QueenBee: return b.QueenBee;
-				case NPCID.Deerclops: return b.Deerclops;
-				case NPCID.SkeletronHead:
-				case NPCID.SkeletronHand: return b.Skeletron;
-				case NPCID.WallofFlesh:
-				case NPCID.WallofFleshEye: return b.WallOfFlesh;
-				case NPCID.QueenSlimeBoss: return b.QueenSlime;
-				case NPCID.TheDestroyer:
-				case NPCID.TheDestroyerBody:
-				case NPCID.TheDestroyerTail:
-				case NPCID.Probe: return b.TheDestroyer;
-				case NPCID.Retinazer:
-				case NPCID.Spazmatism: return b.TheTwins;
-				case NPCID.SkeletronPrime:
-				case NPCID.PrimeCannon:
-				case NPCID.PrimeSaw:
-				case NPCID.PrimeVice:
-				case NPCID.PrimeLaser: return b.SkeletronPrime;
-				case NPCID.Plantera:
-				case NPCID.PlanterasTentacle: return b.Plantera;
-				case NPCID.Golem:
-				case NPCID.GolemHead:
-				case NPCID.GolemHeadFree:
-				case NPCID.GolemFistLeft:
-				case NPCID.GolemFistRight: return b.Golem;
-				case NPCID.DukeFishron: return b.DukeFishron;
-				case NPCID.HallowBoss: return b.EmpressOfLight;
-				case NPCID.CultistBoss:
-				case NPCID.CultistBossClone: return b.LunaticCultist;
-				case NPCID.MoonLordCore:
-				case NPCID.MoonLordHand:
-				case NPCID.MoonLordHead:
-				case NPCID.MoonLordFreeEye: return b.MoonLord;
-			}
-
-			if (npc.boss)
+			var cfg = LevelingConfig.Instance;
+			string key = BossKey(npc.type);
+			if (key == null)
 			{
 				// Modded or unlisted boss: as strong as the current level cap allows.
-				return Progression.LevelCap(Progression.CurrentTier) + b.OtherBossLevelBonus;
+				return npc.boss ? Progression.LevelCap(Progression.CurrentTier) + cfg.Bosses.OtherBossLevelBonus : null;
 			}
-			return null;
+			int level = Field(cfg.Bosses, key);
+			// Never above the level cap the world allows yet (Damar, 19 Dec), e.g. Skeletron Prime as the first mech.
+			if (cfg.BossLevelNeverAboveCap)
+				level = Math.Min(level, Progression.LevelCap(Progression.CurrentTier));
+			return level;
+		}
+
+		/// <summary>
+		/// A listed boss's multiplier from one of the boss tables. The table holds the multiplier at the boss's own
+		/// level; a boss brought down to a lower level cap gets that share of the bonus.
+		/// </summary>
+		private static float BossFactor(object table, string key, int level)
+		{
+			float m = Field(table, key) / 100f;
+			int own = Math.Max(1, Field(LevelingConfig.Instance.Bosses, key));
+			return 1f + (m - 1f) * Math.Clamp(level / (float)own, 0f, 1f);
+		}
+
+		public static float HealthFor(NPC npc, int level)
+		{
+			string key = BossKey(npc.type);
+			return key != null ? BossFactor(LevelingConfig.Instance.BossHealth, key, level)
+				: HealthMultiplier(level, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.IsBossLike(npc));
+		}
+
+		public static float DamageFor(NPC npc, int level)
+		{
+			string key = BossKey(npc.type);
+			return key != null ? BossFactor(LevelingConfig.Instance.BossDamage, key, level)
+				: DamageMultiplier(level, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.IsBossLike(npc));
+		}
+
+		/// <summary>Defense multiplier: listed bosses only, other enemies keep their own defense.</summary>
+		public static float DefenseFor(NPC npc, int level)
+		{
+			string key = BossKey(npc.type);
+			return key != null && level > 0 ? BossFactor(LevelingConfig.Instance.BossDefense, key, level) : 1f;
 		}
 
 		public static readonly HashSet<int> BossPartTypes = new()

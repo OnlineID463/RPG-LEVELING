@@ -27,7 +27,7 @@ namespace RPGLeveling.Common.Projectiles
 
 			SourceLevel = level;
 			// Runs where the projectile is made (the server in multiplayer); the damage is synced with the projectile.
-			projectile.damage = (int)(projectile.damage * MobLevels.DamageMultiplier(level, LevelGlobalNPC.IsBossLike(npc)));
+			projectile.damage = (int)(projectile.damage * MobLevels.DamageFor(npc, level));
 		}
 
 		public override void SendExtraAI(Projectile projectile, BitWriter bitWriter, BinaryWriter binaryWriter)
