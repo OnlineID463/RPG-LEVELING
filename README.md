@@ -2,14 +2,18 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.28)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.29)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
 
+## What's new in 0.2.29
+
+- **Debuffs remember who applied them.** Every debuff on an enemy now records the player who put it there: weapons, projectiles, whips, minions, sentries, accessories like the Magma Stone and gem effects all count. **Virulence** and **Lingering Venom** now only boost your own debuffs, so a teammate's poison doesn't count for you (and yours doesn't count for them). Works in multiplayer.
+
 ## What's new in 0.2.28
 
-- **Two damage-over-time abilities.** **Virulence** (3 AP): your damage-over-time debuffs (poison, fire, bleeding...) deal 10% more damage. Unlock: kill 1,000 enemies that have a debuff, and reach level 20. **Lingering Venom** (2 AP): debuffs you inflict on enemies last 20% longer. Unlock: kill 600 enemies that have a debuff. Both count debuffs on an enemy you last hit.
+- **Two damage-over-time abilities.** **Virulence** (3 AP): your damage-over-time debuffs (poison, fire, bleeding...) deal 10% more damage. Unlock: kill 1,000 enemies that have a debuff, and reach level 20. **Lingering Venom** (2 AP): debuffs you inflict on enemies last 20% longer. Unlock: kill 600 enemies that have a debuff.
 - **Bosses keep their own level.** A boss fought early keeps its full level and boosts, so an underlevelled player gets the underlevel penalties (Damar's call). The Skeletron level cap fix stays.
 
 ## What's new in 0.2.27

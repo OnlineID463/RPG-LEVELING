@@ -18,6 +18,7 @@ namespace RPGLeveling
 			RequestNPCLevel,
 			RequestOverview,
 			OverviewSnapshot,
+			DebuffOwner,
 		}
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -103,6 +104,15 @@ namespace RPGLeveling
 					int index = reader.ReadInt16();
 					if (Main.netMode == NetmodeID.Server && index >= 0 && index < Main.maxNPCs && Main.npc[index].active)
 						Common.NPCs.LevelGlobalNPC.EnsureLevel(Main.npc[index]);
+					break;
+				}
+				case MessageType.DebuffOwner:
+				{
+					// Client -> server: the sender just put this debuff on this enemy.
+					int index = reader.ReadInt16();
+					int buff = reader.ReadInt32();
+					if (Main.netMode == NetmodeID.Server && index >= 0 && index < Main.maxNPCs && Main.npc[index].active)
+						Common.Abilities.DotAbilitiesNPC.SetOwner(Main.npc[index], buff, whoAmI);
 					break;
 				}
 				default:
