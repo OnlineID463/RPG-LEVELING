@@ -164,20 +164,14 @@ namespace RPGLeveling.Common.UI
 		{
 			bool? on = Selected?.Invoke();
 			if (on.HasValue)
-				label.TextColor = on.Value ? new Color(40, 24, 8) : new Color(150, 130, 100);
+				label.TextColor = on.Value ? UIArt.Gold : new Color(120, 104, 82);
 			base.DrawSelf(spriteBatch);
-			if (on != true)
-				return;
-			var r = GetDimensions().ToRectangle();
-			var px = TextureAssets.MagicPixel.Value;
-			// Filled bright gold with dark text (the label is drawn on top), so it stands out at a glance.
-			spriteBatch.Draw(px, new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6), new Color(236, 190, 92));
-			spriteBatch.Draw(px, new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, (r.Height - 6) / 2), new Color(255, 222, 140) * 0.6f);
-			var gold = new Color(255, 240, 190);
-			spriteBatch.Draw(px, new Rectangle(r.X + 1, r.Y + 1, r.Width - 2, 2), gold);
-			spriteBatch.Draw(px, new Rectangle(r.X + 1, r.Bottom - 3, r.Width - 2, 2), gold);
-			spriteBatch.Draw(px, new Rectangle(r.X + 1, r.Y + 1, 2, r.Height - 2), gold);
-			spriteBatch.Draw(px, new Rectangle(r.Right - 3, r.Y + 1, 2, r.Height - 2), gold);
+			// Damar (19 Dec): a selected toggle keeps the normal button look; unselected ones are a little darker.
+			if (on == false)
+			{
+				var r = GetDimensions().ToRectangle();
+				spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(r.X + 2, r.Y + 2, r.Width - 4, r.Height - 4), new Color(6, 4, 8) * 0.45f);
+			}
 		}
 	}
 
@@ -512,9 +506,9 @@ namespace RPGLeveling.Common.UI
 			float z = WebView.Zoom;
 			Vector2 centre = GetDimensions().Position() + new Vector2(Size * z / 2f, Size * z / 2f);
 			float scale = (IsMouseHovering && pp.CanRankUp(t, node) ? 1.12f : 1f) * z;
-			// Nodes in a tier your level hasn't reached are greyed out (Damar, 18 Dec).
+			// Nodes in a tier your level hasn't reached are drawn darker (Damar, 19 Dec).
 			bool levelLocked = !pp.LevelMet(t, node);
-			Color dim = levelLocked ? new Color(120, 115, 125) * 0.55f : Color.White;
+			Color dim = levelLocked ? new Color(78, 74, 84) : Color.White;
 			sb.Draw(tex, centre, null, dim, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
 
 			// The node's own item icon on top (dimmed until it can be learned).
@@ -524,7 +518,7 @@ namespace RPGLeveling.Common.UI
 			Rectangle frame = Main.itemAnimations[icon] != null ? Main.itemAnimations[icon].GetFrame(itemTex) : itemTex.Frame();
 			float fit = tex.Width * 0.6f * scale / Math.Max(frame.Width, frame.Height);
 			fit = fit >= 1f ? Math.Min(MathF.Floor(fit * 2f) / 2f, 2f) : fit;
-			Color tintIcon = levelLocked ? new Color(70, 68, 78) * 0.7f : state == "Locked" ? new Color(110, 110, 125) * 0.85f : Color.White;
+			Color tintIcon = levelLocked ? new Color(48, 45, 54) : state == "Locked" ? new Color(110, 110, 125) * 0.85f : Color.White;
 			sb.Draw(itemTex, centre, frame, tintIcon, 0f, frame.Size() / 2f, fit, SpriteEffects.None, 0f);
 
 			int max = ProficiencyPlayer.MaxRanks;
@@ -575,6 +569,34 @@ namespace RPGLeveling.Common.UI
 			int w = (int)(r.Width * MathHelper.Clamp(fill(), 0f, 1f));
 			if (w > 0)
 				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(r.X, r.Y, w, r.Height), FillColor);
+		}
+	}
+
+	/// <summary>A small checkbox with a short label (Damar, 19 Dec: "Hide locked").</summary>
+	public class SmallCheckBox : UIElement
+	{
+		private readonly string text;
+		private readonly Func<bool> value;
+
+		public SmallCheckBox(string text, Func<bool> value)
+		{
+			this.text = text;
+			this.value = value;
+			Width.Set(14f + 6f + FontAssets.MouseText.Value.MeasureString(text).X * 0.65f, 0f);
+			Height.Set(18f, 0f);
+		}
+
+		protected override void DrawSelf(SpriteBatch sb)
+		{
+			var r = GetDimensions().ToRectangle();
+			var px = TextureAssets.MagicPixel.Value;
+			var box = new Rectangle(r.X, r.Y + 2, 14, 14);
+			Color edge = IsMouseHovering ? new Color(255, 236, 190) : UIArt.Gold;
+			sb.Draw(px, box, edge);
+			sb.Draw(px, new Rectangle(box.X + 1, box.Y + 1, 12, 12), new Color(20, 14, 9));
+			if (value())
+				sb.Draw(px, new Rectangle(box.X + 3, box.Y + 3, 8, 8), UIArt.Gold);
+			Utils.DrawBorderString(sb, text, new Vector2(box.Right + 6, r.Y + 2), value() ? UIArt.Gold : new Color(200, 185, 160), 0.65f);
 		}
 	}
 }

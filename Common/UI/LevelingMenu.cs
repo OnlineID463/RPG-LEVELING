@@ -27,7 +27,8 @@ namespace RPGLeveling.Common.UI
 		private const float PanelHeight = 620f;
 
 		private OrnatePanel panel;
-		private UIText title, subtitle;
+		private UIText title;
+		private MarqueeText subtitle;
 		private LevelMedallion medallion;
 		private OrnateBar xpBar;
 		private UIElement statsTab, resonanceTab, proficiencyTab, abilitiesTab, characterTab, bannersTab, currentTab;
@@ -121,9 +122,10 @@ namespace RPGLeveling.Common.UI
 			title.Top.Set(10f, 0f);
 			panel.Append(title);
 
-			subtitle = new UIText("", 0.75f) { TextColor = UIArt.Muted, HAlign = 1f };
-			subtitle.Left.Set(-208f, 0f);
+			// Damar (19 Dec): the cap/milestone line overlapped the XP text. It now starts after the XP text and pans if too long.
+			subtitle = new MarqueeText("", 0.75f) { TextColor = UIArt.Muted };
 			subtitle.Top.Set(10f, 0f);
+			subtitle.Height.Set(20f, 0f);
 			panel.Append(subtitle);
 
 			xpBar = new OrnateBar(() =>
@@ -151,6 +153,13 @@ namespace RPGLeveling.Common.UI
 					? $"Ascension {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0} XP"
 					: $"{lp.XP:N0} / {lp.XPNeeded:N0} XP");
 				int tier = Progression.CurrentTier;
+				float subLeft = 76f + Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(title.Text).X * 0.8f + 18f;
+				if (Math.Abs(subtitle.Left.Pixels - subLeft) > 0.5f)
+				{
+					subtitle.Left.Set(subLeft, 0f);
+					subtitle.Width.Set(-subLeft - 216f, 1f);
+					subtitle.Recalculate();
+				}
 				subtitle.SetText(lp.AtMaxLevel ? "Max level"
 					: tier >= Progression.MaxTier ? $"Level cap {lp.CurrentLevelCap}"
 					: $"Level cap {lp.CurrentLevelCap}  ·  next: defeat {Progression.TierNames[tier + 1]}");
@@ -488,11 +497,10 @@ namespace RPGLeveling.Common.UI
 			{
 				var tag = i == 0 ? Abilities.AbilityTag.None : filters[i - 1];
 				var fb = new OrnateButton(i == 0 ? "All" : tag.ToString(), 60f, 24f, 0.6f);
-				fb.Width.Set(-3f - 140f / buttons, 1f / buttons);
-				fb.Left.Set(-i * 140f / buttons, i / (float)buttons);
+				fb.Width.Set(-3f - 96f / buttons, 1f / buttons);
+				fb.Left.Set(-i * 96f / buttons, i / (float)buttons);
 				fb.Top.Set(80f, 0f);
 				fb.Selected = () => tag == Abilities.AbilityTag.None ? abilityFilter == Abilities.AbilityTag.None : (abilityFilter & tag) != 0;
-				fb.Highlight = fb.Selected;
 				fb.OnLeftClick += (_, _) =>
 				{
 					abilityFilter = tag == Abilities.AbilityTag.None ? Abilities.AbilityTag.None : abilityFilter ^ tag;
@@ -502,10 +510,9 @@ namespace RPGLeveling.Common.UI
 			}
 
 			// "Unlocked only" toggle (Damar, 18 Dec): hides abilities you haven't unlocked yet.
-			var onlyUnlocked = new OrnateButton("Unlocked only", 134f, 24f, 0.6f) { Selected = () => abilityUnlockedOnly };
-			onlyUnlocked.Highlight = onlyUnlocked.Selected;
-			onlyUnlocked.Left.Set(-134f, 1f);
-			onlyUnlocked.Top.Set(80f, 0f);
+			var onlyUnlocked = new SmallCheckBox("Hide locked", () => abilityUnlockedOnly);
+			onlyUnlocked.Left.Set(-onlyUnlocked.Width.Pixels, 1f);
+			onlyUnlocked.Top.Set(83f, 0f);
 			onlyUnlocked.OnLeftClick += (_, _) => { abilityUnlockedOnly = !abilityUnlockedOnly; SoundEngine.PlaySound(SoundID.MenuTick); };
 			area.Append(onlyUnlocked);
 
@@ -1236,35 +1243,7 @@ namespace RPGLeveling.Common.UI
 			var pp = LevelingMenu.Viewed.GetModPlayer<ProficiencyPlayer>();
 			WeaponType t = tree();
 			var layout = ProficiencyData.LayoutOf(t);
-			int open = pp.UnlockedTiers(t), tiers = ProficiencyPlayer.TierCount(t);
 			Vector2 fieldSize = GetDimensions().ToRectangle().Size();
-			// Damar (18 Dec), like Cyberpunk 2077's perk screen: tiers your level hasn't reached are shaded, with a
-			// padlock and the level that opens them.
-			if (open < tiers)
-			{
-				var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
-				float RowY(float row) => origin.Y + WebView.Map(NodeCenter(t, 0, 0, fieldSize) + new Vector2(0f, row * RowStep(t, fieldSize)), fieldSize).Y;
-				var clip = GetDimensions().ToRectangle();
-				for (int row = open; row < tiers; row++)
-				{
-					int top = (int)RowY(row - 0.5f), bottom = (int)RowY(row + 0.5f);
-					if (row == tiers - 1)
-						bottom = (int)Math.Max(bottom, RowY(row) + SkillNode.Size * WebView.Zoom);
-					var band = Rectangle.Intersect(new Rectangle(clip.X, top, clip.Width, bottom - top), clip);
-					if (band.Height <= 0)
-						continue;
-					spriteBatch.Draw(px, band, new Color(6, 4, 10) * 0.55f);
-					if (row == open)
-						spriteBatch.Draw(px, new Rectangle(band.X, band.Y, band.Width, 1), new Color(200, 80, 70) * 0.7f);
-					float labelY = RowY(row) - 9f;
-					if (labelY > clip.Y && labelY < clip.Bottom - 18)
-					{
-						var lockTex = Terraria.GameContent.TextureAssets.HbLock[0].Value;
-						spriteBatch.Draw(lockTex, new Vector2(clip.X + 6, labelY), null, Color.White * 0.9f, 0f, Vector2.Zero, 0.8f, SpriteEffects.None, 0f);
-						Utils.DrawBorderString(spriteBatch, $"Level {ProficiencyPlayer.TierLevel(row)}", new Vector2(clip.X + 26, labelY + 1), new Color(230, 120, 100), 0.7f);
-					}
-				}
-			}
 			for (int n = 0; n < layout.Length; n++)
 			{
 				int need = ProficiencyData.NodeUnlockRanks(t, n);
@@ -1276,10 +1255,9 @@ namespace RPGLeveling.Common.UI
 					var (pc, pr, _, _) = layout[p];
 					Vector2 from = origin + WebView.Map(NodeCenter(t, pc, pr, size), size);
 					bool linkOpen = pp.Ranks[(int)t][p] >= need;
-					float fade = row >= open ? 0.35f : 1f;           // links into a level-locked tier are faded
 					float z = WebView.Zoom;
-					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5) * fade, 8f * z);
-					UIArt.Line(spriteBatch, from, to, (linkOpen ? new Color(226, 184, 90) : new Color(90, 96, 130)) * fade, 4f * z);
+					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5), 8f * z);
+					UIArt.Line(spriteBatch, from, to, linkOpen ? new Color(226, 184, 90) : new Color(90, 96, 130), 4f * z);
 				}
 			}
 		}
@@ -1566,9 +1544,12 @@ namespace RPGLeveling.Common.UI
 				sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(r.X + 4, r.Y + 4, r.Width - 8, r.Height - 8), new Microsoft.Xna.Framework.Color(8, 6, 10) * 0.45f);
 				return;
 			}
-			sb.Draw(px, r, new Microsoft.Xna.Framework.Color(8, 6, 10) * 0.6f);
+			sb.Draw(px, r, new Microsoft.Xna.Framework.Color(8, 6, 10) * 0.5f);
+			// A small padlock badge in the icon's bottom-right corner (HbLock holds two frames side by side: use the first).
 			var lockTex = Terraria.GameContent.TextureAssets.HbLock[0].Value;
-			sb.Draw(lockTex, r.Center.ToVector2(), null, Microsoft.Xna.Framework.Color.White, 0f, lockTex.Size() / 2f, 1.3f, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
+			var frame = lockTex.Frame(2, 1, 0, 0);
+			var pos = new Microsoft.Xna.Framework.Vector2(r.Right - frame.Width * 0.75f, r.Bottom - frame.Height * 0.75f);
+			sb.Draw(lockTex, pos, frame, Microsoft.Xna.Framework.Color.White, 0f, Microsoft.Xna.Framework.Vector2.Zero, 0.75f, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
 		}
 	}
 }

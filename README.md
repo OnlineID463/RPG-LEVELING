@@ -9,8 +9,8 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 
 ## What's new in 0.2.19
 
-* **Clearer menus:** selected filter buttons are solid gold. A new **Unlocked only** toggle hides locked abilities, and locked abilities are shaded with a padlock and their unlock requirements in amber.
-* **Proficiency web:** tiers your level hasn't reached are shaded with a padlock and the level that opens them, Cyberpunk style.
+* **Clearer menus:** unselected filter buttons are darker than the selected ones. A small **Hide locked** checkbox hides locked abilities, and locked abilities are shaded with a small padlock badge and their unlock requirement in amber.
+* **Proficiency web:** nodes in tiers your level hasn't reached are drawn darker; hover one to see the level it needs.
 * **Scan hearts:** lost bars show the frame's empty heart, like the game's life display, and the draining heart shrinks with its bar.
 
 ## What's new in 0.2.18
