@@ -92,6 +92,13 @@ namespace RPGLeveling.Common.Systems
 			if (Main.dedServ)
 				return;
 			imbueTile = new Point(i, j);
+			// The window sits where a chest's slots go, so opening it closes any open chest (Damar, 19 Dec).
+			Player lp = Main.LocalPlayer;
+			if (lp.chest != -1)
+			{
+				lp.chest = -1;
+				Recipe.FindRecipes();
+			}
 			Main.playerInventory = true;
 			Main.npcChatText = "";
 			if (!ImbueOpen)
@@ -131,7 +138,7 @@ namespace RPGLeveling.Common.Systems
 				Vector2 tile = new Vector2(imbueTile.X * 16 + 8, imbueTile.Y * 16 + 8);
 				bool far = System.Math.Abs(p.Center.X - tile.X) > (Player.tileRangeX + 2) * 16 ||
 					System.Math.Abs(p.Center.Y - tile.Y) > (Player.tileRangeY + 2) * 16;
-				if (!Main.playerInventory || far || Main.tile[imbueTile.X, imbueTile.Y].TileType != TileID.TinkerersWorkbench)
+				if (!Main.playerInventory || far || p.chest != -1 || Main.tile[imbueTile.X, imbueTile.Y].TileType != TileID.TinkerersWorkbench)
 					CloseImbue();
 				else
 					imbueInterface.Update(gameTime);

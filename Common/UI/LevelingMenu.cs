@@ -1402,8 +1402,9 @@ namespace RPGLeveling.Common.UI
 			this.index = index;
 			Width.Set(0f, 1f);
 			Height.Set(50f, 0f);
-			text = new UIText("", 0.85f);
+			text = new UIText("", 0.8f);
 			text.VAlign = 0.5f;
+			text.Left.Set(8f, 0f);
 			Append(text);
 			OnLeftClick += (_, _) => Insert();
 			OnRightClick += (_, _) => TakeOut();
@@ -1519,14 +1520,15 @@ namespace RPGLeveling.Common.UI
 			else if (index >= ImbueGlobalItem.SocketCount(gear))
 			{
 				text.SetText(gear.TryGetGlobalItem(out ImbueGlobalItem extra) && extra.Sockets[index] != 0
-					? $"Socket {index + 1}: inactive gem, right-click to take it out"
-					: $"Socket {index + 1}: locked. Use a {(index == 1 ? "Socket Chisel" : "Runed Socket Chisel")} on an open socket");
+					? $"Socket {index + 1}: inactive gem\nRight-click to take it out"
+					: $"Socket {index + 1}: locked\nUse a {(index == 1 ? "Socket Chisel" : "Runed Socket Chisel")} on an open socket");
 				text.TextColor = Color.Gray;
 			}
 			else if (gear.TryGetGlobalItem(out ImbueGlobalItem sockets) && ImbueData.Unpack(sockets.Sockets[index], out ImbueType type, out int tier))
 			{
 				long cost = RemovalCost(sockets.Sockets[index]);
-				text.SetText($"Socket {index + 1}: {ImbueData.Name(type)} {ImbueData.Roman(tier)}  ({ImbueData.Describe(type, tier)})"
+				// Two lines so long effects and the removal cost stay inside the row (Damar, 19 Dec).
+				text.SetText($"Socket {index + 1}: {ImbueData.Name(type)} {ImbueData.Roman(tier)}\n{ImbueData.Describe(type, tier)}"
 					+ (cost > 0 ? $"  ·  remove: {LevelPlayer.CoinsColored(cost)}" : ""));
 				text.TextColor = ImbueData.Color(type);
 			}

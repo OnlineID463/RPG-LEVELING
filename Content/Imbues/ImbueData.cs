@@ -180,7 +180,7 @@ namespace RPGLeveling.Content.Imbues
 		{
 			ImbueType.Crit => $"+{v:0.#}% critical strike chance",
 			ImbueType.CritDamage => $"+{v * 100:0.#}% critical strike damage",
-			ImbueType.FlatDamage => $"+{v:0.#} damage (at a 20-tick weapon; faster weapons get less per hit)",
+			ImbueType.FlatDamage => $"+{v:0.#} damage (20-tick weapon)",
 			ImbueType.Damage => $"+{v * 100:0.#}% damage",
 			ImbueType.DamageReduction => $"+{v * 100:0.#}% damage reduction",
 			ImbueType.Defense => $"+{v:0.#} defense",

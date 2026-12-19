@@ -29,6 +29,9 @@ namespace RPGLeveling.Common.UI
 			panel.Height.Set(372f, 0f);
 			panel.Left.Set(72f, 0f);
 			panel.Top.Set(280f, 0f);
+			// Damar (19 Dec): solid, so the inventory and gems don't show through the text.
+			panel.BackgroundColor = new Color(38, 48, 92);
+			panel.BorderColor = new Color(18, 22, 44);
 			Append(panel);
 
 			var title = new UIText("Socketing", 0.6f, true);
