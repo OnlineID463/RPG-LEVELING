@@ -172,13 +172,13 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.Scan, "Scan", C, 1, ItemID.LifeformAnalyzer, "Shows the portrait, level and life bar of enemies and allies", Requirement.Level(5));
 			Add(AbilityId.Bloodrush, "Bloodrush", C, 4, ItemID.BloodySpine, "Your kills heal 0.8% of max life (once a second)", N("kills", 1000, "Kill 1,000 enemies"), Requirement.Stat(StatType.Devotion, 10),
 				N("evilBossDefeats", 10, "Defeat the Eater of Worlds or Brain of Cthulhu 10 times"));
-			Add(AbilityId.CoupDeGrace, "Coup de Grace", C, 3, ItemID.EyeoftheGolem, "+8% damage to enemies below 15% life", N("critKills", 500, "Finish 500 enemies with a critical hit"));
+			Add(AbilityId.CoupDeGrace, "Coup de Grace", C, 3, ItemID.EyeoftheGolem, "+8% damage to enemies below 15% life", N("critKills", 650, "Finish 650 enemies with a critical hit"));
 			Add(AbilityId.LastStand, "Last Stand", C, 3, ItemID.AnkhCharm, "+6% damage while below 20% life", N("lowLifeBossKills", 1, "Beat a boss while below 20% life"));
-			Add(AbilityId.AerialAce, "Aerial Ace", C, 2, ItemID.ShinyRedBalloon, "+5% damage while in the air", N("airKills", 300, "Kill 300 enemies while airborne"), Requirement.Stat(StatType.Agility, 10));
-			Add(AbilityId.BattleTrance, "Battle Trance", C, 4, ItemID.WarriorEmblem, "10 kills within 10 seconds gives +6% attack speed for 6 seconds", Requirement.Flag(EventKey(Systems.GameEvent.GoblinArmy), "Defeat the Goblin Army"), Requirement.Stat(StatType.Agility, 15));
-			Add(AbilityId.BountyHunter, "Bounty Hunter", C, 2, ItemID.GoldChest, "+25% XP from Elite enemies and +15% XP from bosses", N("elites", 25, "Kill 25 Elite enemies"));
+			Add(AbilityId.AerialAce, "Aerial Ace", C, 2, ItemID.ShinyRedBalloon, "+5% damage while in the air", N("airKills", 400, "Kill 400 enemies while airborne"), Requirement.Stat(StatType.Agility, 10));
+			Add(AbilityId.BattleTrance, "Battle Trance", C, 4, ItemID.WarriorEmblem, "10 kills within 10 seconds gives +6% attack speed for 6 seconds", Requirement.Flag(EventKey(Systems.GameEvent.GoblinArmy), "Defeat the Goblin Army"), N("goblins", 300, "Kill 300 goblins"), Requirement.Stat(StatType.Agility, 15));
+			Add(AbilityId.BountyHunter, "Bounty Hunter", C, 2, ItemID.GoldChest, "+25% XP from Elite enemies and +15% XP from bosses", N("elites", 30, "Kill 30 Elite enemies"));
 			Add(AbilityId.GiantSlayer, "Giant Slayer", C, 3, ItemID.Ruler, "+6% damage to enemies 5 or more levels above you", N("underBossKills", 5, "Beat 5 bosses while 5+ levels below them"));
-			Add(AbilityId.OpeningStrike, "Opening Strike", C, 4, ItemID.FeralClaws, "+12% damage on your first hit against an enemy at full life", N("kills", 2000, "Kill 2,000 enemies"));
+			Add(AbilityId.OpeningStrike, "Opening Strike", C, 4, ItemID.FeralClaws, "+12% damage on your first hit against an enemy at full life", N("kills", 2500, "Kill 2,500 enemies"));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.
@@ -195,7 +195,7 @@ namespace RPGLeveling.Common.Abilities
 
 			// Defense
 			Add(AbilityId.Guts, "Guts", D, 6, ItemID.FrozenTurtleShell, "A hit that would kill you leaves you on 1 life instead, with Cross Necklace-length invincibility (doubled if you already have it). Once every 5 minutes",
-				Requirement.Level(40), Requirement.Stat(StatType.Endurance, 20), Requirement.Stat(StatType.Vitality, 15));
+				Requirement.Level(40), Requirement.Stat(StatType.Endurance, 20), Requirement.Stat(StatType.Vitality, 15), N("hitsTaken", 500, "Take 500 hits"));
 			Add(AbilityId.Lifeline, "Lifeline", D, 5, ItemID.GreaterHealingPotion, "Dropping to 15% life drinks your best healing potion automatically, even with Potion Sickness (30 second cooldown)",
 				Requirement.Level(45), Requirement.Stat(StatType.Vitality, 20), Requirement.Flag(BossKey(NPCID.Plantera), "Take part in a Plantera kill"));
 			Add(AbilityId.Rebound, "Rebound", D, 3, ItemID.BandofRegeneration, "Dropping below 25% life regenerates 4 life a second for 4 seconds (90 second cooldown)", N("lowHits", 300, "Take 300 hits while below 25% life"), Requirement.Stat(StatType.Vitality, 15));
@@ -211,7 +211,7 @@ namespace RPGLeveling.Common.Abilities
 			// Movement
 			Add(AbilityId.Sprinter, "Sprinter", M, 2, ItemID.HermesBoots, "Reach top running speed 50% faster", Requirement.Stat(StatType.Agility, 15));
 			Add(AbilityId.AirStep, "Air Step", M, 5, ItemID.CloudinaBottle, "One extra mid-air jump, or +20% flight time while wearing wings",
-				Requirement.Stat(StatType.Agility, 25));
+				Requirement.Stat(StatType.Agility, 25), N("airKills", 300, "Kill 300 enemies while airborne"));
 			Add(AbilityId.SafeLanding, "Safe Landing", M, 1, ItemID.LuckyHorseshoe, "No fall damage from falls under 35 tiles", N("falls", 50, "Take fall damage 50 times"), Requirement.Stat(StatType.Agility, 8));
 			Add(AbilityId.Wayfinder, "Wayfinder", M, 1, ItemID.MagicMirror, "Magic Mirrors and Recall potions work 30% faster", N("recalls", 100, "Use a mirror or Recall potion 100 times"));
 
@@ -247,29 +247,29 @@ namespace RPGLeveling.Common.Abilities
 			string[] hmBosses = { BossKey(NPCID.QueenSlimeBoss), BossKey(NPCID.Spazmatism), BossKey(NPCID.TheDestroyer), BossKey(NPCID.SkeletronPrime),
 				BossKey(NPCID.Plantera), BossKey(NPCID.Golem), BossKey(NPCID.DukeFishron), BossKey(NPCID.HallowBoss), BossKey(NPCID.CultistBoss), BossKey(NPCID.MoonLordCore) };
 			Add(AbilityId.Heroics, "Heroics", D, 4, ItemID.HeroShield, "Below 30% life: +8 defense and +6% damage reduction",
-				Requirement.Sum(1, "Take part in a mechanical boss kill", BossKey(NPCID.Spazmatism), BossKey(NPCID.TheDestroyer), BossKey(NPCID.SkeletronPrime)), Requirement.Stat(StatType.Endurance, 15));
+				Requirement.Sum(3, "Take part in 3 mechanical boss kills", BossKey(NPCID.Spazmatism), BossKey(NPCID.TheDestroyer), BossKey(NPCID.SkeletronPrime)), Requirement.Stat(StatType.Endurance, 15));
 			Add(AbilityId.LastManStanding, "Last Man Standing", C, 4, ItemID.WarriorEmblem, "When a player near you dies: +8% damage, +6 defense and +5% damage reduction for 6 s. Stacks up to 3 times. Multiplayer only",
 				N("lastAliveBoss", 1, "Be the last player alive when a boss dies (multiplayer)"), Requirement.Level(30));
 			Add(AbilityId.Enmity, "Enmity", D, 2, ItemID.FleshKnuckles, "Enemies are much more likely to target you", Requirement.Stat(StatType.Endurance, 12), N("hitsTaken", 1000, "Take 1,000 hits"));
 			Add(AbilityId.LowProfile, "Low Profile", U, 1, ItemID.PutridScent, "Enemies are a little less likely to target you", Requirement.Stat(StatType.Agility, 10), N("kills", 500, "Kill 500 enemies"));
-			Add(AbilityId.ExploitWeakness, "Exploit Weakness", C, 3, ItemID.FlaskofVenom, "+5% critical strike chance and +5% damage against enemies with a debuff", N("debuffedKills", 300, "Kill 300 enemies that have a debuff"));
+			Add(AbilityId.ExploitWeakness, "Exploit Weakness", C, 3, ItemID.FlaskofVenom, "+5% critical strike chance and +5% damage against enemies with a debuff", N("debuffedKills", 400, "Kill 400 enemies that have a debuff"));
 			Add(AbilityId.SpareHand, "Spare Hand", U, 7, ItemID.DemonHeart, "One extra accessory slot", Requirement.Level(50), Requirement.Flag(BossKey(NPCID.Golem), "Take part in a Golem kill"));
 			Add(AbilityId.Attunement, "Attunement", U, 3, ItemID.Terrarium, "One bonus from the biome you're in (see the deck for the list)",
-				Requirement.Stat(StatType.Command, 15), Requirement.Stat(StatType.Spirit, 15), Requirement.Sum(1, "Take part in a mechanical boss kill", BossKey(NPCID.Spazmatism), BossKey(NPCID.TheDestroyer), BossKey(NPCID.SkeletronPrime)));
+				Requirement.Stat(StatType.Command, 15), Requirement.Stat(StatType.Spirit, 15), Requirement.Sum(3, "Take part in 3 mechanical boss kills", BossKey(NPCID.Spazmatism), BossKey(NPCID.TheDestroyer), BossKey(NPCID.SkeletronPrime)));
 			Add(AbilityId.Tidecaller, "Tidecaller", F, 3, ItemID.FishronWings, "Swim faster, +30% breath and +10 fishing power", N(BossKey(NPCID.DukeFishron), 10, "Beat Duke Fishron 10 times"));
 			Add(AbilityId.Ironhide, "Ironhide", D, 3, ItemID.MechanicalSkull, "+5 defense and 50% less knockback taken", N(BossKey(NPCID.SkeletronPrime), 10, "Beat Skeletron Prime 10 times"));
 			Add(AbilityId.Borer, "Borer", Mi, 2, ItemID.MechanicalWorm, "+20% mining speed", N(BossKey(NPCID.TheDestroyer), 10, "Beat The Destroyer 10 times"));
 			Add(AbilityId.WatchfulEye, "Watchful Eye", U, 2, ItemID.MechanicalEye, "See in the dark, and enemies and treasure glow near you", N(BossKey(NPCID.Spazmatism), 10, "Beat The Twins 10 times"));
 			Add(AbilityId.Stoneskin, "Stoneskin", D, 4, ItemID.LihzahrdPowerCell, "+4% damage reduction", N(BossKey(NPCID.Golem), 10, "Beat Golem 10 times"));
-			Add(AbilityId.Slayer, "Slayer", C, 4, ItemID.Zenith, "+8% damage to bosses", Requirement.Sum(10, "Beat 10 Hardmode bosses", hmBosses));
+			Add(AbilityId.Slayer, "Slayer", C, 4, ItemID.Zenith, "+8% damage to bosses", Requirement.Sum(13, "Beat 13 Hardmode bosses", hmBosses));
 			// Added 19 Dec (Damar): damage-over-time abilities.
 			Add(AbilityId.Virulence, "Virulence", C, 3, ItemID.VialofVenom, "Your damage-over-time debuffs (poison, fire, bleeding...) deal 10% more damage",
 				N("debuffedKills", 1000, "Kill 1,000 enemies that have a debuff"), Requirement.Level(20));
 			Add(AbilityId.LingeringVenom, "Lingering Venom", C, 2, ItemID.FlaskofPoison, "Debuffs you inflict on enemies last 20% longer",
-				N("debuffedKills", 600, "Kill 600 enemies that have a debuff"));
+				N("debuffedKills", 750, "Kill 750 enemies that have a debuff"));
 			// Added 19 Dec (Damar): yoyo damage per counterweight owned.
 			Add(AbilityId.Counterbalance, "Counterbalance", C, 2, ItemID.YoyoBag, "+1.5% yoyo damage for each kind of counterweight you have equipped (the Yoyo Bag counts as one)",
-				N("yoyoKills", 300, "Kill 300 enemies with a yoyo"));
+				N("yoyoKills", 400, "Kill 400 enemies with a yoyo"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
 			// Events

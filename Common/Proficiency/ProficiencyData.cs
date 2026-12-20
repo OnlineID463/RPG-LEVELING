@@ -292,9 +292,10 @@ namespace RPGLeveling.Common.Proficiency
 		}
 
 		/// <summary>XP to go from this proficiency level to the next.</summary>
-		public static long XPToNext(int level) => (long)(100 * System.Math.Pow(level + 1, 1.5));
+		// Damar (20 Dec, balancing): weapons use the gentler gathering curve, so a main weapon keeps up with the tier caps.
+		public static long XPToNext(int level) => (long)(40 * System.Math.Pow(level + 1, 1.3));
 
 		/// <summary>Mining and Fishing level on a gentler curve (they earn XP per block and per catch).</summary>
-		public static long XPToNext(WeaponType t, int level) => IsGathering(t) ? (long)(40 * System.Math.Pow(level + 1, 1.3)) : XPToNext(level);
+		public static long XPToNext(WeaponType t, int level) => XPToNext(level);
 	}
 }

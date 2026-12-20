@@ -425,18 +425,18 @@ namespace RPGLeveling.Common.UI
 			{
 				var ap = AP;
 				string combat = ap.InCombat && !ReadOnly ? "  ·  Boss fight: abilities are locked" : "";
-				info.SetText($"AP {ap.UsedAP} / {ap.MaxAPText} (max {LevelingConfig.Instance.AbilityLevelAPCap} by level {LevelingConfig.Instance.AbilityAPFullAtLevel}{(ap.AptitudeAP > 0 ? $", +{ap.AptitudeAP:0.#} Aptitude" : "")})  ·  Slots {ap.Equipped.Count} / {ap.Slots}  ·  Unlocked {ap.Unlocked.Count} / {Abilities.AbilityData.All.Count(ap.Visible)}{combat}");
+				info.SetText($"AP {ap.UsedAP} / {ap.MaxAPText} (max {LevelingConfig.Instance.AbilityMaxAPFromLevels} by level {LevelingConfig.Instance.AbilityFullAPLevel}{(ap.AptitudeAP > 0 ? $", +{ap.AptitudeAP:0.#} Aptitude" : "")})  ·  Slots {ap.Equipped.Count} / {ap.Slots}  ·  Unlocked {ap.Unlocked.Count} / {Abilities.AbilityData.All.Count(ap.Visible)}{combat}");
 			});
 
-			// The five slots.
+			// The nine slots (Damar, 20 Dec): two rows, five on top and four below.
 			for (int s = 0; s < Abilities.AbilityPlayer.MaxSlots; s++)
 			{
-				int slot = s;
+				int slot = s, col = s % 5, row = s / 5;
 				var box = new OrnateBox("Card", "CardHover");
 				box.Width.Set(-4.8f, 0.2f);
 				box.Height.Set(52f, 0f);
-				box.Left.Set(slot * 6f - slot * 4.8f, slot * 0.2f);
-				box.Top.Set(22f, 0f);
+				box.Left.Set(col * 6f - col * 4.8f, col * 0.2f);
+				box.Top.Set(22f + row * 56f, 0f);
 				var icon = new ItemIcon(ItemID.None, 34f) { IgnoresMouseInteraction = true, VAlign = 0.5f };
 				icon.Left.Set(5f, 0f);
 				box.Append(icon);
@@ -503,7 +503,7 @@ namespace RPGLeveling.Common.UI
 				var fb = new OrnateButton(i == 0 ? "All" : tag.ToString(), 60f, 24f, 0.6f);
 				fb.Width.Set(-3f - 96f / buttons, 1f / buttons);
 				fb.Left.Set(-i * 96f / buttons, i / (float)buttons);
-				fb.Top.Set(80f, 0f);
+				fb.Top.Set(136f, 0f);
 				fb.Selected = () => tag == Abilities.AbilityTag.None ? abilityFilter == Abilities.AbilityTag.None : (abilityFilter & tag) != 0;
 				fb.OnLeftClick += (_, _) =>
 				{
@@ -516,20 +516,20 @@ namespace RPGLeveling.Common.UI
 			// "Unlocked only" toggle (Damar, 18 Dec): hides abilities you haven't unlocked yet.
 			var onlyUnlocked = new SmallCheckBox("Hide locked", () => abilityUnlockedOnly);
 			onlyUnlocked.Left.Set(-onlyUnlocked.Width.Pixels, 1f);
-			onlyUnlocked.Top.Set(83f, 0f);
+			onlyUnlocked.Top.Set(139f, 0f);
 			onlyUnlocked.OnLeftClick += (_, _) => { abilityUnlockedOnly = !abilityUnlockedOnly; SoundEngine.PlaySound(SoundID.MenuTick); };
 			area.Append(onlyUnlocked);
 
 			var list = new UIList();
-			list.Top.Set(110f, 0f);
+			list.Top.Set(166f, 0f);
 			list.Width.Set(-24f, 1f);
-			list.Height.Set(-110f, 1f);
+			list.Height.Set(-166f, 1f);
 			list.ListPadding = 4f;
 			list.ManualSortMethod = _ => { };
 			area.Append(list);
 			var bar = new OrnateScrollbar();
-			bar.Top.Set(114f, 0f);
-			bar.Height.Set(-118f, 1f);
+			bar.Top.Set(170f, 0f);
+			bar.Height.Set(-174f, 1f);
 			bar.Left.Set(-18f, 1f);
 			area.Append(bar);
 			list.SetScrollbar(bar);

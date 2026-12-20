@@ -2,10 +2,22 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.34)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.35)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.35
+
+Balance pass from the [balancing plan](https://claude.ai/artifact/4gyiRjNmkTZPXDntFAGpRD), plus the abilities update.
+
+- **9 ability slots.** They open at level 5, after King Slime, at level 30 (the cap before the Wall of Flesh), after your first mechanical boss, after all three mechanical bosses, after Plantera, after Golem, at level 80 and after the Moon Lord. Each one counts on its own. The Abilities tab shows them in two rows.
+- **More AP.** AP now rises evenly to 30 by level 80 (was 17 by level 70), so the extra slots can be filled. Aptitude still adds up to +5 on top.
+- **Weapon proficiency levels faster.** Weapon webs use the gentler gathering curve (40 x (level+1)^1.3 XP per level), so level 84 takes about 27 hours of hitting instead of about 150, and capstones are reachable by the Moon Lord.
+- **Strength:** +1% true melee damage per point (was 2%), and it now adds to your other melee damage bonuses instead of multiplying on top of them.
+- **Ascension:** each point costs 5% more than the first (was 15%). 25 points take about 12,500 level-80 kills (was about 22,000).
+- **Boss health retuned** to the new player power (% of vanilla at the boss's own level): King Slime 105, Eye of Cthulhu 110, Eater/Brain 130, Queen Bee 140, Deerclops 145, Skeletron 150, Wall of Flesh 170, Queen Slime and Destroyer 185, Twins 200, Prime 210, Plantera 240, Golem 275, Duke Fishron 290, Cultist 295, Empress and Moon Lord 300. Old saved values are dropped (config "Boss health table").
+- **Some abilities are a little harder to earn:** Opening Strike 2,500 kills, Coup de Grâce 650 crit kills, Exploit Weakness and Aerial Ace 400, Lingering Venom 750, Counterbalance 400 yoyo kills, Bounty Hunter 30 Elites, Slayer 13 Hardmode bosses. Battle Trance also needs 300 goblin kills, Heroics and Attunement 3 mechanical boss kills, Air Step 300 airborne kills, Guts 500 hits taken. Anything you already unlocked stays unlocked.
 
 ## What's new in 0.2.34
 
@@ -202,7 +214,7 @@ At the cap, XP banks up to one level, so the next boss kill pays out straight aw
 | Stat | Per point | Playstyle |
 |---|---|---|
 | Vitality | +5 max life, +0.5 regen per 10 pts | everyone, tanks |
-| Strength | +1% melee dmg, +1% knockback, +2% true melee dmg | swords that hit directly |
+| Strength | +1% melee dmg, +1% knockback, +1% true melee dmg | swords that hit directly |
 | Finesse | +1% melee dmg, +0.75% melee speed, +0.5% melee crit | yoyos, spears, flails, boomerangs |
 | Dexterity | +1.5% ranged dmg, +0.5% ranged crit | bows, guns, launchers |
 | Deftness (throwing) | +2% dmg, +1% crit with thrown weapons | knives, shuriken, javelins, grenades |
@@ -216,7 +228,7 @@ At the cap, XP banks up to one level, so the next boss kill pays out straight aw
 
 ## Ascension (after level 80)
 
-XP after 80 fills a second bar, much slower than levels. Every XP source counts (kills, bosses, mining, Angler quests, event rewards). The first Ascension point costs two max-level level-ups (about 315 same-level kills) and each point after costs 15% more than the first: the 10th about 740 kills, the 20th about 1,210. The Ascension tab appears in the menu after your first point. Ascension points count double in respec costs. Max 25 per stat. (Config: Ascension point cost 2, Ascension cost growth 15%.)
+XP after 80 fills a second bar, much slower than levels. Every XP source counts (kills, bosses, mining, Angler quests, event rewards). The first Ascension point costs two max-level level-ups (about 315 same-level kills) and each point after costs 5% more than the first: the 10th about 460 kills, the 20th about 610. The Ascension tab appears in the menu after your first point. Ascension points count double in respec costs. Max 25 per stat. (Config: Ascension point cost 2, Ascension cost growth 5%.)
 
 | Ascension | Per point |
 |---|---|
@@ -234,8 +246,8 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 59 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
-* **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 17 at level 70, about one more every 4.4 levels (levels 5, 9, 14, 18, 22, 27, 31, 35, 40, 44, 49, 53, 57, 62, 66, 70). The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityLevelsPerAP.
-* **Slots open one by one:** level 5, level 20, after the Wall of Flesh, after Plantera, level 80 (5 max).
+* **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 30 at level 80, about one more every 2.8 levels. The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityMaxAPFromLevels, AbilityFullAPLevel.
+* **Slots open one by one (9 max):** level 5, King Slime, level 30, your first mechanical boss, all three mechanical bosses, Plantera, Golem, level 80, Moon Lord.
 * **No swapping in boss fights:** abilities can be changed any time, even mid-fight, except while a boss is alive.
 * **Hidden until Hardmode:** Scan+, Riptide, Air Step, Deep Delver, Plunder, Harvest Moon, Frostbite, Eternia Ward, Sunspot and Long Arms can only be earned in Hardmode, so they are left out of the list before then.
 * **Unlocks are per player.** Kill, boss and event credit goes to everyone who took part (hit the enemy or was within XP share range), not only the player with the last hit. Mining, fishing, potions and similar count only your own actions.

@@ -151,8 +151,9 @@ namespace RPGLeveling.Common.Commands
 				pp.Level[t] = ProficiencyPlayer.MaxLevelFor((WeaponType)t);
 
 			// Abilities: unlocked and equipped. Boss credit for the slot unlocks too.
-			ap.Add(AbilityData.BossKey(NPCID.WallofFlesh));
-			ap.Add(AbilityData.BossKey(NPCID.Plantera));
+			foreach (int boss in new[] { NPCID.KingSlime, NPCID.WallofFlesh, NPCID.TheDestroyer, NPCID.Spazmatism, NPCID.SkeletronPrime,
+				NPCID.Plantera, NPCID.Golem, NPCID.MoonLordCore })
+				ap.Add(AbilityData.BossKey(boss));
 			ap.Equipped.Clear();
 			var missing = new List<string>();
 			foreach (string a in parts[2].Split(',').Select(x => x.Trim()))

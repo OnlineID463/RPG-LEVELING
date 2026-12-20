@@ -55,7 +55,7 @@ namespace RPGLeveling.Common.Players
 		public int UnspentPoints => TotalPoints - Stats.Sum();
 		public int UnspentResonance => ResonanceEarned - Resonance.Sum();
 		/// <summary>Each Resonance point costs a few max-level level-ups, and every point costs more than the last.</summary>
-		public long ResonanceXPNeeded => (long)(XPToNext(Cfg.MaxLevel) * Cfg.ResonanceXPCost * (1 + ResonanceEarned * Cfg.ResonanceCostGrowthPercent / 100.0));
+		public long ResonanceXPNeeded => (long)(XPToNext(Cfg.MaxLevel) * Cfg.ResonanceXPCost * (1 + ResonanceEarned * Cfg.AscensionCostGrowthPercent / 100.0));
 
 		/// <summary>
 		/// Damar (18 Dec): with "Sync levels to the world cap" on, a character above this world's level cap plays at the cap.
@@ -566,8 +566,10 @@ namespace RPGLeveling.Common.Players
 
 		public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers)
 		{
-			// True melee: the weapon itself touched the enemy.
-			modifiers.SourceDamage += Stat(StatType.Strength) * 0.02f * Cfg.StatPowerMultiplier;
+			// True melee: the weapon itself touched the enemy. Damar (20 Dec, balancing): 1% per point, and it adds to your
+			// melee damage instead of multiplying it (divided by your melee damage bonus, so it counts like +1% melee damage).
+			float meleeBonus = Math.Max(1f, Player.GetTotalDamage(DamageClass.Melee).Additive);
+			modifiers.SourceDamage += Stat(StatType.Strength) * 0.01f * Cfg.StatPowerMultiplier / meleeBonus;
 		}
 
 		/// <summary>

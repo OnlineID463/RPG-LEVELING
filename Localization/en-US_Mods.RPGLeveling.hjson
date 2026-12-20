@@ -285,17 +285,17 @@ Configs: {
 
 		AbilityBaseAP: {
 			Label: Ability AP at level 0
-			Tooltip: Ability Points (AP) pay for equipped abilities. AP = this + 1 per "levels per AP" (default 1 + level / 5, so 17 at level 80).
+			Tooltip: Ability Points (AP) pay for equipped abilities. AP rises evenly from this to the max at the full-AP level (default 1 to 30 by level 80).
 		}
 
-		AbilityLevelAPCap: {
+		AbilityMaxAPFromLevels: {
 			Label: AP from levels (max)
 			Tooltip: The most AP levels give. Aptitude (Ascension) can add more on top.
 		}
 
-		AbilityAPFullAtLevel: {
+		AbilityFullAPLevel: {
 			Label: Level for full AP
-			Tooltip: AP rises evenly from the base AP to the max at this level (default 1 to 17 by level 70, about one every 4.4 levels).
+			Tooltip: AP rises evenly from the base AP to the max at this level (default 1 to 30 by level 80, about one every 2.8 levels).
 		}
 
 		GemRemovalCostPercent: {
@@ -378,7 +378,7 @@ Configs: {
 			Tooltip: Cost of the first Ascension point, in max-level level-ups.
 		}
 
-		ResonanceCostGrowthPercent: {
+		AscensionCostGrowthPercent: {
 			Label: Ascension cost growth %
 			Tooltip: Each Ascension point costs this much more than the first (as a % of its cost).
 		}
@@ -538,9 +538,9 @@ Configs: {
 			Tooltip: ""
 		}
 
-		BossHealth: {
+		BossHealthTable: {
 			Label: Boss health % (vs vanilla)
-			Tooltip: Health of each boss at its own level, as a % of vanilla. Set midway between an optimised and a casual build's damage.
+			Tooltip: Health of each boss at its own level, as a % of vanilla. Set so a casual build kills about as fast as vanilla and an optimised one in about half the time.
 		}
 
 		BossDamage: {

@@ -179,13 +179,14 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 20)]
 		public int AbilityBaseAP;
 
-		[DefaultValue(17)]
+		// Damar (20 Dec, balancing): 30 AP by level 80 for 9 slots (was 17 by level 70). Renamed so old saved values drop.
+		[DefaultValue(30)]
 		[Range(1, 60)]
-		public int AbilityLevelAPCap;
+		public int AbilityMaxAPFromLevels;
 
-		[DefaultValue(70)]
+		[DefaultValue(80)]
 		[Range(1, 200)]
-		public int AbilityAPFullAtLevel;
+		public int AbilityFullAPLevel;
 
 		[Header("Levels")]
 		[DefaultValue(80)]
@@ -245,9 +246,10 @@ namespace RPGLeveling.Common.Configs
 		[Increment(0.1f)]
 		public float ResonanceXPCost;
 
-		[DefaultValue(15)]
+		// Damar (20 Dec, balancing): 5% (was 15%), renamed so old saved values drop.
+		[DefaultValue(5)]
 		[Range(0, 200)]
-		public int ResonanceCostGrowthPercent;
+		public int AscensionCostGrowthPercent;
 
 		[Header("Proficiency")]
 		[DefaultValue(1f)]
@@ -443,7 +445,8 @@ namespace RPGLeveling.Common.Configs
 
 		public BossLevels Bosses = new();
 
-		public BossHealthPercents BossHealth = new();
+		// Damar (20 Dec, balancing): retuned from the balancing model; renamed from BossHealth so old saved values drop.
+		public BossHealthPercents BossHealthTable = new();
 
 		public BossDamagePercents BossDamage = new();
 
@@ -631,24 +634,24 @@ namespace RPGLeveling.Common.Configs
 
 		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
 
-		[DefaultValue(130)] [Range(50, 2000)] public int KingSlime;
-		[DefaultValue(140)] [Range(50, 2000)] public int EyeOfCthulhu;
-		[DefaultValue(150)] [Range(50, 2000)] public int EaterOfWorlds;
-		[DefaultValue(150)] [Range(50, 2000)] public int BrainOfCthulhu;
-		[DefaultValue(160)] [Range(50, 2000)] public int QueenBee;
-		[DefaultValue(165)] [Range(50, 2000)] public int Deerclops;
-		[DefaultValue(170)] [Range(50, 2000)] public int Skeletron;
-		[DefaultValue(210)] [Range(50, 2000)] public int WallOfFlesh;
-		[DefaultValue(235)] [Range(50, 2000)] public int QueenSlime;
-		[DefaultValue(250)] [Range(50, 2000)] public int TheDestroyer;
-		[DefaultValue(260)] [Range(50, 2000)] public int TheTwins;
-		[DefaultValue(275)] [Range(50, 2000)] public int SkeletronPrime;
-		[DefaultValue(350)] [Range(50, 2000)] public int Plantera;
-		[DefaultValue(400)] [Range(50, 2000)] public int Golem;
-		[DefaultValue(430)] [Range(50, 2000)] public int DukeFishron;
-		[DefaultValue(460)] [Range(50, 2000)] public int EmpressOfLight;
-		[DefaultValue(475)] [Range(50, 2000)] public int LunaticCultist;
-		[DefaultValue(500)] [Range(50, 2000)] public int MoonLord;
+		[DefaultValue(105)] [Range(50, 2000)] public int KingSlime;
+		[DefaultValue(110)] [Range(50, 2000)] public int EyeOfCthulhu;
+		[DefaultValue(130)] [Range(50, 2000)] public int EaterOfWorlds;
+		[DefaultValue(130)] [Range(50, 2000)] public int BrainOfCthulhu;
+		[DefaultValue(140)] [Range(50, 2000)] public int QueenBee;
+		[DefaultValue(145)] [Range(50, 2000)] public int Deerclops;
+		[DefaultValue(150)] [Range(50, 2000)] public int Skeletron;
+		[DefaultValue(170)] [Range(50, 2000)] public int WallOfFlesh;
+		[DefaultValue(185)] [Range(50, 2000)] public int QueenSlime;
+		[DefaultValue(185)] [Range(50, 2000)] public int TheDestroyer;
+		[DefaultValue(200)] [Range(50, 2000)] public int TheTwins;
+		[DefaultValue(210)] [Range(50, 2000)] public int SkeletronPrime;
+		[DefaultValue(240)] [Range(50, 2000)] public int Plantera;
+		[DefaultValue(275)] [Range(50, 2000)] public int Golem;
+		[DefaultValue(290)] [Range(50, 2000)] public int DukeFishron;
+		[DefaultValue(300)] [Range(50, 2000)] public int EmpressOfLight;
+		[DefaultValue(295)] [Range(50, 2000)] public int LunaticCultist;
+		[DefaultValue(300)] [Range(50, 2000)] public int MoonLord;
 	}
 
 	/// <summary>Boss damage (contact and projectiles) as a % of vanilla at the boss's own level.</summary>

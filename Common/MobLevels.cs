@@ -154,7 +154,7 @@ namespace RPGLeveling.Common
 		public static float HealthFor(NPC npc, int level)
 		{
 			string key = BossKey(npc.type);
-			return key != null ? BossFactor(LevelingConfig.Instance.BossHealth, key, level)
+			return key != null ? BossFactor(LevelingConfig.Instance.BossHealthTable, key, level)
 				: HealthMultiplier(level, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.IsBossLike(npc));
 		}
 

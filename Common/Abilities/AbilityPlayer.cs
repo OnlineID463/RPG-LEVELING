@@ -22,7 +22,7 @@ namespace RPGLeveling.Common.Abilities
 	/// </summary>
 	public class AbilityPlayer : ModPlayer
 	{
-		public const int MaxSlots = 5;
+		public const int MaxSlots = 9;
 
 		public readonly Dictionary<string, long> Counters = new();
 		public readonly HashSet<AbilityId> Unlocked = new();
@@ -68,8 +68,8 @@ namespace RPGLeveling.Common.Abilities
 			get
 			{
 				var c = LevelingConfig.Instance;
-				int cap = Math.Max(c.AbilityBaseAP, c.AbilityLevelAPCap);
-				return Math.Min(cap, c.AbilityBaseAP + LP.EffectiveLevel * (cap - c.AbilityBaseAP) / Math.Max(1, c.AbilityAPFullAtLevel));
+				int cap = Math.Max(c.AbilityBaseAP, c.AbilityMaxAPFromLevels);
+				return Math.Min(cap, c.AbilityBaseAP + LP.EffectiveLevel * (cap - c.AbilityBaseAP) / Math.Max(1, c.AbilityFullAPLevel));
 			}
 		}
 
@@ -81,18 +81,34 @@ namespace RPGLeveling.Common.Abilities
 		public string MaxAPText => (LevelAP + AptitudeAP).ToString("0.#");
 		public int UsedAP => Equipped.Sum(a => AbilityData.Get(a).Cost);
 
-		/// <summary>Slots open one at a time: level 5, level 20, Wall of Flesh, Plantera, level 80.</summary>
-		public int Slots =>
-			(LP.EffectiveLevel >= 5 ? 1 : 0) + (LP.EffectiveLevel >= 20 ? 1 : 0) + (Count(AbilityData.BossKey(NPCID.WallofFlesh)) > 0 ? 1 : 0)
-			+ (Count(AbilityData.BossKey(NPCID.Plantera)) > 0 ? 1 : 0) + (LP.EffectiveLevel >= 80 ? 1 : 0);
+		/// <summary>
+		/// Damar (20 Dec, Phase 3): up to 9 slots, opened by level and boss progression. Each slot counts on its own, so
+		/// beating Plantera before reaching level 30 still opens the Plantera slot.
+		/// </summary>
+		public int Slots
+		{
+			get
+			{
+				bool Beat(int type) => Count(AbilityData.BossKey(type)) > 0;
+				int level = LP.EffectiveLevel;
+				int mechs = (Beat(NPCID.TheDestroyer) ? 1 : 0) + (Beat(NPCID.Spazmatism) || Beat(NPCID.Retinazer) ? 1 : 0) + (Beat(NPCID.SkeletronPrime) ? 1 : 0);
+				return (level >= 5 ? 1 : 0) + (Beat(NPCID.KingSlime) ? 1 : 0) + (level >= Progression.LevelCap(3) ? 1 : 0)
+					+ (mechs >= 1 ? 1 : 0) + (mechs >= 3 ? 1 : 0) + (Beat(NPCID.Plantera) ? 1 : 0) + (Beat(NPCID.Golem) ? 1 : 0)
+					+ (level >= 80 ? 1 : 0) + (Beat(NPCID.MoonLordCore) ? 1 : 0);
+			}
+		}
 
 		public static string SlotUnlockText(int slot) => slot switch
 		{
 			0 => "Opens at level 5",
-			1 => "Opens at level 20",
-			2 => "Opens after you help beat the Wall of Flesh",
-			3 => "Opens after you help beat Plantera",
-			_ => "Opens at level 80",
+			1 => "Opens after you help beat King Slime",
+			2 => $"Opens at level {Progression.LevelCap(3)}",
+			3 => "Opens after you help beat a mechanical boss",
+			4 => "Opens after you help beat all three mechanical bosses",
+			5 => "Opens after you help beat Plantera",
+			6 => "Opens after you help beat Golem",
+			7 => "Opens at level 80",
+			_ => "Opens after you help beat the Moon Lord",
 		};
 
 		/// <summary>Abilities can be swapped any time except while a boss is alive (Damar's rule).</summary>
@@ -334,6 +350,7 @@ namespace RPGLeveling.Common.Abilities
 				if ((c & 4) != 0) Add("evilBossDefeats");
 				if (a == NPCID.Shark) Add("sharks");
 				if (a == NPCID.Mothron) Add("mothrons");
+				if (a >= 0 && a < NPCID.Sets.BelongsToInvasionGoblinArmy.Length && NPCID.Sets.BelongsToInvasionGoblinArmy[a]) Add("goblins");
 				if (boss || a == NPCID.PirateShip)
 				{
 					Add(AbilityData.BossKey(a));
