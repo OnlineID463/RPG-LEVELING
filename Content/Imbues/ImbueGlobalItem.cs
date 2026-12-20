@@ -44,13 +44,13 @@ namespace RPGLeveling.Content.Imbues
 
 		public override bool AppliesToEntity(Item item, bool lateInstantiation) => lateInstantiation && IsGear(item);
 
-		/// <summary>Damar (20 Dec): most sockets this item can have, by its rarity. Rarity 0-5 (and grey) 1, 6-9 2,
-		/// 10 and up 3; Expert and Master items use their own setting. Never above Max sockets per item.</summary>
+		/// <summary>Damar (20 Dec): most sockets this item can have, by its rarity. Rarity 0-5 (and grey) 1, 6-10 2,
+		/// 11 3; Expert and Master items use their own setting. Never above Max sockets per item.</summary>
 		public static int SocketLimitFor(Item item)
 		{
 			var c = LevelingConfig.Instance;
 			int byRarity = item.rare is ItemRarityID.Expert or ItemRarityID.Master ? c.ExpertMasterItemSockets
-				: item.rare >= c.ThreeSocketsFromRarity ? 3 : item.rare >= c.TwoSocketsFromRarity ? 2 : 1;
+				: item.rare >= c.ThreeSocketsAtRarity ? 3 : item.rare >= c.TwoSocketsFromRarity ? 2 : 1;
 			return Math.Clamp(byRarity, 1, SocketLimit);
 		}
 
