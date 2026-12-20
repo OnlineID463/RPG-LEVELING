@@ -134,12 +134,13 @@ namespace RPGLeveling.Common.Proficiency
 		public static bool IsGathering(WeaponType t) => t >= WeaponType.Mining;
 
 		/// <summary>Weapon webs share the big radial layout (40 nodes, 72 sub nodes); Mining and Fishing the small one.</summary>
-		public static WebNode[] LayoutOf(WeaponType t) => IsGathering(t) ? SmallLayout : BigLayout;
+		/// Summons (the Minions slot) has the two-sided layout (Damar, 20 Dec).
+		public static WebNode[] LayoutOf(WeaponType t) => IsGathering(t) ? SmallLayout : t == WeaponType.Minions ? PairLayout : BigLayout;
 
 		public static int NodeCount(WeaponType t) => LayoutOf(t).Length;
 
 		/// <summary>Most nodes any web has (for the menu, which keeps one element per node).</summary>
-		public static int MaxNodes => BigLayout.Length;
+		public static int MaxNodes => Math.Max(BigLayout.Length, PairLayout.Length);
 
 		public static bool IsKeystone(WeaponType t, int node) => LayoutOf(t)[node].Kind == 1;
 
@@ -251,6 +252,10 @@ namespace RPGLeveling.Common.Proficiency
 						or ItemID.LunarFlareBook or ItemID.NebulaArcanum) return 1;
 					return 0;
 				case WeaponType.Minions:
+					// Summons web: minion buckets 0-2, sentry buckets 3 (turrets) and 4 (traps and auras)
+					if (item.sentry)
+						return id is ItemID.DD2ExplosiveTrapT1Popper or ItemID.DD2ExplosiveTrapT2Popper or ItemID.DD2ExplosiveTrapT3Popper
+							or ItemID.DD2LightningAuraT1Popper or ItemID.DD2LightningAuraT2Popper or ItemID.DD2LightningAuraT3Popper ? 4 : 3;
 					if (id is ItemID.HornetStaff or ItemID.ImpStaff or ItemID.PygmyStaff or ItemID.XenoStaff or ItemID.TempestStaff
 						or ItemID.StardustCellStaff) return 1;
 					if (id is ItemID.AbigailsFlower or ItemID.StormTigerStaff or ItemID.StardustDragonStaff) return 2;
@@ -265,7 +270,11 @@ namespace RPGLeveling.Common.Proficiency
 			}
 		}
 
-		public static string Name(WeaponType t) => t.ToString();
+		/// <summary>Player-facing web name. The Minions slot holds the merged Summons web; Sentries is no longer used.</summary>
+		public static string Name(WeaponType t) => t == WeaponType.Minions ? "Summons" : t.ToString();
+
+		/// <summary>Webs shown and trained. Sentries merged into Summons (Damar, 20 Dec).</summary>
+		public static bool InUse(WeaponType t) => t != WeaponType.Sentries;
 
 		/// <summary>Which proficiency an item trains, or null if it isn't a weapon.</summary>
 		public static WeaponType? Classify(Item item)
@@ -277,7 +286,7 @@ namespace RPGLeveling.Common.Proficiency
 			if (item.shoot > ProjectileID.None && ProjectileID.Sets.IsAWhip[item.shoot])
 				return WeaponType.Whips;
 			if (item.sentry)
-				return WeaponType.Sentries;
+				return WeaponType.Minions; // sentries train the Summons web too
 			if (item.DamageType.CountsAsClass(DamageClass.Summon))
 				return WeaponType.Minions;
 			if (LevelPlayer.IsThrown(item))

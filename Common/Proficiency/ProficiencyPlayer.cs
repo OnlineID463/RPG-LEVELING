@@ -434,9 +434,9 @@ namespace RPGLeveling.Common.Proficiency
 				damage += Value(t, NodeEffect.CloseRangeDamage);
 			if (tiles > 30f)
 				damage += Value(t, NodeEffect.LongRangeDamage);
-			if (t == WeaponType.Sentries && tiles <= 15f)
+			if (hitFromSentry && tiles <= 15f)
 				damage += Value(t, NodeEffect.NearYouDamage);
-			if (t == WeaponType.Sentries && tiles > 20f)
+			if (hitFromSentry && tiles > 20f)
 				damage += Value(t, NodeEffect.FarSentryDamage);
 			if (hurtTimer > 0)
 				damage += Value(t, NodeEffect.HurtDamage) + Value(t, NodeEffect.HurtMinionDamage);
@@ -446,7 +446,7 @@ namespace RPGLeveling.Common.Proficiency
 				damage += Value(t, NodeEffect.ManaFractionDamage) * Player.statMana / Player.statManaMax2;
 			if (placeTimer > 0)
 				damage += Value(t, NodeEffect.PlaceRush);
-			if (t == WeaponType.Minions)
+			if (t == WeaponType.Minions && !hitFromSentry)
 			{
 				if (rallyTimer > 0)
 					damage += Value(WeaponType.Whips, NodeEffect.WhipRally);
@@ -516,7 +516,7 @@ namespace RPGLeveling.Common.Proficiency
 		/// <summary>Decoy: an attack from near one of your sentries hurts less.</summary>
 		private void ApplyDecoy(Vector2 from, ref Player.HurtModifiers modifiers)
 		{
-			float decoy = Value(WeaponType.Sentries, NodeEffect.DecoyDR);
+			float decoy = Value(WeaponType.Minions, NodeEffect.DecoyDR);
 			if (decoy <= 0f)
 				return;
 			for (int i = 0; i < Main.maxProjectiles; i++)
@@ -560,7 +560,11 @@ namespace RPGLeveling.Common.Proficiency
 		public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
 		{
 			if (proj.TryGetGlobalProjectile(out ProficiencyGlobalProjectile g))
+			{
+				hitFromSentry = g.IsSentry;
 				ApplyHitBonuses(g.Type, g.Mask, target, ref modifiers);
+				hitFromSentry = false;
+			}
 		}
 
 		public override void ModifyWeaponCrit(Item item, ref float crit)
@@ -703,13 +707,12 @@ namespace RPGLeveling.Common.Proficiency
 			WeaponType? held = ProficiencyData.Classify(Player.HeldItem);
 			if (held is WeaponType h)
 			{
-				int m = HeldMask | (h == WeaponType.Minions ? minionMask : 0) | (h == WeaponType.Sentries ? sentryMask : 0);
+				int m = HeldMask | (h == WeaponType.Minions ? minionMask | sentryMask : 0);
 				heldBuf[n++] = (h, m);
 			}
-			if (held != WeaponType.Minions && Player.numMinions > 0)
-				heldBuf[n++] = (WeaponType.Minions, minionMask);
-			if (held != WeaponType.Sentries && sentryCount > 0)
-				heldBuf[n++] = (WeaponType.Sentries, sentryMask);
+			// Summons web (Damar, 20 Dec): counts once while any minion or sentry is out.
+			if (held != WeaponType.Minions && (Player.numMinions > 0 || sentryCount > 0))
+				heldBuf[n++] = (WeaponType.Minions, minionMask | sentryMask);
 			return n;
 		}
 
@@ -770,9 +773,9 @@ namespace RPGLeveling.Common.Proficiency
 			Player.statDefense += (int)(ValueAll(NodeEffect.DefensePerSentry) * counted);
 			Player.endurance += ValueAll(NodeEffect.DRPerSentry) * counted;
 			if (sentryCount > 0)
-				Player.moveSpeed += Value(WeaponType.Sentries, NodeEffect.SentryMoveSpeed);
+				Player.moveSpeed += Value(WeaponType.Minions, NodeEffect.SentryMoveSpeed);
 			if (nearSentry)
-				Player.endurance += Value(WeaponType.Sentries, NodeEffect.NearSentryDR);
+				Player.endurance += Value(WeaponType.Minions, NodeEffect.NearSentryDR);
 
 			// Mining web
 			Player.pickSpeed -= Value(WeaponType.Mining, NodeEffect.MiningSpeed) + Value(WeaponType.Mining, NodeEffect.SpelunkerSight);
@@ -868,7 +871,8 @@ namespace RPGLeveling.Common.Proficiency
 		// ---------- Saving ----------
 
 		/// <summary>Save layout version. 3 = radial webs (19 Dec 2026); older saves get every web reset for free.</summary>
-		private const int LayoutVersion = 4; // 4: junction nodes where links crossed (19 Dec)
+		private const int LayoutVersion = 5; // 4: junction nodes where links crossed (19 Dec); 5: Summons web (20 Dec)
+		private bool hitFromSentry;
 		private bool freeRespec;
 
 		public override void SaveData(TagCompound tag)
@@ -889,6 +893,18 @@ namespace RPGLeveling.Common.Proficiency
 			Array.Copy(lv, Level, Math.Min(lv.Length, Level.Length));
 			Ranks = NewRanks();
 			InvalidateValues();
+			if (tag.GetInt("profLayoutV") < 5)
+			{
+				// Minions and Sentries merged into Summons: keep whichever of the two was further along.
+				int mi = (int)WeaponType.Minions, se = (int)WeaponType.Sentries;
+				if (Level[se] > Level[mi] || (Level[se] == Level[mi] && XP[se] > XP[mi]))
+				{
+					Level[mi] = Level[se];
+					XP[mi] = XP[se];
+				}
+				Level[se] = 0;
+				XP[se] = 0;
+			}
 			if (tag.GetInt("profLayoutV") != LayoutVersion)
 			{
 				// The webs changed shape: every point comes back to spend again (Damar: free respec).
@@ -967,6 +983,8 @@ namespace RPGLeveling.Common.Proficiency
 	public class ProficiencyGlobalProjectile : GlobalProjectile
 	{
 		public WeaponType? Type;
+		/// <summary>A sentry (or shot from one): trains the Summons web, and only sentry keystones apply to it.</summary>
+		public bool IsSentry;
 
 		/// <summary>Weapon buckets of the item that fired this (for sub node bonuses).</summary>
 		public int Mask;
@@ -1025,6 +1043,7 @@ namespace RPGLeveling.Common.Proficiency
 			else if (source is Terraria.DataStructures.EntitySource_Parent { Entity: Projectile parent } && parent.TryGetGlobalProjectile(out ProficiencyGlobalProjectile pg))
 			{
 				Type = pg.Type;
+				IsSentry = pg.IsSentry;
 				Mask = pg.Mask;
 				SourceItem = pg.SourceItem;
 				UseTicks = pg.UseTicks;
@@ -1032,11 +1051,12 @@ namespace RPGLeveling.Common.Proficiency
 
 			if (projectile.sentry)
 			{
-				Type = WeaponType.Sentries;
+				Type = WeaponType.Minions; // the Summons web
+				IsSentry = true;
 				if (source is Terraria.DataStructures.EntitySource_ItemUse && projectile.owner >= 0 && projectile.owner < Main.maxPlayers)
 					Main.player[projectile.owner].GetModPlayer<ProficiencyPlayer>().OnSentryPlaced();
 			}
-			else if (projectile.minion && Type != WeaponType.Sentries)
+			else if (projectile.minion && !IsSentry)
 				Type = WeaponType.Minions;
 		}
 	}

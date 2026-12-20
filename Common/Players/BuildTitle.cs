@@ -122,7 +122,6 @@ namespace RPGLeveling.Common.Players
 			Web(WeaponType.Throwing, StatType.Throwing);
 			Web(WeaponType.Magic, StatType.Intelligence);
 			Web(WeaponType.Minions, StatType.Spirit);
-			Web(WeaponType.Sentries, StatType.Command);
 
 			// Gems: a share of a full-tier gem counts like a few stat points.
 			void Gem(ImbueType g, StatType s) => w[(int)s] += Math.Min(1f, lp.Imbue(g) / Math.Max(0.0001f, ImbueData.Value(g, ImbueData.MaxTier))) * 4f;

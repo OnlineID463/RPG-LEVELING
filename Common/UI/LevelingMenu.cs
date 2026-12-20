@@ -968,17 +968,20 @@ namespace RPGLeveling.Common.UI
 			for (int i = 0; i < ProficiencyData.TypeCount; i++)
 			{
 				WeaponType t = (WeaponType)i;
-				var btn = new OrnateButton(t.ToString(), listWidth, 32f, 0.78f).WithIcon(Icons.Weapon(t));
+				if (!ProficiencyData.InUse(t))
+					continue;
+				int row = i > (int)WeaponType.Sentries ? i - 1 : i;
+				var btn = new OrnateButton(ProficiencyData.Name(t), listWidth, 32f, 0.78f).WithIcon(Icons.Weapon(t));
 				btn.Highlight = () => selectedTree == t;
 				// Mining and Fishing sit below the weapons, with a small gap.
-				btn.Top.Set(i * 35f + (ProficiencyData.IsGathering(t) ? 8f : 0f), 0f);
+				btn.Top.Set(row * 35f + (ProficiencyData.IsGathering(t) ? 8f : 0f), 0f);
 				btn.OnLeftClick += (_, _) => { selectedTree = t; SoundEngine.PlaySound(SoundID.MenuTick); };
 				area.Append(btn);
 				updaters.Add(() =>
 				{
 					ProficiencyPlayer pp = PP;
 					int unspent = ReadOnly ? 0 : pp.Unspent(t);
-					btn.SetText($"{t} {pp.Level[(int)t]}{(unspent > 0 ? $" (+{unspent})" : "")}");
+					btn.SetText($"{ProficiencyData.Name(t)} {pp.Level[(int)t]}{(unspent > 0 ? $" (+{unspent})" : "")}");
 					btn.TextColor = selectedTree == t ? UIArt.Gold : unspent > 0 ? new Color(180, 255, 140) : UIArt.Muted;
 				});
 			}
@@ -993,7 +996,7 @@ namespace RPGLeveling.Common.UI
 				string xp = pp.Level[t] >= ProficiencyPlayer.MaxLevelFor(selectedTree) ? "MAX"
 					: pp.Level[t] >= pp.CapFor(selectedTree) ? $"tier cap, reach level {pp.NextTierLevel(selectedTree)}"
 					: $"{pp.XP[t]:N0} / {ProficiencyData.XPToNext(selectedTree, pp.Level[t]):N0} XP";
-				title.SetText($"{selectedTree} proficiency {pp.Level[t]}  ({xp}){(ReadOnly ? "" : $"   Points: {pp.Unspent(selectedTree)}")}");
+				title.SetText($"{ProficiencyData.Name(selectedTree)} proficiency {pp.Level[t]}  ({xp}){(ReadOnly ? "" : $"   Points: {pp.Unspent(selectedTree)}")}");
 			});
 
 			var note = new UIText("", 0.6f)
@@ -1106,7 +1109,7 @@ namespace RPGLeveling.Common.UI
 
 			// Two separate lines (title, cost), each placed inside the button, so neither sits on the button's edge.
 			var reset = new OrnateButton("", listWidth, 54f, 0.7f);
-			reset.Top.Set(ProficiencyData.TypeCount * 35f + 12f, 0f);
+			reset.Top.Set((ProficiencyData.TypeCount - 1) * 35f + 12f, 0f);
 			var resetTitle = new UIText("Reset this web", 0.7f) { HAlign = 0.5f, TextColor = UIArt.Gold };
 			resetTitle.Top.Set(8f, 0f);
 			var resetCost = new UIText("", 0.7f) { HAlign = 0.5f, TextColor = UIArt.Gold };
@@ -1134,7 +1137,7 @@ namespace RPGLeveling.Common.UI
 				}
 				PP.ResetTree(selectedTree);
 				SoundEngine.PlaySound(SoundID.Coins);
-				Main.NewText($"{selectedTree} web reset for {LevelPlayer.CoinsColored(cost)}.", new Color(255, 220, 120));
+				Main.NewText($"{ProficiencyData.Name(selectedTree)} web reset for {LevelPlayer.CoinsColored(cost)}.", new Color(255, 220, 120));
 			};
 			updaters.Add(() =>
 			{
