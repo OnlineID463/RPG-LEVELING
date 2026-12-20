@@ -423,9 +423,9 @@ Configs: {
 			Tooltip: Gear of this rarity or higher can have 2 sockets (lower rarity: 1). Rarity 6 is Pink-Purple tier (Hardmode).
 		}
 
-		ThreeSocketsAtRarity: {
+		ThreeSocketsMinRarity: {
 			Label: Three sockets from rarity
-			Tooltip: Gear of this rarity or higher can have 3 sockets. Rarity 11 is Purple, the highest.
+			Tooltip: Gear of this rarity or higher can have 3 sockets. Rarity 10 is Red (Moon Lord gear), 11 Purple.
 		}
 
 		ExpertMasterItemSockets: {

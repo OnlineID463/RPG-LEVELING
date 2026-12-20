@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.40)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.41)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.41
+
+3 sockets on rarity 10 and 11 (Moon Lord gear); rarity 6 to 9 up to 2 (Damar). The setting was renamed again, so a saved 11 resets to 10.
 
 ## What's new in 0.2.40
 
@@ -401,7 +405,7 @@ Taking a gem out of a socket costs 10 silver x tier squared (tier I 10s, tier V 
 
 Gems go into sockets on your gear. Right-click a **Tinkerer's Workshop** to open the Socketing window.
 
-Every weapon, armor piece and accessory starts with **1 socket** and can be opened up to **3**, one item at a time. **How many depends on the item's rarity (0.2.39):** rarity 0 to 5 (and grey) 1 socket, 6 to 10 up to 2, 11 (Purple) 3; Expert and Master items up to 2 (config: Two sockets from rarity, Three sockets from rarity, Sockets on Expert and Master items):
+Every weapon, armor piece and accessory starts with **1 socket** and can be opened up to **3**, one item at a time. **How many depends on the item's rarity (0.2.39):** rarity 0 to 5 (and grey) 1 socket, 6 to 9 up to 2, 10 and 11 (Red, Purple: Moon Lord gear) 3; Expert and Master items up to 2 (config: Two sockets from rarity, Three sockets from rarity, Sockets on Expert and Master items):
 
 | Opens | Item | Recipe (at a Demon or Crimson Altar) |
 |---|---|---|
