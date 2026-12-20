@@ -875,6 +875,59 @@ namespace RPGLeveling.Common.Proficiency
 		private bool hitFromSentry;
 		private bool freeRespec;
 
+		// Damar (20 Dec): other players' copies get your web levels and ranks, so their bonuses (and the stat
+		// sub nodes) show right in Scan snapshots and in anything the server works out for you.
+		public void SendSync(int toWho, int fromWho)
+		{
+			ModPacket packet = Mod.GetPacket();
+			packet.Write((byte)RPGLeveling.MessageType.SyncProficiency);
+			packet.Write((byte)Player.whoAmI);
+			for (int t = 0; t < ProficiencyData.TypeCount; t++)
+			{
+				packet.Write(Level[t]);
+				packet.Write((short)Ranks[t].Length);
+				foreach (int r in Ranks[t])
+					packet.Write((byte)r);
+			}
+			packet.Send(toWho, fromWho);
+		}
+
+		public void ReceiveSync(System.IO.BinaryReader reader)
+		{
+			for (int t = 0; t < ProficiencyData.TypeCount; t++)
+			{
+				Level[t] = reader.ReadInt32();
+				int n = reader.ReadInt16();
+				for (int i = 0; i < n; i++)
+				{
+					int r = reader.ReadByte();
+					if (i < Ranks[t].Length)
+						Ranks[t][i] = r;
+				}
+			}
+			InvalidateValues();
+		}
+
+		public override void SyncPlayer(int toWho, int fromWho, bool newPlayer) => SendSync(toWho, fromWho);
+
+		public override void CopyClientState(ModPlayer targetCopy)
+		{
+			var clone = (ProficiencyPlayer)targetCopy;
+			clone.Level = (int[])Level.Clone();
+			clone.Ranks = Ranks.Select(r => (int[])r.Clone()).ToArray();
+		}
+
+		public override void SendClientChanges(ModPlayer clientPlayer)
+		{
+			var clone = (ProficiencyPlayer)clientPlayer;
+			for (int t = 0; t < ProficiencyData.TypeCount; t++)
+				if (clone.Level[t] != Level[t] || !clone.Ranks[t].SequenceEqual(Ranks[t]))
+				{
+					SendSync(-1, -1);
+					return;
+				}
+		}
+
 		public override void SaveData(TagCompound tag)
 		{
 			tag["profXp"] = XP.ToList();

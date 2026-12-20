@@ -418,6 +418,21 @@ Configs: {
 			Tooltip: How many gems a Hardmode boss drops (pre-Hardmode bosses drop one).
 		}
 
+		TwoSocketsFromRarity: {
+			Label: Two sockets from rarity
+			Tooltip: Gear of this rarity or higher can have 2 sockets (lower rarity: 1). Rarity 6 is Pink-Purple tier (Hardmode).
+		}
+
+		ThreeSocketsFromRarity: {
+			Label: Three sockets from rarity
+			Tooltip: Gear of this rarity or higher can have 3 sockets. Rarity 10 is Red (post-Moon Lord tier).
+		}
+
+		ExpertMasterItemSockets: {
+			Label: Sockets on Expert and Master items
+			Tooltip: Expert and Master mode items (rainbow and fiery red names) have no rarity number, so they use this.
+		}
+
 		GemsToCombine: {
 			Label: Gems to combine
 			Tooltip: How many gems of one tier make one of the next tier (also two tier X for a Cursed gem uses this). Was 2.

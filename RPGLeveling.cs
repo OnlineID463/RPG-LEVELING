@@ -19,6 +19,7 @@ namespace RPGLeveling
 			RequestOverview,
 			OverviewSnapshot,
 			DebuffOwner,
+			SyncProficiency,
 		}
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -104,6 +105,17 @@ namespace RPGLeveling
 					int index = reader.ReadInt16();
 					if (Main.netMode == NetmodeID.Server && index >= 0 && index < Main.maxNPCs && Main.npc[index].active)
 						Common.NPCs.LevelGlobalNPC.EnsureLevel(Main.npc[index]);
+					break;
+				}
+				case MessageType.SyncProficiency:
+				{
+					int playerIndex = reader.ReadByte();
+					if (Main.netMode == NetmodeID.Server)
+						playerIndex = whoAmI; // a client may only update its own player
+					var pp = Main.player[playerIndex].GetModPlayer<Common.Proficiency.ProficiencyPlayer>();
+					pp.ReceiveSync(reader);
+					if (Main.netMode == NetmodeID.Server)
+						pp.SendSync(-1, whoAmI);
 					break;
 				}
 				case MessageType.DebuffOwner:

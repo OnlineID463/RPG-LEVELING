@@ -9,6 +9,10 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 
 ## What's new in 0.2.39
 
+**Sockets by rarity:** gear of rarity 0 to 5 (and grey) can have 1 socket, rarity 6 to 9 up to 2, rarity 10 and up 3. Expert and Master items (no rarity number) get up to 2. All three are in the config. Items that already had more sockets keep their gems, but sockets past the new limit close: a gem in one does nothing and comes out **free** in the Socketing window. A chisel on an item at its limit says how many sockets its rarity allows.
+
+**Multiplayer:** your proficiency levels and ranks now sync to other players, so teammates' copies of you (Scan snapshots, stat sub nodes) show the right values. Gems in gear already synced.
+
 The character panel key is now set to **K** out of the box, even for players whose saved controls had it unbound (the keybind was renamed to "Open Character Panel", so tModLoader picks up the default). You can still change it in Settings > Controls > Mod Controls.
 
 ## What's new in 0.2.38
@@ -393,7 +397,7 @@ Taking a gem out of a socket costs 10 silver x tier squared (tier I 10s, tier V 
 
 Gems go into sockets on your gear. Right-click a **Tinkerer's Workshop** to open the Socketing window.
 
-Every weapon, armor piece and accessory starts with **1 socket** and can be opened up to **3**, one item at a time:
+Every weapon, armor piece and accessory starts with **1 socket** and can be opened up to **3**, one item at a time. **How many depends on the item's rarity (0.2.39):** rarity 0 to 5 (and grey) 1 socket, 6 to 9 up to 2, 10 and up 3; Expert and Master items up to 2 (config: Two sockets from rarity, Three sockets from rarity, Sockets on Expert and Master items):
 
 | Opens | Item | Recipe (at a Demon or Crimson Altar) |
 |---|---|---|

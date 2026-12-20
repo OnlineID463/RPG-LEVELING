@@ -1395,7 +1395,7 @@ namespace RPGLeveling.Common.UI
 			if (gear.IsAir)
 				return index == 0;
 			// Open sockets, the next one to unlock, and any old socket still holding a gem.
-			return index <= ImbueGlobalItem.SocketCount(gear) && index < ImbueGlobalItem.SocketLimit ||
+			return index <= ImbueGlobalItem.SocketCount(gear) && index < ImbueGlobalItem.SocketLimitFor(gear) ||
 				(gear.TryGetGlobalItem(out ImbueGlobalItem s) && s.Sockets[index] != 0);
 		}
 
@@ -1456,9 +1456,11 @@ namespace RPGLeveling.Common.UI
 		private void UseChisel(ImbueGlobalItem sockets, SocketChiselBase chisel)
 		{
 			int count = ImbueGlobalItem.SocketCount(menu.GearItem);
-			if (count >= ImbueGlobalItem.SocketLimit)
+			if (count >= ImbueGlobalItem.SocketLimitFor(menu.GearItem))
 			{
-				Main.NewText("This item already has every socket it can have.", Color.OrangeRed);
+				Main.NewText(count < ImbueGlobalItem.SocketLimit
+					? $"This item's rarity allows {count} socket(s). Rarer gear can hold more."
+					: "This item already has every socket it can have.", Color.OrangeRed);
 				return;
 			}
 			if (chisel.OpensSocket != count + 1)
@@ -1481,7 +1483,8 @@ namespace RPGLeveling.Common.UI
 			if (gear.IsAir || !gear.TryGetGlobalItem(out ImbueGlobalItem sockets) || sockets.Sockets[index] == 0)
 				return;
 			int old = sockets.Sockets[index];
-			long cost = RemovalCost(old);
+			// An inactive gem (socket closed by the item's rarity) comes out free.
+			long cost = index >= ImbueGlobalItem.SocketCount(gear) ? 0 : RemovalCost(old);
 			if (cost > 0 && !Main.LocalPlayer.BuyItem(cost))
 			{
 				Main.NewText($"Taking this gem out costs {LevelPlayer.CoinsColored(cost)}.", 255, 120, 90);
@@ -1523,8 +1526,10 @@ namespace RPGLeveling.Common.UI
 			else if (index >= ImbueGlobalItem.SocketCount(gear))
 			{
 				text.SetText(gear.TryGetGlobalItem(out ImbueGlobalItem extra) && extra.Sockets[index] != 0
-					? $"Socket {index + 1}: inactive gem\nRight-click to take it out"
-					: $"Socket {index + 1}: locked\nUse a {(index == 1 ? "Socket Chisel" : "Runed Socket Chisel")} on an open socket");
+					? $"Socket {index + 1}: inactive gem (this item's rarity allows {ImbueGlobalItem.SocketLimitFor(gear)})\nRight-click to take it out, free"
+					: index >= ImbueGlobalItem.SocketLimitFor(gear)
+						? $"Socket {index + 1}: closed\nThis item's rarity allows {ImbueGlobalItem.SocketLimitFor(gear)} socket(s)"
+						: $"Socket {index + 1}: locked\nUse a {(index == 1 ? "Socket Chisel" : "Runed Socket Chisel")} on an open socket");
 				text.TextColor = Color.Gray;
 			}
 			else if (gear.TryGetGlobalItem(out ImbueGlobalItem sockets) && ImbueData.Unpack(sockets.Sockets[index], out ImbueType type, out int tier))

@@ -44,9 +44,20 @@ namespace RPGLeveling.Content.Imbues
 
 		public override bool AppliesToEntity(Item item, bool lateInstantiation) => lateInstantiation && IsGear(item);
 
-		/// <summary>Sockets this item has open right now.</summary>
+		/// <summary>Damar (20 Dec): most sockets this item can have, by its rarity. Rarity 0-5 (and grey) 1, 6-9 2,
+		/// 10 and up 3; Expert and Master items use their own setting. Never above Max sockets per item.</summary>
+		public static int SocketLimitFor(Item item)
+		{
+			var c = LevelingConfig.Instance;
+			int byRarity = item.rare is ItemRarityID.Expert or ItemRarityID.Master ? c.ExpertMasterItemSockets
+				: item.rare >= c.ThreeSocketsFromRarity ? 3 : item.rare >= c.TwoSocketsFromRarity ? 2 : 1;
+			return Math.Clamp(byRarity, 1, SocketLimit);
+		}
+
+		/// <summary>Sockets this item has open right now. Sockets opened past the rarity limit (an item socketed
+		/// before 0.2.39) stay closed: gems in them do nothing until removed.</summary>
 		public static int SocketCount(Item item) =>
-			item.TryGetGlobalItem(out ImbueGlobalItem g) ? Math.Clamp(g.Unlocked, 1, SocketLimit) : 1;
+			item.TryGetGlobalItem(out ImbueGlobalItem g) ? Math.Clamp(g.Unlocked, 1, SocketLimitFor(item)) : 1;
 
 		public bool HasType(ImbueType type, int ignoreSlot = -1)
 		{
@@ -95,7 +106,7 @@ namespace RPGLeveling.Content.Imbues
 		{
 			int count = SocketCount(item);
 			int used = Sockets.Take(count).Count(s => s > 0);
-			string more = count < SocketLimit ? "  (a Socket Chisel opens another)" : "";
+			string more = count < SocketLimitFor(item) ? "  (a Socket Chisel opens another)" : "";
 			tooltips.Add(new TooltipLine(Mod, "ImbueSockets", $"Gem sockets: {used}/{count}{more}") { OverrideColor = new Color(180, 160, 255) });
 			for (int i = 0; i < count; i++)
 			{

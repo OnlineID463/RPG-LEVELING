@@ -375,6 +375,19 @@ namespace RPGLeveling.Common.Configs
 		[Range(1, 3)]
 		public int MaxSocketsPerItem;
 
+		// Damar (20 Dec): sockets limited by item rarity (0-5 one, 6-9 two, 10+ three).
+		[DefaultValue(6)]
+		[Range(1, 11)]
+		public int TwoSocketsFromRarity;
+
+		[DefaultValue(10)]
+		[Range(1, 11)]
+		public int ThreeSocketsFromRarity;
+
+		[DefaultValue(2)]
+		[Range(1, 3)]
+		public int ExpertMasterItemSockets;
+
 		[DefaultValue(6)]
 		[Range(1, 10)]
 		[ReloadRequired]
