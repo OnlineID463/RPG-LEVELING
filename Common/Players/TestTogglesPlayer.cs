@@ -13,18 +13,21 @@ namespace RPGLeveling.Common.Players
 	{
 		private bool Mine => Player.whoAmI == Main.myPlayer;
 		private static LevelingClientConfig Client => LevelingClientConfig.Instance;
+		/// <summary>Set by "/rpg god" and "/rpg ammo" (single player, this session only).</summary>
+		public static bool DevGod, DevAmmo;
+		private static bool God => Client.TestInvulnerable || DevGod;
 
-		public override bool FreeDodge(Player.HurtInfo info) => Mine && Client.TestInvulnerable;
+		public override bool FreeDodge(Player.HurtInfo info) => Mine && God;
 
 		public override void PostUpdateEquips()
 		{
-			if (!Mine || !Client.TestInvulnerable)
+			if (!Mine || !God)
 				return;
 			Player.lavaImmune = true;
 			Player.noFallDmg = true;
 			Player.breath = Player.breathMax; // no drowning
 		}
 
-		public override bool CanConsumeAmmo(Item weapon, Item ammo) => !(Mine && Client.TestUnlimitedAmmo);
+		public override bool CanConsumeAmmo(Item weapon, Item ammo) => !(Mine && (Client.TestUnlimitedAmmo || DevAmmo));
 	}
 }

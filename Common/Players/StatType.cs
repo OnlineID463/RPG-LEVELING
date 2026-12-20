@@ -42,12 +42,12 @@ namespace RPGLeveling.Common.Players
 		public static string Description(StatType stat) => stat switch
 		{
 			StatType.Vitality => "+5 max life per point, +0.5 life regen per 10 points",
-			StatType.Strength => "+1% melee damage, +1% knockback, +1% true melee damage (hits with the weapon itself)",
-			StatType.Finesse => "+1% melee damage, +0.75% melee speed, +0.5% melee crit (yoyos, spears, flails)",
+			StatType.Strength => "+1% melee damage, +1% knockback, +0.5% true melee damage (hits with the weapon itself)",
+			StatType.Finesse => "+0.5% melee damage, +0.75% melee speed, +0.5% melee crit (yoyos, spears, flails)",
 			StatType.Dexterity => "+1.5% ranged damage and +0.5% ranged crit (bows, guns, launchers)",
 			StatType.Throwing => "+2% damage and +1% crit with thrown weapons (knives, shuriken, javelins, grenades)",
 			StatType.Intelligence => "+1.5% magic damage and +2 max mana",
-			StatType.Wisdom => "+0.5 mana regen, -0.3% mana cost and +0.5% magic crit",
+			StatType.Wisdom => "+0.5 mana regen, -0.3% mana cost, +0.5% magic crit and +0.5% magic speed",
 			StatType.Spirit => "+1.5% summon damage, +1 minion slot per 20 points",
 			StatType.Command => "+1% whip speed, +1% whip range, +1% summon damage, +1 sentry slot per 15 points",
 			StatType.Endurance => "+0.5 defense, +0.3% damage reduction, enemies target you more",

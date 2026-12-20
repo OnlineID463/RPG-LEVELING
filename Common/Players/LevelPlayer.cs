@@ -72,11 +72,22 @@ namespace RPGLeveling.Common.Players
 				return v;
 			return (int)Math.Floor(v * (EffectiveLevel - 1) / (double)(Level - 1));
 		}
+		/// <summary>
+		/// What a stat's points are worth for its effects (Damar, 20 Dec): points past half of the current stat cap count
+		/// half (config). Requirements and the menu still use the plain points from Stat().
+		/// </summary>
+		public float Pow(StatType stat)
+		{
+			int v = Stat(stat);
+			float soft = CurrentStatCap * Cfg.StatSoftCapPercent / 100f;
+			return v <= soft ? v : soft + (v - soft) * Cfg.StatPastSoftCapPowerPercent / 100f;
+		}
+
 		public int Res(ResonanceType r) => Synced ? 0 : Resonance[(int)r];
 		public float Imbue(ImbueType t) => Math.Min(ImbueTotals[(int)t], ImbueCap(t));
 
 		/// <summary>A gem type's cap, raised while at least one Cursed gem of that type is socketed.</summary>
-		public float ImbueCap(ImbueType t) => ImbueData.Cap(t) * Progression.CurrentCapScale * (CursedGems[(int)t] > 0 ? 1f + Cfg.CursedGemCapRaisePercent / 100f : 1f);
+		public float ImbueCap(ImbueType t) => ImbueData.Cap(t) * Cfg.GemCapPercent / 100f * Progression.CurrentCapScale * (CursedGems[(int)t] > 0 ? 1f + Cfg.CursedGemCapRaisePercent / 100f : 1f);
 
 		// ---------- XP and levels ----------
 
@@ -326,8 +337,8 @@ namespace RPGLeveling.Common.Players
 			health = StatModifier.Default;
 			mana = StatModifier.Default;
 			float p = Cfg.StatPowerMultiplier;
-			health.Base += (int)(Stat(StatType.Vitality) * 5 * p);
-			mana.Base += (int)(Stat(StatType.Intelligence) * 2 * p);
+			health.Base += (int)(Pow(StatType.Vitality) * 5 * p);
+			mana.Base += (int)(Pow(StatType.Intelligence) * 2 * p);
 		}
 
 		/// <summary>
@@ -336,7 +347,7 @@ namespace RPGLeveling.Common.Players
 		/// </summary>
 		public override void ModifyManaCost(Item item, ref float reduce, ref float mult)
 		{
-			float cut = Stat(StatType.Wisdom) * 0.003f * Cfg.StatPowerMultiplier
+			float cut = Pow(StatType.Wisdom) * 0.003f * Cfg.StatPowerMultiplier
 				+ Res(ResonanceType.ManaEfficiency) * 0.005f
 				+ Player.GetModPlayer<Proficiency.ProficiencyPlayer>().ManaCostReduction(item);
 			reduce -= Math.Min(cut, Cfg.MaxManaCostReductionPercent / 100f);
@@ -347,21 +358,22 @@ namespace RPGLeveling.Common.Players
 			float p = Cfg.StatPowerMultiplier;
 
 			// Base stats (Vitality regen is added further down with the imbue regen)
-			int Str = Stat(StatType.Strength), Fin = Stat(StatType.Finesse), Dex = Stat(StatType.Dexterity);
-			int Int = Stat(StatType.Intelligence), Wis = Stat(StatType.Wisdom), Spi = Stat(StatType.Spirit);
-			int Cmd = Stat(StatType.Command), End = Stat(StatType.Endurance), Agi = Stat(StatType.Agility);
+			float Str = Pow(StatType.Strength), Fin = Pow(StatType.Finesse), Dex = Pow(StatType.Dexterity);
+			float Int = Pow(StatType.Intelligence), Wis = Pow(StatType.Wisdom), Spi = Pow(StatType.Spirit);
+			float Cmd = Pow(StatType.Command), End = Pow(StatType.Endurance), Agi = Pow(StatType.Agility);
 
-			Player.GetDamage(DamageClass.Melee) += (Str + Fin) * 0.01f * p;
+			Player.GetDamage(DamageClass.Melee) += (Str + Fin * 0.5f) * 0.01f * p; // Finesse 0.5% (Damar, 20 Dec)
 			Player.GetKnockback(DamageClass.Melee) += Str * 0.01f * p;
 			Player.GetAttackSpeed(DamageClass.Melee) += Fin * 0.0075f * p;
 			Player.GetCritChance(DamageClass.Melee) += Fin * 0.5f * p;
 			Player.GetDamage(DamageClass.Ranged) += Dex * 0.015f * p;
 			Player.GetCritChance(DamageClass.Ranged) += Dex * 0.5f * p;
-			Player.GetDamage(DamageClass.Throwing) += Stat(StatType.Throwing) * 0.02f * p;
-			Player.GetCritChance(DamageClass.Throwing) += Stat(StatType.Throwing) * 1f * p;
+			Player.GetDamage(DamageClass.Throwing) += Pow(StatType.Throwing) * 0.02f * p;
+			Player.GetCritChance(DamageClass.Throwing) += Pow(StatType.Throwing) * 1f * p;
 			Player.GetDamage(DamageClass.Magic) += Int * 0.015f * p;
 			Player.manaRegenBonus += (int)(Wis * 0.5f * p);
 			Player.GetCritChance(DamageClass.Magic) += Wis * 0.5f * p;
+			Player.GetAttackSpeed(DamageClass.Magic) += Wis * 0.005f * p; // Damar (20 Dec): mages get speed from a stat too
 			Player.GetDamage(DamageClass.Summon) += (Spi * 0.015f + Cmd * 0.01f) * p;
 			Player.maxMinions += (int)(Spi * p) / 20;
 			Player.GetAttackSpeed(DamageClass.SummonMeleeSpeed) += Cmd * 0.01f * p;
@@ -370,7 +382,7 @@ namespace RPGLeveling.Common.Players
 			Player.statDefense += (int)(End * 0.5f * p);
 			Player.endurance += End * 0.003f * p;
 			Player.aggro += (int)(End * 20 * p);
-			Player.aggro += (int)(Stat(StatType.Devotion) * 8 * p); // small enmity so a healer pulls some attention
+			Player.aggro += (int)(Pow(StatType.Devotion) * 8 * p); // small enmity so a healer pulls some attention
 			Player.moveSpeed += Agi * 0.005f * p;
 			Player.GetAttackSpeed(DamageClass.Generic) += Agi * 0.005f * p;
 			Player.endurance += DevotionAura() * 0.002f * p;
@@ -396,7 +408,7 @@ namespace RPGLeveling.Common.Players
 			Player.thorns += Imbue(ImbueType.Thorns);
 
 			// lifeRegen is in half-HP per second. Healing received boosts the regen this mod adds.
-			float modRegen = Imbue(ImbueType.LifeRegen) * 2 + (int)(Stat(StatType.Vitality) * p) / 10;
+			float modRegen = Imbue(ImbueType.LifeRegen) * 2 + (int)(Pow(StatType.Vitality) * p) / 10;
 			Player.lifeRegen += (int)(modRegen * HealingMultiplier);
 
 			ApplyCurses();
@@ -437,21 +449,21 @@ namespace RPGLeveling.Common.Players
 		// Totals shown on the Character tab.
 		public float CritDamageBonus => Imbue(ImbueType.CritDamage) + Res(ResonanceType.CritDamage) * 0.02f;
 		public float BossDamageBonus => Res(ResonanceType.BossSlayer) * 0.01f;
-		public float DodgeChance => Stat(StatType.Agility) * 0.001f * Cfg.StatPowerMultiplier + Res(ResonanceType.Dodge) * 0.002f;
+		public float DodgeChance => Pow(StatType.Agility) * 0.001f * Cfg.StatPowerMultiplier + Res(ResonanceType.Dodge) * 0.002f;
 		public float LifestealShare => Math.Min(Imbue(ImbueType.Lifesteal) + Res(ResonanceType.Lifesteal) * 0.001f, ImbueCap(ImbueType.Lifesteal));
 
-		public float HealingMultiplier => 1f + Imbue(ImbueType.HealingReceived) + Stat(StatType.Devotion) * 0.015f * Cfg.StatPowerMultiplier;
+		public float HealingMultiplier => 1f + Imbue(ImbueType.HealingReceived) + Pow(StatType.Devotion) * 0.015f * Cfg.StatPowerMultiplier;
 
 		/// <summary>Highest Devotion among other players within 50 tiles (stats are synced, so every client agrees).</summary>
-		private int DevotionAura()
+		private float DevotionAura()
 		{
-			int best = 0;
+			float best = 0f;
 			for (int i = 0; i < Main.maxPlayers; i++)
 			{
 				Player other = Main.player[i];
 				if (i == Player.whoAmI || !other.active || other.dead || (other.team != Player.team && Player.team != 0) || other.DistanceSQ(Player.Center) > 800f * 800f)
 					continue;
-				best = Math.Max(best, other.GetModPlayer<LevelPlayer>().Stat(StatType.Devotion));
+				best = Math.Max(best, other.GetModPlayer<LevelPlayer>().Pow(StatType.Devotion));
 			}
 			return best;
 		}
@@ -473,7 +485,7 @@ namespace RPGLeveling.Common.Players
 
 		public override bool FreeDodge(Player.HurtInfo info)
 		{
-			float chance = Stat(StatType.Agility) * 0.001f * Cfg.StatPowerMultiplier + Res(ResonanceType.Dodge) * 0.002f;
+			float chance = Pow(StatType.Agility) * 0.001f * Cfg.StatPowerMultiplier + Res(ResonanceType.Dodge) * 0.002f;
 			chance = Math.Min(chance, 0.15f);
 			if (chance <= 0f || Main.rand.NextFloat() >= chance)
 				return false;
@@ -569,7 +581,7 @@ namespace RPGLeveling.Common.Players
 			// True melee: the weapon itself touched the enemy. Damar (20 Dec, balancing): 1% per point, and it adds to your
 			// melee damage instead of multiplying it (divided by your melee damage bonus, so it counts like +1% melee damage).
 			float meleeBonus = Math.Max(1f, Player.GetTotalDamage(DamageClass.Melee).Additive);
-			modifiers.SourceDamage += Stat(StatType.Strength) * 0.01f * Cfg.StatPowerMultiplier / meleeBonus;
+			modifiers.SourceDamage += Pow(StatType.Strength) * 0.005f * Cfg.StatPowerMultiplier / meleeBonus;
 		}
 
 		/// <summary>
@@ -593,13 +605,13 @@ namespace RPGLeveling.Common.Players
 				damage.Flat += EdgeFor(item);
 			// Vanilla throwing weapons count as ranged, so give Throwing to them too.
 			if (item.DamageType != DamageClass.Throwing && IsThrown(item))
-				damage += Stat(StatType.Throwing) * 0.02f * Cfg.StatPowerMultiplier;
+				damage += Pow(StatType.Throwing) * 0.02f * Cfg.StatPowerMultiplier;
 		}
 
 		public override void ModifyWeaponCrit(Item item, ref float crit)
 		{
 			if (item.DamageType != DamageClass.Throwing && IsThrown(item))
-				crit += Stat(StatType.Throwing) * 1f * Cfg.StatPowerMultiplier;
+				crit += Pow(StatType.Throwing) * 1f * Cfg.StatPowerMultiplier;
 		}
 
 		/// <summary>Consumable thrown weapons (shuriken, knives, grenades, javelins) and modded throwing weapons.</summary>

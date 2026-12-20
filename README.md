@@ -2,10 +2,54 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.36)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.37)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.37
+
+**Optimised builds take about three quarters of a casual build's time** (Damar's target; was about half). All of it is in the config:
+- **Gem caps halved** (Gem caps, 50%).
+- **Stat soft cap:** points past half of a stat's current cap count half (Stat soft cap 50%, Power past it 50%).
+- **Class tweaks:** Strength +0.5% true melee per point (was 1%), Finesse +0.5% melee damage per point (was 1%, its speed and crit are unchanged), Wisdom now also gives +0.5% magic attack speed per point.
+- **Boss health lowered to match** (renamed to Boss health by boss, so old saved values reset): King Slime and Eye 1x, Eater/Brain 1.2x, Queen Bee 1.3x, Deerclops 1.35x, Skeletron 1.4x, Wall of Flesh 1.55x, Queen Slime 1.7x, Destroyer 1.75x, Twins 1.95x, Prime 2.05x, Plantera 2.2x, Golem 2.6x, Duke 2.7x, Empress 2.75x, Cultist 2.65x, Moon Lord 2.75x.
+
+**Developer commands (single player only).** Type `/rpg help` or `/rpghelp` in chat for the list (`/help` already belongs to tModLoader). `/rpg help <command>` explains one.
+
+| Command | What it does |
+|---|---|
+| `/rpg help [command]` | This list, or one command's details |
+| `/rpg info` | Your level, XP, cap, stat points, AP, slots and world progress |
+| `/rpg level <n>` | Set your level (XP to the next level is cleared) |
+| `/rpg xp <amount>` | Gain XP the normal way (level ups, Ascension past 80) |
+| `/rpg stat <stat> <points>` | Set a stat's points (Deftness = Throwing) |
+| `/rpg resetstats` | Refund every stat point for free |
+| `/rpg ascend <points>` | Add Ascension points to spend |
+| `/rpg prof <web|all> <level>` | Set a proficiency web's level (webs: melee whips guns bows throwing magic summons mining fishing) |
+| `/rpg profxp <web> <amount>` | Give a web proficiency XP |
+| `/rpg profreset <web|all>` | Refund a web's points for free |
+| `/rpg unlock <ability|all>` | Unlock an ability, or all of them |
+| `/rpg lock all` | Lock and unequip every ability |
+| `/rpg counter <key> <value>` | Set an ability unlock counter (see /rpg counters) |
+| `/rpg counters` | List your ability counters |
+| `/rpg credit <boss|all>` | Boss kill credit for ability slots and unlocks, without the fight |
+| `/rpg boss <boss>` | Spawn a boss on you (king eye eow boc bee deer skeletron wof qs destroyer twins prime plantera golem duke eol cultist ml) |
+| `/rpg spawn <npc name or id> [count]` | Spawn any NPC next to you |
+| `/rpg killall` | Kill every hostile NPC |
+| `/rpg beat <boss|all>` | Mark a boss beaten in this world (raises the level cap) |
+| `/rpg unbeat all` | Mark every boss unbeaten and leave Hardmode |
+| `/rpg hardmode <on|off>` | Turn Hardmode on (spreads Hallow) or off |
+| `/rpg event <goblin|frost|pirates|martians|bloodmoon|eclipse|pumpkin|frostmoon|stop>` | Start or stop an event |
+| `/rpg time <day|noon|night|midnight>` | Set the time |
+| `/rpg gem <gem|all> <tier 1-11> [count]` | Give gems (tier 11 = Cursed) |
+| `/rpg chisel [count]` | Give Socket Chisels and Runed Socket Chisels |
+| `/rpg item <name or id> [count]` | Give any item |
+| `/rpg banners <all|none>` | Earn every banner, or clear them |
+| `/rpg heal` | Full life and mana, debuffs cleared |
+| `/rpg god` | Toggle invulnerability |
+| `/rpg ammo` | Toggle unlimited ammo |
+| `/rpg world` | Same as /rpgtest world: every boss beaten |
 
 ## What's new in 0.2.36
 
@@ -342,24 +386,26 @@ Every weapon, armor piece and accessory starts with **1 socket** and can be open
 
 To use one, hold it in the Socketing window and left-click any socket on the item. A gem already in that socket stays. Each gem only fits certain gear (config: Gems only fit some gear): weapon gems on weapons, tools and accessories, armor gems on armor and accessories, and a few on accessories only (see What's new). One gem of each type per item. Weapon gems work while the weapon is held, except in a minion or sentry staff: there Precision, Ferocity, Edge, Might, Thirst and Impact work on that staff's summons while they are out, held or not, and not on you (each still within its gem cap, on top of your other gear). Totals from all your gems are capped so stacking can't break the game.
 
-| Gem | Fits | Tier I | Tier X | Cap (all gems) |
+| Gem | Fits | Tier I | Tier X | Cap (all gems, full) |
 |---|---|---|---|---|
-| Precision (crit chance) | Weapons | +1% | +12% | 30% |
-| Ferocity (crit damage) | Weapons | +5% | +50% | 75% |
-| Edge (flat damage, at a 20-tick weapon) | Weapons | +1 | +20 | 40 |
-| Might (% damage) | Weapons, accessories | +1% | +15% | 30% |
-| Resilience (damage reduction) | Armor | +1% | +10% | 25% |
-| Fortitude (defense) | Armor | +1 | +20 | 40 |
-| Haste (attack speed) | Weapons, accessories | +1% | +10% | 25% |
-| Swiftness (move speed) | Armor, accessories | +2% | +20% | 40% |
-| Vigor (max life) | Armor, accessories | +10 | +150 | 200 |
-| Arcana (max mana) | Armor, accessories | +5 | +60 | 100 |
-| Renewal (life regen) | Armor, accessories | +0.5/s | +4/s | 8/s |
-| Thirst (lifesteal, weak) | Weapons | 0.3% | 3% | 5%, max 12 HP/s |
-| Mending (healing received, not potions) | Armor, accessories | +2% | +25% | 40% |
-| Brambles (thorns) | Armor | 5% | 50% | 100% |
-| Insight (experience from kills and mining) | Accessories | +2% | +20% | 40% |
+| Precision (crit chance) | Weapons | +1% | +12% | 15% |
+| Ferocity (crit damage) | Weapons | +5% | +50% | 37.5% |
+| Edge (flat damage, at a 20-tick weapon) | Weapons | +1 | +20 | 20 |
+| Might (% damage) | Weapons, accessories | +1% | +15% | 15% |
+| Resilience (damage reduction) | Armor | +1% | +10% | 12.5% |
+| Fortitude (defense) | Armor | +1 | +20 | 20 |
+| Haste (attack speed) | Weapons, accessories | +1% | +10% | 12.5% |
+| Swiftness (move speed) | Armor, accessories | +2% | +20% | 20% |
+| Vigor (max life) | Armor, accessories | +10 | +150 | 100 |
+| Arcana (max mana) | Armor, accessories | +5 | +60 | 50 |
+| Renewal (life regen) | Armor, accessories | +0.5/s | +4/s | 4/s |
+| Thirst (lifesteal, weak) | Weapons | 0.3% | 3% | 2.5%, max 12 HP/s |
+| Mending (healing received, not potions) | Armor, accessories | +2% | +25% | 20% |
+| Brambles (thorns) | Armor | 5% | 50% | 50% |
+| Insight (experience from kills and mining) | Accessories | +2% | +20% | 20% |
 | Stasis (no experience at all) | All gear | one tier only | | |
+
+**Gem caps halved (0.2.37):** the full caps above are already at the new 50% setting (config: Gem caps, 50; 100 brings back the old caps). Optimised builds now reach about three quarters of the time a casual build needs, not half.
 
 **Tier curve (0.2.31):** tiers grow slowly at first and faster near the top (config: Gem tier curve, 1.5; 1 = a straight line). Tier I and X are as listed. Edge, for example: I 1, II 1.7, III 3, IV 4.7, V 6.6, VI 8.9, VII 11.3, VIII 14, IX 16.9, X 20. Vigor: 10, 15, 25, 37, 51, 68, 86, 106, 127, 150.
 
@@ -375,26 +421,26 @@ A Cursed gem is stronger than tier X but always costs you something. One Cursed 
 
 | Cursed gem | Bonus | Cap with one socketed | Curse (per gem) |
 |---|---|---|---|
-| Precision (crit chance) | +18% | 36% | -5% max life |
-| Ferocity (crit damage) | +75% | 90% | +5% damage taken |
-| Edge (flat damage) | +30 | 48 | -5% attack speed |
-| Might (% damage) | +22.5% | 36% | -5% max life |
-| Resilience (damage reduction) | +15% | 30% | -8% movement speed |
-| Fortitude (defense) | +30 | 48 | -8% movement speed |
-| Haste (attack speed) | +15% | 30% | -6 defense |
-| Swiftness (move speed) | +30% | 48% | -6 defense |
-| Vigor (max life) | +225 | 240 | -1 life regen per second |
-| Arcana (max mana) | +90 | 120 | +5% mana cost |
-| Renewal (life regen) | +6/s | 9.6/s | -5% max life |
-| Thirst (lifesteal) | +4.5% | 6% | -1 life regen per second |
-| Mending (healing received) | +37.5% | 48% | -5% damage |
-| Brambles (thorns) | +75% | 120% | +5% damage taken |
-| Insight (XP) | +30% | 48% | -5% damage |
-| Impact (knockback) | +60% | 72% | -5% attack speed |
-| Delving (mining speed) | +37.5% | 48% | -5% movement speed |
-| Reach (tiles) | +6 | 7.2 | -4 defense |
-| Lure (fishing power) | +30 | 36 | -4 defense |
-| Fortune (luck) | +0.15 | 0.24 | -5% max life |
+| Precision (crit chance) | +18% | 18% | -5% max life |
+| Ferocity (crit damage) | +75% | 45% | +5% damage taken |
+| Edge (flat damage) | +30 | 24 | -5% attack speed |
+| Might (% damage) | +22.5% | 18% | -5% max life |
+| Resilience (damage reduction) | +15% | 15% | -8% movement speed |
+| Fortitude (defense) | +30 | 24 | -8% movement speed |
+| Haste (attack speed) | +15% | 15% | -6 defense |
+| Swiftness (move speed) | +30% | 24% | -6 defense |
+| Vigor (max life) | +225 | 120 | -1 life regen per second |
+| Arcana (max mana) | +90 | 60 | +5% mana cost |
+| Renewal (life regen) | +6/s | 4.8/s | -5% max life |
+| Thirst (lifesteal) | +4.5% | 3% | -1 life regen per second |
+| Mending (healing received) | +37.5% | 24% | -5% damage |
+| Brambles (thorns) | +75% | 60% | +5% damage taken |
+| Insight (XP) | +30% | 24% | -5% damage |
+| Impact (knockback) | +60% | 36% | -5% attack speed |
+| Delving (mining speed) | +37.5% | 24% | -5% movement speed |
+| Reach (tiles) | +6 | 3.6 | -4 defense |
+| Lure (fishing power) | +30 | 18 | -4 defense |
+| Fortune (luck) | +0.15 | 0.12 | -5% max life |
 
 **Crafting gems (Hardmode):** at a Mythril or Orichalcum Anvil, each gem can be crafted at **tier VI** (config: Crafted gem tier) from a Large Gem, the ingredients of the matching potion, and souls. Rarer gems (lower drop weight) cost rarer souls.
 

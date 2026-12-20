@@ -188,7 +188,7 @@ namespace RPGLeveling.Common.Proficiency
 		private float valueCachePower;
 
 		/// <summary>Call after changing Ranks so Value() picks it up straight away (the game may be paused).</summary>
-		private void InvalidateValues() => valueCache = null;
+		public void InvalidateValues() => valueCache = null;
 
 		private void EnsureCache()
 		{
@@ -281,7 +281,7 @@ namespace RPGLeveling.Common.Proficiency
 			AddProficiencyXP(type, Math.Max(1, (long)(amount * Cfg.ProficiencyXPMultiplier)));
 		}
 
-		private void AddProficiencyXP(WeaponType type, long amount)
+		public void AddProficiencyXP(WeaponType type, long amount)
 		{
 			int t = (int)type;
 			int max = CapFor(type);

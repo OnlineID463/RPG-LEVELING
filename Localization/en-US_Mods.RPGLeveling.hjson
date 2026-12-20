@@ -348,6 +348,21 @@ Configs: {
 			Tooltip: Max points in one stat before any boss.
 		}
 
+		GemCapPercent: {
+			Label: Gem caps (%)
+			Tooltip: Scales every gem type's cap. 50 = half the listed caps, so fewer gems reach a cap.
+		}
+
+		StatSoftCapPercent: {
+			Label: Stat soft cap (% of the current stat cap)
+			Tooltip: Points in a stat past this share of its current cap count for less (see the next setting).
+		}
+
+		StatPastSoftCapPowerPercent: {
+			Label: Power of points past the soft cap (%)
+			Tooltip: How much each point past the soft cap is worth. 50 = half, 100 = no soft cap.
+		}
+
 		MaxDamageReductionPercent: {
 			Label: Damage reduction cap (%)
 			Tooltip: Total damage reduction can't go above this. Counts this mod and vanilla together (potions, Worm Scarf, Frozen Turtle Shell, armour sets). 100 = no cap.
@@ -538,9 +553,9 @@ Configs: {
 			Tooltip: ""
 		}
 
-		BossHealthTable: {
+		BossHealthByBoss: {
 			Label: Boss health % (vs vanilla)
-			Tooltip: Health of each boss at its own level, as a % of vanilla. Set so a casual build kills about as fast as vanilla and an optimised one in about half the time.
+			Tooltip: Health of each boss at its own level, as a % of vanilla. Set so a casual build kills about as fast as vanilla and an optimised one in about three quarters of the time.
 		}
 
 		BossDamage: {
