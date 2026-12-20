@@ -63,22 +63,20 @@ namespace RPGLeveling.Content.Imbues
 		public override void SetDefaults()
 		{
 			base.SetDefaults();
-			Item.rare = ItemRarityID.Lime;
+			Item.rare = ItemRarityID.Red;
 			Item.value = Item.sellPrice(gold: 10);
 		}
 
 		public override void AddRecipes()
 		{
-			// After Plantera, and costly on purpose so only your best gear gets a 3rd socket.
+			// Damar (20 Dec): only rarity 10+ gear (Moon Lord gear) can have a 3rd socket, so the chisel comes after
+			// Moon Lord and needs Luminite Bars.
 			CreateRecipe()
-				.AddIngredient(ItemID.ChlorophyteBar, 10)
+				.AddIngredient(ItemID.LunarBar, 8)
 				.AddIngredient(ItemID.Ectoplasm, 10)
-				.AddIngredient(ItemID.SoulofMight, 5)
-				.AddIngredient(ItemID.SoulofSight, 5)
-				.AddIngredient(ItemID.SoulofFright, 5)
 				.AddIngredient(ItemID.LifeFruit, 1)
-				.AddTile(TileID.DemonAltar)
-				.AddCondition(Condition.DownedPlantera)
+				.AddTile(TileID.LunarCraftingStation)
+				.AddCondition(Condition.DownedMoonLord)
 				.Register();
 		}
 	}

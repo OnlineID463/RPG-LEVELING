@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.41)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.42)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.42
+
+The Runed Socket Chisel (3rd socket) is now crafted after Moon Lord at an Ancient Manipulator from 8 Luminite Bars, 10 Ectoplasm and 1 Life Fruit, since only rarity 10+ gear can take a 3rd socket (Damar).
 
 ## What's new in 0.2.41
 
@@ -410,7 +414,7 @@ Every weapon, armor piece and accessory starts with **1 socket** and can be open
 | Opens | Item | Recipe (at a Demon or Crimson Altar) |
 |---|---|---|
 | Socket 2 | **Socket Chisel** | 8 Demonite/Crimtane Bars, 6 Shadow Scales/Tissue Samples, 3 Fallen Stars |
-| Socket 3 | **Runed Socket Chisel** (after Plantera) | 10 Chlorophyte Bars, 10 Ectoplasm, 5 Souls of Might, 5 Souls of Sight, 5 Souls of Fright, 1 Life Fruit |
+| Socket 3 | **Runed Socket Chisel** (after Moon Lord, Ancient Manipulator) | 8 Luminite Bars, 10 Ectoplasm, 1 Life Fruit |
 
 To use one, hold it in the Socketing window and left-click any socket on the item. A gem already in that socket stays. Each gem only fits certain gear (config: Gems only fit some gear): weapon gems on weapons, tools and accessories, armor gems on armor and accessories, and a few on accessories only (see What's new). One gem of each type per item. Weapon gems work while the weapon is held, except in a minion or sentry staff: there Precision, Ferocity, Edge, Might, Thirst and Impact work on that staff's summons while they are out, held or not, and not on you (each still within its gem cap, on top of your other gear). Totals from all your gems are capped so stacking can't break the game.
 
