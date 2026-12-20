@@ -1,5 +1,5 @@
 Keybinds: {
-	OpenMenu.DisplayName: Open Leveling Menu
+	OpenCharacterPanel.DisplayName: Open Character Panel
 	CycleAbilityLoadout.DisplayName: Next Ability Loadout
 }
 

@@ -41,7 +41,7 @@ namespace RPGLeveling.Common.Systems
 
 		public override void Load()
 		{
-			OpenMenuKey = KeybindLoader.RegisterKeybind(Mod, "OpenMenu", "K");
+			OpenMenuKey = KeybindLoader.RegisterKeybind(Mod, "OpenCharacterPanel", "K"); // renamed (20 Dec) so saved profiles that left it unbound pick up K
 			CycleLoadoutKey = KeybindLoader.RegisterKeybind(Mod, "CycleAbilityLoadout", "L");
 			if (!Main.dedServ)
 			{
