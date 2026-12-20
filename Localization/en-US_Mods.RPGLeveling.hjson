@@ -398,14 +398,34 @@ Configs: {
 			Tooltip: Each Ascension point costs this much more than the first (as a % of its cost).
 		}
 
-		ImbueDropChancePercent: {
+		GemDropChancePercent: {
 			Label: Gem drop chance %
-			Tooltip: Base chance for an enemy to drop a socket gem (higher-level mobs add a little).
+			Tooltip: Base chance for an enemy to drop a socket gem (higher-level mobs add a little, see below).
 		}
 
 		BossesAlwaysDropImbues: {
 			Label: Bosses always drop gems
 			Tooltip: ""
+		}
+
+		ImbueDropChancePerLevelPercent: {
+			Label: Gem drop chance % per enemy level
+			Tooltip: Added to the base gem drop chance for each level of the enemy.
+		}
+
+		HardmodeBossGemDrops: {
+			Label: Gems per Hardmode boss
+			Tooltip: How many gems a Hardmode boss drops (pre-Hardmode bosses drop one).
+		}
+
+		GemsToCombine: {
+			Label: Gems to combine
+			Tooltip: How many gems of one tier make one of the next tier (also two tier X for a Cursed gem uses this). Was 2.
+		}
+
+		GemRecipeCostPercent: {
+			Label: Gem recipe material cost %
+			Tooltip: Scales the materials in every gem upgrade and gem crafting recipe. 100 = the old costs.
 		}
 
 		OneOfEachImbuePerItem: {

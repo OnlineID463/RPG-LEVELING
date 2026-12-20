@@ -101,14 +101,14 @@ namespace RPGLeveling.Common.Abilities
 		public static string SlotUnlockText(int slot) => slot switch
 		{
 			0 => "Opens at level 5",
-			1 => "Opens after you help beat King Slime",
+			1 => "Opens after you beat King Slime",
 			2 => $"Opens at level {Progression.LevelCap(3)}",
-			3 => "Opens after you help beat a mechanical boss",
-			4 => "Opens after you help beat all three mechanical bosses",
-			5 => "Opens after you help beat Plantera",
-			6 => "Opens after you help beat Golem",
+			3 => "Opens after you beat a mechanical boss",
+			4 => "Opens after you beat all three mechanical bosses",
+			5 => "Opens after you beat Plantera",
+			6 => "Opens after you beat Golem",
 			7 => "Opens at level 80",
-			_ => "Opens after you help beat the Moon Lord",
+			_ => "Opens after you beat the Moon Lord",
 		};
 
 		/// <summary>Abilities can be swapped any time except while a boss is alive (Damar's rule).</summary>

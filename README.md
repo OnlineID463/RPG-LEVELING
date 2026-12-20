@@ -2,10 +2,22 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.37)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.38)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.38
+
+**Gems are harder to get and to level up** (Damar). Everything is in the config:
+- Gem drop chance 1% + 0.015% per enemy level (was 1.5% + 0.02%), so about a third fewer drops.
+- Hardmode bosses drop 1 gem (was 2).
+- Combining takes **3** gems of a tier (was 2), Cursed gems included.
+- Every gem recipe's materials cost 1.5x (upgrades, Hardmode crafting, Cursed).
+
+Together that is roughly 2 to 2.5 times the kills for a top-tier gem of one type. The drop chance setting was renamed, so an old saved 1.5% resets to the new default.
+
+Ability slots now say "Opens after you beat King Slime" and so on (was "help beat").
 
 ## What's new in 0.2.37
 
@@ -417,7 +429,7 @@ To use one, hold it in the Socketing window and left-click any socket on the ite
 
 A Cursed gem is stronger than tier X but always costs you something. One Cursed gem gives **1.5x its tier X bonus**, and while at least one of a type is socketed, that type's total cap rises by **20%**. Every Cursed gem also carries a **curse** that always applies, even past the cap, and stacks: two Cursed gems give the curse twice. Max life loss is limited to 90% and never takes you below 20 life.
 
-**Getting them:** craft one from **two tier X gems** of the same type, **10 Lunar Bars, 15 Souls of Night and 5 Ectoplasm** at an **Ancient Manipulator** after Moon Lord. After **Plantera** they also drop from enemies of **level 50 and up**, at **half** the normal gem drop chance (Elites and bosses: 50%), with the gem type rolled by the same drop weights. Cursed gems fit the same gear as their normal type. Stasis has no Cursed version. Config: Cursed gem power (150% of tier X), Cursed gem cap raise (20%), Cursed gem drop chance (50% of normal), Cursed gem lowest enemy level (50).
+**Getting them:** craft one from **three tier X gems** of the same type, **15 Lunar Bars, 22 Souls of Night and 8 Ectoplasm** at an **Ancient Manipulator** after Moon Lord. After **Plantera** they also drop from enemies of **level 50 and up**, at **half** the normal gem drop chance (Elites and bosses: 50%), with the gem type rolled by the same drop weights. Cursed gems fit the same gear as their normal type. Stasis has no Cursed version. Config: Cursed gem power (150% of tier X), Cursed gem cap raise (20%), Cursed gem drop chance (50% of normal), Cursed gem lowest enemy level (50).
 
 | Cursed gem | Bonus | Cap with one socketed | Curse (per gem) |
 |---|---|---|---|
@@ -462,7 +474,7 @@ A Cursed gem is stronger than tier X but always costs you something. One Cursed 
 | Brambles | Diamond | 10 Cactus, 5 Stingers, 3 Deathweed (Thorns) | 4 Light, 4 Night, 5 Flight |
 | Insight | Sapphire | 3 Books, 5 Fallen Stars, 3 Moonglow | 10 Flight, 5 Night |
 
-**Getting gems:** any enemy can drop one (1.5% + a little per mob level), bosses always drop 1 (2 in Hardmode). The tier that drops follows the enemy's level, but never reaches the top tier you can craft.
+**Getting gems:** any enemy can drop one (1% + 0.015% per mob level), bosses always drop 1 (Hardmode bosses too, config: Gems per Hardmode boss). The tier that drops follows the enemy's level, but never reaches the top tier you can craft.
 
 **Which gem drops:** each gem type has a drop weight (Settings > Mod Configuration > Gem drop weights). The chance of a given gem is its weight divided by the total (116 by default). The overall drop chance stays the same.
 
@@ -484,19 +496,19 @@ A Cursed gem is stronger than tier X but always costs you something. One Cursed 
 | Thirst (lifesteal) | 3 | 2.6% |
 | Insight (experience) | 2 | 1.7% |
 
-**Upgrading:** 2 gems of the same type and tier + materials at a Work Bench make the next tier:
+**Upgrading:** 3 gems of the same type and tier + materials at a Work Bench make the next tier (config: Gems to combine, Gem recipe material cost %; 2 and 100% were the old values):
 
 | Make tier | Materials | Needs |
 |---|---|---|
-| II | 3 Fallen Stars, 10 Gel | start |
-| III | 5 Gold/Platinum Bars, 5 Fallen Stars | start |
-| IV | 8 Demonite/Crimtane Bars | Eye of Cthulhu or evil boss |
-| V | 20 Bones, 5 Hellstone Bars | Skeletron |
-| VI | 6 Souls of Light, 6 Souls of Night | Wall of Flesh |
-| VII | 6 Hallowed Bars, 3 each Soul of Might/Sight/Fright | all mechanical bosses |
-| VIII | 8 Ectoplasm, 4 Chlorophyte Bars | Plantera |
-| IX | 6 Beetle Husks | Golem |
-| X | 6 Luminite Bars | Moon Lord |
+| II | 4 Fallen Stars, 15 Gel | start |
+| III | 8 Gold/Platinum Bars, 8 Fallen Stars | start |
+| IV | 12 Demonite/Crimtane Bars | Eye of Cthulhu or evil boss |
+| V | 30 Bones, 8 Hellstone Bars | Skeletron |
+| VI | 9 Souls of Light, 9 Souls of Night | Wall of Flesh |
+| VII | 9 Hallowed Bars, 4 each Soul of Might/Sight/Fright | all mechanical bosses |
+| VIII | 12 Ectoplasm, 6 Chlorophyte Bars | Plantera |
+| IX | 9 Beetle Husks | Golem |
+| X | 9 Luminite Bars | Moon Lord |
 
 ## Mob levels
 

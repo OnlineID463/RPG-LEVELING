@@ -35,6 +35,14 @@ namespace RPGLeveling.Common.Configs
 					if (def?.Value is int d && d > 0 && (int)f.GetValue(obj) <= 0 && !zeroAllowed)
 						f.SetValue(obj, d);
 				}
+				else if (f.FieldType == typeof(float))
+				{
+					var def = (DefaultValueAttribute)System.Attribute.GetCustomAttribute(f, typeof(DefaultValueAttribute));
+					var range = (RangeAttribute)System.Attribute.GetCustomAttribute(f, typeof(RangeAttribute));
+					bool zeroAllowed = range == null || System.Convert.ToDouble(range.Min) <= 0;
+					if (def?.Value is float d && d > 0 && (float)f.GetValue(obj) <= 0 && !zeroAllowed)
+						f.SetValue(obj, d);
+				}
 				else if (f.FieldType.IsClass && f.FieldType != typeof(string) && f.FieldType.Namespace == typeof(LevelingConfig).Namespace)
 				{
 					object child = f.GetValue(obj);
@@ -329,13 +337,33 @@ namespace RPGLeveling.Common.Configs
 		public int ProficiencyGatheringMaxPoints;
 
 		[Header("Imbues")]
-		[DefaultValue(1.5f)]
+		// Damar (20 Dec): gems harder to get and to level up. Was 1.5% + 0.02% per enemy level.
+		[DefaultValue(1f)]
 		[Range(0f, 100f)]
-		[Increment(0.5f)]
-		public float ImbueDropChancePercent;
+		[Increment(0.25f)]
+		public float GemDropChancePercent; // renamed from ImbueDropChancePercent so the old saved 1.5 resets
+
+		[DefaultValue(0.015f)]
+		[Range(0.005f, 1f)]
+		[Increment(0.005f)]
+		public float ImbueDropChancePerLevelPercent;
 
 		[DefaultValue(true)]
 		public bool BossesAlwaysDropImbues;
+
+		[DefaultValue(1)]
+		[Range(1, 5)]
+		public int HardmodeBossGemDrops;
+
+		[DefaultValue(3)]
+		[Range(2, 5)]
+		[ReloadRequired]
+		public int GemsToCombine;
+
+		[DefaultValue(150)]
+		[Range(50, 500)]
+		[ReloadRequired]
+		public int GemRecipeCostPercent;
 
 		[DefaultValue(true)]
 		public bool OneOfEachImbuePerItem;

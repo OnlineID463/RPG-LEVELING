@@ -334,11 +334,11 @@ namespace RPGLeveling.Common.NPCs
 			int tier = Math.Clamp(1 + Level / 10 - Main.rand.Next(2) + (Elite ? 1 : 0), 1, dropCap);
 
 			int count = 0;
-			float normalChance = (Cfg.ImbueDropChancePercent + Level * 0.02f) / 100f;
+			float normalChance = (Cfg.GemDropChancePercent + Level * Cfg.ImbueDropChancePerLevelPercent) / 100f;
 			if (Elite)
 				count = 1; // elites always drop a gem, one tier better than usual
 			else if (npc.boss && Cfg.BossesAlwaysDropImbues)
-				count = Main.hardMode ? 2 : 1;
+				count = Main.hardMode ? Cfg.HardmodeBossGemDrops : 1;
 			else if (Main.rand.NextFloat() < normalChance)
 				count = 1;
 

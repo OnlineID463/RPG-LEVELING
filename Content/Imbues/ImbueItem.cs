@@ -74,9 +74,9 @@ namespace RPGLeveling.Content.Imbues
 				tooltips.Add(new TooltipLine(Mod, "ImbueCurseCap", $"While one is socketed, the {ImbueData.Name(Kind)} cap rises by {Common.Configs.LevelingConfig.Instance.CursedGemCapRaisePercent}%") { OverrideColor = new Color(200, 140, 255) });
 			}
 			if (Tier == ImbueData.MaxTier && ImbueData.HasCursed(Kind))
-				tooltips.Add(new TooltipLine(Mod, "ImbueUpgrade", "Combine two at an Ancient Manipulator with Lunar Bars and souls to make a Cursed gem (after Moon Lord). They also drop rarely after Plantera"));
+				tooltips.Add(new TooltipLine(Mod, "ImbueUpgrade", $"Combine {ImbueRecipes.Combine} at an Ancient Manipulator with Lunar Bars and souls to make a Cursed gem (after Moon Lord). They also drop rarely after Plantera"));
 			if (Tier < ImbueData.MaxTier)
-				tooltips.Add(new TooltipLine(Mod, "ImbueUpgrade", $"Combine two at a Work Bench with materials to make tier {ImbueData.Roman(Tier + 1)}"));
+				tooltips.Add(new TooltipLine(Mod, "ImbueUpgrade", $"Combine {ImbueRecipes.Combine} at a Work Bench with materials to make tier {ImbueData.Roman(Tier + 1)}"));
 			if (Tier == Math.Clamp(Common.Configs.LevelingConfig.Instance.CraftedGemTier, 1, ImbueData.MaxTier))
 				tooltips.Add(new TooltipLine(Mod, "ImbueCraft", "In Hardmode it can also be crafted at a Mythril Anvil from a Large Gem") { OverrideColor = Color.Gray });
 			tooltips.Add(new TooltipLine(Mod, "ImbueCap", $"Total from all {ImbueData.Name(Kind)} gems is capped at {ImbueData.Format(Kind, ImbueData.Cap(Kind) * Common.Progression.CurrentCapScale)} now ({ImbueData.Format(Kind, ImbueData.Cap(Kind))} after Moon Lord)") { OverrideColor = Color.Gray });
@@ -123,10 +123,11 @@ namespace RPGLeveling.Content.Imbues
 			{
 				// Damar (19 Dec): Cursed gems are boss-gated like the other tiers: after Moon Lord, two tier X gems.
 				Recipe cursed = CreateRecipe();
-				cursed.AddIngredient(GetType(Kind, ImbueData.MaxTier), 2);
+				cursed.AddIngredient(GetType(Kind, ImbueData.MaxTier), ImbueRecipes.Combine);
 				cursed.AddIngredient(ItemID.LunarBar, 10);
 				cursed.AddIngredient(ItemID.SoulofNight, 15);
 				cursed.AddIngredient(ItemID.Ectoplasm, 5);
+				ImbueRecipes.ScaleCost(cursed, 1);
 				cursed.AddCondition(Condition.DownedMoonLord);
 				cursed.AddTile(TileID.LunarCraftingStation);
 				cursed.Register();
@@ -137,8 +138,9 @@ namespace RPGLeveling.Content.Imbues
 				return;
 
 			Recipe recipe = CreateRecipe();
-			recipe.AddIngredient(GetType(Kind, Tier - 1), 2);
+			recipe.AddIngredient(GetType(Kind, Tier - 1), ImbueRecipes.Combine);
 			ImbueRecipes.AddUpgradeCost(recipe, Tier);
+			ImbueRecipes.ScaleCost(recipe, 1);
 			recipe.AddTile(TileID.WorkBenches);
 			recipe.Register();
 		}
@@ -252,9 +254,22 @@ namespace RPGLeveling.Content.Imbues
 			else
 				r.AddIngredient(ItemID.SoulofMight, 5).AddIngredient(ItemID.SoulofSight, 5).AddIngredient(ItemID.SoulofFright, 5);
 
+			ScaleCost(r, 0);
 			r.AddTile(TileID.MythrilAnvil);
 			r.AddCondition(Condition.Hardmode);
 			r.Register();
+		}
+
+		public static int Combine => System.Math.Clamp(Common.Configs.LevelingConfig.Instance.GemsToCombine, 2, 5);
+
+		/// <summary>Damar (20 Dec): scales every material after the first <paramref name="skip"/> ingredients
+		/// (the gems) by the Gem recipe material cost % config. Single items (a Large Gem) stay at one.</summary>
+		public static void ScaleCost(Recipe r, int skip)
+		{
+			int pct = Common.Configs.LevelingConfig.Instance.GemRecipeCostPercent;
+			for (int i = skip; i < r.requiredItem.Count; i++)
+				if (r.requiredItem[i].stack > 1)
+					r.requiredItem[i].stack = System.Math.Max(1, (int)System.Math.Round(r.requiredItem[i].stack * pct / 100f));
 		}
 
 		public static void AddUpgradeCost(Recipe r, int tier)
