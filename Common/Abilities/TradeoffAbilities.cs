@@ -123,11 +123,12 @@ namespace RPGLeveling.Common.Abilities
 				modifiers.ModifyHitInfo += (ref NPC.HitInfo info) =>
 				{
 					if (info.Crit && Main.rand.NextFloat() < 0.04f)
-						info.Damage = (int)(info.Damage * 1.5f);
+						info.Damage *= 2;
 				};
 		}
 
-		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+		/// <summary>Relentless counts only your own weapon hits, not minions or sentries (Damar).</summary>
+		private void WeaponHit()
 		{
 			if (Player.whoAmI != Main.myPlayer)
 				return;
@@ -142,7 +143,21 @@ namespace RPGLeveling.Common.Abilities
 				AP.Add("streaks50");
 				streakHits = 0;
 			}
+		}
 
+		public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone) => WeaponHit();
+
+		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
+		{
+			if (proj.minion || proj.sentry || ProjectileID.Sets.MinionShot[proj.type] || ProjectileID.Sets.SentryShot[proj.type])
+				return;
+			WeaponHit();
+		}
+
+		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+		{
+			if (Player.whoAmI != Main.myPlayer)
+				return;
 			if (target.life > 0 || target.immortal || target.friendly || target.lifeMax <= 5)
 				return;
 			int before = overkillTarget == target.whoAmI ? overkillLifeBefore : 0;

@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.45)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.46)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.46
+
+- **Relentless** now counts only your own weapon hits. Minion and sentry hits don't build it or count toward its unlock.
+- **Lucky Strike**'s second crit now doubles the hit (was +50%).
 
 ## What's new in 0.2.45
 
@@ -14,10 +19,10 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 - **Blood Price** (3 AP, Hardmode): -20% max life, +8% damage (adds to your other damage bonuses). Unlock: Beat the Wall of Flesh + kill 300 enemies while below half life.
 - **Overchannel** (3 AP): -30% max mana, +10% magic damage. Works against effects that grow with max mana. Unlock: Intelligence 20 + use magic weapons 5,000 times.
 - **Adversity** (3 AP): Each harmful debuff on you: +4% attack speed and +3% crit chance, up to 3 debuffs. Potion/Mana Sickness, Tipsy, Chaos State, Shimmer, Burning, lava fire and candles don't count. Unlock: Beat Skeletron + be hit by 1,000 debuffs.
-- **Relentless** (3 AP): Each hit within 2 s of your last adds +1% damage, up to +8%. Getting hit resets it. Unlock: Level 20 + land 50 hits in a row without being hit, 20 times.
+- **Relentless** (3 AP): Each weapon hit within 2 s of your last adds +1% damage, up to +8% (minions and sentries don't count). Getting hit resets it. Unlock: Level 20 + land 50 weapon hits in a row without being hit, 20 times.
 - **Overkill** (3 AP): 40% of the damage past a kill splashes onto up to 2 enemies within 10 tiles (overflow capped at half the killed enemy's max life). The splash can't crit, lifesteal or splash again. Unlock: Beat the Eater of Worlds or Brain of Cthulhu + kill 1,000 enemies in one hit.
 - **War Band** (2 AP, Hardmode): +2% damage for each ally within 40 tiles, up to 3. Multiplayer only. Unlock: Beat the Wall of Flesh + kill 300 enemies with an ally nearby.
-- **Lucky Strike** (3 AP, Hardmode): 4% of your critical hits crit again for +50% more damage. Unlock: Kill 100 Bone Lees.
+- **Lucky Strike** (3 AP, Hardmode): 4% of your critical hits crit again for double damage. Unlock: Kill 100 Bone Lees.
 - **Iron Will** (2 AP): After standing still for 1 second: +8 defense and +3% damage reduction (still within the damage reduction cap). Unlock: Endurance 10 + take 1,000 hits while standing still.
 
 **Harp heals ease Potion Sickness:** whenever a Harp or Magical Harp party heal goes off, there's a 20% chance (rolled once per heal) that every player it heals loses 20 seconds of Potion Sickness. Works in multiplayer.
@@ -368,10 +373,10 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Blood Price | Combat | 3 | -20% max life, +8% damage (adds to your other damage bonuses) | Beat the Wall of Flesh + kill 300 enemies while below half life |
 | Overchannel | Combat | 3 | -30% max mana, +10% magic damage. Works against effects that grow with max mana | Intelligence 20 + use magic weapons 5,000 times |
 | Adversity | Combat | 3 | Each harmful debuff on you: +4% attack speed and +3% crit chance, up to 3 debuffs. Potion/Mana Sickness, Tipsy, Chaos State, Shimmer, Burning, lava fire and candles don't count | Beat Skeletron + be hit by 1,000 debuffs |
-| Relentless | Combat | 3 | Each hit within 2 s of your last adds +1% damage, up to +8%. Getting hit resets it | Level 20 + land 50 hits in a row without being hit, 20 times |
+| Relentless | Combat | 3 | Each weapon hit within 2 s of your last adds +1% damage, up to +8% (minions and sentries don't count). Getting hit resets it | Level 20 + land 50 weapon hits in a row without being hit, 20 times |
 | Overkill | Combat | 3 | 40% of the damage past a kill splashes onto up to 2 enemies within 10 tiles (overflow capped at half the killed enemy's max life). The splash can't crit, lifesteal or splash again | Beat the Eater of Worlds or Brain of Cthulhu + kill 1,000 enemies in one hit |
 | War Band | Combat | 2 | +2% damage for each ally within 40 tiles, up to 3. Multiplayer only | Beat the Wall of Flesh + kill 300 enemies with an ally nearby |
-| Lucky Strike | Combat | 3 | 4% of your critical hits crit again for +50% more damage | Kill 100 Bone Lees |
+| Lucky Strike | Combat | 3 | 4% of your critical hits crit again for double damage | Kill 100 Bone Lees |
 | Iron Will | Defense | 2 | After standing still for 1 second: +8 defense and +3% damage reduction (still within the damage reduction cap) | Endurance 10 + take 1,000 hits while standing still |
 | Last Stand | Combat | 3 | +6% damage while below 20% life | Beat a boss while below 20% life |
 | Aerial Ace | Combat | 2 | +5% damage while in the air | Kill 300 enemies while airborne + Agility 10 |

@@ -288,13 +288,13 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Stat(StatType.Intelligence, 20), N("magicUses", 5000, "Use magic weapons 5,000 times"));
 			Add(AbilityId.Adversity, "Adversity", C, 3, ItemID.Bezoar, "Each harmful debuff on you gives +4% attack speed and +3% crit chance (up to 3 debuffs)",
 				Requirement.Flag(BossKey(NPCID.SkeletronHead), "Beat Skeletron"), N("debuffs", 1000, "Be hit by 1,000 debuffs"));
-			Add(AbilityId.Relentless, "Relentless", C, 3, ItemID.BerserkerGlove, "Each hit within 2 seconds of your last adds +1% damage, up to +8%. Getting hit resets it",
-				Requirement.Level(20), N("streaks50", 20, "Land 50 hits in a row without being hit, 20 times"));
+			Add(AbilityId.Relentless, "Relentless", C, 3, ItemID.BerserkerGlove, "Each weapon hit within 2 seconds of your last adds +1% damage, up to +8% (minions and sentries don't count). Getting hit resets it",
+				Requirement.Level(20), N("streaks50", 20, "Land 50 weapon hits in a row without being hit, 20 times"));
 			Add(AbilityId.Overkill, "Overkill", C, 3, ItemID.Grenade, "40% of the damage past a kill splashes onto up to 2 enemies within 10 tiles (capped at half the killed enemy's max life)",
 				N("evilBossDefeats", 1, "Beat the Eater of Worlds or Brain of Cthulhu"), N("oneHitKills", 1000, "Kill 1,000 enemies in one hit"));
 			Add(AbilityId.WarBand, "War Band", C, 2, ItemID.WarTable, "+2% damage for each ally within 40 tiles (up to 3)",
 				Requirement.Flag(BossKey(NPCID.WallofFlesh), "Beat the Wall of Flesh"), N("allyKills", 300, "Kill 300 enemies with an ally nearby"));
-			Add(AbilityId.LuckyStrike, "Lucky Strike", C, 3, ItemID.MasterNinjaGear, "4% of your critical hits crit again for +50% more damage",
+			Add(AbilityId.LuckyStrike, "Lucky Strike", C, 3, ItemID.MasterNinjaGear, "4% of your critical hits crit again for double damage",
 				N("boneLees", 100, "Kill 100 Bone Lees"));
 			Add(AbilityId.IronWill, "Iron Will", D, 2, ItemID.PaladinsShield, "After standing still for 1 second: +8 defense and +3% damage reduction",
 				Requirement.Stat(StatType.Endurance, 10), N("stillHits", 1000, "Take 1,000 hits while standing still"));
