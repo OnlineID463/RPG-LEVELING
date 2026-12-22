@@ -18,7 +18,9 @@ namespace RPGLeveling.Common.Abilities
 		public const int HealCooldownTicks = 40 * Sec;      // harp party heal, per harp
 		public const int OnHitCooldownTicks = 8 * Sec;      // on-hit re-activation of damaging instruments
 		public const float OnHitChance = 0.10f, OnHitCritChance = 0.40f;
-		public const int CritHealCutTicks = 5 * Sec;       // Magical Harp crit: harp heal comes back 5 s sooner
+		public const int CritHealCutTicks = 5 * Sec;
+		public const int PotionSicknessCutTicks = 20 * Sec; // harp heal: 20% chance to take this off Potion Sickness
+		public const float PotionSicknessCutChance = 0.2f;       // Magical Harp crit: harp heal comes back 5 s sooner
 
 		static Entry E(int buff, string name, int weight = 1) => new(buff, name, weight);
 		static Entry[] Pool(params Entry[] e) => e;
@@ -69,7 +71,9 @@ namespace RPGLeveling.Common.Abilities
 		/// <summary>Applies a song to the local player if they are within range of where it was played.</summary>
 		/// <param name="entry">Index into the instrument's pool, or -1 for no buff.</param>
 		/// <param name="heal">True to also give the instrument's party heal.</param>
-		public static void Hear(int instrument, int entry, bool heal, Vector2 from, bool own)
+		/// <param name="ease">Damar (22 Dec): this harp heal also takes 20 s off everyone's Potion Sickness (rolled once
+		/// per heal by the Bard, 20% chance).</param>
+		public static void Hear(int instrument, int entry, bool heal, Vector2 from, bool own, bool ease = false)
 		{
 			if (instrument < 0 || instrument >= Instruments.Length || Main.netMode == NetmodeID.Server)
 				return;
@@ -78,7 +82,18 @@ namespace RPGLeveling.Common.Abilities
 				return;
 			Instrument ins = Instruments[instrument];
 			if (heal && ins.Heal > 0)
+			{
 				me.Heal(ins.Heal); // shows the green number itself
+				if (ease)
+				{
+					int b = me.FindBuffIndex(BuffID.PotionSickness);
+					if (b >= 0)
+					{
+						me.buffTime[b] = System.Math.Max(1, me.buffTime[b] - PotionSicknessCutTicks);
+						CombatText.NewText(me.getRect(), new Color(140, 255, 200), "♪ Potion Sickness -20s");
+					}
+				}
+			}
 			if (entry >= 0 && entry < ins.Pool.Length)
 			{
 				me.AddBuff(ins.Pool[entry].Buff, ins.BuffTicks);
@@ -166,7 +181,8 @@ namespace RPGLeveling.Common.Abilities
 
 		private void Play(int idx, int entry, bool heal)
 		{
-			Bard.Hear(idx, entry, heal, Player.Center, own: true);
+			bool ease = heal && Main.rand.NextFloat() < Bard.PotionSicknessCutChance;
+			Bard.Hear(idx, entry, heal, Player.Center, own: true, ease);
 			if (Main.netMode == NetmodeID.MultiplayerClient)
 			{
 				ModPacket p = Mod.GetPacket();
@@ -174,6 +190,7 @@ namespace RPGLeveling.Common.Abilities
 				p.Write((byte)idx);
 				p.Write((sbyte)entry);
 				p.Write(heal);
+				p.Write(ease);
 				p.Write(Player.Center.X);
 				p.Write(Player.Center.Y);
 				p.Write((byte)Player.whoAmI);

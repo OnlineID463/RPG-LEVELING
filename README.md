@@ -2,10 +2,25 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.44)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.45)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.45
+
+**Eight new abilities** (Damar's ideas, 22 Dec):
+
+- **Blood Price** (3 AP, Hardmode): -20% max life, +8% damage (adds to your other damage bonuses). Unlock: Beat the Wall of Flesh + kill 300 enemies while below half life.
+- **Overchannel** (3 AP): -30% max mana, +10% magic damage. Works against effects that grow with max mana. Unlock: Intelligence 20 + use magic weapons 5,000 times.
+- **Adversity** (3 AP): Each harmful debuff on you: +4% attack speed and +3% crit chance, up to 3 debuffs. Potion/Mana Sickness, Tipsy, Chaos State, Shimmer, Burning, lava fire and candles don't count. Unlock: Beat Skeletron + be hit by 1,000 debuffs.
+- **Relentless** (3 AP): Each hit within 2 s of your last adds +1% damage, up to +8%. Getting hit resets it. Unlock: Level 20 + land 50 hits in a row without being hit, 20 times.
+- **Overkill** (3 AP): 40% of the damage past a kill splashes onto up to 2 enemies within 10 tiles (overflow capped at half the killed enemy's max life). The splash can't crit, lifesteal or splash again. Unlock: Beat the Eater of Worlds or Brain of Cthulhu + kill 1,000 enemies in one hit.
+- **War Band** (2 AP, Hardmode): +2% damage for each ally within 40 tiles, up to 3. Multiplayer only. Unlock: Beat the Wall of Flesh + kill 300 enemies with an ally nearby.
+- **Lucky Strike** (3 AP, Hardmode): 4% of your critical hits crit again for +50% more damage. Unlock: Kill 100 Bone Lees.
+- **Iron Will** (2 AP): After standing still for 1 second: +8 defense and +3% damage reduction (still within the damage reduction cap). Unlock: Endurance 10 + take 1,000 hits while standing still.
+
+**Harp heals ease Potion Sickness:** whenever a Harp or Magical Harp party heal goes off, there's a 20% chance (rolled once per heal) that every player it heals loses 20 seconds of Potion Sickness. Works in multiplayer.
 
 ## What's new in 0.2.44
 
@@ -334,12 +349,12 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 59 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 85 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 30 at level 80, about one more every 2.8 levels. The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityMaxAPFromLevels, AbilityFullAPLevel.
 * **Slots open one by one (9 max):** level 5, King Slime, level 30, your first mechanical boss, all three mechanical bosses, Plantera, Golem, level 80, Moon Lord.
 * **No swapping in boss fights:** abilities can be changed any time, even mid-fight, except while a boss is alive.
-* **Hidden until Hardmode:** Scan+, Riptide, Air Step, Deep Delver, Plunder, Harvest Moon, Frostbite, Eternia Ward, Sunspot and Long Arms can only be earned in Hardmode, so they are left out of the list before then.
+* **Hidden until Hardmode:** Scan+, Riptide, Air Step, Deep Delver, Plunder, Harvest Moon, Frostbite, Eternia Ward, Sunspot, Long Arms, Blood Price, War Band and Lucky Strike can only be earned in Hardmode, so they are left out of the list before then.
 * **Unlocks are per player.** Kill, boss and event credit goes to everyone who took part (hit the enemy or was within XP share range), not only the player with the last hit. Mining, fishing, potions and similar count only your own actions.
 * **Scan** shows a panel at the top of the screen, beside the hotbar, with the enemy's portrait, level and life bar. It moves right while your inventory is open. Hover the panel and click the small move icon in its top-right corner to drag it anywhere; click it again to lock it, or right-click it to put the panel back. The position is saved per character. Scan+ adds the enemy's defense and contact damage. An enemy 20 or more levels above you shows its level as a red **Lv ???** (client config: Scan hides levels this far above you); a grey **Lv ?** means its level hasn't reached you from the server yet.
 * **Multiplayer Scan:** a player you hit in PvP shows in the Scan panel marked **Enemy** (it drops off 10 s after your last hit). With **Show party Scan** on (client config), up to 3 of your closest party members who would be on screen at the widest zoom show as smaller panels on the left, under the buffs, moving down while your inventory is open. Click a party member's portrait to open a read-only **snapshot** of their whole character panel as it was at that moment: Stats, Proficiency webs, Abilities, Banners and Overview. Nothing can be spent or changed; **Back to mine** or closing the menu returns to your own. The ribbon at the top of the character panel shows whose panel it is.
@@ -350,6 +365,14 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Bloodrush | Combat | 4 | Your kills heal 0.8% of max life (once a second) | Kill 1,000 enemies + Devotion 10 + defeat the Eater of Worlds or Brain of Cthulhu 10 times |
 | Coup de Grace | Combat | 3 | +8% damage to enemies below 15% life | Finish 500 enemies with a critical hit |
 | Counterbalance | Combat | 2 | +1.5% yoyo damage for each kind of counterweight you have equipped (Yoyo Bag counts as one) | Kill 300 enemies with a yoyo |
+| Blood Price | Combat | 3 | -20% max life, +8% damage (adds to your other damage bonuses) | Beat the Wall of Flesh + kill 300 enemies while below half life |
+| Overchannel | Combat | 3 | -30% max mana, +10% magic damage. Works against effects that grow with max mana | Intelligence 20 + use magic weapons 5,000 times |
+| Adversity | Combat | 3 | Each harmful debuff on you: +4% attack speed and +3% crit chance, up to 3 debuffs. Potion/Mana Sickness, Tipsy, Chaos State, Shimmer, Burning, lava fire and candles don't count | Beat Skeletron + be hit by 1,000 debuffs |
+| Relentless | Combat | 3 | Each hit within 2 s of your last adds +1% damage, up to +8%. Getting hit resets it | Level 20 + land 50 hits in a row without being hit, 20 times |
+| Overkill | Combat | 3 | 40% of the damage past a kill splashes onto up to 2 enemies within 10 tiles (overflow capped at half the killed enemy's max life). The splash can't crit, lifesteal or splash again | Beat the Eater of Worlds or Brain of Cthulhu + kill 1,000 enemies in one hit |
+| War Band | Combat | 2 | +2% damage for each ally within 40 tiles, up to 3. Multiplayer only | Beat the Wall of Flesh + kill 300 enemies with an ally nearby |
+| Lucky Strike | Combat | 3 | 4% of your critical hits crit again for +50% more damage | Kill 100 Bone Lees |
+| Iron Will | Defense | 2 | After standing still for 1 second: +8 defense and +3% damage reduction (still within the damage reduction cap) | Endurance 10 + take 1,000 hits while standing still |
 | Last Stand | Combat | 3 | +6% damage while below 20% life | Beat a boss while below 20% life |
 | Aerial Ace | Combat | 2 | +5% damage while in the air | Kill 300 enemies while airborne + Agility 10 |
 | Battle Trance | Combat | 4 | 10 kills within 10 seconds gives +6% attack speed for 6 seconds | Defeat the Goblin Army + Agility 15 |
@@ -402,7 +425,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Lucky Find | Utility | 2 | +0.05 luck | Open 25 Gold Chests |
 | Thrifty Brewer | Utility | 1 | Buff potions last 15% longer | Drink 200 buff potions |
 | Hearty Meals | Utility | 1 | Well Fed lasts 30% longer | Eat 50 foods |
-| Pitch Perfect | Utility | 3 | Playing an instrument rolls a random song buff (30 s) for you and players within 50 tiles; 12 s cooldown per instrument. Bell: Shine/Lifeforce/Ironskin. Ivy: Titan/Regeneration/Water Walking. Rain Song: Thorns/Wrath/Swiftness. Stellar Tune: Rage/Endurance/Battle. The Axe: Thorns/Titan/Wrath. Drum Set: Heartreach/Gravitation/Featherfall for 3 min, 30 s cooldown. Harp and Magical Harp roll from 10 weighted buffs (Magical Harp leans a little more to strong ones) and heal the party 30 / 45 HP on use, every 40 s; each Magical Harp crit brings that heal back 5 s sooner. Hits with Magical Harp, The Axe or Stellar Tune have a 10% (40% on crit) chance to replay the song early, 8 s cooldown | Play instruments 200 times + Devotion 14 |
+| Pitch Perfect | Utility | 3 | Playing an instrument rolls a random song buff (30 s) for you and players within 50 tiles; 12 s cooldown per instrument. Bell: Shine/Lifeforce/Ironskin. Ivy: Titan/Regeneration/Water Walking. Rain Song: Thorns/Wrath/Swiftness. Stellar Tune: Rage/Endurance/Battle. The Axe: Thorns/Titan/Wrath. Drum Set: Heartreach/Gravitation/Featherfall for 3 min, 30 s cooldown. Harp and Magical Harp roll from 10 weighted buffs (Magical Harp leans a little more to strong ones) and heal the party 30 / 45 HP on use, every 40 s (each heal has a 20% chance to take 20 s off every healed player's Potion Sickness); each Magical Harp crit brings that heal back 5 s sooner. Hits with Magical Harp, The Axe or Stellar Tune have a 10% (40% on crit) chance to replay the song early, 8 s cooldown | Play instruments 200 times + Devotion 14 |
 | Plunder | Events | 3 | +8% coins from enemies | Defeat the Pirate Invasion + Take part in a Flying Dutchman kill |
 | Harvest Moon | Events | 3 | +5% damage at night | Reach wave 15 of the Pumpkin Moon |
 | Frostbite | Events | 3 | Hits have a 6% chance to inflict Frostburn | Reach wave 15 of the Frost Moon |

@@ -29,6 +29,8 @@ namespace RPGLeveling.Common.Abilities
 		Heroics, LastManStanding, Enmity, LowProfile, ExploitWeakness, SpareHand, Attunement,
 		Tidecaller, Ironhide, Borer, WatchfulEye, Stoneskin, Slayer,
 		Virulence, LingeringVenom, Counterbalance,
+		// 22 Dec (Damar)
+		BloodPrice, Overchannel, Adversity, Relentless, Overkill, WarBand, LuckyStrike, IronWill,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -132,6 +134,14 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Virulence] = AbilityTag.Offense,
 			[AbilityId.LingeringVenom] = AbilityTag.Offense,
 			[AbilityId.Counterbalance] = AbilityTag.Offense,
+			[AbilityId.BloodPrice] = AbilityTag.Offense,
+			[AbilityId.Overchannel] = AbilityTag.Offense,
+			[AbilityId.Adversity] = AbilityTag.Offense,
+			[AbilityId.Relentless] = AbilityTag.Offense,
+			[AbilityId.Overkill] = AbilityTag.Offense,
+			[AbilityId.WarBand] = AbilityTag.Offense,
+			[AbilityId.LuckyStrike] = AbilityTag.Offense,
+			[AbilityId.IronWill] = AbilityTag.Defense,
 			[AbilityId.Plunder] = AbilityTag.Events | AbilityTag.Utility,
 			[AbilityId.HarvestMoon] = AbilityTag.Events | AbilityTag.Offense,
 			[AbilityId.Frostbite] = AbilityTag.Events | AbilityTag.Offense,
@@ -139,7 +149,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Sunspot] = AbilityTag.Events | AbilityTag.Offense,
 		};
 		/// <summary>Only exists in multiplayer: hidden and unusable in single player (Damar).</summary>
-		public bool MultiplayerOnly => Id == AbilityId.LastManStanding;
+		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand;
 
 		private static readonly System.Collections.Generic.HashSet<AbilityId> HardmodeOnly = new()
 		{
@@ -147,6 +157,7 @@ namespace RPGLeveling.Common.Abilities
 			AbilityId.Plunder, AbilityId.HarvestMoon, AbilityId.Frostbite, AbilityId.EterniaWard, AbilityId.Sunspot, AbilityId.LongArms, AbilityId.Lifeline,
 			AbilityId.Heroics, AbilityId.LastManStanding, AbilityId.SpareHand, AbilityId.Attunement,
 			AbilityId.Tidecaller, AbilityId.Ironhide, AbilityId.Borer, AbilityId.WatchfulEye, AbilityId.Stoneskin, AbilityId.Slayer,
+			AbilityId.BloodPrice, AbilityId.WarBand, AbilityId.LuckyStrike,
 		};
 	}
 
@@ -270,6 +281,23 @@ namespace RPGLeveling.Common.Abilities
 			// Added 19 Dec (Damar): yoyo damage per counterweight owned.
 			Add(AbilityId.Counterbalance, "Counterbalance", C, 2, ItemID.YoyoBag, "+1.5% yoyo damage for each kind of counterweight you have equipped (the Yoyo Bag counts as one)",
 				N("yoyoKills", 400, "Kill 400 enemies with a yoyo"));
+			// Added 22 Dec (Damar): trade-offs and combat abilities.
+			Add(AbilityId.BloodPrice, "Blood Price", C, 3, ItemID.BloodMoonStarter, "-20% max life, +8% damage",
+				Requirement.Flag(BossKey(NPCID.WallofFlesh), "Beat the Wall of Flesh"), N("lowLifeKills", 300, "Kill 300 enemies while below half life"));
+			Add(AbilityId.Overchannel, "Overchannel", C, 3, ItemID.ManaFlower, "-30% max mana, +10% magic damage (works against effects that grow with max mana)",
+				Requirement.Stat(StatType.Intelligence, 20), N("magicUses", 5000, "Use magic weapons 5,000 times"));
+			Add(AbilityId.Adversity, "Adversity", C, 3, ItemID.Bezoar, "Each harmful debuff on you gives +4% attack speed and +3% crit chance (up to 3 debuffs)",
+				Requirement.Flag(BossKey(NPCID.SkeletronHead), "Beat Skeletron"), N("debuffs", 1000, "Be hit by 1,000 debuffs"));
+			Add(AbilityId.Relentless, "Relentless", C, 3, ItemID.BerserkerGlove, "Each hit within 2 seconds of your last adds +1% damage, up to +8%. Getting hit resets it",
+				Requirement.Level(20), N("streaks50", 20, "Land 50 hits in a row without being hit, 20 times"));
+			Add(AbilityId.Overkill, "Overkill", C, 3, ItemID.Grenade, "40% of the damage past a kill splashes onto up to 2 enemies within 10 tiles (capped at half the killed enemy's max life)",
+				N("evilBossDefeats", 1, "Beat the Eater of Worlds or Brain of Cthulhu"), N("oneHitKills", 1000, "Kill 1,000 enemies in one hit"));
+			Add(AbilityId.WarBand, "War Band", C, 2, ItemID.WarTable, "+2% damage for each ally within 40 tiles (up to 3)",
+				Requirement.Flag(BossKey(NPCID.WallofFlesh), "Beat the Wall of Flesh"), N("allyKills", 300, "Kill 300 enemies with an ally nearby"));
+			Add(AbilityId.LuckyStrike, "Lucky Strike", C, 3, ItemID.MasterNinjaGear, "4% of your critical hits crit again for +50% more damage",
+				N("boneLees", 100, "Kill 100 Bone Lees"));
+			Add(AbilityId.IronWill, "Iron Will", D, 2, ItemID.PaladinsShield, "After standing still for 1 second: +8 defense and +3% damage reduction",
+				Requirement.Stat(StatType.Endurance, 10), N("stillHits", 1000, "Take 1,000 hits while standing still"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
 			// Events

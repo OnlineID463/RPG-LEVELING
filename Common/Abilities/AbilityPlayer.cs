@@ -350,6 +350,9 @@ namespace RPGLeveling.Common.Abilities
 				if ((c & 4) != 0) Add("evilBossDefeats");
 				if (a == NPCID.Shark) Add("sharks");
 				if (a == NPCID.Mothron) Add("mothrons");
+				if (a == NPCID.BoneLee) Add("boneLees");
+				if (Player.statLife < Player.statLifeMax2 / 2) Add("lowLifeKills");
+				if (Player.GetModPlayer<TradeoffAbilitiesPlayer>().AlliesNear() > 0) Add("allyKills");
 				if (a >= 0 && a < NPCID.Sets.BelongsToInvasionGoblinArmy.Length && NPCID.Sets.BelongsToInvasionGoblinArmy[a]) Add("goblins");
 				if (boss || a == NPCID.PirateShip)
 				{

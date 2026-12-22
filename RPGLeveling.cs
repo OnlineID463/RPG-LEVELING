@@ -64,6 +64,7 @@ namespace RPGLeveling
 					byte song = reader.ReadByte();
 					sbyte entry = reader.ReadSByte();
 					bool heal = reader.ReadBoolean();
+					bool ease = reader.ReadBoolean();
 					var at = new Microsoft.Xna.Framework.Vector2(reader.ReadSingle(), reader.ReadSingle());
 					byte from = reader.ReadByte();
 					if (Main.netMode == NetmodeID.Server)
@@ -73,13 +74,14 @@ namespace RPGLeveling
 						p.Write(song);
 						p.Write(entry);
 						p.Write(heal);
+						p.Write(ease);
 						p.Write(at.X);
 						p.Write(at.Y);
 						p.Write(from);
 						p.Send(-1, whoAmI);
 					}
 					else if (from != Main.myPlayer)
-						Common.Abilities.Bard.Hear(song, entry, heal, at, own: false);
+						Common.Abilities.Bard.Hear(song, entry, heal, at, own: false, ease);
 					break;
 				}
 				case MessageType.SyncAbilities:
