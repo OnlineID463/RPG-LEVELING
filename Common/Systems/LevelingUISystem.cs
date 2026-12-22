@@ -228,7 +228,70 @@ namespace RPGLeveling.Common.Systems
 			if (!npc.active || npc.lifeMax <= 1)
 				return;
 			int level = npc.TryGetGlobalNPC(out NPCs.LevelGlobalNPC g) ? g.Level : 0;
-			UI.ScanPanel.Draw(Main.spriteBatch, npc, level, myLevel, plus);
+			GroupLife(ref npc, out float life, out int lifeMax);
+			level = npc.TryGetGlobalNPC(out NPCs.LevelGlobalNPC g2) ? g2.Level : level;
+			UI.ScanPanel.Draw(Main.spriteBatch, npc, level, myLevel, plus, life, lifeMax);
+		}
+
+		/// <summary>Bosses made of several NPCs. The first type of each group is the one shown (portrait, name, level).</summary>
+		private static readonly int[][] BossGroups =
+		{
+			new int[] { NPCID.EaterofWorldsHead, NPCID.EaterofWorldsBody, NPCID.EaterofWorldsTail },
+			new int[] { NPCID.BrainofCthulhu, NPCID.Creeper },
+			new int[] { NPCID.SkeletronHead, NPCID.SkeletronHand },
+			new int[] { NPCID.Retinazer, NPCID.Spazmatism },
+			new int[] { NPCID.SkeletronPrime, NPCID.PrimeCannon, NPCID.PrimeSaw, NPCID.PrimeVice, NPCID.PrimeLaser },
+			new int[] { NPCID.Golem, NPCID.GolemHead, NPCID.GolemHeadFree, NPCID.GolemFistLeft, NPCID.GolemFistRight },
+			new int[] { NPCID.MoonLordCore, NPCID.MoonLordHead, NPCID.MoonLordHand },
+			new int[] { NPCID.MartianSaucerCore, NPCID.MartianSaucerTurret, NPCID.MartianSaucerCannon },
+		};
+		private static readonly int[] groupPeakMax = new int[BossGroups.Length];
+
+		/// <summary>
+		/// Damar (22 Dec): split bosses showed one part's life. Segments that share life (realLife: the Destroyer,
+		/// most modded worms) use their head. Bosses made of separate NPCs (Eater of Worlds, Brain of Cthulhu and its
+		/// Creepers, Skeletron and hands, the Twins, Prime and arms, Golem, Moon Lord, Martian Saucer) show one bar:
+		/// every living part added up, out of the most the group has had this fight, so it empties as parts die.
+		/// </summary>
+		private static void GroupLife(ref NPC npc, out float life, out int lifeMax)
+		{
+			life = -1;
+			lifeMax = -1;
+			if (npc.realLife >= 0 && npc.realLife < Main.maxNPCs && Main.npc[npc.realLife].active)
+			{
+				npc = Main.npc[npc.realLife];
+				return;
+			}
+			int type = npc.type;
+			int gi = Array.FindIndex(BossGroups, grp => Array.IndexOf(grp, type) >= 0);
+			if (gi < 0)
+				return;
+			int[] group = BossGroups[gi];
+			long sum = 0, sumMax = 0;
+			NPC main = null;
+			foreach (NPC n in Main.ActiveNPCs)
+			{
+				if (Array.IndexOf(group, n.type) < 0 || n.realLife >= 0 && n.realLife != n.whoAmI)
+					continue;
+				if (n.dontTakeDamage && n.life <= 1)
+					continue;
+				sum += Math.Max(0, n.life);
+				sumMax += n.lifeMax;
+				if (n.type == group[0] && main == null)
+					main = n;
+			}
+			groupPeakMax[gi] = (int)Math.Min(int.MaxValue, Math.Max(groupPeakMax[gi], sumMax));
+			if (main != null)
+				npc = main;
+			life = sum;
+			lifeMax = Math.Max(1, groupPeakMax[gi]);
+		}
+
+		public override void PostUpdateNPCs()
+		{
+			for (int gi = 0; gi < BossGroups.Length; gi++)
+				if (groupPeakMax[gi] > 0 && !BossGroups[gi].Any(t => NPC.AnyNPCs(t)))
+					groupPeakMax[gi] = 0;
 		}
 
 		/// <summary>

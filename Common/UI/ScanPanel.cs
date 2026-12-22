@@ -26,7 +26,7 @@ namespace RPGLeveling.Common.UI
 		private static readonly Color Gold = new(255, 196, 40), GoldLight = new(255, 236, 130);
 
 		/// <summary>Scan of an enemy NPC, in the main Scan spot.</summary>
-		public static void Draw(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus)
+		public static void Draw(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus, float lifeNow = -1, int lifeMax = -1)
 		{
 			float s = LevelingClientConfig.Instance.HudScale * 1.12f; // a touch larger than the raw HUD scale (Damar)
 			void Portrait(Rectangle r, float sc)
@@ -37,7 +37,7 @@ namespace RPGLeveling.Common.UI
 				float pscale = Math.Min(40f * sc / Math.Max(frame.Width, frame.Height), 1.5f * sc);
 				sb.Draw(tex, r.Center.ToVector2(), frame, npc.GetAlpha(Color.White), 0f, frame.Size() / 2f, pscale, SpriteEffects.None, 0f);
 			}
-			DrawCore(sb, s, null, npc.GivenOrTypeName, null, default, npc.life, npc.lifeMax, level, playerLevel,
+			DrawCore(sb, s, null, npc.GivenOrTypeName, null, default, lifeNow >= 0 ? lifeNow : npc.life, lifeMax > 0 ? lifeMax : npc.lifeMax, level, playerLevel,
 				plus ? $"Defense {(int)(npc.defense * MobLevels.DefenseFor(npc, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.LevelOf(npc)))}   Contact damage {npc.damage}" : null, Portrait, true);
 		}
 
