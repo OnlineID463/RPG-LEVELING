@@ -30,7 +30,7 @@ namespace RPGLeveling.Common.Abilities
 		Tidecaller, Ironhide, Borer, WatchfulEye, Stoneskin, Slayer,
 		Virulence, LingeringVenom, Counterbalance,
 		// 22 Dec (Damar)
-		BloodPrice, Overchannel, Adversity, Relentless, Overkill, WarBand, LuckyStrike, IronWill,
+		BloodPrice, Overchannel, Adversity, Relentless, Overkill, WarBand, LuckyStrike, IronWill, Stagger,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -142,6 +142,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.WarBand] = AbilityTag.Offense,
 			[AbilityId.LuckyStrike] = AbilityTag.Offense,
 			[AbilityId.IronWill] = AbilityTag.Defense,
+			[AbilityId.Stagger] = AbilityTag.Defense,
 			[AbilityId.Plunder] = AbilityTag.Events | AbilityTag.Utility,
 			[AbilityId.HarvestMoon] = AbilityTag.Events | AbilityTag.Offense,
 			[AbilityId.Frostbite] = AbilityTag.Events | AbilityTag.Offense,
@@ -157,7 +158,7 @@ namespace RPGLeveling.Common.Abilities
 			AbilityId.Plunder, AbilityId.HarvestMoon, AbilityId.Frostbite, AbilityId.EterniaWard, AbilityId.Sunspot, AbilityId.LongArms, AbilityId.Lifeline,
 			AbilityId.Heroics, AbilityId.LastManStanding, AbilityId.SpareHand, AbilityId.Attunement,
 			AbilityId.Tidecaller, AbilityId.Ironhide, AbilityId.Borer, AbilityId.WatchfulEye, AbilityId.Stoneskin, AbilityId.Slayer,
-			AbilityId.BloodPrice, AbilityId.WarBand, AbilityId.LuckyStrike,
+			AbilityId.BloodPrice, AbilityId.WarBand, AbilityId.LuckyStrike, AbilityId.Stagger,
 		};
 	}
 
@@ -298,6 +299,8 @@ namespace RPGLeveling.Common.Abilities
 				N("boneLees", 100, "Kill 100 Bone Lees"));
 			Add(AbilityId.IronWill, "Iron Will", D, 2, ItemID.PaladinsShield, "After standing still for 1 second: +8 defense and +3% damage reduction",
 				Requirement.Stat(StatType.Endurance, 10), N("stillHits", 1000, "Take 1,000 hits while standing still"));
+			Add(AbilityId.Stagger, "Stagger", D, 4, ItemID.FleshKnuckles, "Hits you take drain your life over 4 seconds instead of all at once, for 110% of the damage. The drain can still kill you",
+				Requirement.Flag(BossKey(NPCID.WallofFlesh), "Beat the Wall of Flesh"), Requirement.Stat(StatType.Vitality, 20), N("damageTaken", 50000, "Take 50,000 damage"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
 			// Events

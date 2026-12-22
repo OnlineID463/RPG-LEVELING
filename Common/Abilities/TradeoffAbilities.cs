@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -21,6 +22,13 @@ namespace RPGLeveling.Common.Abilities
 		private int stillTicks;
 		// Overkill: the target's life just before our hit
 		private int overkillTarget = -1, overkillLifeBefore;
+
+		// Stagger: each hit becomes a drain over 4 seconds
+		private readonly System.Collections.Generic.List<float[]> drains = new();
+		private float drainCarry;
+		public const int StaggerTicks = 4 * 60;
+		public const float StaggerSurcharge = 1.10f;
+		public float StaggerLeft { get { float t = 0; foreach (var d in drains) t += d[0]; return t; } }
 
 		public const int RelentlessMax = 8, AdversityMax = 3, WarBandMax = 3;
 
@@ -106,15 +114,6 @@ namespace RPGLeveling.Common.Abilities
 			}
 		}
 
-		public override void PostUpdate()
-		{
-			if (Player.whoAmI != Main.myPlayer)
-				return;
-			Item held = Player.HeldItem;
-			if (Player.ItemAnimationJustStarted && held != null && held.damage > 0 && held.DamageType.CountsAsClass(DamageClass.Magic))
-				AP.Add("magicUses");
-		}
-
 		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
 		{
 			overkillTarget = target.whoAmI;
@@ -197,8 +196,65 @@ namespace RPGLeveling.Common.Abilities
 			}
 		}
 
+		/// <summary>Stagger: the hit deals 1 now, and 110% of its damage drains over the next 4 seconds instead.
+		/// Knockback, invincibility and the damage reduction cap all happen as normal first.</summary>
+		public override void ModifyHurt(ref Player.HurtModifiers modifiers)
+		{
+			if (Player.whoAmI != Main.myPlayer || !Has(AbilityId.Stagger))
+				return;
+			modifiers.ModifyHurtInfo += (ref Player.HurtInfo info) =>
+			{
+				if (info.Damage <= 1)
+					return;
+				float total = info.Damage * StaggerSurcharge - 1f;
+				drains.Add(new[] { total, total / StaggerTicks });
+				info.Damage = 1;
+			};
+		}
+
+		public override void PostUpdate()
+		{
+			UpdateStagger();
+			if (Player.whoAmI != Main.myPlayer)
+				return;
+			Item held = Player.HeldItem;
+			if (Player.ItemAnimationJustStarted && held != null && held.damage > 0 && held.DamageType.CountsAsClass(DamageClass.Magic))
+				AP.Add("magicUses");
+		}
+
+		private void UpdateStagger()
+		{
+			if (Player.whoAmI != Main.myPlayer || drains.Count == 0)
+				return;
+			if (Player.dead) { drains.Clear(); drainCarry = 0; return; }
+			for (int i = drains.Count - 1; i >= 0; i--)
+			{
+				float take = Math.Min(drains[i][0], drains[i][1]);
+				drains[i][0] -= take;
+				drainCarry += take;
+				if (drains[i][0] <= 0.001f)
+					drains.RemoveAt(i);
+			}
+			int whole = (int)drainCarry;
+			if (whole <= 0)
+				return;
+			drainCarry -= whole;
+			Player.statLife -= whole;
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+				NetMessage.SendData(MessageID.PlayerLifeMana, -1, -1, null, Player.whoAmI);
+			if (Player.statLife <= 0)
+			{
+				Player.statLife = 0;
+				Player.KillMe(PlayerDeathReason.ByCustomReason(Terraria.Localization.NetworkText.FromLiteral(Player.name + " bled out.")), whole, 0);
+				if (Player.statLife > 0 || !Player.dead)
+					drains.Clear(); // Guts or similar saved you: the rest of the drain is gone
+			}
+		}
+
 		public override void OnHurt(Player.HurtInfo info)
 		{
+			if (Player.whoAmI == Main.myPlayer)
+				AP.Add("damageTaken", info.Damage);
 			relentlessStacks = 0;
 			streakHits = 0;
 			if (Player.whoAmI == Main.myPlayer && stillTicks > 0)
