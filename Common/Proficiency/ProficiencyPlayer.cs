@@ -874,6 +874,8 @@ namespace RPGLeveling.Common.Proficiency
 		private const int LayoutVersion = 5; // 4: junction nodes where links crossed (19 Dec); 5: Summons web (20 Dec)
 		private bool hitFromSentry;
 		private bool freeRespec;
+		private const int ResetVersion = 1; // 1: all proficiency reset for the slower weapon curve (22 Dec)
+		private bool progressReset;
 
 		// Damar (20 Dec): other players' copies get your web levels and ranks, so their bonuses (and the stat
 		// sub nodes) show right in Scan snapshots and in anything the server works out for you.
@@ -933,6 +935,7 @@ namespace RPGLeveling.Common.Proficiency
 			tag["profXp"] = XP.ToList();
 			tag["profLevel"] = Level;
 			tag["profLayoutV"] = LayoutVersion;
+			tag["profResetV"] = ResetVersion;
 			for (int t = 0; t < ProficiencyData.TypeCount; t++)
 				tag["profRanks" + t] = Ranks[t];
 		}
@@ -946,6 +949,14 @@ namespace RPGLeveling.Common.Proficiency
 			Array.Copy(lv, Level, Math.Min(lv.Length, Level.Length));
 			Ranks = NewRanks();
 			InvalidateValues();
+			if (tag.GetInt("profResetV") < ResetVersion)
+			{
+				// Damar (22 Dec): with the slower weapon curve, every web (weapons, Mining, Fishing) starts again at 0.
+				progressReset = Level.Any(l => l > 0) || XP.Any(x => x > 0);
+				Array.Clear(Level);
+				Array.Clear(XP);
+				return;
+			}
 			if (tag.GetInt("profLayoutV") < 5)
 			{
 				// Minions and Sentries merged into Summons: keep whichever of the two was further along.
@@ -974,6 +985,9 @@ namespace RPGLeveling.Common.Proficiency
 
 		public override void OnEnterWorld()
 		{
+			if (progressReset && Player.whoAmI == Main.myPlayer)
+				Main.NewText("Proficiency has been reset: every weapon web, Mining and Fishing start again at level 0, on a slower curve.", new Color(180, 255, 140));
+			progressReset = false;
 			if (freeRespec && Player.whoAmI == Main.myPlayer)
 				Main.NewText("Weapon proficiency webs have a new shape: your points are back to spend again, free of charge (menu key, Proficiency tab).", new Color(180, 255, 140));
 			freeRespec = false;

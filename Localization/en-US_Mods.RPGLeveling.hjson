@@ -433,6 +433,16 @@ Configs: {
 			Tooltip: Expert and Master mode items (rainbow and fiery red names) have no rarity number, so they use this.
 		}
 
+		ProficiencyWeaponXPBase: {
+			Label: Weapon proficiency XP base
+			Tooltip: XP for a weapon web level = base x (level + 1) ^ exponent. 0.2.42 used 40 and 1.3.
+		}
+
+		ProficiencyWeaponXPExponent: {
+			Label: Weapon proficiency XP exponent
+			Tooltip: How fast the XP per weapon web level grows. Higher = the late levels take much longer.
+		}
+
 		GemsToCombine: {
 			Label: Gems to combine
 			Tooltip: How many gems of one tier make one of the next tier (also two tier X for a Cursed gem uses this). Was 2.

@@ -283,6 +283,16 @@ namespace RPGLeveling.Common.Configs
 		[Increment(0.5f)]
 		public float ProficiencyBaseXPPerHit;
 
+		// Damar (22 Dec): weapon proficiency needs far more XP per level.
+		[DefaultValue(80)]
+		[Range(10, 1000)]
+		public int ProficiencyWeaponXPBase;
+
+		[DefaultValue(1.45f)]
+		[Range(1f, 2.5f)]
+		[Increment(0.05f)]
+		public float ProficiencyWeaponXPExponent;
+
 		[DefaultValue(30)]
 		[Range(5, 120)]
 		public int ProficiencyStandardUseTicks;

@@ -2,10 +2,16 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.42)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.43)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.43
+
+**Weapon proficiency levels much slower** (Damar): each weapon web level needs 80 x (level+1)^1.45 XP (was 40 x (level+1)^1.3). That is about 3.7 times the XP overall, so maxing a web takes roughly 100 hours of hitting instead of about 27, and the later levels slow down the most. Level 10 needs about 2,600 XP (was 900), level 40 about 17,400 (was 5,000). Mining and Fishing keep their old curve. Config: Weapon proficiency XP base / exponent.
+
+**Proficiency reset:** on first load, every character's proficiency (all weapon webs, Mining and Fishing) goes back to level 0 with no points spent, and a chat message says so.
 
 ## What's new in 0.2.42
 

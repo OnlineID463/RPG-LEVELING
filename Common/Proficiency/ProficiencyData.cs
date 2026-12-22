@@ -304,7 +304,14 @@ namespace RPGLeveling.Common.Proficiency
 		// Damar (20 Dec, balancing): weapons use the gentler gathering curve, so a main weapon keeps up with the tier caps.
 		public static long XPToNext(int level) => (long)(40 * System.Math.Pow(level + 1, 1.3));
 
-		/// <summary>Mining and Fishing level on a gentler curve (they earn XP per block and per catch).</summary>
-		public static long XPToNext(WeaponType t, int level) => XPToNext(level);
+		/// <summary>Damar (22 Dec): weapon webs level much slower, base x (level+1)^exponent from the config
+		/// (default 80 and 1.45, about 3.7x the XP of 0.2.42). Mining and Fishing keep the gentler 40 x (level+1)^1.3.</summary>
+		public static long XPToNext(WeaponType t, int level)
+		{
+			if (t is WeaponType.Mining or WeaponType.Fishing)
+				return XPToNext(level);
+			var c = Configs.LevelingConfig.Instance;
+			return (long)(c.ProficiencyWeaponXPBase * System.Math.Pow(level + 1, c.ProficiencyWeaponXPExponent));
+		}
 	}
 }
