@@ -31,7 +31,7 @@ namespace RPGLeveling.Common.UI
 		private MarqueeText subtitle;
 		private LevelMedallion medallion;
 		private OrnateBar xpBar;
-		private UIElement statsTab, resonanceTab, proficiencyTab, abilitiesTab, characterTab, bannersTab, currentTab;
+		private UIElement statsTab, resonanceTab, proficiencyTab, abilitiesTab, characterTab, bannersTab, journalTab, currentTab;
 		private OrnateButton resonanceButton;
 		private WeaponType selectedTree;
 		private readonly List<Action> updaters = new();
@@ -193,16 +193,17 @@ namespace RPGLeveling.Common.UI
 			float tabX = 0f;
 			foreach ((string name, Func<UIElement> tab) in new (string, Func<UIElement>)[]
 			{
-				("Stats", () => statsTab), ("Proficiency", () => proficiencyTab), ("Abilities", () => abilitiesTab), ("Overview", () => characterTab), ("Banners", () => bannersTab), ("Ascension", () => resonanceTab),
+				("Stats", () => statsTab), ("Proficiency", () => proficiencyTab), ("Abilities", () => abilitiesTab), ("Overview", () => characterTab), ("Banners", () => bannersTab), ("Journal", () => journalTab), ("Ascension", () => resonanceTab),
 			})
 			{
 				Func<UIElement> getTab = tab;
-				var btn = new OrnateButton(name, 112f, 30f, 0.78f, "Tab", "TabOn") { Highlight = () => currentTab == getTab() };
+				// Seven tabs (Journal added 23 Dec) share the panel's width.
+				var btn = new OrnateButton(name, 100f, 30f, 0.74f, "Tab", "TabOn") { Highlight = () => currentTab == getTab() };
 				btn.Left.Set(tabX, 0f);
 				btn.Top.Set(74f, 0f);
 				btn.OnLeftClick += (_, _) => ShowTab(getTab());
 				updaters.Add(() => btn.TextColor = currentTab == getTab() ? UIArt.Gold : UIArt.Muted);
-				tabX += 117f;
+				tabX += 105f;
 				if (name == "Ascension")
 					resonanceButton = btn; // only shown once the first Resonance point is earned
 				else
@@ -221,6 +222,7 @@ namespace RPGLeveling.Common.UI
 			abilitiesTab = WithOwnUpdaters(BuildAbilitiesTab);
 			characterTab = WithOwnUpdaters(BuildCharacterTab);
 			bannersTab = WithOwnUpdaters(BuildBannersTab);
+			journalTab = WithOwnUpdaters(BuildJournalTab);
 			ShowTab(statsTab);
 		}
 
@@ -844,6 +846,71 @@ namespace RPGLeveling.Common.UI
 
 		/// <summary>Right edges of the value columns in the Overview boxes (last one is the normal value column).</summary>
 		private static readonly float[] ColumnRights = { -116f, -64f, -8f };
+
+		/// <summary>Journal tab (Damar, 23 Dec): the Guide's quests, with progress bars, Track and Abandon.</summary>
+		private UIElement BuildJournalTab()
+		{
+			UIElement area = MakeTabArea();
+			var info = new UIText("", 0.72f) { TextColor = UIArt.Muted };
+			area.Append(info);
+			updaters.Add(() =>
+			{
+				if (ReadOnly)
+				{
+					info.SetText("Quests are private: you can only read your own Journal.");
+					return;
+				}
+				if (!Quests.QuestPlayer.Enabled)
+				{
+					info.SetText("Guide quests are turned off in this world's settings.");
+					return;
+				}
+				var qp = Main.LocalPlayer.GetModPlayer<Quests.QuestPlayer>();
+				int slots = Quests.QuestPlayer.SlotCount(), next = Quests.QuestPlayer.NPCsForNextSlot(), have = Quests.QuestPlayer.MovedInCount();
+				string more = next > 0 ? $" Next slot at {next} town NPCs (you have {have})." : "";
+				info.SetText($"Requests from the town, passed on by the Guide. Quest slots: {slots}.{more}\nPress Quests when talking to the Guide to read or hand in. New requests at dawn. Completed: {qp.TotalCompleted:N0}.");
+			});
+
+			var list = new UIList();
+			list.Top.Set(44f, 0f);
+			list.Width.Set(-24f, 1f);
+			list.Height.Set(-44f, 1f);
+			list.ListPadding = 4f;
+			list.ManualSortMethod = _ => { };
+			area.Append(list);
+			var bar = new OrnateScrollbar();
+			bar.Top.Set(32f, 0f);
+			bar.Height.Set(-36f, 1f);
+			bar.Left.Set(-18f, 1f);
+			area.Append(bar);
+			list.SetScrollbar(bar);
+
+			int shown = -1;
+			updaters.Add(() =>
+			{
+				if (Main.gameMenu)
+					return;
+				var qp = Main.LocalPlayer.GetModPlayer<Quests.QuestPlayer>();
+				int version = ReadOnly ? -2 : qp.Version;
+				if (version == shown)
+					return;
+				shown = version;
+				list.Clear();
+				if (ReadOnly || !Quests.QuestPlayer.Enabled)
+					return;
+				var order = qp.Board.OrderBy(a => a.Open ? (a.Tracked ? 0 : 1) : 2).ToList();
+				foreach (var a in order)
+					list.Add(new QuestCard(a));
+				if (order.Count == 0)
+				{
+					var none = new UIText("No requests yet. Talk to the Guide: the town's NPCs send their requests through him.", 0.75f) { TextColor = UIArt.Muted };
+					none.Width.Set(0f, 1f);
+					none.Height.Set(30f, 0f);
+					list.Add(none);
+				}
+			});
+			return area;
+		}
 
 		/// <summary>Banners tab: every enemy banner, your kills toward it and whether you've earned it.</summary>
 		private UIElement BuildBannersTab()
@@ -1670,6 +1737,147 @@ namespace RPGLeveling.Common.UI
 			var frame = lockTex.Frame(2, 1, 0, 0);
 			var pos = new Microsoft.Xna.Framework.Vector2(r.Right - frame.Width * 0.75f, r.Bottom - frame.Height * 0.75f);
 			sb.Draw(lockTex, pos, frame, Microsoft.Xna.Framework.Color.White, 0f, Microsoft.Xna.Framework.Vector2.Zero, 0.75f, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
+		}
+	}
+}
+
+namespace RPGLeveling.Common.UI
+{
+	/// <summary>One quest in the Journal: who asked, what for, a progress bar, and Track / Abandon buttons.</summary>
+	public class QuestCard : Terraria.UI.UIElement
+	{
+		private readonly Quests.ActiveQuest quest;
+		private Microsoft.Xna.Framework.Rectangle trackRect, abandonRect;
+
+		public QuestCard(Quests.ActiveQuest quest)
+		{
+			this.quest = quest;
+			Width.Set(0f, 1f);
+			Height.Set(76f, 0f);
+		}
+
+		private static Quests.QuestPlayer QP => Terraria.Main.LocalPlayer.GetModPlayer<Quests.QuestPlayer>();
+
+		public override void LeftClick(Terraria.UI.UIMouseEvent evt)
+		{
+			base.LeftClick(evt);
+			if (!quest.Open || LevelingMenu.ReadOnly)
+				return;
+			var m = evt.MousePosition.ToPoint();
+			if (trackRect.Contains(m))
+			{
+				QP.ToggleTrack(quest);
+				Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuTick);
+			}
+			else if (abandonRect.Contains(m))
+			{
+				QP.Abandon(quest);
+				Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuClose);
+			}
+		}
+
+		private static void Button(Microsoft.Xna.Framework.Graphics.SpriteBatch sb, Microsoft.Xna.Framework.Rectangle r, string text, bool on)
+		{
+			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
+			bool hover = r.Contains(Terraria.Main.MouseScreen.ToPoint());
+			sb.Draw(px, r, on ? new Microsoft.Xna.Framework.Color(226, 184, 90) : new Microsoft.Xna.Framework.Color(60, 44, 24) * (hover ? 1f : 0.85f));
+			var size = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * 0.62f;
+			Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.Center.X - size.X / 2f, r.Y + 3), on ? new Microsoft.Xna.Framework.Color(40, 26, 10) : UIArt.Gold, 0.62f);
+		}
+
+		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
+		{
+			var r = GetDimensions().ToRectangle();
+			var def = quest.Def;
+			var qp = QP;
+			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
+			var font = Terraria.GameContent.FontAssets.MouseText.Value;
+			bool open = quest.Open;
+			bool ready = qp.IsReady(quest);
+			sb.Draw(px, r, (quest.Tracked ? new Microsoft.Xna.Framework.Color(64, 48, 22) : open ? new Microsoft.Xna.Framework.Color(40, 30, 18) : new Microsoft.Xna.Framework.Color(26, 20, 14)) * 0.9f);
+			if (quest.Tracked)
+				sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(r.X, r.Y, 3, r.Height), UIArt.Gold);
+
+			// The asking NPC's head.
+			int npcType = Quests.QuestPlayer.RequesterType(def);
+			int head = Terraria.NPC.TypeToDefaultHeadIndex(npcType);
+			if (head >= 0 && head < Terraria.GameContent.TextureAssets.NpcHead.Length)
+			{
+				var tex = Terraria.GameContent.TextureAssets.NpcHead[head].Value;
+				float sc = System.Math.Min(32f / tex.Width, 32f / tex.Height);
+				sb.Draw(tex, new Microsoft.Xna.Framework.Vector2(r.X + 24, r.Y + 26), null, Microsoft.Xna.Framework.Color.White * (open ? 1f : 0.5f), 0f, tex.Size() / 2f, sc, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
+			}
+
+			// Buttons (open quests only).
+			int bw = 66, bh = 20;
+			abandonRect = new Microsoft.Xna.Framework.Rectangle(r.Right - 8 - bw, r.Y + 6, bw, bh);
+			trackRect = new Microsoft.Xna.Framework.Rectangle(abandonRect.X - 6 - bw, r.Y + 6, bw, bh);
+			float textRight = open && !LevelingMenu.ReadOnly ? trackRect.X - 8 : r.Right - 8;
+			if (open && !LevelingMenu.ReadOnly)
+			{
+				Button(sb, trackRect, quest.Tracked ? "Tracked" : "Track", quest.Tracked);
+				Button(sb, abandonRect, "Abandon", false);
+			}
+
+			// Title, shrunk to fit.
+			float left = r.X + 48;
+			float titleW = font.MeasureString(def.Objective).X;
+			float titleScale = System.Math.Min(0.8f, (textRight - left) / System.Math.Max(1f, titleW));
+			Terraria.Utils.DrawBorderString(sb, def.Objective, new Microsoft.Xna.Framework.Vector2(left, r.Y + 6 + (0.8f - titleScale) * 12f), open ? UIArt.Gold : UIArt.Muted, titleScale);
+
+			string diff = def.Hard ? "Hard" : "Easy";
+			string kind = def.Kind switch { Quests.QuestKind.Fetch => "Fetch", Quests.QuestKind.Kill => "Kill", _ => "Explore" };
+			string line2 = $"From {Quests.QuestPlayer.RequesterName(def)} · {diff} · {kind} · Reward: {Quests.QuestPlayer.RewardText(def)}";
+			float l2w = font.MeasureString(line2).X;
+			float l2s = System.Math.Min(0.62f, (r.Right - 8 - left) / System.Math.Max(1f, l2w));
+			Terraria.Utils.DrawBorderString(sb, line2, new Microsoft.Xna.Framework.Vector2(left, r.Y + 30), def.Hard ? new Microsoft.Xna.Framework.Color(255, 150, 100) : UIArt.Muted, l2s);
+
+			// Progress: bar with a count, or a found / not found box for single-place explore quests.
+			var (have, need, detail) = qp.Progress(quest);
+			string status;
+			Microsoft.Xna.Framework.Color statusColor = UIArt.Muted;
+			if (quest.Done) { status = "Completed"; statusColor = new Microsoft.Xna.Framework.Color(150, 255, 120); }
+			else if (quest.Abandoned) { status = "Abandoned (slot frees at dawn)"; statusColor = new Microsoft.Xna.Framework.Color(230, 110, 90); }
+			else if (ready) { status = "Ready: hand in to the Guide"; statusColor = new Microsoft.Xna.Framework.Color(150, 255, 120); }
+			else if (def.Kind == Quests.QuestKind.Explore && need == 1) status = "Not found yet";
+			else if (def.Kind == Quests.QuestKind.Fetch && def.CoinCost > 0) status = detail;
+			else status = $"{have:N0} / {need:N0}";
+
+			bool showBar = open && !(def.Kind == Quests.QuestKind.Explore && need == 1);
+			var statusSize = font.MeasureString(status) * 0.62f;
+			if (showBar)
+			{
+				var barRect = new Microsoft.Xna.Framework.Rectangle((int)left, r.Bottom - 16, (int)(r.Right - 16 - statusSize.X - left), 6);
+				sb.Draw(px, barRect, new Microsoft.Xna.Framework.Color(18, 12, 7));
+				int w = (int)(barRect.Width * System.Math.Clamp(have / (float)System.Math.Max(1, need), 0f, 1f));
+				if (w > 0)
+					sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(barRect.X, barRect.Y, w, barRect.Height), ready ? new Microsoft.Xna.Framework.Color(150, 255, 120) : new Microsoft.Xna.Framework.Color(226, 184, 90));
+				Terraria.Utils.DrawBorderString(sb, status, new Microsoft.Xna.Framework.Vector2(r.Right - 8 - statusSize.X, r.Bottom - 22), statusColor, 0.62f);
+			}
+			else
+			{
+				// Box that ticks when the place is reached.
+				if (open)
+				{
+					var box = new Microsoft.Xna.Framework.Rectangle((int)left, r.Bottom - 22, 14, 14);
+					sb.Draw(px, box, new Microsoft.Xna.Framework.Color(18, 12, 7));
+					if (ready)
+						sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(box.X + 3, box.Y + 3, 8, 8), new Microsoft.Xna.Framework.Color(150, 255, 120));
+					Terraria.Utils.DrawBorderString(sb, status, new Microsoft.Xna.Framework.Vector2(left + 22, r.Bottom - 22), statusColor, 0.62f);
+				}
+				else
+					Terraria.Utils.DrawBorderString(sb, status, new Microsoft.Xna.Framework.Vector2(left, r.Bottom - 22), statusColor, 0.62f);
+			}
+
+			if (IsMouseHovering && !trackRect.Contains(Terraria.Main.MouseScreen.ToPoint()) && !abandonRect.Contains(Terraria.Main.MouseScreen.ToPoint()))
+			{
+				string tip = $"\"{def.Voice}\"";
+				if (def.Kind == Quests.QuestKind.Fetch && !string.IsNullOrEmpty(detail) && def.CoinCost == 0)
+					tip += $"\nIn your inventory: {detail}";
+				if (open && def.Kind == Quests.QuestKind.Kill && def.Rule != Quests.KillRule.None)
+					tip += "\nOnly kills that meet the quest's condition count.";
+				Terraria.Main.instance.MouseText(tip);
+			}
 		}
 	}
 }

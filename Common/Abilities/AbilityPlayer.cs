@@ -343,6 +343,7 @@ namespace RPGLeveling.Common.Abilities
 				bool boss = (c & 1) != 0, elite = (c & 2) != 0;
 				Add("kills");
 				Player.GetModPlayer<Players.BannerPlayer>().CountKill(a);
+				Player.GetModPlayer<Quests.QuestPlayer>().OnKillCredit(a);
 				if (!Main.dayTime) Add("nightKills");
 				if (Player.ZoneUnderworldHeight) Add("hellKills");
 				if (Player.velocity.Y != 0f && !Player.mount.Active) Add("airKills");

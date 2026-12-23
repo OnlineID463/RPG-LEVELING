@@ -60,6 +60,7 @@ namespace RPGLeveling.Common.Commands
 			("god", "", "toggle invulnerability"),
 			("ammo", "", "toggle unlimited ammo"),
 			("world", "", "same as /rpgtest world: every boss beaten"),
+			("quests", "<new|ready|list|clear>", "Guide quests: new day (fresh board), make every open quest ready, list the board, or empty it"),
 		};
 
 		private static readonly Dictionary<string, int> Bosses = new()
@@ -236,6 +237,41 @@ namespace RPGLeveling.Common.Commands
 						caller.Reply($"Unlimited ammo {(TestTogglesPlayer.DevAmmo ? "on" : "off")}.", Ok);
 						break;
 					case "world": Beat(caller, "all", true); break;
+					case "quests":
+					{
+						var qp = p.GetModPlayer<Quests.QuestPlayer>();
+						switch (Str(a, 0))
+						{
+							case "new":
+								qp.Board.Clear();
+								qp.NewDay();
+								break;
+							case "ready":
+								foreach (var q in qp.Board.Where(q => q.Open))
+								{
+									if (q.Def.Kind == Quests.QuestKind.Fetch)
+									{
+										if (q.Def.CoinCost > 0)
+											p.QuickSpawnItem(p.GetSource_GiftOrReward(), ItemID.GoldCoin, q.Def.CoinCost / 10000 + 1);
+										else
+											foreach (var (items, count, _) in q.Def.Options[0])
+												p.QuickSpawnItem(p.GetSource_GiftOrReward(), items[0], count);
+									}
+									else
+										q.Progress = q.Def.Kind == Quests.QuestKind.Explore ? (1 << q.Def.Count) - 1 : q.Def.Count;
+								}
+								qp.Version++;
+								break;
+							case "clear":
+								qp.Board.Clear();
+								qp.Version++;
+								break;
+						}
+						caller.Reply($"Quest slots {Quests.QuestPlayer.SlotCount()} ({Quests.QuestPlayer.MovedInCount()} town NPCs moved in):", Info);
+						foreach (var q in qp.Board)
+							caller.Reply($"  {(q.Done ? "[done] " : q.Abandoned ? "[abandoned] " : qp.IsReady(q) ? "[ready] " : "")}{q.Def.Objective} ({(q.Def.Hard ? "Hard" : "Easy")}, {Quests.QuestPlayer.RequesterName(q.Def)})", Info);
+						break;
+					}
 					default:
 						caller.Reply($"Unknown command \"{sub}\". Type /rpg help.", Bad);
 						break;

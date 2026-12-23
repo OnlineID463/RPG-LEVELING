@@ -36,6 +36,47 @@ Configs: {
 			MobLevels: Mob Levels
 			Underlevel: Underlevel
 			Proficiency: Proficiency
+			Quests: Guide quests
+		}
+
+		EnableQuests: {
+			Label: Guide quests
+			Tooltip: The Guide passes on requests from the town's NPCs (his Help button becomes Quests).
+		}
+
+		QuestSlotsBase: {
+			Label: Quest slots to start with
+			Tooltip: ""
+		}
+
+		QuestNPCsPerSlot: {
+			Label: Town NPCs per extra quest slot
+			Tooltip: One more quest slot for every this many NPCs moved in.
+		}
+
+		QuestMaxSlots: {
+			Label: Most quest slots
+			Tooltip: ""
+		}
+
+		QuestEasyXPPercent: {
+			Label: Easy quest XP (% of a level)
+			Tooltip: ""
+		}
+
+		QuestHardXPPercent: {
+			Label: Hard quest XP (% of a level)
+			Tooltip: ""
+		}
+
+		QuestCoinPercent: {
+			Label: Quest coin rewards (%)
+			Tooltip: 100 is the normal amount. Coins grow with how late in the game the quest unlocks.
+		}
+
+		QuestHardGivesGem: {
+			Label: Hard quests give a gem
+			Tooltip: ""
 		}
 
 		ProficiencyXPMultiplier: {

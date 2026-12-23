@@ -2,10 +2,20 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.49)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.50)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.50
+
+- **Guide quests.** The Guide's Help button is now **Quests**. Like the Angler, each press reads out the next request in the voice of the town NPC who asked, and hands in any quest you've finished. After the last request, one more press gives one of the Guide's usual tips.
+  - 129 requests from 27 NPCs (the Angler keeps his own quests): Fetch, Kill and Explore. Each unlocks at a point in the boss order and is offered only while that NPC has moved in.
+  - 1 quest slot to start, 1 more for every 4 NPCs moved in, up to 4. Finished and abandoned quests keep their slot until dawn, when new requests arrive. There's always at least one Easy quest.
+  - Rewards: Easy quests give 10% of a level and coins; Hard quests give 20% of a level, double coins and one gem. Coins grow with how late the quest unlocks.
+  - Kill quests count kills you took part in from when the quest arrived. Some have a condition (at night, with a gun, with explosives, below half life, during a Party or Blood Moon, or without drinking a healing potion).
+- **Journal tab** in the character panel (K): every quest with who asked, the reward, a progress bar (kills, or matching items in your bag), a tick box for places, and **Track** and **Abandon** buttons. Tracked quests sit at the top and post a chat note when they're ready.
+- Config: "Guide quests" section in the world settings (on/off, slots, XP, coins, Hard gem). Dev command: `/rpg quests new|ready|list|clear`.
 
 ## What's new in 0.2.49
 

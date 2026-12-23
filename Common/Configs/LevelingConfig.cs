@@ -182,6 +182,38 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 1000)]
 		public int GemRemovalCostPercent;
 
+		// Damar (23 Dec): Guide quests, passed on from the town's NPCs.
+		[Header("Quests")]
+		[DefaultValue(true)]
+		public bool EnableQuests;
+
+		[DefaultValue(1)]
+		[Range(0, 10)]
+		public int QuestSlotsBase;
+
+		[DefaultValue(4)]
+		[Range(1, 30)]
+		public int QuestNPCsPerSlot;
+
+		[DefaultValue(4)]
+		[Range(1, 10)]
+		public int QuestMaxSlots;
+
+		[DefaultValue(10)]
+		[Range(0, 200)]
+		public int QuestEasyXPPercent;
+
+		[DefaultValue(20)]
+		[Range(0, 200)]
+		public int QuestHardXPPercent;
+
+		[DefaultValue(100)]
+		[Range(0, 1000)]
+		public int QuestCoinPercent;
+
+		[DefaultValue(true)]
+		public bool QuestHardGivesGem;
+
 		[Header("Abilities")]
 		[DefaultValue(1)]
 		[Range(0, 20)]
