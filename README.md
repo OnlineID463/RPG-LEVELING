@@ -11,6 +11,8 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 
 - **Gems need two to fill a cap.** A tier X gem now gives at most 60% of its type's full cap, and the lower tiers scale down with it, so filling a cap takes two high-tier gems. For example, Precision tier X is +9% crit (was +12%) and Vigor tier X is +60 life (was +150). Cursed gems don't change. Config: *Top gem's share of a full cap*, 100 turns it off.
 - **Hard Guide quests give 15% of a level** (was 20%).
+- **Tempered bosses.** Craft a **Tempering Stone** (5 Souls of Night, 5 Souls of Light and any gem, at an anvil) and use it: the next boss summoned in the next 5 minutes is Tempered. In Hardmode, a King Slime, Eye of Cthulhu or mechanical boss that turns up on its own is Tempered half the time. A Tempered boss is tinted orange, has 1.3x health, 1.15x damage, +10 defense and 3 more levels, and gives 1.5x XP, gems two tiers better, a **Tempered Trophy**, and 1 in 5 an extra Treasure Bag (Expert and Master) or an extra gem (Classic). New moves are planned for later.
+- **The boss rush (after Moon Lord).** Craft a **Gauntlet Sigil** (20 Luminite Bars and 5 Tempered Trophies, at the Ancient Manipulator) and use it twice within 5 seconds. Every boss from King Slime to Moon Lord comes in order, 18 in all, each **Arch Tempered**: raised to Moon Lord strength, then 3x health, 1.6x damage and +30 defense, plus 20% more for the rush. Each gives 3x XP, a tier X gem and a 25% chance of a Cursed gem, on top of its normal loot. Every boss is announced by the shaking build-up that comes before Moon Lord, with 15 seconds between bosses. The rush starts anywhere and bosses come to you: night bosses fight as at night, the Empress uses her normal form, and Plantera, Golem, Duke Fishron and the evil bosses don't enrage outside their biome. For the Wall of Flesh, everyone is sent to the far right of the Underworld (build a bridge there first; none is made for you), gets a 5-second countdown, and returns to where they stood once it dies. Dying ends the rush in single player; in multiplayer it goes on while someone who started it is alive. A boss that despawns ends it too. Finishing gives the **Gauntlet Champion's Emblem** (+8% damage, +4% crit, +4 defense, +5% speed) and 5 Cursed gems. Config: Tempered bosses and boss rush.
 
 ## What's new in 0.2.52
 
@@ -29,7 +31,7 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 - **Guide quests.** The Guide's Help button is now **Quests**. Like the Angler, each press reads out the next request in the voice of the town NPC who asked, and hands in any quest you've finished. After the last request, one more press gives one of the Guide's usual tips.
   - 129 requests from 27 NPCs at launch (the Angler keeps his own quests): Fetch, Kill and Explore. Each unlocks at a point in the boss order and is offered only while that NPC has moved in.
   - 1 quest slot to start, 1 more for every 4 NPCs moved in, up to 4. Finished and abandoned quests keep their slot until dawn, when new requests arrive. There's always at least one Easy quest.
-  - Rewards: Easy quests give 10% of a level and coins; Hard quests give 20% of a level, double coins and one gem. Coins grow with how late the quest unlocks.
+  - Rewards: Easy quests give 10% of a level and coins; Hard quests give 15% of a level, double coins and one gem. Coins grow with how late the quest unlocks.
   - Kill quests count kills you took part in from when the quest arrived. Some have a condition (at night, with a gun, with explosives, below half life, during a Party or Blood Moon, or without drinking a healing potion).
 - **Journal tab** in the character panel (K): every quest with who asked, the reward, a progress bar (kills, or matching items in your bag), a tick box for places, and **Track** and **Abandon** buttons. Tracked quests sit at the top and post a chat note when they're ready.
 - Config: "Guide quests" section in the world settings (on/off, slots, XP, coins, Hard gem). Dev command: `/rpg quests new|ready|list|clear`.
@@ -501,28 +503,30 @@ To use one, hold it in the Socketing window and left-click any socket on the ite
 
 | Gem | Fits | Tier I | Tier X | Cap (all gems, full) |
 |---|---|---|---|---|
-| Precision (crit chance) | Weapons | +1% | +12% | 15% |
-| Ferocity (crit damage) | Weapons | +5% | +50% | 37.5% |
-| Edge (flat damage, at a 20-tick weapon) | Weapons | +1 | +20 | 20 |
-| Might (% damage) | Weapons, accessories | +1% | +15% | 15% |
-| Resilience (damage reduction) | Armor | +1% | +10% | 12.5% |
-| Fortitude (defense) | Armor | +1 | +20 | 20 |
-| Haste (attack speed) | Weapons, accessories | +1% | +10% | 12.5% |
-| Swiftness (move speed) | Armor, accessories | +2% | +20% | 20% |
-| Vigor (max life) | Armor, accessories | +10 | +150 | 100 |
-| Arcana (max mana) | Armor, accessories | +5 | +60 | 50 |
-| Renewal (life regen) | Armor, accessories | +0.5/s | +4/s | 4/s |
-| Thirst (lifesteal, weak) | Weapons | 0.3% | 3% | 2.5%, max 12 HP/s |
-| Mending (healing received, not potions) | Armor, accessories | +2% | +25% | 20% |
-| Brambles (thorns) | Armor | 5% | 50% | 50% |
-| Insight (experience from kills and mining) | Accessories | +2% | +20% | 20% |
+| Precision (crit chance) | Weapons | +1% | +9% | 15% |
+| Ferocity (crit damage) | Weapons | +5% | +22.5% | 37.5% |
+| Edge (flat damage, at a 20-tick weapon) | Weapons | +1 | +12 | 20 |
+| Might (% damage) | Weapons, accessories | +1% | +9% | 15% |
+| Resilience (damage reduction) | Armor | +1% | +7.5% | 12.5% |
+| Fortitude (defense) | Armor | +1 | +12 | 20 |
+| Haste (attack speed) | Weapons, accessories | +1% | +7.5% | 12.5% |
+| Swiftness (move speed) | Armor, accessories | +2% | +12% | 20% |
+| Vigor (max life) | Armor, accessories | +10 | +60 | 100 |
+| Arcana (max mana) | Armor, accessories | +5 | +30 | 50 |
+| Renewal (life regen) | Armor, accessories | +0.5/s | +2.4/s | 4/s |
+| Thirst (lifesteal, weak) | Weapons | 0.3% | 1.5% | 2.5%, max 12 HP/s |
+| Mending (healing received, not potions) | Armor, accessories | +2% | +12% | 20% |
+| Brambles (thorns) | Armor | 5% | 30% | 50% |
+| Insight (experience from kills and mining) | Accessories | +2% | +12% | 20% |
 | Stasis (no experience at all) | All gear | one tier only | | |
+
+**Top tier held to 60% of a cap (0.2.53):** one gem gives at most 60% of its type's full cap, so filling a cap takes two high-tier gems. The Tier X column above shows this (config: Top gem's share of a full cap; 100 turns it off). Cursed gems still use the old tier X values.
 
 **Gem caps halved (0.2.37):** the full caps above are already at the new 50% setting (config: Gem caps, 50; 100 brings back the old caps). Optimised builds now reach about three quarters of the time a casual build needs, not half.
 
-**Tier curve (0.2.31):** tiers grow slowly at first and faster near the top (config: Gem tier curve, 1.5; 1 = a straight line). Tier I and X are as listed. Edge, for example: I 1, II 1.7, III 3, IV 4.7, V 6.6, VI 8.9, VII 11.3, VIII 14, IX 16.9, X 20. Vigor: 10, 15, 25, 37, 51, 68, 86, 106, 127, 150.
+**Tier curve (0.2.31):** tiers grow slowly at first and faster near the top (config: Gem tier curve, 1.5; 1 = a straight line). Tier I and X are as listed. Edge, for example: I 1, II 1.4, III 2.2, IV 3.1, V 4.3, VI 5.6, VII 7, VIII 8.5, IX 10.2, X 12. Vigor: 10, 12, 15, 20, 25, 31, 37, 44, 52, 60.
 
-**Edge and weapon speed:** Edge is listed for a weapon with a 20-tick use time. Faster weapons get less per hit and slower ones more (x0.25 to x2), so its damage per second is about the same on every weapon (config: Edge gem reference use time; 0 turns it off). A tier III Edge gives a Minishark about +1.2 per bullet.
+**Edge and weapon speed:** Edge is listed for a weapon with a 20-tick use time. Faster weapons get less per hit and slower ones more (x0.25 to x2), so its damage per second is about the same on every weapon (config: Edge gem reference use time; 0 turns it off). A tier III Edge gives a Minishark about +0.9 per bullet.
 
 **Caps open with progress (0.2.31):** every gem total cap, and the damage reduction cap, starts at 40% of its full value and rises evenly with each boss milestone: 40% at the start, 46% after the Eye, 52% after the evil boss, 58% after Skeletron, 64% in Hardmode, 70% / 76% after one / all mechanical bosses, 82% after Plantera, 88% after Golem, 94% after the Cultist and 100% after Moon Lord (config: Caps grow with progression, Caps at the start). Item tooltips show the cap right now.
 

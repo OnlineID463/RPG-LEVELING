@@ -13,6 +13,41 @@ Items: {
 		DisplayName: Runed Socket Chisel
 		Tooltip: ""
 	}
+
+	TemperingStone: {
+		DisplayName: Tempering Stone
+		Tooltip:
+			'''
+			The next boss summoned within 5 minutes is Tempered: tougher, with better rewards
+			Works on every boss, including the Wall of Flesh, Plantera and Golem
+			'''
+	}
+
+	GauntletSigil: {
+		DisplayName: Gauntlet Sigil
+		Tooltip:
+			'''
+			Starts the boss rush: every boss from King Slime to the Moon Lord, one after another, all Arch Tempered
+			The Wall of Flesh fight takes place in the far right of the Underworld, so prepare a bridge there first
+			Use it twice within 5 seconds to start
+			'''
+	}
+
+	TemperedTrophy: {
+		DisplayName: Tempered Trophy
+		Tooltip: Proof of a Tempered boss beaten
+	}
+
+	ChampionEmblem: {
+		DisplayName: Gauntlet Champion's Emblem
+		Tooltip:
+			'''
+			8% increased damage
+			4% increased critical strike chance
+			+4 defense and 5% increased movement speed
+			'Survived the gauntlet'
+			'''
+	}
 }
 
 Imbues: {
@@ -37,6 +72,7 @@ Configs: {
 			Underlevel: Underlevel
 			Proficiency: Proficiency
 			Quests: Guide quests
+			BossVariants: Tempered bosses and boss rush
 		}
 
 		EnableQuests: {
@@ -76,6 +112,61 @@ Configs: {
 
 		QuestHardGivesGem: {
 			Label: Hard quests give a gem
+			Tooltip: ""
+		}
+
+		EnableTemperedBosses: {
+			Label: Tempered bosses and the boss rush
+			Tooltip: Tempering Stones, Tempered bosses that appear on their own, and the Gauntlet Sigil boss rush.
+		}
+
+		TemperedNaturalChancePercent: {
+			Label: Chance a boss that arrives on its own is Tempered (%)
+			Tooltip: In Hardmode, a King Slime, Eye of Cthulhu or mechanical boss that turns up without a summon is Tempered this often. 50% means Tempered bosses appear at half the natural rate.
+		}
+
+		TemperedHealthPercent: {
+			Label: Tempered health (%)
+			Tooltip: ""
+		}
+
+		TemperedDamagePercent: {
+			Label: Tempered damage (%)
+			Tooltip: ""
+		}
+
+		TemperedExtraDefense: {
+			Label: Tempered extra defense
+			Tooltip: ""
+		}
+
+		TemperedExtraLevels: {
+			Label: Tempered extra levels
+			Tooltip: ""
+		}
+
+		ArchHealthPercent: {
+			Label: Arch Tempered health (%)
+			Tooltip: On top of scaling the boss to Moon Lord strength.
+		}
+
+		ArchDamagePercent: {
+			Label: Arch Tempered damage (%)
+			Tooltip: On top of scaling the boss to Moon Lord strength.
+		}
+
+		ArchExtraDefense: {
+			Label: Arch Tempered extra defense
+			Tooltip: ""
+		}
+
+		BossRushExtraPercent: {
+			Label: Boss rush extra health and damage (%)
+			Tooltip: On top of Arch Tempered.
+		}
+
+		BossRushBreakSeconds: {
+			Label: Seconds between bosses in the boss rush
 			Tooltip: ""
 		}
 

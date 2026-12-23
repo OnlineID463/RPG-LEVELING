@@ -151,6 +151,19 @@ namespace RPGLeveling.Common
 			return 1f + (m - 1f) * Math.Clamp(level / (float)own, 0f, 1f);
 		}
 
+		/// <summary>Moon Lord's value in a boss table over this boss's own (at least 1): how much an Arch Tempered
+		/// boss is scaled up to match Moon Lord strength.</summary>
+		public static float ArchScale(object table, int type)
+		{
+			string key = BossKey(type);
+			if (key == null)
+				return 1f;
+			return Math.Max(1f, Field(table, "MoonLord") / (float)Math.Max(1, Field(table, key)));
+		}
+
+		/// <summary>A listed boss's level from the boss level table.</summary>
+		public static int TableLevel(string key) => Field(LevelingConfig.Instance.Bosses, key);
+
 		public static float HealthFor(NPC npc, int level)
 		{
 			string key = BossKey(npc.type);

@@ -215,6 +215,51 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(true)]
 		public bool QuestHardGivesGem;
 
+		// Damar (23 Dec): Tempered bosses, and Arch Tempered bosses that only appear in the boss rush after Moon Lord.
+		[Header("BossVariants")]
+		[DefaultValue(true)]
+		public bool EnableTemperedBosses;
+
+		[DefaultValue(50)]
+		[Range(0, 100)]
+		public int TemperedNaturalChancePercent;
+
+		[DefaultValue(130)]
+		[Range(100, 500)]
+		public int TemperedHealthPercent;
+
+		[DefaultValue(115)]
+		[Range(100, 500)]
+		public int TemperedDamagePercent;
+
+		[DefaultValue(10)]
+		[Range(0, 200)]
+		public int TemperedExtraDefense;
+
+		[DefaultValue(3)]
+		[Range(0, 20)]
+		public int TemperedExtraLevels;
+
+		[DefaultValue(300)]
+		[Range(100, 2000)]
+		public int ArchHealthPercent;
+
+		[DefaultValue(160)]
+		[Range(100, 1000)]
+		public int ArchDamagePercent;
+
+		[DefaultValue(30)]
+		[Range(0, 500)]
+		public int ArchExtraDefense;
+
+		[DefaultValue(20)]
+		[Range(0, 500)]
+		public int BossRushExtraPercent;
+
+		[DefaultValue(15)]
+		[Range(5, 120)]
+		public int BossRushBreakSeconds;
+
 		[Header("Abilities")]
 		[DefaultValue(1)]
 		[Range(0, 20)]

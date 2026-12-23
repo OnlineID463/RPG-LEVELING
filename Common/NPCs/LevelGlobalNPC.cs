@@ -24,6 +24,35 @@ namespace RPGLeveling.Common.NPCs
 		public bool Elite;
 		private bool eliteScaled;
 
+		/// <summary>Damar (23 Dec): Tempered or Arch Tempered boss (and its parts). Set on the server.</summary>
+		public global::RPGLeveling.Common.Bosses.BossVariant Variant;
+
+		private static float RushExtra => 1f + Cfg.BossRushExtraPercent / 100f;
+
+		/// <summary>Extra health for a Tempered or Arch Tempered boss, on top of its normal scaling.</summary>
+		public static float VariantHealth(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
+		{
+			global::RPGLeveling.Common.Bosses.BossVariant.Tempered => Cfg.TemperedHealthPercent / 100f,
+			global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.ArchScale(Cfg.BossHealthByBoss, npc.type) * Cfg.ArchHealthPercent / 100f * RushExtra,
+			_ => 1f,
+		};
+
+		/// <summary>Extra damage (contact and projectiles) for a Tempered or Arch Tempered boss.</summary>
+		public static float VariantDamage(NPC npc)
+		{
+			if (!npc.TryGetGlobalNPC(out LevelGlobalNPC g))
+				return 1f;
+			return g.Variant switch
+			{
+				global::RPGLeveling.Common.Bosses.BossVariant.Tempered => Cfg.TemperedDamagePercent / 100f,
+				global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.ArchScale(Cfg.BossDamage, npc.type) * Cfg.ArchDamagePercent / 100f * RushExtra,
+				_ => 1f,
+			};
+		}
+
+		public static global::RPGLeveling.Common.Bosses.BossVariant VariantOf(NPC npc) =>
+			npc.TryGetGlobalNPC(out LevelGlobalNPC g) ? g.Variant : global::RPGLeveling.Common.Bosses.BossVariant.Normal;
+
 		/// <summary>Spawned by a boss or part of one (Probes, The Hungry, Leeches, Creepers, Bees...). Set on the server.</summary>
 		public bool BossMinion;
 
@@ -129,6 +158,14 @@ namespace RPGLeveling.Common.NPCs
 			Level = Math.Max(1, Level);
 			if (!alive)
 				return;
+			if (IsBossLike(npc) && Variant == global::RPGLeveling.Common.Bosses.BossVariant.Normal)
+			{
+				Variant = global::RPGLeveling.Common.Bosses.BossVariantSystem.Decide(npc, source);
+				if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
+					Level += Cfg.TemperedExtraLevels;
+				else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
+					Level = Math.Max(Level, MobLevels.TableLevel("MoonLord"));
+			}
 			// Taken before any health changes, so an Elite still spawns at full health.
 			float lifeFraction = npc.lifeMax > 0 ? Math.Clamp((float)npc.life / npc.lifeMax, 0.01f, 1f) : 1f;
 			if (!IsBossLike(npc) && npc.realLife < 0 && !(source is EntitySource_Parent { Entity: NPC })
@@ -140,7 +177,7 @@ namespace RPGLeveling.Common.NPCs
 				npc.value *= 3f;
 				ApplyEliteScale(npc);
 			}
-			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level)));
+			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * VariantHealth(npc, Variant)));
 			npc.life = Math.Max(1, (int)(npc.lifeMax * lifeFraction));
 			npc.netUpdate = true;
 		}
@@ -149,6 +186,7 @@ namespace RPGLeveling.Common.NPCs
 		{
 			binaryWriter.Write((short)Level);
 			binaryWriter.Write(Elite);
+			binaryWriter.Write((byte)Variant);
 			// The game's own sync sends an enemy's life but not its max life, which each client works out itself
 			// without the level scaling. Without this, clients saw scaled life over unscaled max (150/100) and the
 			// bar didn't move until the enemy fell below its unscaled max.
@@ -159,6 +197,7 @@ namespace RPGLeveling.Common.NPCs
 		{
 			Level = binaryReader.ReadInt16();
 			Elite = binaryReader.ReadBoolean();
+			Variant = (global::RPGLeveling.Common.Bosses.BossVariant)binaryReader.ReadByte();
 			if (Elite)
 				ApplyEliteScale(npc);
 			int lifeMax = binaryReader.ReadInt32();
@@ -173,6 +212,8 @@ namespace RPGLeveling.Common.NPCs
 				modifiers.SourceDamage *= MobLevels.DamageFor(npc, Level);
 			if (Elite)
 				modifiers.SourceDamage *= Cfg.EliteDamageMultiplier;
+			if (Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal)
+				modifiers.SourceDamage *= VariantDamage(npc);
 		}
 
 		// Boss defense scales with the boss tables. Done per hit so bosses that change their own defense mid-fight
@@ -181,6 +222,10 @@ namespace RPGLeveling.Common.NPCs
 		{
 			if (Level > 0)
 				modifiers.Defense *= MobLevels.DefenseFor(npc, Level);
+			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
+				modifiers.Defense.Flat += Cfg.TemperedExtraDefense;
+			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
+				modifiers.Defense.Flat += Cfg.ArchExtraDefense;
 		}
 
 		// ---------- Rewards ----------
@@ -204,6 +249,8 @@ namespace RPGLeveling.Common.NPCs
 			if (!global::RPGLeveling.Common.Systems.EventXP.RecordKill(npc, Helped))
 				GiveXP(npc);
 			DropGems(npc);
+			if (Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal && FightOver(npc))
+				VariantRewards(npc);
 			// Ability unlock credit for everyone who took part, whether or not they landed the last hit.
 			// Flag 4: this kill ended an Eater of Worlds or Brain of Cthulhu fight (EoW: its last segment).
 			bool evilBossDown = npc.type == NPCID.BrainofCthulhu
@@ -262,6 +309,10 @@ namespace RPGLeveling.Common.NPCs
 			}
 			if (Elite)
 				xp *= Cfg.EliteXPMultiplier;
+			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
+				xp *= 1.5;
+			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
+				xp *= 3.0;
 			xp *= Cfg.XPMultiplier;
 			if (npc.boss && BossMinionXPPool > 0)
 			{
@@ -332,6 +383,9 @@ namespace RPGLeveling.Common.NPCs
 			// Drops stop one tier below what can be crafted, so the top tier always needs the boss materials.
 			int dropCap = Math.Max(1, maxTier - 1);
 			int tier = Math.Clamp(1 + Level / 10 - Main.rand.Next(2) + (Elite ? 1 : 0), 1, dropCap);
+			// Tempered and Arch Tempered bosses drop gems two tiers better (up to the best tier the world allows).
+			if (Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal)
+				tier = Math.Min(tier + 2, maxTier);
 
 			int count = 0;
 			float normalChance = (Cfg.GemDropChancePercent + Level * Cfg.ImbueDropChancePerLevelPercent) / 100f;
@@ -358,6 +412,63 @@ namespace RPGLeveling.Common.NPCs
 			}
 		}
 
+		/// <summary>True when this kill ends the boss fight (the last Twin, the last Eater of Worlds segment).</summary>
+		private static bool FightOver(NPC npc)
+		{
+			if (global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type))
+				return NPC.CountNPCS(NPCID.EaterofWorldsHead) + NPC.CountNPCS(NPCID.EaterofWorldsBody) + NPC.CountNPCS(NPCID.EaterofWorldsTail) <= 1;
+			return npc.boss && !global::RPGLeveling.Common.Bosses.BossVariantSystem.AnyBossAlive(npc.whoAmI);
+		}
+
+		/// <summary>
+		/// Damar (23 Dec). Tempered: a Tempered Trophy, and 1 in 5 an extra Treasure Bag (Expert and Master) or an extra
+		/// gem (Classic). Arch Tempered: a tier X gem and a 25% chance of a Cursed gem, on top of the normal loot.
+		/// </summary>
+		private void VariantRewards(NPC npc)
+		{
+			var src = npc.GetSource_Loot();
+			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
+			{
+				Item.NewItem(src, npc.getRect(), ModContent.ItemType<global::RPGLeveling.Content.Bosses.TemperedTrophy>());
+				if (Main.rand.NextBool(5))
+				{
+					int bag = BagOf(npc.type);
+					if (Main.expertMode && bag > 0)
+						npc.DropItemInstanced(npc.position, npc.Size, bag);
+					else
+						Item.NewItem(src, npc.getRect(), ImbueItem.GetType(RollGemType(), Math.Max(1, Progression.MaxImbueTier)));
+				}
+			}
+			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
+			{
+				Item.NewItem(src, npc.getRect(), ImbueItem.GetType(RollGemType(), ImbueData.MaxTier));
+				if (Main.rand.NextBool(4))
+					Item.NewItem(src, npc.getRect(), ImbueItem.GetType(RollGemType(), ImbueData.CursedTier));
+			}
+		}
+
+		private static int BagOf(int type) => MobLevels.BossKey(type) switch
+		{
+			"KingSlime" => ItemID.KingSlimeBossBag,
+			"EyeOfCthulhu" => ItemID.EyeOfCthulhuBossBag,
+			"EaterOfWorlds" => ItemID.EaterOfWorldsBossBag,
+			"BrainOfCthulhu" => ItemID.BrainOfCthulhuBossBag,
+			"QueenBee" => ItemID.QueenBeeBossBag,
+			"Deerclops" => ItemID.DeerclopsBossBag,
+			"Skeletron" => ItemID.SkeletronBossBag,
+			"WallOfFlesh" => ItemID.WallOfFleshBossBag,
+			"QueenSlime" => ItemID.QueenSlimeBossBag,
+			"TheDestroyer" => ItemID.DestroyerBossBag,
+			"TheTwins" => ItemID.TwinsBossBag,
+			"SkeletronPrime" => ItemID.SkeletronPrimeBossBag,
+			"Plantera" => ItemID.PlanteraBossBag,
+			"Golem" => ItemID.GolemBossBag,
+			"DukeFishron" => ItemID.FishronBossBag,
+			"EmpressOfLight" => ItemID.FairyQueenBossBag,
+			"MoonLord" => ItemID.MoonLordBossBag,
+			_ => 0,
+		};
+
 		private void ApplyEliteScale(NPC npc)
 		{
 			if (eliteScaled)
@@ -370,11 +481,26 @@ namespace RPGLeveling.Common.NPCs
 		{
 			if (Elite)
 				typeName = "Elite " + typeName;
+			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
+				typeName = "Tempered " + typeName;
+			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
+				typeName = "Arch Tempered " + typeName;
 		}
 
 		// Elites glow gold and shed sparkles so they stand out.
 		public override void DrawEffects(NPC npc, ref Color drawColor)
 		{
+			// Tempered bosses are tinted ember orange, Arch Tempered ones violet.
+			if (Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal)
+			{
+				bool arch = Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch;
+				drawColor = Color.Lerp(drawColor, arch ? new Color(190, 110, 255) : new Color(255, 130, 60), 0.4f);
+				if (Main.rand.NextBool(arch ? 3 : 5))
+				{
+					Dust d = Dust.NewDustDirect(npc.position, npc.width, npc.height, arch ? DustID.PurpleTorch : DustID.Torch, 0f, -1.5f, 100, default, 1.4f);
+					d.noGravity = true;
+				}
+			}
 			if (!Elite)
 				return;
 			drawColor = Color.Lerp(drawColor, new Color(255, 215, 110), 0.35f);

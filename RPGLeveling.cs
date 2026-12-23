@@ -21,6 +21,9 @@ namespace RPGLeveling
 			DebuffOwner,
 			SyncProficiency,
 			PotionShare,
+			TemperArm,
+			RushStart,
+			RushState,
 		}
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -28,6 +31,20 @@ namespace RPGLeveling
 			MessageType msg = (MessageType)reader.ReadByte();
 			switch (msg)
 			{
+				case MessageType.TemperArm:
+					// Client -> server: a Tempering Stone was used.
+					if (Main.netMode == NetmodeID.Server)
+						Common.Bosses.BossVariantSystem.Arm(whoAmI);
+					break;
+				case MessageType.RushStart:
+					// Client -> server: a Gauntlet Sigil was used (and confirmed).
+					if (Main.netMode == NetmodeID.Server)
+						Common.Bosses.BossRushSystem.Start(whoAmI);
+					break;
+				case MessageType.RushState:
+					// Server -> clients: the boss rush phase, for the build-up effect.
+					Common.Bosses.BossRushSystem.ReceiveState(reader);
+					break;
 				case MessageType.GainXP:
 				{
 					// Server -> client: XP earned from a kill.
