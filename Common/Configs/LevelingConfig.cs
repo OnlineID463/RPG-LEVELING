@@ -203,9 +203,10 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 200)]
 		public int QuestEasyXPPercent;
 
-		[DefaultValue(20)]
+		// Damar (23 Dec): 15%, was 20%. Renamed so saved configs pick up the new default.
+		[DefaultValue(15)]
 		[Range(0, 200)]
-		public int QuestHardXPPercent;
+		public int QuestHardXP;
 
 		[DefaultValue(100)]
 		[Range(0, 1000)]
@@ -444,6 +445,13 @@ namespace RPGLeveling.Common.Configs
 		[Range(1f, 3f)]
 		[Increment(0.1f)]
 		public float GemTierCurve;
+
+		// Damar (23 Dec): one top-tier gem filled its whole cap after caps were halved. A gem's tier X value is held to
+		// this share of the type's full cap, and the tiers below scale with it, so a full cap needs two high-tier gems.
+		// 100 turns it off. Cursed gems are not affected.
+		[DefaultValue(60)]
+		[Range(10, 100)]
+		public int GemTopTierCapSharePercent;
 
 		[DefaultValue(true)]
 		public bool ProgressiveCaps;

@@ -394,7 +394,7 @@ namespace RPGLeveling.Common.Quests
 			}
 		}
 
-		public static int XPPercent(QuestDef q) => q.Hard ? Cfg.QuestHardXPPercent : Cfg.QuestEasyXPPercent;
+		public static int XPPercent(QuestDef q) => q.Hard ? Cfg.QuestHardXP : Cfg.QuestEasyXPPercent;
 		public static int Coins(QuestDef q) => QuestData.CoinReward(q.Stage) * (q.Hard ? 2 : 1) * Cfg.QuestCoinPercent / 100;
 		public static bool GivesGem(QuestDef q) => q.Hard && Cfg.QuestHardGivesGem;
 

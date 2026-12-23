@@ -64,7 +64,7 @@ Configs: {
 			Tooltip: ""
 		}
 
-		QuestHardXPPercent: {
+		QuestHardXP: {
 			Label: Hard quest XP (% of a level)
 			Tooltip: ""
 		}
@@ -526,7 +526,12 @@ Configs: {
 
 		GemTierCurve: {
 			Label: Gem tier curve
-			Tooltip: How gem power grows from tier I to tier X. 1 is a straight line; 1.5 (default) keeps early tiers small and saves the big jumps for late tiers. Tier I and X don't change.
+			Tooltip: How gem power grows from tier I to tier X. 1 is a straight line; 1.5 (default) keeps early tiers small and saves the big jumps for late tiers. Tier I doesn't change.
+		}
+
+		GemTopTierCapSharePercent: {
+			Label: Top gem's share of a full cap (%)
+			Tooltip: A tier X gem gives at most this share of its type's full cap, and lower tiers scale with it, so a full cap needs two high-tier gems. 100 turns this off. Cursed gems aren't affected.
 		}
 
 		MinionCrit: {

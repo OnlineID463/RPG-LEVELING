@@ -142,8 +142,15 @@ namespace RPGLeveling.Content.Imbues
 				return d.Tier10 * Common.Configs.LevelingConfig.Instance.CursedGemPowerPercent / 100f;
 			// Damar (19 Dec): early tiers were too strong. Progress from tier I to X follows a curve (config, 1.5 by
 			// default), so tier III gives about half of what a straight line gave, while tier I and X stay put.
-			float curve = Math.Clamp(Common.Configs.LevelingConfig.Instance.GemTierCurve, 1f, 3f);
-			return d.Tier1 + (d.Tier10 - d.Tier1) * MathF.Pow((tier - 1) / (MaxTier - 1f), curve);
+			var cfg = Common.Configs.LevelingConfig.Instance;
+			float curve = Math.Clamp(cfg.GemTierCurve, 1f, 3f);
+			// Damar (23 Dec): tier X is held to a share of the full cap (60% by default), so filling a cap takes two
+			// high-tier gems. The curve from tier I keeps its shape and scales down to the new top.
+			float top = d.Tier10;
+			int share = Math.Clamp(cfg.GemTopTierCapSharePercent, 10, 100);
+			if (share < 100 && d.Tier10 > d.Tier1)
+				top = Math.Max(d.Tier1, Math.Min(d.Tier10, d.Cap * cfg.GemCapPercent / 100f * share / 100f));
+			return d.Tier1 + (top - d.Tier1) * MathF.Pow((tier - 1) / (MaxTier - 1f), curve);
 		}
 
 		/// <summary>
