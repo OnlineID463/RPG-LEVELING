@@ -30,7 +30,7 @@ namespace RPGLeveling.Common.Abilities
 		Tidecaller, Ironhide, Borer, WatchfulEye, Stoneskin, Slayer,
 		Virulence, LingeringVenom, Counterbalance,
 		// 22 Dec (Damar)
-		BloodPrice, Overchannel, Adversity, Relentless, Overkill, WarBand, LuckyStrike, IronWill, Stagger,
+		BloodPrice, Overchannel, Adversity, Relentless, Overkill, WarBand, LuckyStrike, IronWill, Stagger, FieldMedic,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -143,6 +143,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.LuckyStrike] = AbilityTag.Offense,
 			[AbilityId.IronWill] = AbilityTag.Defense,
 			[AbilityId.Stagger] = AbilityTag.Defense,
+			[AbilityId.FieldMedic] = AbilityTag.Support,
 			[AbilityId.Plunder] = AbilityTag.Events | AbilityTag.Utility,
 			[AbilityId.HarvestMoon] = AbilityTag.Events | AbilityTag.Offense,
 			[AbilityId.Frostbite] = AbilityTag.Events | AbilityTag.Offense,
@@ -150,7 +151,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Sunspot] = AbilityTag.Events | AbilityTag.Offense,
 		};
 		/// <summary>Only exists in multiplayer: hidden and unusable in single player (Damar).</summary>
-		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand;
+		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand or AbilityId.FieldMedic;
 
 		private static readonly System.Collections.Generic.HashSet<AbilityId> HardmodeOnly = new()
 		{
@@ -301,6 +302,8 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Stat(StatType.Endurance, 10), N("stillHits", 1000, "Take 1,000 hits while standing still"));
 			Add(AbilityId.Stagger, "Stagger", D, 4, ItemID.FleshKnuckles, "Hits you take drain your life over 4 seconds instead of all at once, for 110% of the damage. The drain can still kill you",
 				Requirement.Flag(BossKey(NPCID.WallofFlesh), "Beat the Wall of Flesh"), Requirement.Stat(StatType.Vitality, 20), N("damageTaken", 50000, "Take 50,000 damage"));
+			Add(AbilityId.FieldMedic, "Field Medic", U, 3, ItemID.HeartLantern, "Healing potions you drink also heal allies within 40 tiles for 65% of the potion's healing (not you, and not Lifeline's drink)",
+				Requirement.Stat(StatType.Devotion, 15), N("healPotions", 150, "Drink 150 healing potions"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
 			// Events

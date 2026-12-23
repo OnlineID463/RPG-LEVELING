@@ -38,7 +38,8 @@ namespace RPGLeveling.Common.UI
 				sb.Draw(tex, r.Center.ToVector2(), frame, npc.GetAlpha(Color.White), 0f, frame.Size() / 2f, pscale, SpriteEffects.None, 0f);
 			}
 			DrawCore(sb, s, null, npc.GivenOrTypeName, null, default, lifeNow >= 0 ? lifeNow : npc.life, lifeMax > 0 ? lifeMax : npc.lifeMax, level, playerLevel,
-				plus ? $"Defense {(int)(npc.defense * MobLevels.DefenseFor(npc, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.LevelOf(npc)))}   Contact damage {npc.damage}" : null, Portrait, true);
+				plus ? $"Defense {(int)(npc.defense * MobLevels.DefenseFor(npc, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.LevelOf(npc)))}   Contact damage {npc.damage}" : null, Portrait, true,
+				buffs: plus ? ShownBuffs(npc) : null, buffName: npc.GivenOrTypeName, buffMax: 33, buffPerRow: 11);
 		}
 
 		/// <summary>
@@ -51,16 +52,16 @@ namespace RPGLeveling.Common.UI
 			DrawCore(sb, s, null, target.name, enemy ? "Enemy" : "Party", enemy ? new Color(255, 70, 60) : Main.teamColor[target.team],
 				target.statLife, target.statLifeMax2, target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel,
 				plus ? $"Defense {target.statDefense}" : null, (r, sc) => PlayerHead(target, r, sc), true, playerBar: true,
-				lifeFruit: target.GetModPlayer<LevelPlayer>().LifeFruit);
+				lifeFruit: target.GetModPlayer<LevelPlayer>().LifeFruit, buffs: plus && !enemy ? ShownBuffs(target) : null, buffName: target.name, buffMax: 44, buffPerRow: 11);
 		}
 
 		/// <summary>One smaller party entry on the left of the screen. Returns the portrait's box, for clicking.</summary>
-		public static Rectangle DrawPartyMember(SpriteBatch sb, Player target, Vector2 anchor, int playerLevel)
+		public static Rectangle DrawPartyMember(SpriteBatch sb, Player target, Vector2 anchor, int playerLevel, bool plus = false)
 		{
 			float s = LevelingClientConfig.Instance.HudScale * 0.9f; // Damar (18 Dec): a little bigger (was 0.8)
 			return DrawCore(sb, s, anchor, target.name, "Party", Main.teamColor[target.team], target.statLife, target.statLifeMax2,
 				target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel, null, (r, sc) => PlayerHead(target, r, sc), false, playerBar: true,
-				lifeFruit: target.GetModPlayer<LevelPlayer>().LifeFruit);
+				lifeFruit: target.GetModPlayer<LevelPlayer>().LifeFruit, buffs: plus ? ShownBuffs(target) : null, buffName: target.name, buffMax: PartyBuffIcons, buffPerRow: PartyBuffIcons);
 		}
 
 		private static void PlayerHead(Player target, Rectangle r, float sc) =>
@@ -73,11 +74,110 @@ namespace RPGLeveling.Common.UI
 		/// </summary>
 		public static float PartyEntryHeight => 61f * LevelingClientConfig.Instance.HudScale * 0.9f + 5f;
 
+		/// <summary>With Scan+, each party entry also has a row of buff icons under its bar (Damar, 23 Dec).</summary>
+		public static float PartyEntryHeightFor(bool plus) => (plus ? 61f + BuffRowHeight : 61f) * LevelingClientConfig.Instance.HudScale * 0.9f + 5f;
+
+		public const int PartyBuffIcons = 8;
+		private const float BuffIcon = 18f, BuffStep = 21f, BuffRowHeight = 32f;
+
+		/// <summary>Buffs Scan+ shows for a party member: buffs first, then debuffs; pets, light pets and mounts left out.</summary>
+		public static System.Collections.Generic.List<(int type, int time)> ShownBuffs(Player p)
+		{
+			var buffs = new System.Collections.Generic.List<(int, int)>();
+			var debuffs = new System.Collections.Generic.List<(int, int)>();
+			for (int i = 0; i < Player.MaxBuffs; i++)
+			{
+				int type = p.buffType[i];
+				if (type <= 0 || p.buffTime[i] <= 0 || Main.vanityPet[type] || Main.lightPet[type] || Terraria.ID.BuffID.Sets.BasicMountData[type] != null)
+					continue;
+				(Main.debuff[type] ? debuffs : buffs).Add((type, p.buffTime[i]));
+			}
+			buffs.AddRange(debuffs);
+			return buffs;
+		}
+
+		/// <summary>Buffs and debuffs on an enemy or boss (Damar, 23 Dec): buffs first, then debuffs.</summary>
+		public static System.Collections.Generic.List<(int type, int time)> ShownBuffs(NPC npc)
+		{
+			var buffs = new System.Collections.Generic.List<(int, int)>();
+			var debuffs = new System.Collections.Generic.List<(int, int)>();
+			for (int i = 0; i < NPC.maxBuffs; i++)
+			{
+				int type = npc.buffType[i];
+				if (type <= 0 || npc.buffTime[i] <= 0)
+					continue;
+				(Main.debuff[type] ? debuffs : buffs).Add((type, npc.buffTime[i]));
+			}
+			buffs.AddRange(debuffs);
+			return buffs;
+		}
+
+		private static string BuffTime(int type, int ticks)
+		{
+			if (Main.buffNoTimeDisplay[type])
+				return "";
+			int sec = ticks / 60;
+			return sec >= 600 ? $"{sec / 60}m" : $"{sec / 60}:{sec % 60:00}";
+		}
+
+		/// <summary>Draws the icon rows from pos (screen units) and shows the full list as a tooltip on hover.</summary>
+		private static void DrawBuffRows(SpriteBatch sb, System.Collections.Generic.List<(int type, int time)> list, string name, Vector2 pos, float s, int max, int perRow)
+		{
+			if (list.Count == 0)
+				return;
+			int shown = Math.Min(list.Count, max);
+			if (shown < list.Count && shown == perRow)
+				shown = perRow; // one row, then "+N"
+			var pixel = TextureAssets.MagicPixel.Value;
+			float size = BuffIcon * s, step = BuffStep * s, rowH = BuffRowHeight * s;
+			int rows = (shown + perRow - 1) / perRow;
+			for (int i = 0; i < shown; i++)
+			{
+				var (type, time) = list[i];
+				bool bad = Main.debuff[type];
+				var box = new Rectangle((int)(pos.X + i % perRow * step), (int)(pos.Y + i / perRow * rowH), (int)size, (int)size);
+				Color edge = bad ? new Color(224, 56, 62) : new Color(125, 143, 199);
+				sb.Draw(pixel, new Rectangle(box.X - 1, box.Y - 1, box.Width + 2, box.Height + 2), edge);
+				sb.Draw(pixel, box, bad ? new Color(58, 20, 22) : new Color(31, 42, 74));
+				Texture2D icon = TextureAssets.Buff[type].Value;
+				float sc = Math.Min(size / icon.Width, size / icon.Height);
+				sb.Draw(icon, box.Center.ToVector2(), null, Color.White, 0f, icon.Size() / 2f, sc, SpriteEffects.None, 0f);
+				string t = BuffTime(type, time);
+				if (t.Length > 0)
+				{
+					float ts = 0.5f * s;
+					var m = FontAssets.MouseText.Value.MeasureString(t) * ts;
+					Utils.DrawBorderString(sb, t, new Vector2(box.Center.X - m.X / 2f, box.Bottom + 1), Color.White, ts);
+				}
+			}
+			if (shown < list.Count)
+				Utils.DrawBorderString(sb, "+" + (list.Count - shown), new Vector2(pos.X + Math.Min(shown, perRow) * step + 2, pos.Y + 3 * s), Color.White, 0.6f * s);
+
+			var area = new Rectangle((int)pos.X, (int)pos.Y, (int)(Math.Min(shown, perRow) * step + 24 * s), (int)(rows * rowH));
+			if (area.Contains(Main.MouseScreen.ToPoint()))
+			{
+				Main.LocalPlayer.mouseInterface = true;
+				var text = new System.Text.StringBuilder($"{name}: {list.Count} buff{(list.Count == 1 ? "" : "s")}");
+				foreach (var (type, time) in list)
+				{
+					string line = Lang.GetBuffName(type) + (Main.buffNoTimeDisplay[type] ? "" : "  " + BuffTime(type, time));
+					text.Append('\n').Append(Main.debuff[type] ? $"[c/FF8A8A:{line}]" : line);
+				}
+				Main.instance.MouseText(text.ToString());
+			}
+		}
+
 		/// <param name="fixedAnchor">Where to draw; null = the main Scan spot (beside the hotbar, or where the player dragged it).</param>
 		private static Rectangle DrawCore(SpriteBatch sb, float s, Vector2? fixedAnchor, string name, string tag, Color tagColor,
 			float lifeNow, int lifeMaxNow, int level, int playerLevel, string extraLine, Action<Rectangle, float> drawPortrait, bool movable,
-			bool playerBar = false, int lifeFruit = 0)
+			bool playerBar = false, int lifeFruit = 0, System.Collections.Generic.List<(int type, int time)> buffs = null, string buffName = null, int buffMax = 0, int buffPerRow = 1)
 		{
+			int buffRows = 0;
+			if (buffs != null)
+			{
+				int n = Math.Min(buffs.Count, buffMax);
+				buffRows = (n + buffPerRow - 1) / buffPerRow;
+			}
 			bool plus = extraLine != null;
 			Texture2D left = Bar("Panel_Left"), mid = Bar("HP_Panel_Middle"), right = Bar("HP_Panel_Right"), fill = Bar("HP_Fill");
 
@@ -113,7 +213,7 @@ namespace RPGLeveling.Common.UI
 			int portraitSize = (int)(58 * s);
 			int nameRoom = (int)(26 * s); // the name and level sit above the bar, level with the portrait's top
 			float panelW = portraitSize + 10 * s + (left.Width * 2 + segments * mid.Width) * s;
-			float panelH = Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)) + portraitSize + (plus ? 26 * s : 8 * s);
+			float panelH = Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)) + portraitSize + (plus ? 26 * s : 8 * s) + buffRows * BuffRowHeight * s;
 			Vector2 anchor = fixedAnchor ?? (place.Custom ? new Vector2(place.X, place.Y)
 				: new Vector2((Main.playerInventory ? 640 : 490) + client.ScanOffsetX, 14 + client.ScanOffsetY));
 			float uiW = Main.screenWidth, uiH = Main.screenHeight; // already in UI units inside a UI-scaled layer
@@ -235,6 +335,8 @@ namespace RPGLeveling.Common.UI
 			Utils.DrawBorderString(sb, $"{(int)lifeNow:N0} / {lifeMaxNow:N0}", P(textX, 32), UIArt.Muted, 0.66f * s);
 			if (plus)
 				Utils.DrawBorderString(sb, extraLine, P(6, 52), new Color(160, 210, 255), 0.66f * s);
+			if (buffs != null)
+				DrawBuffRows(sb, buffs, buffName, P(6, plus ? 72 : 50), s, buffMax, buffPerRow);
 			return portrait;
 		}
 

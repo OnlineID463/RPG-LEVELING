@@ -214,7 +214,7 @@ namespace RPGLeveling.Common.Systems
 				return;
 			bool plus = ap.Has(Abilities.AbilityId.ScanPlus);
 			int myLevel = Main.LocalPlayer.GetModPlayer<LevelPlayer>().EffectiveLevel;
-			DrawPartyScan(myLevel);
+			DrawPartyScan(myLevel, plus);
 			if (ap.ScanPlayer >= 0)
 			{
 				Player other = Main.player[ap.ScanPlayer];
@@ -299,7 +299,7 @@ namespace RPGLeveling.Common.Systems
 		/// zoom, as small panels on the left. It sits under the buff rows, and moves below the inventory while that is
 		/// open. Clicking a portrait asks for a snapshot of that player's Overview tab.
 		/// </summary>
-		private static void DrawPartyScan(int myLevel)
+		private static void DrawPartyScan(int myLevel, bool plus)
 		{
 			Player me = Main.LocalPlayer;
 			if (Main.netMode != NetmodeID.MultiplayerClient || me.team == 0 || !LevelingClientConfig.Instance.ShowPartyScan)
@@ -318,7 +318,7 @@ namespace RPGLeveling.Common.Systems
 			}
 			party.Sort((a, b) => a.DistanceSQ(me.Center).CompareTo(b.DistanceSQ(me.Center)));
 			int count = Math.Min(party.Count, 3);
-			float step = UI.ScanPanel.PartyEntryHeight;
+			float step = UI.ScanPanel.PartyEntryHeightFor(plus);
 			float x = 20f, y = 190f; // under the hotbar and two rows of buffs
 			if (Main.playerInventory)
 			{
@@ -333,7 +333,7 @@ namespace RPGLeveling.Common.Systems
 			for (int i = 0; i < count; i++)
 			{
 				Player p = party[i];
-				Rectangle portrait = UI.ScanPanel.DrawPartyMember(Main.spriteBatch, p, new Vector2(x, y), myLevel);
+				Rectangle portrait = UI.ScanPanel.DrawPartyMember(Main.spriteBatch, p, new Vector2(x, y), myLevel, plus);
 				if (portrait.Contains(Main.MouseScreen.ToPoint()))
 				{
 					me.mouseInterface = true;
@@ -345,7 +345,7 @@ namespace RPGLeveling.Common.Systems
 						SoundEngine.PlaySound(SoundID.MenuTick);
 					}
 				}
-				y += UI.ScanPanel.PartyEntryHeight;
+				y += step;
 			}
 		}
 

@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.47)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.48)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.48
+
+- **Scan+ shows buffs.** Party panels get a row of buff icons under each bar (up to 8, then "+N") with time left under each icon. A party member you clicked into the main Scan spot shows all of them, and so does a scanned enemy or boss (its debuffs, like Poisoned or On Fire, and any buffs). Debuffs have a red frame and always come last. Hover the icons for the full list with names and times. Pets, light pets and mounts are left out for players.
+- **New ability: Field Medic** (3 AP, Support): Healing potions you drink also heal allies within 40 tiles for 65% of the potion's healing. Not you, and not Lifeline's emergency drink. Multiplayer only. Unlock: Devotion 15 + drink 150 healing potions.
 
 ## What's new in 0.2.47
 
@@ -358,14 +363,14 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 86 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 87 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 30 at level 80, about one more every 2.8 levels. The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityMaxAPFromLevels, AbilityFullAPLevel.
 * **Slots open one by one (9 max):** level 5, King Slime, level 30, your first mechanical boss, all three mechanical bosses, Plantera, Golem, level 80, Moon Lord.
 * **No swapping in boss fights:** abilities can be changed any time, even mid-fight, except while a boss is alive.
 * **Hidden until Hardmode:** Scan+, Riptide, Air Step, Deep Delver, Plunder, Harvest Moon, Frostbite, Eternia Ward, Sunspot, Long Arms, Blood Price, War Band, Lucky Strike and Stagger can only be earned in Hardmode, so they are left out of the list before then.
 * **Unlocks are per player.** Kill, boss and event credit goes to everyone who took part (hit the enemy or was within XP share range), not only the player with the last hit. Mining, fishing, potions and similar count only your own actions.
-* **Scan** shows a panel at the top of the screen, beside the hotbar, with the enemy's portrait, level and life bar. It moves right while your inventory is open. Hover the panel and click the small move icon in its top-right corner to drag it anywhere; click it again to lock it, or right-click it to put the panel back. The position is saved per character. Scan+ adds the enemy's defense and contact damage. An enemy 20 or more levels above you shows its level as a red **Lv ???** (client config: Scan hides levels this far above you); a grey **Lv ?** means its level hasn't reached you from the server yet.
+* **Scan** shows a panel at the top of the screen, beside the hotbar, with the enemy's portrait, level and life bar. It moves right while your inventory is open. Hover the panel and click the small move icon in its top-right corner to drag it anywhere; click it again to lock it, or right-click it to put the panel back. The position is saved per character. Scan+ adds the enemy's defense and contact damage, and buff icons (see What's new in 0.2.48). An enemy 20 or more levels above you shows its level as a red **Lv ???** (client config: Scan hides levels this far above you); a grey **Lv ?** means its level hasn't reached you from the server yet.
 * **Multiplayer Scan:** a player you hit in PvP shows in the Scan panel marked **Enemy** (it drops off 10 s after your last hit). With **Show party Scan** on (client config), up to 3 of your closest party members who would be on screen at the widest zoom show as smaller panels on the left, under the buffs, moving down while your inventory is open. Click a party member's portrait to open a read-only **snapshot** of their whole character panel as it was at that moment: Stats, Proficiency webs, Abilities, Banners and Overview. Nothing can be spent or changed; **Back to mine** or closing the menu returns to your own. The ribbon at the top of the character panel shows whose panel it is.
 
 | Ability | Type | AP | Effect | Unlock |
@@ -383,6 +388,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Lucky Strike | Combat | 3 | 4% of your critical hits crit again for double damage | Kill 100 Bone Lees |
 | Iron Will | Defense | 2 | After standing still for 1 second: +8 defense and +3% damage reduction (still within the damage reduction cap) | Endurance 10 + take 1,000 hits while standing still |
 | Stagger | Defense | 4 | Hits you take drain your life over 4 seconds instead of all at once, for 110% of the damage. New hits add to the drain. Knockback, invincibility and the damage reduction cap work as normal. The drain can still kill you (Guts and Lifeline still trigger) | Beat the Wall of Flesh + Vitality 20 + take 50,000 damage |
+| Field Medic | Support | 3 | Healing potions you drink also heal allies within 40 tiles for 65% of the potion's healing. Not you, and not Lifeline's emergency drink. Multiplayer only | Devotion 15 + drink 150 healing potions |
 | Last Stand | Combat | 3 | +6% damage while below 20% life | Beat a boss while below 20% life |
 | Aerial Ace | Combat | 2 | +5% damage while in the air | Kill 300 enemies while airborne + Agility 10 |
 | Battle Trance | Combat | 4 | 10 kills within 10 seconds gives +6% attack speed for 6 seconds | Defeat the Goblin Army + Agility 15 |

@@ -76,6 +76,33 @@ namespace RPGLeveling.Common.Abilities
 			return n;
 		}
 
+		/// <summary>Field Medic: allies within 40 tiles get 65% of a healing potion you drink (never you, and not
+		/// Lifeline's emergency drink). Multiplayer only.</summary>
+		public const float FieldMedicShare = 0.65f, FieldMedicRange = 640f;
+
+		public static void SendPotionShare(Player drinker, int healLife)
+		{
+			int amount = (int)(healLife * FieldMedicShare);
+			if (Main.netMode != NetmodeID.MultiplayerClient || amount <= 0)
+				return;
+			ModPacket p = ModContent.GetInstance<RPGLeveling>().GetPacket();
+			p.Write((byte)RPGLeveling.MessageType.PotionShare);
+			p.Write((byte)drinker.whoAmI);
+			p.Write(amount);
+			p.Send();
+		}
+
+		public static void ReceivePotionShare(int from, int amount)
+		{
+			Player me = Main.LocalPlayer;
+			if (from < 0 || from >= Main.maxPlayers || from == me.whoAmI)
+				return;
+			Player drinker = Main.player[from];
+			if (!drinker.active || me.dead || (drinker.team != 0 && me.team != drinker.team) || me.DistanceSQ(drinker.Center) > FieldMedicRange * FieldMedicRange)
+				return;
+			me.Heal(amount);
+		}
+
 		public override void PostUpdateMiscEffects()
 		{
 			if (Has(AbilityId.BloodPrice))

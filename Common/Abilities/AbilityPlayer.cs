@@ -523,7 +523,11 @@ namespace RPGLeveling.Common.Abilities
 		{
 			bool food = item.buffType is BuffID.WellFed or BuffID.WellFed2 or BuffID.WellFed3;
 			if (item.healLife > 0 && item.potion)
+			{
 				Add("healPotions");
+				if (Has(AbilityId.FieldMedic))
+					TradeoffAbilitiesPlayer.SendPotionShare(Player, item.healLife);
+			}
 			else if (food)
 				Add("foods");
 			else if (item.buffType > 0 && item.buffTime > 0)

@@ -20,6 +20,7 @@ namespace RPGLeveling
 			OverviewSnapshot,
 			DebuffOwner,
 			SyncProficiency,
+			PotionShare,
 		}
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -127,6 +128,23 @@ namespace RPGLeveling
 					int buff = reader.ReadInt32();
 					if (Main.netMode == NetmodeID.Server && index >= 0 && index < Main.maxNPCs && Main.npc[index].active)
 						Common.Abilities.DotAbilitiesNPC.SetOwner(Main.npc[index], buff, whoAmI);
+					break;
+				}
+				case MessageType.PotionShare:
+				{
+					// Field Medic: client -> server -> other clients. Each client heals its own player if in range.
+					int from = reader.ReadByte();
+					int amount = reader.ReadInt32();
+					if (Main.netMode == NetmodeID.Server)
+					{
+						ModPacket p = GetPacket();
+						p.Write((byte)MessageType.PotionShare);
+						p.Write((byte)whoAmI);
+						p.Write(amount);
+						p.Send(-1, whoAmI);
+					}
+					else
+						Common.Abilities.TradeoffAbilitiesPlayer.ReceivePotionShare(from, amount);
 					break;
 				}
 				default:
