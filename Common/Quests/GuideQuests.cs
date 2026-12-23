@@ -49,8 +49,10 @@ namespace RPGLeveling.Common.Quests
 			if (ready != null)
 			{
 				string who = QuestPlayer.RequesterName(ready.Def);
+				bool mine = QuestPlayer.RequesterType(ready.Def) == NPCID.Guide;
 				string reward = qp.HandIn(ready);
-				Main.npcChatText = $"Wonderful! I'll pass this on to {who}. They asked me to give you this.\n\n[c/96FF78:Quest complete:] {ready.Def.Objective}\nReward: {reward}";
+				string thanks = mine ? "Wonderful, thank you! Here's something for your trouble." : $"Wonderful! I'll pass this on to {who}. They asked me to give you this.";
+				Main.npcChatText = $"{thanks}\n\n[c/96FF78:Quest complete:] {ready.Def.Objective}\nReward: {reward}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
 			}
@@ -86,7 +88,14 @@ namespace RPGLeveling.Common.Quests
 				_ => need > 1 ? $"{have} / {need}" : "not yet",
 			};
 			string diff = q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]";
-			Main.npcChatText = $"{Capital(QuestPlayer.RequesterName(q.Def))} asked me to pass this on:\n\"{q.Def.Voice}\"\n\n{diff} {q.Def.Objective}\nProgress: {progress}\nReward: {QuestPlayer.RewardText(q.Def)}\n({qp.GuideIndex} of {open.Count}. Press Quests again for the next.)";
+			// Damar (23 Dec): the Guide's own requests are in his own words, not relayed about himself. Pets and town
+			// slimes can't talk, so the Guide describes them instead of quoting them.
+			int asker = QuestPlayer.RequesterType(q.Def);
+			bool critter = NPCID.Sets.IsTownPet[asker] || NPCID.Sets.IsTownSlime[asker];
+			string intro = asker == NPCID.Guide ? $"I could use your help with something.\n\"{q.Def.Voice}\""
+				: critter ? q.Def.Voice
+				: $"{Capital(QuestPlayer.RequesterName(q.Def))} asked me to pass this on:\n\"{q.Def.Voice}\"";
+			Main.npcChatText = $"{intro}\n\n{diff} {q.Def.Objective}\nProgress: {progress}\nReward: {QuestPlayer.RewardText(q.Def)}\n({qp.GuideIndex} of {open.Count}. Press Quests again for the next.)";
 			SoundEngine.PlaySound(SoundID.MenuTick);
 			return false;
 		}
