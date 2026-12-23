@@ -609,6 +609,16 @@ namespace RPGLeveling.Common.Configs
 		public EventLevels Events = new();
 
 		[Header("Underlevel")]
+		// Damar 23 Dec: bosses ease off for players below the level cap, so casual players aren't slowed and optimised ones aren't sped up.
+		[DefaultValue(5f)]
+		[Range(0f, 20f)]
+		[Increment(0.5f)]
+		public float BossHealthOffPerLevelUnderCap;
+
+		[DefaultValue(25f)]
+		[Range(0f, 75f)]
+		public float BossHealthOffMaxPercent;
+
 		[DefaultValue(5)]
 		[Range(0, 50)]
 		public int UnderlevelGraceLevels;

@@ -760,6 +760,16 @@ Configs: {
 			Tooltip: Level of event enemies, and the level used for the event's XP reward.
 		}
 
+		BossHealthOffPerLevelUnderCap: {
+			Label: Boss health: % less per level the fighters are under the cap
+			Tooltip: A boss has this much less health for each level the players fighting it are below the current level cap (the average in multiplayer, counting players within 250 tiles). Players at the cap see no change. Not for bosses in the boss rush. 0 turns it off.
+		}
+
+		BossHealthOffMaxPercent: {
+			Label: Boss health: most it can drop (%)
+			Tooltip: The largest health cut from being under the level cap.
+		}
+
 		UnderlevelGraceLevels: {
 			Label: Underlevel: small-gap levels
 			Tooltip: An enemy up to this many levels above you only gets the small bonus below.

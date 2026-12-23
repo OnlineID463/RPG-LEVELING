@@ -91,6 +91,36 @@ namespace RPGLeveling.Common.NPCs
 
 		public static bool IsBossPart(NPC npc) => MobLevels.BossPartTypes.Contains(npc.type);
 
+		/// <summary>
+		/// Damar 23 Dec: a boss has less health for each level the players fighting it are under the current level cap
+		/// (average of players within 250 tiles, or of everyone if none are near). Players at the cap change nothing.
+		/// </summary>
+		private float UnderCapHealth(NPC npc)
+		{
+			if (!(IsBossLike(npc) || global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type))
+				|| Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch || Cfg.BossHealthOffPerLevelUnderCap <= 0f)
+				return 1f;
+			int cap = Progression.LevelCap(Progression.CurrentTier);
+			float gap = 0f, near = 0f, all = 0f;
+			int nNear = 0, nAll = 0;
+			foreach (Player p in Main.ActivePlayers)
+			{
+				if (!p.TryGetModPlayer(out Common.Players.LevelPlayer lp))
+					continue;
+				gap = Math.Max(0, cap - Math.Min(lp.Level, cap));
+				all += gap;
+				nAll++;
+				if (p.DistanceSQ(npc.Center) < 250f * 16f * 250f * 16f)
+				{
+					near += gap;
+					nNear++;
+				}
+			}
+			float avg = nNear > 0 ? near / nNear : nAll > 0 ? all / nAll : 0f;
+			float off = Math.Min(Cfg.BossHealthOffMaxPercent, avg * Cfg.BossHealthOffPerLevelUnderCap);
+			return 1f - off / 100f;
+		}
+
 		public static bool IsBossLike(NPC npc) => npc.boss || IsBossPart(npc);
 
 		private static bool CanHaveLevel(NPC npc) =>
@@ -177,7 +207,7 @@ namespace RPGLeveling.Common.NPCs
 				npc.value *= 3f;
 				ApplyEliteScale(npc);
 			}
-			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * VariantHealth(npc, Variant)));
+			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * VariantHealth(npc, Variant) * UnderCapHealth(npc)));
 			npc.life = Math.Max(1, (int)(npc.lifeMax * lifeFraction));
 			npc.netUpdate = true;
 		}
