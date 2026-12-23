@@ -293,6 +293,11 @@ namespace RPGLeveling.Common.Configs
 		[Increment(0.05f)]
 		public float ProficiencyWeaponXPExponent;
 
+		// Damar (23 Dec): a flat XP cost added to every weapon proficiency level, so the early tiers fill slower.
+		[DefaultValue(4000)]
+		[Range(0, 50000)]
+		public int ProficiencyWeaponXPFlat;
+
 		[DefaultValue(30)]
 		[Range(5, 120)]
 		public int ProficiencyStandardUseTicks;

@@ -311,7 +311,9 @@ namespace RPGLeveling.Common.Proficiency
 			if (t is WeaponType.Mining or WeaponType.Fishing)
 				return XPToNext(level);
 			var c = Configs.LevelingConfig.Instance;
-			return (long)(c.ProficiencyWeaponXPBase * System.Math.Pow(level + 1, c.ProficiencyWeaponXPExponent));
+			// Damar (23 Dec): early levels were still too quick (tier 1 filled before King Slime), so every level also
+			// costs a flat amount on top, which mostly slows the first tiers.
+			return (long)(c.ProficiencyWeaponXPBase * System.Math.Pow(level + 1, c.ProficiencyWeaponXPExponent)) + c.ProficiencyWeaponXPFlat;
 		}
 	}
 }

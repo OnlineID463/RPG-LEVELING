@@ -443,6 +443,11 @@ Configs: {
 			Tooltip: How fast the XP per weapon web level grows. Higher = the late levels take much longer.
 		}
 
+		ProficiencyWeaponXPFlat: {
+			Label: Weapon proficiency flat XP per level
+			Tooltip: Extra XP every weapon web level costs on top of the curve. Mostly slows the early tiers.
+		}
+
 		GemsToCombine: {
 			Label: Gems to combine
 			Tooltip: How many gems of one tier make one of the next tier (also two tier X for a Cursed gem uses this). Was 2.
