@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.51)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.52)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.52
+
+- **People Person** (new ability, Support, 3 AP): each town NPC within 40 tiles, up to 5, gives +1% XP, +1% damage and +0.5 life regen per second. Pets and town slimes count. Unlock: complete 25 Guide quests.
+- **Quest streaks (hidden).** Each NPC remembers how many days in a row you've finished one of their quests. Every day after the first raises that NPC's quest rewards (XP and coins) by 10%, up to +50% on the sixth day in a row. Missing a day starts it over. NPCs on a streak ask a bit more often, so a streak can be kept going. The game doesn't show the streak, only the bigger reward.
 
 ## What's new in 0.2.51
 
@@ -384,7 +389,7 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 87 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 88 in all, including one Class ability per stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 30 at level 80, about one more every 2.8 levels. The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityMaxAPFromLevels, AbilityFullAPLevel.
 * **Slots open one by one (9 max):** level 5, King Slime, level 30, your first mechanical boss, all three mechanical bosses, Plantera, Golem, level 80, Moon Lord.
@@ -410,6 +415,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Iron Will | Defense | 2 | After standing still for 1 second: +8 defense and +3% damage reduction (still within the damage reduction cap) | Endurance 10 + take 1,000 hits while standing still |
 | Stagger | Defense | 4 | Hits you take drain your life over 4 seconds instead of all at once, for 110% of the damage. New hits add to the drain. Knockback, invincibility and the damage reduction cap work as normal. The drain can still kill you (Guts and Lifeline still trigger) | Beat the Wall of Flesh + Vitality 20 + take 50,000 damage |
 | Field Medic | Support | 3 | Healing potions you drink also heal allies within 40 tiles for 65% of the potion's healing. Not you, and not Lifeline's emergency drink. Multiplayer only | Devotion 15 + drink 150 healing potions |
+| People Person | Support | 3 | Each town NPC within 40 tiles (pets and town slimes count, up to 5): +1% XP, +1% damage and +0.5 life regen per second | Complete 25 Guide quests (quests done before 0.2.52 count) |
 | Last Stand | Combat | 3 | +6% damage while below 20% life | Beat a boss while below 20% life |
 | Aerial Ace | Combat | 2 | +5% damage while in the air | Kill 300 enemies while airborne + Agility 10 |
 | Battle Trance | Combat | 4 | 10 kills within 10 seconds gives +6% attack speed for 6 seconds | Defeat the Goblin Army + Agility 15 |

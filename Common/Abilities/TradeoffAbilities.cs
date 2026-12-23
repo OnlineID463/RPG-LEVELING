@@ -103,8 +103,43 @@ namespace RPGLeveling.Common.Abilities
 			me.Heal(amount);
 		}
 
+		// ---------- People Person (Damar, 23 Dec) ----------
+		public const int PeoplePersonMax = 5;
+		public const float PeoplePersonRange = 640f; // 40 tiles
+		private int townNear, townScanTick;
+
+		/// <summary>Town NPCs (pets and town slimes included) within 40 tiles, up to 5. Counted twice a second.</summary>
+		public int TownNPCsNear()
+		{
+			if (!Has(AbilityId.PeoplePerson))
+				return 0;
+			if (Main.GameUpdateCount - (uint)townScanTick >= 30 || townScanTick == 0)
+			{
+				townScanTick = (int)Main.GameUpdateCount;
+				int n = 0;
+				for (int i = 0; i < Main.maxNPCs && n < PeoplePersonMax; i++)
+				{
+					NPC npc = Main.npc[i];
+					if (npc.active && npc.townNPC && npc.DistanceSQ(Player.Center) <= PeoplePersonRange * PeoplePersonRange)
+						n++;
+				}
+				townNear = n;
+			}
+			return townNear;
+		}
+
+		public override void UpdateLifeRegen()
+		{
+			int n = TownNPCsNear();
+			if (n > 0)
+				Player.lifeRegen += n; // lifeRegen is half-HP per second
+		}
+
 		public override void PostUpdateMiscEffects()
 		{
+			int town = TownNPCsNear();
+			if (town > 0)
+				Player.GetDamage(DamageClass.Generic) += 0.01f * town;
 			if (Has(AbilityId.BloodPrice))
 			{
 				Player.statLifeMax2 = Math.Max(20, (int)(Player.statLifeMax2 * 0.8f));

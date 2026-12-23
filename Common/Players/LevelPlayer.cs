@@ -155,6 +155,11 @@ namespace RPGLeveling.Common.Players
 			if (amount <= 0 || ImbueTotals[(int)ImbueType.Stasis] > 0f || Synced)
 				return;
 
+			// People Person: +1% XP per town NPC nearby.
+			int town = Player.GetModPlayer<Abilities.TradeoffAbilitiesPlayer>().TownNPCsNear();
+			if (town > 0)
+				amount = (long)Math.Ceiling(amount * (1f + 0.01f * town));
+
 			// A floating "+X XP" number over the player, like vanilla damage numbers.
 			if (Player.whoAmI == Main.myPlayer && Main.netMode != NetmodeID.Server && LevelingClientConfig.Instance.ShowXPPopups)
 				CombatText.NewText(Player.getRect(), AtMaxLevel ? new Color(150, 200, 255) : new Color(150, 255, 120), $"+{amount:N0} XP");

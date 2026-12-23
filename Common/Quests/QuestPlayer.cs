@@ -43,6 +43,30 @@ namespace RPGLeveling.Common.Quests
 		/// <summary>The offer the Guide is showing right now: his second button reads Accept while it's set.</summary>
 		public ActiveQuest PendingOffer;
 
+		// Damar (23 Dec): a hidden streak per NPC. Finishing one of their quests on consecutive days raises the rewards
+		// from them: +10% per day after the first, up to +50%. Missing a day starts it over. Days count dawns you play through.
+		public int Day;
+		private readonly Dictionary<int, (int lastDay, int streak)> streaks = new();
+		public const float StreakStep = 0.10f;
+		public const int StreakMaxDays = 6;
+
+		private static int StreakKey(QuestDef q) => q.Requesters[0];
+
+		/// <summary>The streak a hand-in today would make for this NPC.</summary>
+		private int StreakIfDoneToday(QuestDef q)
+		{
+			if (!streaks.TryGetValue(StreakKey(q), out var s))
+				return 1;
+			if (s.lastDay == Day) return s.streak;
+			if (s.lastDay == Day - 1) return s.streak + 1;
+			return 1;
+		}
+
+		public static float StreakBonus(int streak) => StreakStep * (Math.Clamp(streak, 1, StreakMaxDays) - 1);
+
+		/// <summary>True if this NPC's streak is still alive (done yesterday or today).</summary>
+		private bool StreakAlive(QuestDef q) => streaks.TryGetValue(StreakKey(q), out var s) && s.lastDay >= Day - 1 && s.streak >= 1;
+
 		private bool wasDay = true;
 		private int tick;
 
@@ -119,6 +143,8 @@ namespace RPGLeveling.Common.Quests
 			while (Board.Count < slots)
 			{
 				var pool = QuestData.All.Where(Available).ToList();
+				// NPCs on a streak ask a little more often, so a streak can actually be kept going.
+				pool.AddRange(pool.Where(StreakAlive).SelectMany(q => new[] { q, q }).ToList());
 				if (pool.Count == 0)
 					break;
 				// Damar: the board always offers at least one Easy quest.
@@ -135,6 +161,7 @@ namespace RPGLeveling.Common.Quests
 		/// <summary>Dawn: finished and abandoned quests, and offers nobody picked up, make room for new ones; one-night quests start over.</summary>
 		public void NewDay()
 		{
+			Day++;
 			Board.RemoveAll(a => !a.Active);
 			PendingOffer = null;
 			foreach (var a in Board)
@@ -146,6 +173,10 @@ namespace RPGLeveling.Common.Quests
 
 		public override void OnEnterWorld()
 		{
+			// Quests finished before People Person existed count toward its unlock.
+			var ap = Player.GetModPlayer<Abilities.AbilityPlayer>();
+			if (ap.Count("questsDone") < TotalCompleted)
+				ap.Add("questsDone", TotalCompleted - ap.Count("questsDone"));
 			wasDay = Main.dayTime;
 			Board.RemoveAll(a => a.Def == null);
 			Fill();
@@ -342,7 +373,10 @@ namespace RPGLeveling.Common.Quests
 			a.Tracked = false;
 			TotalCompleted++;
 			Version++;
-			return PayReward(q);
+			Player.GetModPlayer<Abilities.AbilityPlayer>().Add("questsDone");
+			int streak = StreakIfDoneToday(q);
+			streaks[StreakKey(q)] = (Day, streak);
+			return PayReward(q, 1f + StreakBonus(streak));
 		}
 
 		private void Take(int[] types, int count)
@@ -373,14 +407,14 @@ namespace RPGLeveling.Common.Quests
 			return parts.Count == 0 ? "nothing" : string.Join(", ", parts);
 		}
 
-		private string PayReward(QuestDef q)
+		private string PayReward(QuestDef q, float mult)
 		{
 			var lp = Player.GetModPlayer<LevelPlayer>();
 			long level = lp.AtMaxLevel ? LevelPlayer.XPToNext(Cfg.MaxLevel) : lp.XPNeeded;
-			long xp = (long)(level * XPPercent(q) / 100.0 * Cfg.XPMultiplier);
+			long xp = (long)(level * XPPercent(q) / 100.0 * Cfg.XPMultiplier * mult);
 			if (xp > 0)
 				lp.GainXP(xp);
-			int coins = Coins(q);
+			int coins = (int)(Coins(q) * mult);
 			var src = Player.GetSource_GiftOrReward();
 			foreach ((int type, int value) in new[] { (ItemID.PlatinumCoin, 1000000), (ItemID.GoldCoin, 10000), (ItemID.SilverCoin, 100), (ItemID.CopperCoin, 1) })
 			{
@@ -394,7 +428,14 @@ namespace RPGLeveling.Common.Quests
 				int tier = Math.Clamp(1 + lp.Level / 10, 1, Math.Max(1, Progression.MaxImbueTier - 1));
 				Player.QuickSpawnItem(src, ImbueItem.GetType(NPCs.LevelGlobalNPC.RollGemType(), tier));
 			}
-			return RewardText(q);
+			if (mult <= 1f)
+				return RewardText(q);
+			// Hidden streak: the numbers aren't shown, only the bigger reward.
+			var parts = new List<string>();
+			if (XPPercent(q) > 0) parts.Add($"{XPPercent(q) * mult:0.#}% of a level");
+			if (Coins(q) > 0) parts.Add(CoinText((long)(Coins(q) * mult)));
+			if (GivesGem(q)) parts.Add("a gem");
+			return string.Join(", ", parts);
 		}
 
 		public static string CoinText(long copper)
@@ -423,6 +464,10 @@ namespace RPGLeveling.Common.Quests
 		public override void SaveData(TagCompound tag)
 		{
 			tag["questTotal"] = TotalCompleted;
+			tag["questDay"] = Day;
+			tag["questStreakNpc"] = streaks.Keys.ToList();
+			tag["questStreakDay"] = streaks.Values.Select(v => v.lastDay).ToList();
+			tag["questStreakLen"] = streaks.Values.Select(v => v.streak).ToList();
 			tag["questBoard"] = Board.Where(a => a.Def != null).Select(a => new TagCompound
 			{
 				["id"] = a.Def.Id,
@@ -438,6 +483,13 @@ namespace RPGLeveling.Common.Quests
 		public override void LoadData(TagCompound tag)
 		{
 			TotalCompleted = tag.GetInt("questTotal");
+			Day = tag.GetInt("questDay");
+			streaks.Clear();
+			var sn = tag.GetList<int>("questStreakNpc").ToList();
+			var sd = tag.GetList<int>("questStreakDay").ToList();
+			var sl = tag.GetList<int>("questStreakLen").ToList();
+			for (int i = 0; i < sn.Count && i < sd.Count && i < sl.Count; i++)
+				streaks[sn[i]] = (sd[i], sl[i]);
 			Board.Clear();
 			foreach (var t in tag.GetList<TagCompound>("questBoard"))
 			{

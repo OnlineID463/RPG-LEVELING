@@ -31,6 +31,8 @@ namespace RPGLeveling.Common.Abilities
 		Virulence, LingeringVenom, Counterbalance,
 		// 22 Dec (Damar)
 		BloodPrice, Overchannel, Adversity, Relentless, Overkill, WarBand, LuckyStrike, IronWill, Stagger, FieldMedic,
+		// 23 Dec (Damar)
+		PeoplePerson,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -144,6 +146,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.IronWill] = AbilityTag.Defense,
 			[AbilityId.Stagger] = AbilityTag.Defense,
 			[AbilityId.FieldMedic] = AbilityTag.Support,
+			[AbilityId.PeoplePerson] = AbilityTag.Support | AbilityTag.Offense,
 			[AbilityId.Plunder] = AbilityTag.Events | AbilityTag.Utility,
 			[AbilityId.HarvestMoon] = AbilityTag.Events | AbilityTag.Offense,
 			[AbilityId.Frostbite] = AbilityTag.Events | AbilityTag.Offense,
@@ -304,6 +307,9 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Flag(BossKey(NPCID.WallofFlesh), "Beat the Wall of Flesh"), Requirement.Stat(StatType.Vitality, 20), N("damageTaken", 50000, "Take 50,000 damage"));
 			Add(AbilityId.FieldMedic, "Field Medic", U, 3, ItemID.HeartLantern, "Healing potions you drink also heal allies within 40 tiles for 65% of the potion's healing (not you, and not Lifeline's drink)",
 				Requirement.Stat(StatType.Devotion, 15), N("healPotions", 150, "Drink 150 healing potions"));
+			// Damar (23 Dec): People Person, "Social Butterfly" version: a little of everything per town NPC nearby.
+			Add(AbilityId.PeoplePerson, "People Person", U, 3, ItemID.Confetti, $"Each town NPC within 40 tiles (up to {TradeoffAbilitiesPlayer.PeoplePersonMax}): +1% XP, +1% damage and +0.5 life regen per second",
+				N("questsDone", 25, "Complete 25 Guide quests"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
 			// Events
