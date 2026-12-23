@@ -60,7 +60,7 @@ namespace RPGLeveling.Common.Commands
 			("god", "", "toggle invulnerability"),
 			("ammo", "", "toggle unlimited ammo"),
 			("world", "", "same as /rpgtest world: every boss beaten"),
-			("quests", "<new|ready|list|clear>", "Guide quests: new day (fresh board), make every open quest ready, list the board, or empty it"),
+			("quests", "<new|ready|list|clear>", "Guide quests: new day (fresh offers), accept every offer and make it ready, list the board, or empty it"),
 		};
 
 		private static readonly Dictionary<string, int> Bosses = new()
@@ -249,6 +249,8 @@ namespace RPGLeveling.Common.Commands
 							case "ready":
 								foreach (var q in qp.Board.Where(q => q.Open))
 								{
+									if (!q.Accepted)
+										qp.Accept(q);
 									if (q.Def.Kind == Quests.QuestKind.Fetch)
 									{
 										if (q.Def.CoinCost > 0)
@@ -269,7 +271,7 @@ namespace RPGLeveling.Common.Commands
 						}
 						caller.Reply($"Quest slots {Quests.QuestPlayer.SlotCount()} ({Quests.QuestPlayer.MovedInCount()} town NPCs moved in):", Info);
 						foreach (var q in qp.Board)
-							caller.Reply($"  {(q.Done ? "[done] " : q.Abandoned ? "[abandoned] " : qp.IsReady(q) ? "[ready] " : "")}{q.Def.Objective} ({(q.Def.Hard ? "Hard" : "Easy")}, {Quests.QuestPlayer.RequesterName(q.Def)})", Info);
+							caller.Reply($"  {(q.Done ? "[done] " : q.Abandoned ? "[abandoned] " : qp.IsReady(q) ? "[ready] " : !q.Accepted ? "[offer] " : "")}{q.Def.Objective} ({(q.Def.Hard ? "Hard" : "Easy")}, {Quests.QuestPlayer.RequesterName(q.Def)})", Info);
 						break;
 					}
 					default:

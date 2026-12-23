@@ -9,12 +9,15 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 
 ## What's new in 0.2.51
 
+- **Pick quests up at the Guide.** New requests are offers, not quests. Press Quests at the Guide to hear each offer, then **Accept** (his second button, which goes back to Crafting afterwards) to take it on. Only accepted quests go in the Journal and count kills or places, from the moment you accept. Offers you skip stay on the board until dawn, then get replaced. Quests from 0.2.50 with progress stay accepted; the rest become offers.
+- **Boss quests.** 16 new Hard quests to beat the next boss (King Slime, Eye of Cthulhu, Eater of Worlds or Brain of Cthulhu, Queen Bee, Deerclops, Skeletron, Wall of Flesh, each mechanical boss, Plantera, Golem, Duke Fishron, Empress of Light, Lunatic Cultist, Moon Lord). Each is offered only until your world has beaten that boss, and taking part in the kill counts. 145 quests in all.
+- **Level gates.** Hard quests are only offered once you're within 4 levels of your stage's level cap, and boss quests within 2 (for example King Slime and the Eye at level 8, Skeletron at 22, the Wall of Flesh at 28, the mechanical bosses at 38). Easy quests have no level gate.
 - The Guide's own quests are in his own words now (he no longer passes on a request from himself). Town pets' and town slimes' requests are described rather than quoted.
 
 ## What's new in 0.2.50
 
 - **Guide quests.** The Guide's Help button is now **Quests**. Like the Angler, each press reads out the next request in the voice of the town NPC who asked, and hands in any quest you've finished. After the last request, one more press gives one of the Guide's usual tips.
-  - 129 requests from 27 NPCs (the Angler keeps his own quests): Fetch, Kill and Explore. Each unlocks at a point in the boss order and is offered only while that NPC has moved in.
+  - 129 requests from 27 NPCs at launch (the Angler keeps his own quests): Fetch, Kill and Explore. Each unlocks at a point in the boss order and is offered only while that NPC has moved in.
   - 1 quest slot to start, 1 more for every 4 NPCs moved in, up to 4. Finished and abandoned quests keep their slot until dawn, when new requests arrive. There's always at least one Easy quest.
   - Rewards: Easy quests give 10% of a level and coins; Hard quests give 20% of a level, double coins and one gem. Coins grow with how late the quest unlocks.
   - Kill quests count kills you took part in from when the quest arrived. Some have a condition (at night, with a gun, with explosives, below half life, during a Party or Blood Moon, or without drinking a healing potion).

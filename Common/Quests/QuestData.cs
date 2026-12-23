@@ -35,6 +35,11 @@ namespace RPGLeveling.Common.Quests
 		public KillRule Rule;
 		public Func<Player, int> ReachMask; // bits of the places reached right now; done when Count bits are set
 
+		// Damar (23 Dec): progression quests (beat a boss, offered only until it's beaten) and level gates.
+		public bool BossQuest, EvilBoss;
+		public Func<bool> Until, Extra;
+		public int MinLevel = -1; // -1: worked out from the stage (Hard and boss quests only)
+
 		public QuestDef Need(int count, string name, params int[] items) { Options[^1].Add((items, count, name)); return this; }
 		public QuestDef Or() { Options.Add(new()); return this; }
 		public QuestDef Coins(int copper) { CoinCost = copper; return this; }
@@ -42,7 +47,26 @@ namespace RPGLeveling.Common.Quests
 		public QuestDef Reach(Func<Player, bool> at) { Kind = QuestKind.Explore; Count = 1; ReachMask = p => at(p) ? 1 : 0; return this; }
 		public QuestDef ReachBits(int count, Func<Player, int> mask) { Kind = QuestKind.Explore; Count = count; ReachMask = mask; return this; }
 
-		public bool StageMet => QuestData.StageMet(Stage);
+		public bool StageMet => QuestData.StageMet(Stage) && (Extra == null || Extra()) && (Until == null || !Until());
+
+		/// <summary>Beat a boss: offered until the world has beaten it. Taking part in the kill counts.</summary>
+		public QuestDef Boss(Func<bool> beaten, params int[] types) { Kill(1, (n, _) => types.Contains(n)); BossQuest = true; Hard = true; Until = beaten; return this; }
+		public QuestDef EvilBossQuest(Func<bool> beaten) { Kind = QuestKind.Kill; Count = 1; KillMatch = (_, _) => false; EvilBoss = true; BossQuest = true; Hard = true; Until = beaten; return this; }
+		public QuestDef When(Func<bool> extra) { Extra = extra; return this; }
+		public QuestDef Level(int level) { MinLevel = level; return this; }
+
+		/// <summary>Player level needed before the Guide offers it: Easy quests none, Hard quests 4 under the level cap of
+		/// their stage, boss quests 2 under (the cap is set for that boss).</summary>
+		public int LevelNeeded
+		{
+			get
+			{
+				if (MinLevel >= 0) return MinLevel;
+				if (!Hard) return 0;
+				int cap = Progression.LevelCap(QuestData.StageTier(Stage));
+				return Math.Max(1, cap - (BossQuest ? 2 : 4));
+			}
+		}
 	}
 
 	public static class QuestData
@@ -65,6 +89,19 @@ namespace RPGLeveling.Common.Quests
 			QuestStage.PostPlantera => NPC.downedPlantBoss,
 			QuestStage.PostGolem => NPC.downedGolemBoss,
 			_ => false,
+		};
+
+		/// <summary>The progression tier a stage belongs to (for level caps).</summary>
+		public static int StageTier(QuestStage s) => s switch
+		{
+			QuestStage.Start => 0,
+			QuestStage.PostEye => 1,
+			QuestStage.PostEvil or QuestStage.PostQueenBee or QuestStage.PostGoblins => 2,
+			QuestStage.PostSkeletron => 3,
+			QuestStage.Hardmode or QuestStage.PostPirates or QuestStage.PostFrost => 4,
+			QuestStage.PostMech => 5,
+			QuestStage.PostPlantera => 7,
+			_ => 8,
 		};
 
 		/// <summary>Coins for an Easy quest by stage (Hard pays double).</summary>
@@ -454,6 +491,40 @@ namespace RPGLeveling.Common.Quests
 				.Need(1, "Prismatic Lacewing", ItemID.EmpressButterfly);
 			Q(Princess, Plant, true, "Bring a Pumpkin Moon or Frost Moon boss drop", "A trophy from the Pumpkin Moon or the Frost Moon, for the royal hall.")
 				.Need(1, "Pumpkin or Frost Moon boss drop", MoonBossDrops);
+
+			// ---------- Beat the next boss (Damar, 23 Dec): offered only until the world has beaten it ----------
+			Q(Guide, S, true, "Defeat King Slime", "There's a slime out there the size of a house, wearing a crown. Show it who's king.")
+				.Boss(() => NPC.downedSlimeKing, NPCID.KingSlime);
+			Q(Guide, S, true, "Defeat the Eye of Cthulhu", "Something is watching this town at night. A giant eye. Use a Suspicious Looking Eye and end it.")
+				.Boss(() => NPC.downedBoss1, NPCID.EyeofCthulhu);
+			Q(Guide, Eye, true, "Defeat the Eater of Worlds or the Brain of Cthulhu", "The heart of the evil biome has a guardian. Smash enough orbs or hearts and it will come for you. Be ready.")
+				.EvilBossQuest(() => NPC.downedBoss2);
+			Q(Merchant, Eye, true, "Defeat Queen Bee", "Honey's the best seller in the shop, but the Queen won't share. Go and have a word with her.")
+				.Boss(() => NPC.downedQueenBee, NPCID.QueenBee);
+			Q(Zoo, S, true, "Defeat Deerclops", "A huge one-eyed beast roams the snow. I'd love it in the Bestiary... from a safe distance.")
+				.Boss(() => NPC.downedDeerclops, NPCID.Deerclops);
+			Q(Merchant, Evil, true, "Defeat Skeletron", "An old man by the Dungeon is cursed. Talk to him at night and break the curse.")
+				.Boss(() => NPC.downedBoss3, NPCID.SkeletronHead);
+			Q(Guide, Skel, true, "Defeat the Wall of Flesh", "There's one last thing below the Underworld. I... know a lot about it. Please be careful.")
+				.Boss(() => Main.hardMode, NPCID.WallofFlesh);
+			Q(Mech, HM, true, "Defeat the Destroyer", "A mechanical worm, miles long. Someone built that. Take it apart.")
+				.Boss(() => NPC.downedMechBoss1, NPCID.TheDestroyer);
+			Q(Mech, HM, true, "Defeat the Twins", "Two mechanical eyes, built to work together. Break them both.")
+				.Boss(() => NPC.downedMechBoss2, NPCID.Retinazer, NPCID.Spazmatism);
+			Q(Mech, HM, true, "Defeat Skeletron Prime", "Skeletron came back as a machine. Saws, cannons, lasers. Shut it down.")
+				.Boss(() => NPC.downedMechBoss3, NPCID.SkeletronPrime);
+			Q(Dryad, Mec, true, "Defeat Plantera", "With the machines gone, the jungle stirs. A bulb glows pink under the mud. Free the jungle.")
+				.Boss(() => NPC.downedPlantBoss, NPCID.Plantera).When(() => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3);
+			Q(Witch, Plant, true, "Defeat Golem", "The Lihzahrds built a stone god in their temple. Their altar wakes it. Put it back to sleep.")
+				.Boss(() => NPC.downedGolemBoss, NPCID.Golem);
+			Q(Pirate, HM, true, "Defeat Duke Fishron", "A beast in the sea, part pig, part shark, part dragon. Bait it with a Truffle Worm, matey!")
+				.Boss(() => NPC.downedFishron, NPCID.DukeFishron);
+			Q(Princess, HM, true, "Defeat the Empress of Light", "Kill a Prismatic Lacewing in the Hallow at night and a goddess appears. I want to meet her! Well, you can.")
+				.Boss(() => NPC.downedEmpressOfLight, NPCID.HallowBoss);
+			Q(Wizard, Golem, true, "Defeat the Lunatic Cultist", "Cultists chant outside the Dungeon. Stop them before they finish what they're summoning.")
+				.Boss(() => NPC.downedAncientCultist, NPCID.CultistBoss);
+			Q(Guide, Golem, true, "Defeat the Moon Lord", "This is it. The celestial towers fell, and the Moon Lord comes. End this.")
+				.Boss(() => NPC.downedMoonlord, NPCID.MoonLordCore).When(() => NPC.downedTowers || NPC.downedAncientCultist);
 
 			// ---------- Town pets and slimes ----------
 			Q(Pets, S, false, "Bring 20 fish of any kind", "The pet looks at its empty bowl, then at you. Twenty fish, any kind.")

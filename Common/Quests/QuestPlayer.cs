@@ -19,9 +19,13 @@ namespace RPGLeveling.Common.Quests
 		public QuestDef Def;
 		public int Progress;
 		public bool Tracked, Done, Abandoned, Announced;
+		/// <summary>Damar (23 Dec): quests are offers until picked up at the Guide; only accepted ones count and show in the Journal.</summary>
+		public bool Accepted;
 		public readonly HashSet<int> Seen = new(); // NPC types already counted (Bestiary quests)
 
 		public bool Open => !Done && !Abandoned;
+		public bool Offered => Open && !Accepted;
+		public bool Active => Open && Accepted;
 	}
 
 	/// <summary>Damar (23 Dec): the Guide passes on requests from the town's NPCs, like the Angler's quests. Slots grow
@@ -36,6 +40,8 @@ namespace RPGLeveling.Common.Quests
 		public int Version;
 		/// <summary>Which open quest the Guide shows next.</summary>
 		public int GuideIndex;
+		/// <summary>The offer the Guide is showing right now: his second button reads Accept while it's set.</summary>
+		public ActiveQuest PendingOffer;
 
 		private bool wasDay = true;
 		private int tick;
@@ -88,7 +94,18 @@ namespace RPGLeveling.Common.Quests
 			return string.IsNullOrEmpty(given) || given == role ? "the " + role : $"{given} the {role}";
 		}
 
-		private bool Available(QuestDef q) => q.StageMet && Requester(q) != null && !Board.Any(a => a.Def == q);
+		private bool Available(QuestDef q) => q.StageMet && Player.GetModPlayer<LevelPlayer>().Level >= q.LevelNeeded && Requester(q) != null && !Board.Any(a => a.Def == q);
+
+		public void Accept(ActiveQuest a)
+		{
+			a.Accepted = true;
+			a.Progress = 0; // kills and places count from when it's picked up
+			a.Seen.Clear();
+			a.Announced = false;
+			if (PendingOffer == a)
+				PendingOffer = null;
+			Version++;
+		}
 
 		// ---------- Board upkeep ----------
 
@@ -115,10 +132,11 @@ namespace RPGLeveling.Common.Quests
 				Version++;
 		}
 
-		/// <summary>Dawn: finished and abandoned quests make room for new ones; one-night quests start over.</summary>
+		/// <summary>Dawn: finished and abandoned quests, and offers nobody picked up, make room for new ones; one-night quests start over.</summary>
 		public void NewDay()
 		{
-			Board.RemoveAll(a => !a.Open);
+			Board.RemoveAll(a => !a.Active);
+			PendingOffer = null;
 			foreach (var a in Board)
 				if ((a.Def.Rule & KillRule.OneNight) != 0)
 					a.Progress = 0;
@@ -140,12 +158,14 @@ namespace RPGLeveling.Common.Quests
 			if (Main.dayTime && !wasDay)
 				NewDay();
 			wasDay = Main.dayTime;
+			if (PendingOffer != null && (Player.talkNPC < 0 || Main.npc[Player.talkNPC].type != NPCID.Guide))
+				PendingOffer = null;
 
 			if (++tick % 20 != 0)
 				return;
 			foreach (var a in Board)
 			{
-				if (!a.Open)
+				if (!a.Active)
 					continue;
 				if (a.Def.Kind == QuestKind.Explore)
 				{
@@ -174,7 +194,7 @@ namespace RPGLeveling.Common.Quests
 		// ---------- Progress ----------
 
 		/// <summary>Kill credit from the server (or the local game in single player).</summary>
-		public void OnKillCredit(int npcType)
+		public void OnKillCredit(int npcType, int flags = 0)
 		{
 			if (!Enabled)
 				return;
@@ -182,7 +202,11 @@ namespace RPGLeveling.Common.Quests
 			foreach (var a in Board)
 			{
 				var q = a.Def;
-				if (!a.Open || q.Kind != QuestKind.Kill || a.Progress >= q.Count || !q.KillMatch(npcType, Player))
+				if (!a.Active || q.Kind != QuestKind.Kill || a.Progress >= q.Count)
+					continue;
+				// The Eater of Worlds counts when its last segment dies (credit flag 4), the Brain of Cthulhu likewise.
+				bool match = q.EvilBoss ? (flags & 4) != 0 || npcType == NPCID.BrainofCthulhu : q.KillMatch(npcType, Player);
+				if (!match)
 					continue;
 				KillRule r = q.Rule;
 				if ((r & KillRule.Night) != 0 && Main.dayTime) continue;
@@ -218,7 +242,7 @@ namespace RPGLeveling.Common.Quests
 		public void OnHealingPotion()
 		{
 			foreach (var a in Board)
-				if (a.Open && (a.Def.Rule & KillRule.NoPotion) != 0 && a.Progress > 0)
+				if (a.Active && (a.Def.Rule & KillRule.NoPotion) != 0 && a.Progress > 0)
 				{
 					a.Progress = 0;
 					Main.NewText($"Quest progress reset: {a.Def.Objective}", new Color(230, 110, 90));
@@ -291,7 +315,7 @@ namespace RPGLeveling.Common.Quests
 
 		public bool IsReady(ActiveQuest a)
 		{
-			if (!a.Open)
+			if (!a.Active)
 				return false;
 			var (have, need, _) = Progress(a);
 			return have >= need;
@@ -407,6 +431,7 @@ namespace RPGLeveling.Common.Quests
 				["d"] = a.Done,
 				["a"] = a.Abandoned,
 				["seen"] = a.Seen.ToList(),
+				["acc"] = a.Accepted,
 			}).ToList();
 		}
 
@@ -419,6 +444,8 @@ namespace RPGLeveling.Common.Quests
 				if (!QuestData.ById.TryGetValue(t.GetString("id"), out var def))
 					continue; // a quest that no longer exists
 				var a = new ActiveQuest { Def = def, Progress = t.GetInt("p"), Tracked = t.GetBool("t"), Done = t.GetBool("d"), Abandoned = t.GetBool("a") };
+				// 0.2.50 had no pick-up step: keep quests with progress, the rest become offers again.
+				a.Accepted = t.ContainsKey("acc") ? t.GetBool("acc") : a.Progress > 0 || a.Done;
 				foreach (int s in t.GetList<int>("seen"))
 					a.Seen.Add(s);
 				Board.Add(a);

@@ -35,13 +35,26 @@ namespace RPGLeveling.Common.Quests
 			var qp = Main.LocalPlayer.GetModPlayer<QuestPlayer>();
 			int ready = qp.Board.Count(qp.IsReady);
 			button = ready > 0 ? $"Quests ({ready} ready)" : "Quests";
+			if (qp.PendingOffer != null)
+				button2 = "Accept"; // Crafting comes back once the offer is taken or the chat closes
 		}
 
 		public override bool PreChatButtonClicked(NPC npc, bool firstButton)
 		{
-			if (!firstButton || npc.type != NPCID.Guide || !QuestPlayer.Enabled)
+			if (npc.type != NPCID.Guide || !QuestPlayer.Enabled)
 				return true;
 			var qp = Main.LocalPlayer.GetModPlayer<QuestPlayer>();
+			if (!firstButton)
+			{
+				var offer = qp.PendingOffer;
+				if (offer == null || !offer.Offered)
+					return true; // Crafting as normal
+				qp.Accept(offer);
+				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? "Thank you! I'll be waiting." : $"Thank you! I'll let {QuestPlayer.RequesterName(offer.Def)} know you're on it.";
+				Main.npcChatText = $"{from}\n\n[c/E2B85A:Quest accepted:] {offer.Def.Objective}\nIt's in your Journal (character panel, K).";
+				SoundEngine.PlaySound(SoundID.Grab);
+				return false;
+			}
 			qp.Fill();
 
 			// A ready quest is handed in first (tracked ones before the rest), like the Angler taking your fish.
@@ -57,7 +70,9 @@ namespace RPGLeveling.Common.Quests
 				return false;
 			}
 
-			var open = qp.Board.Where(a => a.Open).ToList();
+			// Offers first (each can be accepted), then the quests already picked up, with their progress.
+			var open = qp.Board.Where(a => a.Offered).Concat(qp.Board.Where(a => a.Active)).ToList();
+			qp.PendingOffer = null;
 			if (open.Count == 0)
 			{
 				int done = qp.Board.Count(a => a.Done);
@@ -95,7 +110,15 @@ namespace RPGLeveling.Common.Quests
 			string intro = asker == NPCID.Guide ? $"I could use your help with something.\n\"{q.Def.Voice}\""
 				: critter ? q.Def.Voice
 				: $"{Capital(QuestPlayer.RequesterName(q.Def))} asked me to pass this on:\n\"{q.Def.Voice}\"";
-			Main.npcChatText = $"{intro}\n\n{diff} {q.Def.Objective}\nProgress: {progress}\nReward: {QuestPlayer.RewardText(q.Def)}\n({qp.GuideIndex} of {open.Count}. Press Quests again for the next.)";
+			string footer;
+			if (q.Offered)
+			{
+				qp.PendingOffer = q;
+				footer = $"{diff} {q.Def.Objective}\nReward: {QuestPlayer.RewardText(q.Def)}\n[c/E2B85A:Press Accept to take it on], or Quests for the next request. ({qp.GuideIndex} of {open.Count})";
+			}
+			else
+				footer = $"{diff} {q.Def.Objective} [c/96FF78:(accepted)]\nProgress: {progress}\nReward: {QuestPlayer.RewardText(q.Def)}\n({qp.GuideIndex} of {open.Count}. Press Quests again for the next.)";
+			Main.npcChatText = $"{intro}\n\n{footer}";
 			SoundEngine.PlaySound(SoundID.MenuTick);
 			return false;
 		}
