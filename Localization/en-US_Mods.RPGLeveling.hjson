@@ -73,6 +73,7 @@ Configs: {
 			Proficiency: Proficiency
 			Quests: Guide quests
 			BossVariants: Tempered bosses and boss rush
+			Mana: Mana
 		}
 
 		EnableQuests: {
@@ -163,6 +164,21 @@ Configs: {
 		BossRushExtraPercent: {
 			Label: Boss rush extra health and damage (%)
 			Tooltip: On top of Arch Tempered.
+		}
+
+		ManaFlowExtraRegenPercent: {
+			Label: Mana Flow: extra mana regen (%)
+			Tooltip: Once you stop casting and your mana starts coming back, it comes back this much faster for a short time (100 = twice as fast). For every player. 0 turns it off.
+		}
+
+		ManaFlowSeconds: {
+			Label: Mana Flow: how long (seconds)
+			Tooltip: How long the faster mana regen lasts once it starts.
+		}
+
+		ManaSicknessShorterPercent: {
+			Label: Mana Sickness shorter by (%)
+			Tooltip: Mana Sickness from mana potions lasts this much less. 0 = vanilla.
 		}
 
 		BossRushBreakSeconds: {

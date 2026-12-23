@@ -260,6 +260,21 @@ namespace RPGLeveling.Common.Configs
 		[Range(5, 120)]
 		public int BossRushBreakSeconds;
 
+		[Header("Mana")]
+		// Damar 23 Dec: Mana Flow, for every player (casual mages run dry the most).
+		[DefaultValue(100)]
+		[Range(0, 400)]
+		public int ManaFlowExtraRegenPercent;
+
+		[DefaultValue(2f)]
+		[Range(0f, 10f)]
+		[Increment(0.5f)]
+		public float ManaFlowSeconds;
+
+		[DefaultValue(25)]
+		[Range(0, 90)]
+		public int ManaSicknessShorterPercent;
+
 		[Header("Abilities")]
 		[DefaultValue(1)]
 		[Range(0, 20)]
