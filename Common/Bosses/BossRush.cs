@@ -610,7 +610,8 @@ namespace RPGLeveling.Common.Bosses
 			savedDay = Main.dayTime;
 			// Damar (24 Dec): the Empress fights with her enraged (daytime) moveset; everyone else as at night.
 			Main.dayTime = npc.type == NPCID.HallowBoss;
-			savedSurface = Main.worldSurface;
+			SurfaceGuard.Check();
+			savedSurface = SurfaceGuard.TrueSurface > 0 ? SurfaceGuard.TrueSurface : Main.worldSurface;
 			savedMaxX = Main.maxTilesX;
 			for (int i = 0; i < Main.maxPlayers; i++)
 			{
