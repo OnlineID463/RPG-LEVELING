@@ -407,6 +407,15 @@ namespace RPGLeveling.Common.Bosses.Arch
 			pairT++;
 			if (pairMove == MlBarrage)
 			{
+				// The pair runs only on the server, so tell the players to play the Barrage's roar themselves.
+				if (pairT == 1 && Main.netMode == NetmodeID.Server)
+				{
+					ModPacket pk = Mod.GetPacket();
+					pk.Write((byte)RPGLeveling.MessageType.MoonRoar);
+					pk.Write(core.Center.X);
+					pk.Write(core.Center.Y);
+					pk.Send();
+				}
 				if (BarrageTick(core, pairT, MoonLow(core)))
 					pairMove = 0;
 				return;

@@ -27,6 +27,7 @@ namespace RPGLeveling
 			Secret,
 			RushChampion,
 			TemperedSummon,
+			MoonRoar,
 		}
 
 		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
@@ -52,6 +53,14 @@ namespace RPGLeveling
 				case MessageType.Secret:
 					Common.Secrets.SecretNet.Receive(reader, whoAmI);
 					break;
+				case MessageType.MoonRoar:
+				{
+					// Server -> clients: Moon Lord's second Barrage starts, so play its roar.
+					float x = reader.ReadSingle(), y = reader.ReadSingle();
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						Terraria.Audio.SoundEngine.PlaySound(SoundID.Zombie100, new Microsoft.Xna.Framework.Vector2(x, y));
+					break;
+				}
 				case MessageType.TemperArm:
 					// Client -> server: a Tempering Stone was used.
 					if (Main.netMode == NetmodeID.Server)
