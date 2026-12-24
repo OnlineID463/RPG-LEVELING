@@ -161,6 +161,65 @@ namespace RPGLeveling.Common
 			return Math.Max(1f, Field(table, "MoonLord") / (float)Math.Max(1, Field(table, key)));
 		}
 
+		// Damar (24 Dec): a maxed character one-shot Tempered bosses and took 1 damage from them, because the boss tables
+		// only scale a boss against its own tier. Tempered and Arch Tempered bosses are now lifted to a stronger boss's
+		// vanilla strength first. Rough vanilla Classic numbers: total life of every part, and how hard its attacks hit.
+		private static readonly Dictionary<string, (int life, int hit)> Vanilla = new()
+		{
+			["KingSlime"] = (2000, 40), ["EyeOfCthulhu"] = (2800, 23), ["EaterOfWorlds"] = (10000, 22),
+			["BrainOfCthulhu"] = (3000, 30), ["QueenBee"] = (3400, 30), ["Deerclops"] = (7000, 40),
+			["Skeletron"] = (5600, 32), ["WallOfFlesh"] = (8000, 50), ["QueenSlime"] = (18000, 60),
+			["TheDestroyer"] = (80000, 70), ["TheTwins"] = (43000, 50), ["SkeletronPrime"] = (58000, 50),
+			["Plantera"] = (30000, 60), ["Golem"] = (73000, 72), ["DukeFishron"] = (50000, 100),
+			["EmpressOfLight"] = (70000, 80), ["LunaticCultist"] = (32000, 50), ["MoonLord"] = (145000, 80),
+		};
+
+		private static readonly (Func<bool> beaten, string key)[] Beaten =
+		{
+			(() => NPC.downedSlimeKing, "KingSlime"), (() => NPC.downedBoss1, "EyeOfCthulhu"),
+			(() => NPC.downedBoss2, "EaterOfWorlds"), (() => NPC.downedQueenBee, "QueenBee"),
+			(() => NPC.downedDeerclops, "Deerclops"), (() => NPC.downedBoss3, "Skeletron"),
+			(() => Main.hardMode, "WallOfFlesh"), (() => NPC.downedQueenSlime, "QueenSlime"),
+			(() => NPC.downedMechBoss1, "TheDestroyer"), (() => NPC.downedMechBoss2, "TheTwins"),
+			(() => NPC.downedMechBoss3, "SkeletronPrime"), (() => NPC.downedPlantBoss, "Plantera"),
+			(() => NPC.downedGolemBoss, "Golem"), (() => NPC.downedFishron, "DukeFishron"),
+			(() => NPC.downedEmpressOfLight, "EmpressOfLight"), (() => NPC.downedAncientCultist, "LunaticCultist"),
+			(() => NPC.downedMoonlord, "MoonLord"),
+		};
+
+		/// <summary>
+		/// How much a Tempered (strongest boss beaten in this world) or Arch Tempered (Moon Lord) boss is lifted: up to
+		/// the reference boss's vanilla life or hit, times the reference's table value over its own. Never below 1.
+		/// </summary>
+		public static float Lift(NPC npc, bool arch, bool health)
+		{
+			string own = BossKey(npc.type);
+			if (own == null)
+				return 1f;
+			var cfg = LevelingConfig.Instance;
+			object table = health ? cfg.BossHealthByBoss : cfg.BossDamage;
+			float best = 1f;
+			foreach (var (beaten, key) in Beaten)
+			{
+				if (!arch && !beaten() || arch && key != "MoonLord")
+					continue;
+				float vanilla = health ? Vanilla[key].life / (float)Vanilla[own].life : Vanilla[key].hit / (float)Vanilla[own].hit;
+				float tables = Field(table, key) / (float)Math.Max(1, Field(table, own));
+				best = Math.Max(best, Math.Max(1f, vanilla) * Math.Max(1f, tables));
+			}
+			return best;
+		}
+
+		/// <summary>The level of the strongest boss beaten in this world (its own table level), or 0.</summary>
+		public static int StrongestBeatenLevel()
+		{
+			int best = 0;
+			foreach (var (beaten, key) in Beaten)
+				if (beaten())
+					best = Math.Max(best, TableLevel(key));
+			return best;
+		}
+
 		/// <summary>A listed boss's level from the boss level table.</summary>
 		public static int TableLevel(string key) => Field(LevelingConfig.Instance.Bosses, key);
 

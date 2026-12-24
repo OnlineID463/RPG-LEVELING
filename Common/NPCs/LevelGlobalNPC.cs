@@ -32,8 +32,8 @@ namespace RPGLeveling.Common.NPCs
 		/// <summary>Extra health for a Tempered or Arch Tempered boss, on top of its normal scaling.</summary>
 		public static float VariantHealth(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
 		{
-			global::RPGLeveling.Common.Bosses.BossVariant.Tempered => Cfg.TemperedHealthPercent / 100f,
-			global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.ArchScale(Cfg.BossHealthByBoss, npc.type) * Cfg.ArchHealthPercent / 100f * RushExtra,
+			global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, false, true) * Cfg.TemperedHealthPercent / 100f,
+			global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.Lift(npc, true, true) * Cfg.ArchHealthPercent / 100f * RushExtra,
 			_ => 1f,
 		};
 
@@ -44,8 +44,8 @@ namespace RPGLeveling.Common.NPCs
 				return 1f;
 			return g.Variant switch
 			{
-				global::RPGLeveling.Common.Bosses.BossVariant.Tempered => Cfg.TemperedDamagePercent / 100f,
-				global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.ArchScale(Cfg.BossDamage, npc.type) * Cfg.ArchDamagePercent / 100f * RushExtra,
+				global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, false, false) * Cfg.TemperedDamagePercent / 100f,
+				global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.Lift(npc, true, false) * Cfg.ArchDamagePercent / 100f * RushExtra,
 				_ => 1f,
 			};
 		}
@@ -192,7 +192,7 @@ namespace RPGLeveling.Common.NPCs
 			{
 				Variant = global::RPGLeveling.Common.Bosses.BossVariantSystem.Decide(npc, source);
 				if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
-					Level += Cfg.TemperedExtraLevels;
+					Level = Math.Max(Level, MobLevels.StrongestBeatenLevel()) + Cfg.TemperedExtraLevels;
 				else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
 					Level = Math.Max(Level, MobLevels.TableLevel("MoonLord"));
 			}
