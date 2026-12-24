@@ -104,6 +104,38 @@ namespace RPGLeveling.Content.Bosses.Arch
 		}
 	}
 
+	/// <summary>Damar (24 Dec): the Eye's falling barrage is red lasers (the game's eye laser, drawn long), not blood dust.</summary>
+	public class ArchEyeBolt : ModProjectile
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.EyeLaser;
+
+		public override void SetDefaults()
+		{
+			Projectile.width = Projectile.height = 12;
+			Projectile.hostile = true;
+			Projectile.friendly = false;
+			Projectile.tileCollide = false;
+			Projectile.penetrate = -1;
+			Projectile.timeLeft = 240;
+		}
+
+		public override void AI()
+		{
+			Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+			Lighting.AddLight(Projectile.Center, 0.8f, 0.1f, 0.1f);
+		}
+
+		public override Color? GetAlpha(Color lightColor) => new Color(255, 255, 255, 0);
+
+		public override bool PreDraw(ref Color lightColor)
+		{
+			Texture2D tex = TextureAssets.Projectile[Type].Value;
+			Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, null, new Color(255, 255, 255, 0), Projectile.rotation,
+				tex.Size() / 2f, new Vector2(1.6f, 3f), SpriteEffects.None, 0);
+			return false;
+		}
+	}
+
 	/// <summary>The Eye's Watchers: slow lasers that give Slow for 1 s.</summary>
 	public class ArchWatcherLaser : ModProjectile
 	{

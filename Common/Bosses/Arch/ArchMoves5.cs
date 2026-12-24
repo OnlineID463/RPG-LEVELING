@@ -335,6 +335,13 @@ namespace RPGLeveling.Common.Bosses.Arch
 						if (!Main.dedServ && T % 3 == 0)
 							foreach (NPC s in src)
 								ArchUtil.Dust(s.Center + Main.rand.NextVector2Circular(24f, 24f), DustID.Vortex, Vector2.Zero, 1.3f);
+						// A faint aiming line shows where each ray will start its sweep.
+						for (int i = 0; i < Math.Min(2, src.Count); i++)
+						{
+							float dir0 = (i == 0 ? 1f : -1f) * E;
+							ArchBeamDraw.Add(src[i].Center, (A - src[i].Center).ToRotation() + dir0 * MathHelper.PiOver4, 100f * 16f, 3f,
+								new Color(90, 230, 255) * (0.25f + 0.35f * T / charge));
+						}
 						break;
 					}
 					if (T >= charge + sweep)

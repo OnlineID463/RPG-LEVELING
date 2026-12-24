@@ -103,8 +103,10 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (Main.dedServ)
 				return;
 			Vector2 dir = angle.ToRotationVector2();
-			for (float d = 20f; d < len; d += 16f)
-				ArchUtil.Dust(from + dir * d + Main.rand.NextVector2Circular(3f, 3f), dust, Vector2.Zero, 1.4f);
+			// Damar (24 Dec): a real laser, not a line of dust; a few sparks stay along it.
+			ArchBeamDraw.Add(from, angle, len, half * 2f, new Color(90, 230, 255));
+			for (int i = 0; i < 3; i++)
+				ArchUtil.Dust(from + dir * Main.rand.NextFloat(20f, len), dust, Vector2.Zero, 1.2f);
 			Vector2 to = Main.LocalPlayer.Center - from;
 			float along = Vector2.Dot(to, dir);
 			if (along > 0f && along < len && Math.Abs(dir.X * to.Y - dir.Y * to.X) < half)

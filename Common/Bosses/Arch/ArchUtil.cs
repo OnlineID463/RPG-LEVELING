@@ -24,7 +24,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 		// to 60% of their length at 25% life and below, on top of each attack's own speed-up.
 		public static int Cd(NPC npc, float seconds) =>
 			Secs(seconds * (IsTempered(npc) ? Configs.LevelingConfig.Instance.TemperedAttackGapPercent / 100f : 1f)
-				* MathHelper.Lerp(1f, 0.6f, Low(npc, 100f, 25f)));
+				* MathHelper.Lerp(1f, 0.6f, Low(npc, 100f, 25f)) / 1.1f); // Damar (24 Dec): attacks 10% faster
 
 		/// <summary>The server, or single player: the side that decides moves and spawns things.</summary>
 		public static bool Server => Main.netMode != NetmodeID.MultiplayerClient;

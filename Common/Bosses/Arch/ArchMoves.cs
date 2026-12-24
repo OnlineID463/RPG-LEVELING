@@ -407,25 +407,31 @@ namespace RPGLeveling.Common.Bosses.Arch
 						if (ArchUtil.Server)
 							npc.netUpdate = true;
 					}
+					// Damar (24 Dec): a laser, not a ring of blood. A thin red aiming line locks on each marked spot and
+					// brightens for 0.8 s, then the Eye fires a 0.25 s laser through it: Confused 2 s if it hits.
 					if (T >= 36 && T < 84 && !Main.dedServ)
-					{
-						float f = (T - 36) / 48f, r = MathHelper.Lerp(150f, 40f, f);
-						for (int i = 0; i < SpotCount; i++)
-							for (int j = 0; j < 4; j++)
-							{
-								float a = Main.rand.NextFloat(MathHelper.TwoPi);
-								ArchUtil.Dust(Spots[i] + a.ToRotationVector2() * r, DustID.Blood, -a.ToRotationVector2() * 2.5f, 1.4f);
-							}
-					}
-					if (T == 84)
-					{
 						for (int i = 0; i < SpotCount; i++)
 						{
-							ArchUtil.Poof(Spots[i], DustID.Blood, 18, 4f);
-							if (!Main.dedServ && Vector2.Distance(Main.LocalPlayer.Center, Spots[i]) < 40f)
-								Main.LocalPlayer.AddBuff(BuffID.Confused, 120);
+							Vector2 d = Spots[i] - npc.Center;
+							ArchBeamDraw.Add(npc.Center, d.ToRotation(), d.Length() + 30 * 16f, 2f + 2f * (T - 36) / 48f,
+								new Color(255, 40, 40) * (0.3f + 0.5f * (T - 36) / 48f));
 						}
-					}
+					if (T >= 84 && T < 99)
+						for (int i = 0; i < SpotCount; i++)
+						{
+							Vector2 d = Spots[i] - npc.Center;
+							float a = d.ToRotation(), len = d.Length() + 30 * 16f;
+							ArchBeamDraw.Add(npc.Center, a, len, 22f, new Color(255, 50, 50));
+							if (T == 84)
+								SoundEngine.PlaySound(SoundID.Item33, npc.Center);
+							if (!Main.dedServ)
+							{
+								Vector2 to = Main.LocalPlayer.Center - npc.Center, dir = a.ToRotationVector2();
+								float along = Vector2.Dot(to, dir);
+								if (along > 0f && along < len && Math.Abs(dir.X * to.Y - dir.Y * to.X) < 22f)
+									ArchUtil.HurtLocal(npc, 0.5f, npc.Center, BuffID.Confused, 120);
+							}
+						}
 					if (T >= 108 && ArchUtil.Server)
 						End(npc);
 					break;
@@ -548,7 +554,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 						for (int i = 0; i < 6; i++)
 						{
 							float x = f.Center.X + shift + (-15 + i * 6) * 16f;
-							ArchUtil.Shoot(npc, new Vector2(x, f.Center.Y - 30 * 16f), new Vector2(0, 12f), ModContent.ProjectileType<ArchDustShot>(), 0.45f, 0f);
+							ArchUtil.Shoot(npc, new Vector2(x, f.Center.Y - 30 * 16f), new Vector2(0, 12f), ModContent.ProjectileType<ArchEyeBolt>(), 0.45f);
 						}
 				}
 				return;

@@ -167,19 +167,36 @@ namespace RPGLeveling.Content.Bosses.Arch
 			NPC.npcSlots = 0f;
 			NPC.color = new Color(255, 205, 40, 150);
 			NPC.alpha = 60;
+			// Damar (24 Dec): bigger, so they stand out as the thing to kill first.
+			NPC.scale = 1.6f;
+			NPC.width = (int)(NPC.width * 1.6f);
+			NPC.height = (int)(NPC.height * 1.6f);
 		}
 
 		public override void AI()
 		{
-			if (Owner >= 0 && Owner < Main.maxNPCs && Main.npc[Owner].active && Main.npc[Owner].type == NPCID.KingSlime)
+			bool owned = Owner >= 0 && Owner < Main.maxNPCs && Main.npc[Owner].active && Main.npc[Owner].type == NPCID.KingSlime;
+			if (owned)
 				NPC.damage = ArchUtil.MinionDamage(Main.npc[Owner], 0.5f);
+			// Damar (24 Dec): much tougher, each 3% of King Slime's max life, so they take a real effort to clear.
+			if (owned && age == 0 && ArchUtil.Server)
+			{
+				NPC.lifeMax = NPC.life = Math.Max(120, (int)(Main.npc[Owner].lifeMax * 0.03f));
+				NPC.netUpdate = true;
+			}
+			// A gold trail runs to the King while the slime lives, brighter as its heal gets close.
+			if (owned && !Main.dedServ && Main.rand.NextFloat() < 0.2f + 0.6f * age / 360f)
+			{
+				Vector2 to = Main.npc[Owner].Center - NPC.Center;
+				ArchUtil.Dust(NPC.Center + to * Main.rand.NextFloat(), DustID.GoldCoin, Vector2.Zero, 1.1f);
+			}
 			if (!ArchUtil.Server || ++age < 360)
 				return;
 			if (Owner >= 0 && Owner < Main.maxNPCs && Main.npc[Owner].active && Main.npc[Owner].type == NPCID.KingSlime)
 			{
 				NPC ks = Main.npc[Owner];
 				int players = Math.Max(1, ArchUtil.Fighters(ks.Center).Count);
-				int heal = (int)(ks.lifeMax * 0.05f / players);
+				int heal = (int)(ks.lifeMax * 0.06f / players); // 6% each (24% from a full court, solo)
 				ks.life = Math.Min(ks.lifeMax, ks.life + heal);
 				ks.HealEffect(heal);
 				ks.netUpdate = true;
