@@ -718,7 +718,10 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (npc.type < NPCID.EaterofWorldsHead || npc.type > NPCID.EaterofWorldsTail || !IsArchEater(npc))
 				return;
 			Refresh();
-			npc.damage = (int)(EaterHit(npc) * RageDamage());
+			// Damar (24 Dec, v0.2.76): body hits one-shot him; heads may. Bodies and tails hit for 35% of a head and
+			// rise only +30% as it shrinks (heads +60%).
+			npc.damage = npc.type == NPCID.EaterofWorldsHead ? (int)(EaterHit(npc) * RageDamage())
+				: (int)(EaterHit(npc) * 0.35f * (1f + 0.3f * Rage()));
 			if (npc.type != NPCID.EaterofWorldsHead || Move != 0)
 				return;
 			// Damar (24 Dec, v0.2.75 still too easy): every worm hunts the nearest player instead of only digging about.
@@ -756,7 +759,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 					float a = (p.Center - npc.Center).ToRotation();
 					for (int i = -1; i <= 1; i++)
 						ArchUtil.Shoot(npc, npc.Center, (a + MathHelper.ToRadians(10f) * i).ToRotationVector2() * 8f,
-							ModContent.ProjectileType<ArchDustShot>(), 0.7f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), 1f, p.whoAmI);
+							ModContent.ProjectileType<ArchDustShot>(), 0.3f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), 1f, p.whoAmI);
 					SoundEngine.PlaySound(SoundID.NPCDeath13, npc.Center);
 				}
 			}
@@ -783,7 +786,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 					if (Main.projectile[i].active && Main.projectile[i].type == cloud)
 						n++;
 				if (n < 8)
-					ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, cloud, 0.25f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), ArchUtil.Secs(3.5f));
+					ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, cloud, 0.12f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), ArchUtil.Secs(3.5f));
 			}
 			// Sky Coil: every 9 s at full length, down to 4.5 s at 25%. A player never has two coils at once.
 			if (--cd1 > 0)
@@ -894,7 +897,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 					n++;
 			if (n >= 8)
 				return;
-			ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, type, 0.25f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), ArchUtil.Secs(MathHelper.Lerp(4f, 3f, Length())));
+			ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, type, 0.12f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), ArchUtil.Secs(MathHelper.Lerp(4f, 3f, Length())));
 		}
 
 		// ───────────────────────────── Brain of Cthulhu ─────────────────────────────
