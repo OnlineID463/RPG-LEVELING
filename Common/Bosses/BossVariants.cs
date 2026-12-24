@@ -82,7 +82,7 @@ namespace RPGLeveling.Common.Bosses
 				return FightVariant = BossVariant.Tempered;
 			}
 			bool summoned = now - LastSummonTick < 60;
-			if (!summoned && Main.hardMode && CanArriveOnItsOwn(npc.type) && Main.rand.Next(100) < Cfg.TemperedNaturalChancePercent)
+			if (!summoned && NPC.downedGolemBoss && CanArriveOnItsOwn(npc.type) && Main.rand.Next(100) < Cfg.TemperedNaturalChancePercent)
 				return FightVariant = BossVariant.Tempered;
 			return FightVariant = BossVariant.Normal;
 		}

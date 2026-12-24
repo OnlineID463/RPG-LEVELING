@@ -29,6 +29,9 @@ namespace RPGLeveling.Common.NPCs
 
 		private static float RushExtra => 1f + Cfg.BossRushExtraPercent / 100f;
 
+		/// <summary>Damar (24 Dec): every Tempered boss is this level, and as strong as Moon Lord before its own buffs.</summary>
+		public const int TemperedLevel = 75;
+
 		/// <summary>Extra health for a Tempered or Arch Tempered boss, on top of its normal scaling.</summary>
 		public static float VariantHealth(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) =>
 			VariantHealthBase(npc, v) * (v != global::RPGLeveling.Common.Bosses.BossVariant.Normal
@@ -40,7 +43,7 @@ namespace RPGLeveling.Common.NPCs
 
 		private static float VariantHealthBase(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
 		{
-			global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, false, true) * Cfg.TemperedHealthPercent / 100f,
+			global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, true, true) * Cfg.TemperedHealthPercent / 100f,
 			global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.Lift(npc, true, true) * Cfg.ArchHealthPercent / 100f * RushExtra,
 			_ => 1f,
 		};
@@ -52,7 +55,7 @@ namespace RPGLeveling.Common.NPCs
 				return 1f;
 			return g.Variant switch
 			{
-				global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, false, false) * Cfg.TemperedDamagePercent / 100f,
+				global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, true, false) * Cfg.TemperedDamagePercent / 100f,
 				global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.Lift(npc, true, false) * Cfg.ArchDamagePercent / 100f * RushExtra,
 				_ => 1f,
 			};
@@ -106,7 +109,7 @@ namespace RPGLeveling.Common.NPCs
 		private float UnderCapHealth(NPC npc)
 		{
 			if (!(IsBossLike(npc) || global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type))
-				|| Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch || Cfg.BossHealthOffPerLevelUnderCap <= 0f)
+				|| Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal || Cfg.BossHealthOffPerLevelUnderCap <= 0f)
 				return 1f;
 			int cap = Progression.LevelCap(Progression.CurrentTier);
 			float gap = 0f, near = 0f, all = 0f;
@@ -200,7 +203,7 @@ namespace RPGLeveling.Common.NPCs
 			{
 				Variant = global::RPGLeveling.Common.Bosses.BossVariantSystem.Decide(npc, source);
 				if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
-					Level = Math.Max(Level, MobLevels.StrongestBeatenLevel()) + Cfg.TemperedExtraLevels;
+					Level = TemperedLevel; // Damar (24 Dec): level 75 is the level a Tempered boss is meant to be beaten at
 				else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
 					Level = Math.Max(Level, MobLevels.TableLevel("MoonLord"));
 			}
@@ -347,10 +350,12 @@ namespace RPGLeveling.Common.NPCs
 			}
 			if (Elite)
 				xp *= Cfg.EliteXPMultiplier;
+			// Damar (24 Dec): Tempered bosses give 120% of a level at level 75, Arch Tempered 300% of a level at 80
+			// (a normal boss gives 60% of a level at its own level).
 			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
-				xp *= 1.5;
+				xp *= 2.0;
 			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
-				xp *= 3.0;
+				xp *= 5.0;
 			xp *= Cfg.XPMultiplier;
 			if (npc.boss && BossMinionXPPool > 0)
 			{

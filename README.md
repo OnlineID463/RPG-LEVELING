@@ -2,10 +2,16 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.70)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.71)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.71
+
+- **Tempered bosses are built for level 75.** Every Tempered boss is now level 75 and as strong as Moon Lord before its Tempered buffs, whatever your world has beaten. Below level 75 the usual underlevel penalties apply, so fighting one early is very hard. Tempered bosses no longer lose health when you're under the level cap.
+- **Natural Tempered bosses** only appear once Golem has been beaten.
+- **More XP:** a Tempered boss gives 120% of a level-75 level; an Arch Tempered boss gives 300% of a level-80 level (a normal boss gives 60% of a level at its own level).
 
 ## What's new in 0.2.70
 
