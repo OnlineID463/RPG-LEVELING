@@ -680,7 +680,7 @@ namespace RPGLeveling.Common.Abilities
 				return;
 			// A block placed: the held stack of a placeable item went down by one.
 			Item held = Player.HeldItem;
-			if (held.type == lastHeldType && held.createTile >= 0 && held.stack == lastHeldStack - 1 && Player.itemAnimation > 0)
+			if (held.type == lastHeldType && held.createTile > -1 && held.stack == lastHeldStack - 1 && Player.itemAnimation > 0)
 				Add("placed");
 			else if (held.type == lastHeldType && held.createWall > 0 && held.stack == lastHeldStack - 1 && Player.itemAnimation > 0)
 				Add("walls");
@@ -849,7 +849,7 @@ namespace RPGLeveling.Common.Abilities
 		public override bool ConsumeItem(Item item, Player player)
 		{
 			// Thrifty Builder: sometimes a placed block or wall isn't used up.
-			if ((item.createTile >= 0 || item.createWall > 0) && AbilityPlayer.Has(player, AbilityId.ThriftyBuilder) && Main.rand.NextFloat() < 0.1f)
+			if ((item.createTile > -1 || item.createWall > 0) && AbilityPlayer.Has(player, AbilityId.ThriftyBuilder) && Main.rand.NextFloat() < 0.1f)
 				return false;
 			return true;
 		}

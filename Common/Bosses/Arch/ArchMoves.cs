@@ -467,7 +467,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 				return;
 			}
 			if (T == 66)
-				A = Vector2.Normalize(p.Center - npc.Center);
+				A = (p.Center - npc.Center).SafeNormalize(Vector2.UnitX);
 			if (T < 84)
 			{
 				npc.velocity = -A * 1.5f;
@@ -485,7 +485,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (T == 108)
 			{
 				Player n = ArchUtil.Nearest(npc.Center) ?? p;
-				A = Vector2.Normalize(n.Center - npc.Center);
+				A = (n.Center - npc.Center).SafeNormalize(Vector2.UnitX);
 			}
 			if (T < 126)
 			{
@@ -539,7 +539,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 				}
 				else if (c == 36)
 				{
-					A = Vector2.Normalize(pk.Center - npc.Center);
+					A = (pk.Center - npc.Center).SafeNormalize(Vector2.UnitX);
 					npc.velocity = A * 22f;
 					npc.rotation = A.ToRotation() - MathHelper.PiOver2;
 					SoundEngine.PlaySound(SoundID.Roar with { Volume = 0.5f }, npc.Center);
@@ -723,7 +723,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 			else if (T < 186)
 			{
-				Vector2 want = Vector2.Normalize(p.Center - npc.Center) * 19f;
+				Vector2 want = (p.Center - npc.Center).SafeNormalize(Vector2.UnitX) * 19f;
 				npc.velocity = Vector2.Lerp(npc.velocity, want, 0.25f);
 			}
 			else if (T < 246)

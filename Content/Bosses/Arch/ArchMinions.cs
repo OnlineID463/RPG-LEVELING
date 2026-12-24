@@ -95,7 +95,7 @@ namespace RPGLeveling.Content.Bosses.Arch
 				ArchUtil.Fly(NPC, p.Center + new Vector2(side * 288f, -48f), 22f, 5f);
 			else if (c == 24)
 			{
-				NPC.velocity = Vector2.Normalize(p.Center - NPC.Center) * 24f;
+				NPC.velocity = (p.Center - NPC.Center).SafeNormalize(Vector2.UnitX) * 24f;
 				SoundEngine.PlaySound(SoundID.Item1, NPC.Center);
 				NPC.netUpdate = true;
 			}
@@ -248,7 +248,7 @@ namespace RPGLeveling.Content.Bosses.Arch
 					if (all.Count > 0)
 					{
 						Player aim = all[Main.rand.Next(all.Count)];
-						ArchUtil.Shoot(eye, NPC.Center, Vector2.Normalize(aim.Center - NPC.Center) * 5f, ModContent.ProjectileType<ArchWatcherLaser>(), 0.3f);
+						ArchUtil.Shoot(eye, NPC.Center, (aim.Center - NPC.Center).SafeNormalize(Vector2.UnitX) * 5f, ModContent.ProjectileType<ArchWatcherLaser>(), 0.3f);
 					}
 				}
 				SoundEngine.PlaySound(SoundID.Item33 with { Volume = 0.5f }, NPC.Center);

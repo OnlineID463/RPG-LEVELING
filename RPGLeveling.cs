@@ -46,7 +46,8 @@ namespace RPGLeveling
 					break;
 				case MessageType.RushChampion:
 					// Server -> one client: you finished the boss rush.
-					Main.LocalPlayer.GetModPlayer<Common.Bosses.RushChampionPlayer>().Award();
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						Main.LocalPlayer.GetModPlayer<Common.Bosses.RushChampionPlayer>().Award();
 					break;
 				case MessageType.Secret:
 					Common.Secrets.SecretNet.Receive(reader, whoAmI);

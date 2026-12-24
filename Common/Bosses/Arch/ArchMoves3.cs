@@ -711,7 +711,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 					npc.netUpdate = true;
 				}
 				else if (d > 40f * 16f)
-					npc.velocity += Vector2.Normalize(other.Center - npc.Center) * 0.4f;
+					npc.velocity += (other.Center - npc.Center).SafeNormalize(Vector2.UnitX) * 0.4f;
 				return;
 			}
 			if (!vengeful || Move != 0)

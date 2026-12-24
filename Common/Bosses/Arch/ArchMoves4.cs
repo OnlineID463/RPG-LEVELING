@@ -585,7 +585,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			{
 				Vector2 at = aim + new Vector2((i - 3.5f) * 3f * 16f, 0f);
 				Vector2 from = at + new Vector2(Main.rand.NextFloat(-6f, 6f) * 16f, -40f * 16f);
-				ArchUtil.Shoot(npc, from, Vector2.Normalize(at - from) * 22f, ModContent.ProjectileType<ArchLance>(), share, 0f);
+				ArchUtil.Shoot(npc, from, (at - from).SafeNormalize(Vector2.UnitX) * 22f, ModContent.ProjectileType<ArchLance>(), share, 0f);
 			}
 		}
 
