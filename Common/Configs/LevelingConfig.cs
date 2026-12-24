@@ -483,16 +483,22 @@ namespace RPGLeveling.Common.Configs
 		public int ProficiencyGatheringMaxPoints;
 
 		[Header("Imbues")]
-		// Damar (20 Dec): gems harder to get and to level up. Was 1.5% + 0.02% per enemy level.
-		[DefaultValue(1f)]
+		// Damar (20 Dec): gems harder to get. Was 1.5% + 0.02% per level, then 1% + 0.015%.
+		// Damar (24 Dec, inventory filling up): 0.6% + 0.008% per level. Renamed so old saved values reset.
+		[DefaultValue(0.6f)]
 		[Range(0f, 100f)]
-		[Increment(0.25f)]
-		public float GemDropChancePercent; // renamed from ImbueDropChancePercent so the old saved 1.5 resets
+		[Increment(0.1f)]
+		public float EnemyGemChancePercent;
 
-		[DefaultValue(0.015f)]
-		[Range(0.005f, 1f)]
-		[Increment(0.005f)]
-		public float ImbueDropChancePerLevelPercent;
+		[DefaultValue(0.008f)]
+		[Range(0f, 1f)]
+		[Increment(0.001f)]
+		public float EnemyGemChancePerLevelPercent;
+
+		// Damar (24 Dec): an enemy's own family of gems is this much more likely (500% = 5 times).
+		[DefaultValue(500)]
+		[Range(100, 2000)]
+		public int ThemedGemWeightPercent;
 
 		[DefaultValue(true)]
 		public bool BossesAlwaysDropImbues;

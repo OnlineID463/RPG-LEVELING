@@ -420,10 +420,16 @@ namespace RPGLeveling.Common.NPCs
 
 		/// <summary>Picks a gem type using the per-gem drop weights in the config.</summary>
 		/// <param name="allowed">Only gem types this returns true for can be picked (null = all).</param>
-		public static ImbueType RollGemType(System.Func<ImbueType, bool> allowed = null)
+		public static ImbueType RollGemType(System.Func<ImbueType, bool> allowed = null, ImbueType[] themed = null)
 		{
 			var weights = Cfg.GemWeights;
-			int Weight(int i) => ImbueData.SingleTier((ImbueType)i) || allowed != null && !allowed((ImbueType)i) ? 0 : System.Math.Max(0, weights.Get((ImbueType)i));
+			int Weight(int i)
+			{
+				if (ImbueData.SingleTier((ImbueType)i) || allowed != null && !allowed((ImbueType)i))
+					return 0;
+				int w = System.Math.Max(0, weights.Get((ImbueType)i));
+				return themed != null && System.Array.IndexOf(themed, (ImbueType)i) >= 0 ? w * Cfg.ThemedGemWeightPercent / 100 : w;
+			}
 			int total = 0;
 			for (int i = 0; i < ImbueData.Count; i++)
 				total += Weight(i);
@@ -442,8 +448,23 @@ namespace RPGLeveling.Common.NPCs
 			return ImbueType.MaxLife;
 		}
 
+		/// <summary>True once any boss has been beaten in this world.</summary>
+		private static bool AnyBossBeaten => NPC.downedSlimeKing || NPC.downedBoss1 || NPC.downedBoss2 || NPC.downedBoss3
+			|| NPC.downedQueenBee || NPC.downedDeerclops || Main.hardMode;
+
 		private void DropGems(NPC npc)
 		{
+			if (!npc.boss)
+			{
+				// Damar (24 Dec): enemies drop no gems until a boss has been beaten (bosses always drop theirs).
+				if (!AnyBossBeaten)
+					return;
+				// Damar (24 Dec, "my inventory keeps getting full of them"): nothing a boss brings drops gems: its
+				// parts and segments, its minions, or anything killed while a boss is alive.
+				if (IsBossLike(npc) || npc.ModNPC is global::RPGLeveling.Content.Bosses.Arch.ArchMinion
+					|| global::RPGLeveling.Common.Bosses.BossVariantSystem.AnyBossAlive(npc.whoAmI))
+					return;
+			}
 			int maxTier = Progression.MaxImbueTier;
 			// Drops stop one tier below what can be crafted, so the top tier always needs the boss materials.
 			int dropCap = Math.Max(1, maxTier - 1);
@@ -453,7 +474,8 @@ namespace RPGLeveling.Common.NPCs
 				tier = Math.Min(tier + 2, maxTier);
 
 			int count = 0;
-			float normalChance = (Cfg.GemDropChancePercent + Level * Cfg.ImbueDropChancePerLevelPercent) / 100f;
+			float normalChance = (Cfg.EnemyGemChancePercent + Level * Cfg.EnemyGemChancePerLevelPercent) / 100f;
+			ImbueType[] theme = npc.boss ? null : GemThemes.For(npc);
 			if (Elite)
 				count = 1; // elites always drop a gem, one tier better than usual
 			else if (npc.boss && Cfg.BossesAlwaysDropImbues)
@@ -467,12 +489,12 @@ namespace RPGLeveling.Common.NPCs
 			{
 				float baseChance = Elite || npc.boss && Cfg.BossesAlwaysDropImbues ? 1f : normalChance;
 				if (Main.rand.NextFloat() < baseChance * Cfg.CursedGemDropPercentOfNormal / 100f)
-					Item.NewItem(npc.GetSource_Loot(), npc.getRect(), ImbueItem.GetType(RollGemType(), ImbueData.CursedTier));
+					Item.NewItem(npc.GetSource_Loot(), npc.getRect(), ImbueItem.GetType(RollGemType(null, theme), ImbueData.CursedTier));
 			}
 
 			for (int i = 0; i < count; i++)
 			{
-				var type = RollGemType();
+				var type = RollGemType(null, theme);
 				Item.NewItem(npc.GetSource_Loot(), npc.getRect(), ImbueItem.GetType(type, tier));
 			}
 		}

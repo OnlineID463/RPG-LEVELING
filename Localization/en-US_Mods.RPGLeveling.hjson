@@ -778,9 +778,14 @@ Configs: {
 			Tooltip: Each Ascension point costs this much more than the first (as a % of its cost).
 		}
 
-		GemDropChancePercent: {
+		EnemyGemChancePercent: {
 			Label: Gem drop chance %
-			Tooltip: Base chance for an enemy to drop a socket gem (higher-level mobs add a little, see below).
+			Tooltip: Base chance for an enemy to drop a socket gem (higher-level mobs add a little, see below). Enemies drop none until a boss has been beaten, and nothing a boss brings drops gems.
+		}
+
+		ThemedGemWeightPercent: {
+			Label: Themed gem weight (%)
+			Tooltip: How much more likely an enemy's own family of gems is: bats and vampires Lifesteal, skeletons and granite enemies Damage Reduction, and so on. 500% = 5 times as likely.
 		}
 
 		BossesAlwaysDropImbues: {
@@ -788,7 +793,7 @@ Configs: {
 			Tooltip: ""
 		}
 
-		ImbueDropChancePerLevelPercent: {
+		EnemyGemChancePerLevelPercent: {
 			Label: Gem drop chance % per enemy level
 			Tooltip: Added to the base gem drop chance for each level of the enemy.
 		}
