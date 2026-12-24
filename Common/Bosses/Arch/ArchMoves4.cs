@@ -98,13 +98,15 @@ namespace RPGLeveling.Common.Bosses.Arch
 		}
 
 		/// <summary>A dust-drawn beam that hurts the local player within <paramref name="half"/> px of its line.</summary>
+		private static Color BeamColor(int dust) => dust == DustID.Torch ? new Color(255, 150, 40) : new Color(90, 230, 255);
+
 		private static void Beam(NPC owner, Vector2 from, float angle, float len, float half, float share, int dust)
 		{
 			if (Main.dedServ)
 				return;
 			Vector2 dir = angle.ToRotationVector2();
 			// Damar (24 Dec): a real laser, not a line of dust; a few sparks stay along it.
-			ArchBeamDraw.Add(from, angle, len, half * 2f, new Color(90, 230, 255));
+			ArchBeamDraw.Add(from, angle, len, half * 2f, BeamColor(dust));
 			for (int i = 0; i < 3; i++)
 				ArchUtil.Dust(from + dir * Main.rand.NextFloat(20f, len), dust, Vector2.Zero, 1.2f);
 			Vector2 to = Main.LocalPlayer.Center - from;
@@ -336,7 +338,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 				}
 
 				case GoGaze:
-					if (T >= 48 + 90 + 10 && ArchUtil.Server)
+					if (T >= 48 + 120 + 10 && ArchUtil.Server)
 						End(npc);
 					break;
 			}
@@ -371,17 +373,20 @@ namespace RPGLeveling.Common.Bosses.Arch
 			Player p = ArchUtil.TargetOf(head, m.Tgt);
 			if (m.T == 1)
 				SoundEngine.PlaySound(SoundID.Item13, head.Center);
+			// Damar (24 Dec): the sweep pans across the whole screen, 70 degrees either side of you (was 45).
+			const float Arc = 70f * MathHelper.Pi / 180f;
 			if (m.T < 48)
 			{
 				m.A = p.Center;
 				if (!Main.dedServ && m.T % 3 == 0)
 					ArchUtil.Dust(head.Center + Main.rand.NextVector2Circular(30f, 30f), DustID.Torch, Vector2.Zero, 1.3f);
+				ArchBeamDraw.Add(head.Center, (m.A - head.Center).ToRotation() - m.E * Arc, 70f * 16f, 3f, BeamColor(DustID.Torch) * (0.25f + 0.4f * m.T / 48f));
 				return;
 			}
-			if (m.T >= 48 + 90)
+			if (m.T >= 48 + 120)
 				return;
-			float k = (m.T - 48) / 90f;
-			float angle = (m.A - head.Center).ToRotation() + m.E * MathHelper.Lerp(-MathHelper.PiOver4, MathHelper.PiOver4, k);
+			float k = (m.T - 48) / 120f;
+			float angle = (m.A - head.Center).ToRotation() + m.E * MathHelper.Lerp(-Arc, Arc, k);
 			Beam(head, head.Center, angle, 70f * 16f, 22f, 0.5f, DustID.Torch);
 		}
 

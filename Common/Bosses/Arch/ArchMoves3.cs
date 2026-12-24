@@ -610,10 +610,13 @@ namespace RPGLeveling.Common.Bosses.Arch
 				else
 					npc.velocity *= 0.8f;
 				float baseAngle = (m.A - npc.Center).ToRotation();
-				float sweep = MathHelper.Lerp(-MathHelper.ToRadians(30f), MathHelper.ToRadians(30f), MathHelper.Clamp((T - 96) / 72f, 0f, 1f));
+				// Damar (24 Dec): wider sweep, 45 degrees either side (was 30); Retinazer shows a thin aiming line while locked.
+				float sweep = MathHelper.Lerp(-MathHelper.ToRadians(45f), MathHelper.ToRadians(45f), MathHelper.Clamp((T - 96) / 72f, 0f, 1f));
 				float angle = baseAngle + sweep * (ret ? m.E : -m.E);
 				npc.rotation = angle - MathHelper.PiOver2;
 				// 1.2 s of sweep; the flames last 0.3 s longer.
+				if (ret && T >= 54 && T < 96)
+					ArchBeamDraw.Add(npc.Center, angle, 31f * 16f, 2.5f, new Color(255, 40, 40) * (0.25f + 0.4f * (T - 54) / 42f));
 				if (T >= 96 && T < 168 + (ret ? 0 : 18))
 				{
 					if (ret)
@@ -661,8 +664,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 				return;
 			Vector2 dir = angle.ToRotationVector2();
 			const float len = 31f * 16f;
-			for (float d = 20f; d < len; d += 14f)
-				ArchUtil.Dust(npc.Center + dir * d + Main.rand.NextVector2Circular(3f, 3f), DustID.RedTorch, Vector2.Zero, 1.5f);
+			ArchBeamDraw.Add(npc.Center, angle, len, 30f, new Color(255, 45, 45)); // Damar (24 Dec): a real laser
+			for (int i = 0; i < 2; i++)
+				ArchUtil.Dust(npc.Center + dir * Main.rand.NextFloat(20f, len), DustID.RedTorch, Vector2.Zero, 1.2f);
 			Vector2 to = Main.LocalPlayer.Center - npc.Center;
 			float along = Vector2.Dot(to, dir);
 			if (along > 0f && along < len && Math.Abs(dir.X * to.Y - dir.Y * to.X) < 22f)

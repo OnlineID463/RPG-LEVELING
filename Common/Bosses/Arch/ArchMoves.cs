@@ -451,13 +451,14 @@ namespace RPGLeveling.Common.Bosses.Arch
 						for (int w = 0; w < walls; w++)
 						{
 							Player f = all[w];
-							// A wall of Servants sweeps in from the side it rolled toward. The gap is never at your height.
-							int gap = Main.rand.NextBool() ? Main.rand.Next(1, 8) : Main.rand.Next(-4, -1);
-							for (int j = -4; j <= 9; j++)
+							// A wall of Servants sweeps in from the side it rolled toward. Damar (24 Dec): it spans the whole
+							// screen height, about 75 tiles, so you have to go to its one gap (3 rows, never at your height).
+							int gap = Main.rand.NextBool() ? Main.rand.Next(2, 11) : Main.rand.Next(-12, -3);
+							for (int j = -13; j <= 13; j++)
 							{
-								if (j == gap || j == gap + 1)
+								if (j >= gap && j <= gap + 2)
 									continue;
-								Vector2 at = new Vector2(f.Center.X + D * 60 * 16f, f.Center.Y - j * 40f);
+								Vector2 at = new Vector2(f.Center.X + D * 60 * 16f, f.Center.Y - j * 46f);
 								ArchUtil.Spawn(npc, at, ModContent.NPCType<ArchServant>(), 0f, 180f, -D * 11.5f, 0f);
 							}
 						}

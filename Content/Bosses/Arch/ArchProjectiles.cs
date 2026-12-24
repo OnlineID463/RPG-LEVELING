@@ -916,10 +916,14 @@ namespace RPGLeveling.Content.Bosses.Arch
 		{
 			int t = (int)++Projectile.localAI[0];
 			Projectile.velocity = Vector2.Zero;
-			int waves = Strong ? 7 : 5, gap = Strong ? 33 : 48;
+			// Damar (24 Dec): the spheres fly out faster (24 / 28 tiles a second, was 15 / 19) with longer gaps
+			// between waves (1.25 s / 0.92 s, was 0.8 / 0.55), and reach right across the screen.
+			int waves = Strong ? 7 : 5, gap = Strong ? 55 : 75;
+			if (t == 1)
+				Projectile.timeLeft = waves * gap + 10;
 			if (t % gap == 1 && t / gap < waves && Main.netMode != NetmodeID.MultiplayerClient)
 			{
-				float speed = (Strong ? 19f : 15f) * 16f / 60f;
+				float speed = (Strong ? 28f : 24f) * 16f / 60f;
 				float off = Main.rand.NextFloat(MathHelper.TwoPi), spin = t / gap % 2 == 0 ? 1f : -1f;
 				for (int i = 0; i < 14; i++)
 					Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<ArchSphere>(),
@@ -961,6 +965,8 @@ namespace RPGLeveling.Content.Bosses.Arch
 				Projectile.localAI[1] = Projectile.Center.X;
 				Projectile.localAI[2] = Projectile.Center.Y;
 			}
+			if (Projectile.localAI[0] == 0f && Projectile.ai[1] > 0f)
+				Projectile.timeLeft = (int)(100f * 16f / Projectile.ai[1]) + 1; // out to 100 tiles, past any screen edge
 			float t = ++Projectile.localAI[0];
 			float a = Projectile.ai[0] + Projectile.ai[2] * 0.008f * t;
 			Projectile.Center = new Vector2(Projectile.localAI[1], Projectile.localAI[2]) + a.ToRotationVector2() * Projectile.ai[1] * t;

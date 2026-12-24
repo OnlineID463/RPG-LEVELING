@@ -2,10 +2,16 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.81)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.82)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.82
+
+- **More real lasers with aiming lines:** the Wall of Flesh's Eye Sweep, Retinazer's beam and Golem's Sun Gaze are now drawn as lasers, each with a faint aiming line while it charges.
+- **Sweeps that cover the screen:** the Eye's Servant wall spans the whole screen height (one 3-row gap), Retinazer sweeps 45° each way (was 30°), Golem's Sun Gaze 70° (was 45°), Moon Lord's Crossing Deathrays 62° (was 45°).
+- **Moon Lord's Gravity Well:** spheres fly out faster (24 / 28 tiles a second) and now reach past the screen edge, with longer gaps between waves (1.25 s / 0.92 s).
 
 ## What's new in 0.2.81
 

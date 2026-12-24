@@ -617,6 +617,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 				{
 					Vector2 look = new Vector2(facing * (float)Math.Cos(a0), (float)Math.Sin(a0));
 					ArchUtil.Dust(eye.Center + look * 30f + Main.rand.NextVector2Circular(20, 20), DustID.RedTorch, -look * 1.5f, 1.4f);
+					ArchBeamDraw.Add(eye.Center, look.ToRotation(), len, 3f, new Color(255, 40, 40) * (0.25f + 0.4f * T / charge));
 					continue;
 				}
 				float u = Math.Clamp((T - charge - hold) / (float)sweep, 0f, 1f);
@@ -626,9 +627,10 @@ namespace RPGLeveling.Common.Bosses.Arch
 				Lighting.AddLight(from + dir * 200f, 1f, 0.3f, 0.3f);
 				if (!Main.dedServ)
 				{
-					if (T % 2 == 0)
-						for (float s = 20f; s < len; s += 36f)
-							ArchUtil.Dust(from + dir * (s + Main.rand.NextFloat(36f)), DustID.RedTorch, Vector2.Zero, 1.8f);
+					// Damar (24 Dec): a real laser instead of a line of dust.
+					ArchBeamDraw.Add(from, dir.ToRotation(), len, 32f, new Color(255, 45, 45));
+					if (T % 3 == 0)
+						ArchUtil.Dust(from + dir * Main.rand.NextFloat(20f, len), DustID.RedTorch, Vector2.Zero, 1.4f);
 					Player me = Main.LocalPlayer;
 					Vector2 rel = me.Center - from;
 					float along = Vector2.Dot(rel, dir);

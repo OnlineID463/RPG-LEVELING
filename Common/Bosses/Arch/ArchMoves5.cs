@@ -304,6 +304,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 			attacksSincePair = 0;
 		}
 
+		/// <summary>Damar (24 Dec): the Crossing Deathrays pan across the whole screen, 62 degrees either side (was 45).</summary>
+		private const float MoonArc = 62f * MathHelper.Pi / 180f;
+
 		private void MoonMove(NPC npc)
 		{
 			npc.velocity *= 0.9f;
@@ -339,7 +342,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 						for (int i = 0; i < Math.Min(2, src.Count); i++)
 						{
 							float dir0 = (i == 0 ? 1f : -1f) * E;
-							ArchBeamDraw.Add(src[i].Center, (A - src[i].Center).ToRotation() + dir0 * MathHelper.PiOver4, 100f * 16f, 3f,
+							ArchBeamDraw.Add(src[i].Center, (A - src[i].Center).ToRotation() + dir0 * MoonArc, 100f * 16f, 3f,
 								new Color(90, 230, 255) * (0.25f + 0.35f * T / charge));
 						}
 						break;
@@ -354,7 +357,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 					for (int i = 0; i < Math.Min(2, src.Count); i++)
 					{
 						float dir = (i == 0 ? 1f : -1f) * E;
-						float angle = (A - src[i].Center).ToRotation() + dir * MathHelper.Lerp(MathHelper.PiOver4, -MathHelper.PiOver4, k);
+						float angle = (A - src[i].Center).ToRotation() + dir * MathHelper.Lerp(MoonArc, -MoonArc, k);
 						Beam(npc, src[i].Center, angle, 100f * 16f, 26f, 0.7f, DustID.Vortex);
 					}
 					break;
@@ -367,7 +370,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 						if (ArchUtil.Server)
 							ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, ModContent.ProjectileType<ArchGravityWell>(), 0.4f, low ? 1f : 0f);
 					}
-					if (T >= 240 && ArchUtil.Server)
+					if (T >= (low ? 7 * 55 : 5 * 75) && ArchUtil.Server)
 						End(npc);
 					break;
 
