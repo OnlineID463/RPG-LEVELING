@@ -315,7 +315,7 @@ Configs: {
 
 		TemperedNaturalChancePercent: {
 			Label: Chance a boss that arrives on its own is Tempered (%)
-			Tooltip: In Hardmode, a King Slime, Eye of Cthulhu or mechanical boss that turns up without a summon is Tempered this often. 50% means Tempered bosses appear at half the natural rate.
+			Tooltip: After Golem is beaten, a boss that turns up without a summon is Tempered this often. +2% more after the Lunatic Cultist, and +1% more for each Celestial Pillar destroyed.
 		}
 
 		TemperedHealthPercent: {
@@ -721,6 +721,11 @@ Configs: {
 		MaxDamageReductionPercent: {
 			Label: Damage reduction cap (%)
 			Tooltip: Total damage reduction can't go above this. Counts this mod and vanilla together (potions, Worm Scarf, Frozen Turtle Shell, armour sets). 100 = no cap.
+		}
+
+		MaxProgressionDamageReductionPercent: {
+			Label: Damage reduction cap from gems, stats and skill webs (%)
+			Tooltip: Damage reduction from gems, the Endurance stat and skill webs together can't go above this. Abilities, gear, potions and buffs can add more, up to the overall damage reduction cap. Both caps grow with progression.
 		}
 
 		MaxManaCostReductionPercent: {

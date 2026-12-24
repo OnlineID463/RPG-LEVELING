@@ -220,7 +220,8 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(true)]
 		public bool EnableTemperedBosses;
 
-		[DefaultValue(50)]
+		// Damar (24 Dec): really rare, after Golem only; more after Lunatic Cultist and each Celestial Pillar.
+		[DefaultValue(2)]
 		[Range(0, 100)]
 		public int TemperedNaturalChancePercent;
 
@@ -346,6 +347,11 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(75)]
 		[Range(10, 100)]
 		public int MaxDamageReductionPercent;
+
+		// Damar (24 Dec): gems, stats and skill webs together, before abilities and gear.
+		[DefaultValue(55)]
+		[Range(5, 100)]
+		public int MaxProgressionDamageReductionPercent;
 
 		// Damar (20 Dec): optimised builds should take about 0.75x a casual build's time, not 0.5x.
 		[DefaultValue(50)]

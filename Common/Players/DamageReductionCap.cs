@@ -13,8 +13,31 @@ namespace RPGLeveling.Common.Players
 	{
 		public static float Cap => (LevelingConfig.Instance?.MaxDamageReductionPercent ?? 75) / 100f * global::RPGLeveling.Common.Progression.CurrentCapScale;
 
+		/// <summary>Damar (24 Dec): damage reduction from gems, stats and skill webs together stops at 55% (grown with
+		/// progression like the overall cap); abilities, gear, potions and buffs can add more, up to the overall cap.</summary>
+		public static float ProgressionCap => (LevelingConfig.Instance?.MaxProgressionDamageReductionPercent ?? 55) / 100f * global::RPGLeveling.Common.Progression.CurrentCapScale;
+
+		/// <summary>Gem, stat and skill web damage reduction gathered this tick, added once (capped) after equips.</summary>
+		public float ProgressionDR;
+		private bool added;
+
+		public override void ResetEffects()
+		{
+			ProgressionDR = 0f;
+			added = false;
+		}
+
+		private void AddProgression()
+		{
+			if (added)
+				return;
+			added = true;
+			Player.endurance += System.Math.Min(ProgressionDR, ProgressionCap);
+		}
+
 		private void Clamp()
 		{
+			AddProgression();
 			float cap = Cap;
 			if (cap < 1f && Player.endurance > cap)
 				Player.endurance = cap;

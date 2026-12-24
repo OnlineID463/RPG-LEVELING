@@ -646,7 +646,7 @@ namespace RPGLeveling.Common.Proficiency
 		/// <summary>The "while holding" effects of one web.</summary>
 		private void ApplyHeld(WeaponType held, int mask)
 		{
-			Player.endurance += V(held, mask, NodeEffect.HeldDR);
+			Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += V(held, mask, NodeEffect.HeldDR);
 			Player.statDefense += (int)V(held, mask, NodeEffect.HeldDefense);
 			Player.moveSpeed += V(held, mask, NodeEffect.MoveSpeedHeld);
 			Player.statLifeMax2 += (int)Value(held, NodeEffect.MaxLifeHeld);
@@ -654,7 +654,7 @@ namespace RPGLeveling.Common.Proficiency
 			Player.jumpSpeedBoost += Value(held, NodeEffect.JumpHeld);
 			Player.runAcceleration *= 1f + Value(held, NodeEffect.AccelHeld);
 			if (Still)
-				Player.endurance += Value(held, NodeEffect.BastionDR);
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Value(held, NodeEffect.BastionDR);
 			float unbreakable = Value(held, NodeEffect.Unbreakable);
 			if (unbreakable > 0f)
 			{
@@ -726,21 +726,21 @@ namespace RPGLeveling.Common.Proficiency
 				ApplyHeld(heldBuf[i].Type, heldBuf[i].Mask);
 
 			Player.statDefense += (int)ValueAll(NodeEffect.Defense);
-			Player.endurance += ValueAll(NodeEffect.DamageReduction);
+			Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += ValueAll(NodeEffect.DamageReduction);
 			Player.statLifeMax2 += (int)ValueAll(NodeEffect.MaxLife);
 			Player.moveSpeed += ValueAll(NodeEffect.MoveSpeed);
 			if (Player.statLifeMax2 > 0 && Player.statLife < Player.statLifeMax2 * 0.35f)
-				Player.endurance += ValueAll(NodeEffect.LowHpDR);
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += ValueAll(NodeEffect.LowHpDR);
 			if (hurtTimer > 0)
 				Player.statDefense += (int)ValueAll(NodeEffect.HurtDefense);
 			if (killTimer > 60)
 				Player.moveSpeed += Value(killType, NodeEffect.KillRushSpeed);
 			if (killTimer > 120) // the 2s after a kill
-				Player.endurance += Value(killType, NodeEffect.KillDR);
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Value(killType, NodeEffect.KillDR);
 			if (whipHitTimer > 60)
 				Player.moveSpeed += Value(WeaponType.Whips, NodeEffect.WhipHaste);
 			if (whipHitTimer > 0)
-				Player.endurance += Value(WeaponType.Whips, NodeEffect.WhipWard);
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Value(WeaponType.Whips, NodeEffect.WhipWard);
 			if (shootTimer > 0)
 				Player.moveSpeed += Value(WeaponType.Guns, NodeEffect.ShootMoveSpeed);
 			if (Still)
@@ -750,15 +750,15 @@ namespace RPGLeveling.Common.Proficiency
 			// permanent, even for a melee player who summons one just for the defense. These defensive bonuses only
 			// count while a summon weapon or whip is held, so they stay part of playing a summoner.
 			if (summoning && Player.numMinions > 0)
-				Player.endurance += Value(WeaponType.Whips, NodeEffect.MinionsOutDR);
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Value(WeaponType.Whips, NodeEffect.MinionsOutDR);
 			// Damar (19 Dec): minion and sentry web bonuses count while the summons are out, staff held or not.
-			Player.endurance += Value(WeaponType.Minions, NodeEffect.PerMinionDR) * Math.Clamp(Player.slotsMinions, 0f, 5f);
+			Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Value(WeaponType.Minions, NodeEffect.PerMinionDR) * Math.Clamp(Player.slotsMinions, 0f, 5f);
 			Player.moveSpeed += Value(WeaponType.Minions, NodeEffect.PerMinionMove) * Math.Clamp(Player.numMinions, 0, 5);
 			if (Player.statManaMax2 > 0 && Player.statMana > Player.statManaMax2 / 2)
-				Player.endurance += Value(WeaponType.Magic, NodeEffect.HighManaDR);
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Value(WeaponType.Magic, NodeEffect.HighManaDR);
 			float distanceDR = Value(WeaponType.Bows, NodeEffect.NoNearbyDR);
 			if (distanceDR > 0f && !EnemyWithin(10f * 16f))
-				Player.endurance += distanceDR;
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += distanceDR;
 
 			Player.manaRegenBonus += (int)ValueAll(NodeEffect.ManaRegen);
 			Player.statManaMax2 += (int)ValueAll(NodeEffect.MaxMana);
@@ -771,11 +771,11 @@ namespace RPGLeveling.Common.Proficiency
 
 			int counted = Math.Min(sentryCount, 3);
 			Player.statDefense += (int)(ValueAll(NodeEffect.DefensePerSentry) * counted);
-			Player.endurance += ValueAll(NodeEffect.DRPerSentry) * counted;
+			Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += ValueAll(NodeEffect.DRPerSentry) * counted;
 			if (sentryCount > 0)
 				Player.moveSpeed += Value(WeaponType.Minions, NodeEffect.SentryMoveSpeed);
 			if (nearSentry)
-				Player.endurance += Value(WeaponType.Minions, NodeEffect.NearSentryDR);
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Value(WeaponType.Minions, NodeEffect.NearSentryDR);
 
 			// Mining web
 			Player.pickSpeed -= Value(WeaponType.Mining, NodeEffect.MiningSpeed) + Value(WeaponType.Mining, NodeEffect.SpelunkerSight);
@@ -788,7 +788,7 @@ namespace RPGLeveling.Common.Proficiency
 			{
 				Player.moveSpeed += Value(WeaponType.Mining, NodeEffect.UndergroundMoveSpeed);
 				Player.statDefense += (int)(Value(WeaponType.Mining, NodeEffect.UndergroundDefense) + Value(WeaponType.Mining, NodeEffect.DangerSense));
-				Player.endurance += Value(WeaponType.Mining, NodeEffect.UndergroundDR);
+				Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Value(WeaponType.Mining, NodeEffect.UndergroundDR);
 				if (Value(WeaponType.Mining, NodeEffect.SpelunkerSight) > 0f)
 					Player.findTreasure = true;
 				if (Value(WeaponType.Mining, NodeEffect.DangerSense) > 0f)

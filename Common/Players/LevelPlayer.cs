@@ -385,12 +385,12 @@ namespace RPGLeveling.Common.Players
 			Player.whipRangeMultiplier += Cmd * 0.01f * p;
 			Player.maxTurrets += (int)(Cmd * p) / 15;
 			Player.statDefense += (int)(End * 0.5f * p);
-			Player.endurance += End * 0.003f * p;
+			Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += End * 0.003f * p;
 			Player.aggro += (int)(End * 20 * p);
 			Player.aggro += (int)(Pow(StatType.Devotion) * 8 * p); // small enmity so a healer pulls some attention
 			Player.moveSpeed += Agi * 0.005f * p;
 			Player.GetAttackSpeed(DamageClass.Generic) += Agi * 0.005f * p;
-			Player.endurance += DevotionAura() * 0.002f * p;
+			Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += DevotionAura() * 0.002f * p;
 
 			// Resonance
 			Player.GetArmorPenetration(DamageClass.Generic) += Res(ResonanceType.ArmorPenetration);
@@ -404,7 +404,7 @@ namespace RPGLeveling.Common.Players
 			Player.GetCritChance(DamageClass.Generic) += Imbue(ImbueType.Crit);
 			// Edge (flat damage) is added per weapon in ModifyWeaponDamage, scaled by how fast the weapon is.
 			Player.GetDamage(DamageClass.Generic) += Imbue(ImbueType.Damage);
-			Player.endurance += Imbue(ImbueType.DamageReduction);
+			Player.GetModPlayer<global::RPGLeveling.Common.Players.DamageReductionCap>().ProgressionDR += Imbue(ImbueType.DamageReduction);
 			Player.statDefense += (int)Imbue(ImbueType.Defense);
 			Player.GetAttackSpeed(DamageClass.Generic) += Imbue(ImbueType.AttackSpeed);
 			Player.moveSpeed += Imbue(ImbueType.MoveSpeed);

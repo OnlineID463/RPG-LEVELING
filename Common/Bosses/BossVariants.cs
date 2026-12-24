@@ -82,9 +82,19 @@ namespace RPGLeveling.Common.Bosses
 				return FightVariant = BossVariant.Tempered;
 			}
 			bool summoned = now - LastSummonTick < 60;
-			if (!summoned && NPC.downedGolemBoss && CanArriveOnItsOwn(npc.type) && Main.rand.Next(100) < Cfg.TemperedNaturalChancePercent)
+			if (!summoned && NPC.downedGolemBoss && CanArriveOnItsOwn(npc.type) && Main.rand.NextFloat() * 100f < NaturalChance())
 				return FightVariant = BossVariant.Tempered;
 			return FightVariant = BossVariant.Normal;
+		}
+
+		/// <summary>Damar (24 Dec): 2% after Golem, +2% after Lunatic Cultist, +1% for each Celestial Pillar destroyed (8% at most).</summary>
+		public static float NaturalChance()
+		{
+			float c = Cfg.TemperedNaturalChancePercent;
+			if (NPC.downedAncientCultist)
+				c += 2f;
+			c += (NPC.downedTowerSolar ? 1 : 0) + (NPC.downedTowerVortex ? 1 : 0) + (NPC.downedTowerNebula ? 1 : 0) + (NPC.downedTowerStardust ? 1 : 0);
+			return c;
 		}
 
 		public override void PostUpdateNPCs()
