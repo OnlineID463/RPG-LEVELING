@@ -26,7 +26,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 		// Eye of Cthulhu
 		public const byte EyeStare = 1, EyeSwarm = 2, EyeFeint = 3, EyeBarrage = 4;
 		// Eater of Worlds
-		public const byte EaterCoil = 1;
+		public const byte EaterCoil = 1, EaterLunge = 2;
 		// Brain of Cthulhu
 		public const byte BrainMind = 1, BrainCrush = 2, BrainWave = 3;
 		public const int MindCharges = 114, MindEnd = MindCharges + 3 * 57;
@@ -635,7 +635,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private static ulong eaterTick = ulong.MaxValue;
 		private static bool eaterArch;
-		private static int segments, maxSegments;
+		private static int segments, maxSegments, headCount, headDamage;
 		private static readonly HashSet<int> spitters = new();
 
 		private static bool ArchEaterAlive()
@@ -651,6 +651,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			eaterTick = Main.GameUpdateCount;
 			eaterArch = false;
 			segments = 0;
+			headCount = 0;
+			headDamage = 0;
 			var heads = new List<(int id, float d)>();
 			for (int i = 0; i < Main.maxNPCs; i++)
 			{
@@ -658,6 +660,11 @@ namespace RPGLeveling.Common.Bosses.Arch
 				if (!n.active || n.type < NPCID.EaterofWorldsHead || n.type > NPCID.EaterofWorldsTail)
 					continue;
 				segments++;
+				if (n.type == NPCID.EaterofWorldsHead)
+				{
+					headCount++;
+					headDamage = Math.Max(headDamage, n.defDamage);
+				}
 				if (IsArchEater(n))
 					eaterArch = true;
 				if (n.type == NPCID.EaterofWorldsHead && n.TryGetGlobalNPC(out ArchMoves m) && m.Move != EaterCoil)
@@ -690,17 +697,42 @@ namespace RPGLeveling.Common.Bosses.Arch
 		/// fewer: up to +60% damage (contact, spit and clouds) and heads up to 40% faster.
 		/// </summary>
 		private static float Rage() => 1f - Length();
+
+		/// <summary>How many separate worms there are right now (one head each).</summary>
+		private static int Worms()
+		{
+			Refresh();
+			return headCount;
+		}
 		private static float RageDamage() => 1f + 0.6f * Rage();
+
+		/// <summary>
+		/// Damar (24 Dec): "this is still an endgame boss, i want this to be challenging" for a maxed character. Every
+		/// segment hits as hard as a head (bodies hit far softer in vanilla), times 1.5 for Tempered and 1.8 for Arch.
+		/// </summary>
+		private static float EaterHit(NPC npc) => Math.Max(npc.defDamage, headDamage) * (ArchUtil.IsTempered(npc) ? 1.5f : 1.8f);
 
 		/// <summary>Run after the worm AI on every side: faster heads (bodies follow) and the damage rise.</summary>
 		private void EaterRage(NPC npc)
 		{
 			if (npc.type < NPCID.EaterofWorldsHead || npc.type > NPCID.EaterofWorldsTail || !IsArchEater(npc))
 				return;
-			npc.damage = (int)(npc.defDamage * RageDamage());
-			// Extra distance along its own path, without touching its velocity, so the speed-up never compounds.
-			if (npc.type == NPCID.EaterofWorldsHead && Move != EaterCoil)
-				npc.position += npc.velocity * 0.4f * Rage();
+			Refresh();
+			npc.damage = (int)(EaterHit(npc) * RageDamage());
+			if (npc.type != NPCID.EaterofWorldsHead || Move != 0)
+				return;
+			// Damar (24 Dec, v0.2.75 still too easy): every worm hunts the nearest player instead of only digging about.
+			// It flies at them, through the air too, turning hard enough to keep coming back: 11 px a tick at full length,
+			// 15 at 25% (Arch Tempered 15% faster), turning 2 to 3.5 degrees a tick.
+			Player p = ArchUtil.Nearest(npc.Center);
+			if (p == null)
+				return;
+			float speed = MathHelper.Lerp(11f, 15f, Rage()) * (ArchUtil.IsTempered(npc) ? 1f : 1.15f);
+			Vector2 to = p.Center - npc.Center;
+			Vector2 v = npc.velocity.Length() < 1f ? to : npc.velocity;
+			v = ArchShuriken.Turn(v, to, MathHelper.ToRadians(MathHelper.Lerp(2f, 3.5f, Rage())));
+			npc.velocity = v.SafeNormalize(Vector2.UnitY) * speed;
+			npc.rotation = npc.velocity.ToRotation() + MathHelper.PiOver2;
 		}
 
 		private void EaterDecide(NPC npc)
@@ -711,6 +743,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, Main.rand.NextFloat(3f, 6f));
 				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(2f, 5f));
+				cd3 = ArchUtil.Cd(npc, Main.rand.NextFloat(2f, 4f));
+				cd4 = ArchUtil.Cd(npc, Main.rand.NextFloat(3f, 5f));
 			}
 			// Spit Volley: each head on its own timer, 3-5 s at full length, 1.5-2.5 s at 25% or less (Damar, 24 Dec: more often).
 			if (--cd2 <= 0)
@@ -722,14 +756,39 @@ namespace RPGLeveling.Common.Bosses.Arch
 					float a = (p.Center - npc.Center).ToRotation();
 					for (int i = -1; i <= 1; i++)
 						ArchUtil.Shoot(npc, npc.Center, (a + MathHelper.ToRadians(10f) * i).ToRotationVector2() * 8f,
-							ModContent.ProjectileType<ArchDustShot>(), 0.35f * RageDamage(), 1f, p.whoAmI);
+							ModContent.ProjectileType<ArchDustShot>(), 0.7f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), 1f, p.whoAmI);
 					SoundEngine.PlaySound(SoundID.NPCDeath13, npc.Center);
 				}
+			}
+			// Damar (24 Dec): the more it has split, the more of its moveset comes at once.
+			// 2+ worms: Lunge. 4+: Bloom Trail. 6+: Sky Coil comes 40% sooner.
+			int worms = Worms();
+			if (worms >= 2 && --cd3 <= 0)
+			{
+				cd3 = ArchUtil.Cd(npc, Main.rand.NextFloat(MathHelper.Lerp(2.5f, 4f, k), MathHelper.Lerp(4f, 6f, k)));
+				Player p = ArchUtil.Nearest(npc.Center);
+				if (p != null && Vector2.Distance(p.Center, npc.Center) < 50 * 16f)
+				{
+					Start(npc, EaterLunge, p.whoAmI);
+					A = p.Center;
+					return;
+				}
+			}
+			if (worms >= 4 && --cd4 <= 0)
+			{
+				// Bloom Trail: every 5 s a head leaves a Corrupt Bloom cloud behind it (still at most 8 clouds at once).
+				cd4 = ArchUtil.Cd(npc, 5f);
+				int cloud = ModContent.ProjectileType<ArchCorruptCloud>(), n = 0;
+				for (int i = 0; i < Main.maxProjectiles; i++)
+					if (Main.projectile[i].active && Main.projectile[i].type == cloud)
+						n++;
+				if (n < 8)
+					ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, cloud, 0.25f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), ArchUtil.Secs(3.5f));
 			}
 			// Sky Coil: every 9 s at full length, down to 4.5 s at 25%. A player never has two coils at once.
 			if (--cd1 > 0)
 				return;
-			cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(4.5f, 9f, k));
+			cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(4.5f, 9f, k) * (worms >= 6 ? 0.6f : 1f));
 			var taken = new HashSet<int>();
 			for (int i = 0; i < Main.maxNPCs; i++)
 				if (Main.npc[i].active && Main.npc[i].type == NPCID.EaterofWorldsHead && Main.npc[i].TryGetGlobalNPC(out ArchMoves m) && m.Move == EaterCoil)
@@ -747,10 +806,46 @@ namespace RPGLeveling.Common.Bosses.Arch
 			A = best.Center;
 		}
 
+		/// <summary>
+		/// Lunge (2+ worms): the head slows and sheds corruption dust for half a second, then shoots at where you were
+		/// (20 px a tick, Arch 23), bending slightly toward you for 0.6 s.
+		/// </summary>
+		private void EaterLungeMove(NPC npc, Player p)
+		{
+			if (T == 1)
+				SoundEngine.PlaySound(SoundID.DD2_WyvernDiveDown, npc.Center);
+			if (T < 30)
+			{
+				npc.velocity *= 0.9f;
+				A = p.Center;
+				if (Main.netMode != NetmodeID.Server)
+					for (int i = 0; i < 2; i++)
+						Dust.NewDust(npc.position, npc.width, npc.height, DustID.Demonite, 0f, 0f, 100, default, 1.4f);
+				Vector2 face = A - npc.Center;
+				if (face != Vector2.Zero)
+					npc.rotation = face.ToRotation() + MathHelper.PiOver2;
+				return;
+			}
+			if (T == 30)
+				npc.velocity = (A - npc.Center).SafeNormalize(Vector2.UnitY) * (ArchUtil.IsTempered(npc) ? 20f : 23f);
+			else if (T < 66)
+				npc.velocity = ArchShuriken.Turn(npc.velocity, p.Center - npc.Center, MathHelper.ToRadians(1f));
+			else
+				npc.velocity *= 0.93f;
+			npc.rotation = npc.velocity.ToRotation() + MathHelper.PiOver2;
+			if (T >= 80 && ArchUtil.Server)
+				End(npc);
+		}
+
 		private void EaterMove(NPC npc)
 		{
 			const float R = 320f; // about 40 tiles across
 			Player p = ArchUtil.TargetOf(npc, Tgt);
+			if (Move == EaterLunge)
+			{
+				EaterLungeMove(npc, p);
+				return;
+			}
 			if (T == 1)
 				SoundEngine.PlaySound(SoundID.Roar, npc.Center);
 			if (T < 54)
@@ -799,7 +894,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 					n++;
 			if (n >= 8)
 				return;
-			ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, type, 0.15f * RageDamage(), ArchUtil.Secs(MathHelper.Lerp(4f, 3f, Length())));
+			ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, type, 0.25f * RageDamage() * EaterHit(npc) / Math.Max(1, npc.defDamage), ArchUtil.Secs(MathHelper.Lerp(4f, 3f, Length())));
 		}
 
 		// ───────────────────────────── Brain of Cthulhu ─────────────────────────────

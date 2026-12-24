@@ -39,7 +39,7 @@ namespace RPGLeveling.Common.NPCs
 
 		/// <summary>Damar (24 Dec): Tempered and Arch Tempered Eater segments get 3 times the health, so a maxed
 		/// character can't cut through one per hit.</summary>
-		private const float EaterSegmentExtra = 3f;
+		private const float EaterSegmentExtra = 5f; // Damar 24 Dec: x3, then x5 (test 3 still won in 40 s)
 
 		private static float VariantHealthBase(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
 		{
