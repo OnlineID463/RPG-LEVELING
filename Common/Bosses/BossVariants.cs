@@ -112,7 +112,9 @@ namespace RPGLeveling.Common.Bosses
 		{
 			TemperArmedUntil = Main.GameUpdateCount + ArmTicks;
 			string who = byPlayer >= 0 && byPlayer < Main.maxPlayers ? Main.player[byPlayer].name : "Someone";
-			Say($"{who} used a Tempering Stone. The next boss summoned in the next 5 minutes will be Tempered.", new Color(255, 140, 60));
+			bool tipsy = byPlayer >= 0 && byPlayer < Main.maxPlayers && Main.player[byPlayer].HasBuff(BuffID.Tipsy);
+			Say(tipsy ? $"{who} ushed a Temperingsh Shtone. The nexsht bosh in the nexsht... five? Five minutesh. Will be Tempered. *hic*"
+				: $"{who} used a Tempering Stone. The next boss summoned in the next 5 minutes will be Tempered.", new Color(255, 140, 60));
 		}
 
 		public static void Say(string text, Color color)

@@ -215,6 +215,11 @@ namespace RPGLeveling.Common.Systems
 			bool plus = ap.Has(Abilities.AbilityId.ScanPlus);
 			int myLevel = Main.LocalPlayer.GetModPlayer<LevelPlayer>().EffectiveLevel;
 			DrawPartyScan(myLevel, plus);
+			if (Main.LocalPlayer.GetModPlayer<Secrets.SecretPlayer>().SelfScan)
+			{
+				UI.ScanPanel.DrawPlayer(Main.spriteBatch, Main.LocalPlayer, true, myLevel, plus, "Enemy?");
+				return;
+			}
 			if (ap.ScanPlayer >= 0)
 			{
 				Player other = Main.player[ap.ScanPlayer];
@@ -436,8 +441,9 @@ namespace RPGLeveling.Common.Systems
 			int fw = (int)(bar.Width * progress);
 			if (fw > 0)
 			{
-				sb.Draw(px, new Rectangle(bar.X, bar.Y, fw, bar.Height), fill * a);
-				sb.Draw(px, new Rectangle(bar.X, bar.Y, fw, 1), Color.Lerp(fill, Color.White, 0.45f) * a); // highlight
+				int fx = Main.LocalPlayer.GetModPlayer<Secrets.SecretPlayer>().BackwardsBar ? bar.Right - fw : bar.X;
+				sb.Draw(px, new Rectangle(fx, bar.Y, fw, bar.Height), fill * a);
+				sb.Draw(px, new Rectangle(fx, bar.Y, fw, 1), Color.Lerp(fill, Color.White, 0.45f) * a); // highlight
 			}
 
 			string lv = lp.Synced ? $"Lv {lp.EffectiveLevel}" : lp.AtMaxLevel ? $"Lv {lp.Level}+" : $"Lv {lp.Level}";

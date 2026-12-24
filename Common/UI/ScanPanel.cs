@@ -29,15 +29,27 @@ namespace RPGLeveling.Common.UI
 		public static void Draw(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus, float lifeNow = -1, int lifeMax = -1)
 		{
 			float s = LevelingClientConfig.Instance.HudScale * 1.12f; // a touch larger than the raw HUD scale (Damar)
+			float shownLife = lifeNow >= 0 ? lifeNow : npc.life;
+			var secrets = Main.LocalPlayer.GetModPlayer<Secrets.SecretPlayer>();
+			// A voodoo doll's victim shows as what the doll really calls.
+			int face = npc.type == Terraria.ID.NPCID.Guide && Main.LocalPlayer.killGuide ? Terraria.ID.NPCID.WallofFlesh
+				: npc.type == Terraria.ID.NPCID.Clothier && Main.LocalPlayer.killClothier ? Terraria.ID.NPCID.SkeletronHead : npc.type;
+			bool blush = secrets.Embarrassed(npc, shownLife, lifeMax > 0 ? lifeMax : npc.lifeMax);
+			string shownName = face != npc.type ? Lang.GetNPCNameValue(face) : npc.GivenOrTypeName + (secrets.Masked(npc) ? " (the real one)" : "");
 			void Portrait(Rectangle r, float sc)
 			{
-				Main.instance.LoadNPC(npc.type);
-				Texture2D tex = TextureAssets.Npc[npc.type].Value;
-				Rectangle frame = npc.frame.Width > 0 ? npc.frame : tex.Frame(1, Math.Max(1, Main.npcFrameCount[npc.type]));
+				Main.instance.LoadNPC(face);
+				Texture2D tex = TextureAssets.Npc[face].Value;
+				Rectangle frame = face == npc.type && npc.frame.Width > 0 ? npc.frame : tex.Frame(1, Math.Max(1, Main.npcFrameCount[face]));
 				float pscale = Math.Min(40f * sc / Math.Max(frame.Width, frame.Height), 1.5f * sc);
-				sb.Draw(tex, r.Center.ToVector2(), frame, npc.GetAlpha(Color.White), 0f, frame.Size() / 2f, pscale, SpriteEffects.None, 0f);
+				Color tint = npc.GetAlpha(Color.White);
+				if (blush)
+					tint = Color.Lerp(tint, new Color(255, 120, 150), 0.45f + 0.2f * MathF.Sin((float)Main.timeForVisualEffects * 0.08f));
+				sb.Draw(tex, r.Center.ToVector2(), frame, tint, 0f, frame.Size() / 2f, pscale, SpriteEffects.None, 0f);
+				if (blush)
+					Utils.DrawBorderString(sb, "...", new Vector2(r.Right - 14f * sc, r.Y), Color.White, 0.8f * sc);
 			}
-			DrawCore(sb, s, null, npc.GivenOrTypeName, null, default, lifeNow >= 0 ? lifeNow : npc.life, lifeMax > 0 ? lifeMax : npc.lifeMax, level, playerLevel,
+			DrawCore(sb, s, null, shownName, null, default, lifeNow >= 0 ? lifeNow : npc.life, lifeMax > 0 ? lifeMax : npc.lifeMax, level, playerLevel,
 				plus ? $"Defense {(int)(npc.defense * MobLevels.DefenseFor(npc, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.LevelOf(npc)))}   Contact damage {npc.damage}" : null, Portrait, true,
 				buffs: plus ? ShownBuffs(npc) : null, buffName: npc.GivenOrTypeName, buffMax: 33, buffPerRow: 11);
 		}
@@ -46,10 +58,10 @@ namespace RPGLeveling.Common.UI
 		/// Scan of another player: a PvP enemy you hit (main spot, "Enemy" in red) or a party member you clicked
 		/// (main spot, "Party" in their team colour). Shows the level they play at.
 		/// </summary>
-		public static void DrawPlayer(SpriteBatch sb, Player target, bool enemy, int playerLevel, bool plus)
+		public static void DrawPlayer(SpriteBatch sb, Player target, bool enemy, int playerLevel, bool plus, string tag = null)
 		{
 			float s = LevelingClientConfig.Instance.HudScale * 1.12f;
-			DrawCore(sb, s, null, target.name, enemy ? "Enemy" : "Party", enemy ? new Color(255, 70, 60) : Main.teamColor[target.team],
+			DrawCore(sb, s, null, target.name, tag ?? (enemy ? "Enemy" : "Party"), enemy ? new Color(255, 70, 60) : Main.teamColor[target.team],
 				target.statLife, target.statLifeMax2, target.GetModPlayer<LevelPlayer>().EffectiveLevel, playerLevel,
 				plus ? $"Defense {target.statDefense}" : null, (r, sc) => PlayerHead(target, r, sc), true, playerBar: true,
 				lifeFruit: target.GetModPlayer<LevelPlayer>().LifeFruit, buffs: plus && !enemy ? ShownBuffs(target) : null, buffName: target.name, buffMax: 44, buffPerRow: 11);

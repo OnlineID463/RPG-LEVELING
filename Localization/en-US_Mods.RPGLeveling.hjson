@@ -181,6 +181,11 @@ Configs: {
 			Tooltip: How long the faster mana regen lasts once it starts.
 		}
 
+		RumourChancePercent: {
+			Label: Townsfolk rumours: chance (%)
+			Tooltip: How often someone you talk to shares a rumour instead of their usual line. At most once a day each. 0 turns rumours off.
+		}
+
 		ManaSicknessShorterPercent: {
 			Label: Mana Sickness shorter by (%)
 			Tooltip: Mana Sickness from mana potions lasts this much less. 0 = vanilla.
@@ -1773,4 +1778,7 @@ Projectiles: {
 	ArchCorruptCloud.DisplayName: Corrupt Cloud
 	ArchBee.DisplayName: Bee
 	ArchIceLine.DisplayName: Ice Line
+	SecretOwl.DisplayName: Owl
+	SecretBird.DisplayName: Bird
+	SecretReflection.DisplayName: Reflection
 }

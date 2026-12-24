@@ -358,6 +358,8 @@ namespace RPGLeveling.Common.Abilities
 				if (boss || a == NPCID.PirateShip)
 				{
 					Add(AbilityData.BossKey(a));
+					if (boss)
+						Player.GetModPlayer<Secrets.SecretPlayer>().OnBossCredit(a, b);
 					if (Player.statLife < Player.statLifeMax2 * 0.2f) Add("lowLifeBossKills");
 					if (boss && b - LP.EffectiveLevel >= 5) Add("underBossKills");
 				}
@@ -447,6 +449,7 @@ namespace RPGLeveling.Common.Abilities
 			CombatText.NewText(Player.getRect(), new Color(255, 200, 80), "Guts!", true);
 			SoundEngine.PlaySound(SoundID.Item4, Player.Center);
 			GutsInvincibility();
+			Player.GetModPlayer<Secrets.SecretPlayer>().OnGuts();
 			gutsInvincPending = true; // applied again after the hit, in case the game sets its own shorter window
 			return false;
 		}

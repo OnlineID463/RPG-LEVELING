@@ -280,6 +280,10 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 90)]
 		public int ManaSicknessShorterPercent;
 
+		[DefaultValue(10)]
+		[Range(0, 100)]
+		public int RumourChancePercent;
+
 		[Header("Abilities")]
 		[DefaultValue(1)]
 		[Range(0, 20)]

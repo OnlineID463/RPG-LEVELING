@@ -47,6 +47,7 @@ namespace RPGLeveling.Common.Bosses
 		public static bool Active => phase != Phase.Off;
 		private static Phase phase;
 		private static int index;
+		private static bool partyDress; // started in a Party Hat: bosses are announced like guests
 		private static int timer;
 		private static bool bossSeen;
 		private static bool bossKilled;
@@ -76,9 +77,18 @@ namespace RPGLeveling.Common.Bosses
 					participants.Add(i);
 			}
 			index = 0;
+			partyDress = WearsPartyHat(s);
 			BossVariantSystem.Say($"{s.name} has started the gauntlet. {Order.Length} Arch Tempered bosses approach.", new Color(200, 130, 255));
 			EnterBuildUp();
 		}
+
+		public static bool WearsPartyHat(Player p) => p.armor[0].type == ItemID.PartyHat || p.armor[10].type == ItemID.PartyHat;
+
+		private static readonly string[] GuestLines =
+		{
+			"Please welcome {0}, who brought nothing.", "{0} has arrived, fashionably late.", "{0} is here! Someone take their coat.",
+			"{0} says they can only stay a minute.", "Make some room on the dance floor for {0}!", "{0} was not on the list, but here we are.",
+		};
 
 		private static void EnterBuildUp()
 		{
@@ -210,6 +220,8 @@ namespace RPGLeveling.Common.Bosses
 					NPC.SpawnOnPlayer(plr, type);
 					break;
 			}
+			if (partyDress)
+				BossVariantSystem.Say(string.Format(GuestLines[index % GuestLines.Length], Lang.GetNPCNameValue(type)), new Color(255, 150, 220));
 			phase = Phase.Fighting;
 			timer = 0;
 			bossSeen = false;
@@ -235,6 +247,7 @@ namespace RPGLeveling.Common.Bosses
 			{
 				var src = p.GetSource_GiftOrReward();
 				p.QuickSpawnItem(src, ModContent.ItemType<Content.Bosses.ChampionEmblem>());
+				RushChampionPlayer.Send(p);
 				for (int i = 0; i < 5; i++)
 					p.QuickSpawnItem(src, ImbueItem.GetType(LevelGlobalNPC.RollGemType(), ImbueData.CursedTier));
 			}

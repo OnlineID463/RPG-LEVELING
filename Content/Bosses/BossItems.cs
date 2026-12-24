@@ -38,6 +38,8 @@ namespace RPGLeveling.Content.Bosses
 		{
 			if (player.whoAmI != Main.myPlayer)
 				return true;
+			if (player.HasBuff(BuffID.Tipsy))
+				player.GetModPlayer<Common.Secrets.SecretPlayer>().Find(Common.Secrets.SecretId.SlurredSummons);
 			if (Main.netMode == NetmodeID.MultiplayerClient)
 			{
 				ModPacket p = Mod.GetPacket();
@@ -122,6 +124,8 @@ namespace RPGLeveling.Content.Bosses
 			}
 			confirmUntil = 0;
 			starting = true;
+			if (BossRushSystem.WearsPartyHat(player))
+				player.GetModPlayer<Common.Secrets.SecretPlayer>().Find(Common.Secrets.SecretId.DressCode);
 			if (Main.netMode == NetmodeID.MultiplayerClient)
 			{
 				ModPacket p = Mod.GetPacket();

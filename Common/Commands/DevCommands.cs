@@ -60,6 +60,7 @@ namespace RPGLeveling.Common.Commands
 			("god", "", "toggle invulnerability"),
 			("ammo", "", "toggle unlimited ammo"),
 			("world", "", "same as /rpgtest world: every boss beaten"),
+			("secret", "<number|list|reset|rumour>", "test one secret by its number in the doc, see which are found, forget them all, or hear a rumour"),
 			("quests", "<new|ready|list|clear>", "Guide quests: new day (fresh offers), accept every offer and make it ready, list the board, or empty it"),
 		};
 
@@ -237,6 +238,36 @@ namespace RPGLeveling.Common.Commands
 						caller.Reply($"Unlimited ammo {(TestTogglesPlayer.DevAmmo ? "on" : "off")}.", Ok);
 						break;
 					case "world": Beat(caller, "all", true); break;
+					case "secret":
+					{
+						var sp = p.GetModPlayer<Secrets.SecretPlayer>();
+						switch (Str(a, 0))
+						{
+							case "list":
+								caller.Reply("Found: " + (sp.Found.Count == 0 ? "none" : string.Join(", ", sp.Found.OrderBy(s => s).Select(s => $"{(int)s} {s}"))), Info);
+								break;
+							case "reset":
+								sp.Forget();
+								caller.Reply("Forgot every secret.", Ok);
+								break;
+							case "rumour":
+								caller.Reply(Secrets.SecretNPC.PickRumour(sp, out var hint) ? $"{(int)hint.Id}: {(sp.KnowsTooMuch ? hint.Clear : hint.Rumour)}" : "Nothing left to hint at.", Info);
+								break;
+							default:
+							{
+								int n = Int(a, 0);
+								if (n is < 0 or > 255 || Secrets.SecretData.Get((Secrets.SecretId)n) == null)
+								{
+									caller.Reply("No secret has that number.", Bad);
+									break;
+								}
+								sp.Do((Secrets.SecretId)n, sp.NearestFor((Secrets.SecretId)n));
+								caller.Reply($"Played secret {n}. Ones that depend on a place, an NPC or a boss are only marked found.", Ok);
+								break;
+							}
+						}
+						break;
+					}
 					case "quests":
 					{
 						var qp = p.GetModPlayer<Quests.QuestPlayer>();

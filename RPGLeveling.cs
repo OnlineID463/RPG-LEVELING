@@ -24,6 +24,8 @@ namespace RPGLeveling
 			TemperArm,
 			RushStart,
 			RushState,
+			Secret,
+			RushChampion,
 		}
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -31,6 +33,13 @@ namespace RPGLeveling
 			MessageType msg = (MessageType)reader.ReadByte();
 			switch (msg)
 			{
+				case MessageType.RushChampion:
+					// Server -> one client: you finished the boss rush.
+					Main.LocalPlayer.GetModPlayer<Common.Bosses.RushChampionPlayer>().Award();
+					break;
+				case MessageType.Secret:
+					Common.Secrets.SecretNet.Receive(reader, whoAmI);
+					break;
 				case MessageType.TemperArm:
 					// Client -> server: a Tempering Stone was used.
 					if (Main.netMode == NetmodeID.Server)

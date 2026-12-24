@@ -97,6 +97,7 @@ namespace RPGLeveling.Common.Abilities
 			if (entry >= 0 && entry < ins.Pool.Length)
 			{
 				me.AddBuff(ins.Pool[entry].Buff, ins.BuffTicks);
+				me.GetModPlayer<Secrets.SecretPlayer>().HeardSong(ins.Pool[entry].Buff);
 				CombatText.NewText(me.getRect(), new Color(255, 214, 120), "♪ " + ins.Pool[entry].Name);
 			}
 		}
@@ -137,6 +138,7 @@ namespace RPGLeveling.Common.Abilities
 			if (!ap.Has(AbilityId.Bard))
 				return;
 
+			Player.GetModPlayer<Secrets.SecretPlayer>().OnInstrument(idx);
 			Bard.Instrument ins = Bard.Instruments[idx];
 			// The harps' party heal triggers on use, on its own 40 s timer.
 			bool heal = ins.Heal > 0 && healCooldown[idx] == 0;

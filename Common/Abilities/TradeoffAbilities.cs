@@ -184,7 +184,10 @@ namespace RPGLeveling.Common.Abilities
 				modifiers.ModifyHitInfo += (ref NPC.HitInfo info) =>
 				{
 					if (info.Crit && Main.rand.NextFloat() < 0.04f)
+					{
 						info.Damage *= 2;
+						Player.GetModPlayer<Secrets.SecretPlayer>().DoubleCritTick = Main.GameUpdateCount;
+					}
 				};
 		}
 

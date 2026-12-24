@@ -152,7 +152,7 @@ namespace RPGLeveling.Common.UI
 			updaters.Add(() =>
 			{
 				LevelPlayer lp = LP;
-				medallion.SetLevel(lp.Level);
+				medallion.SetLevel(!ReadOnly && lp.Player.GetModPlayer<Secrets.SecretPlayer>().LevelGone ? 404 : lp.Level);
 				title.SetText(lp.AtMaxLevel
 					? $"Ascension {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0} XP"
 					: $"{lp.XP:N0} / {lp.XPNeeded:N0} XP");
@@ -190,20 +190,22 @@ namespace RPGLeveling.Common.UI
 			close.OnLeftClick += (_, _) => Systems.LevelingUISystemAccess.Close();
 			panel.Append(close);
 
-			float tabX = 0f;
+			// Seven tabs share the panel's inner width (panel minus 20 px padding each side), 4 px apart.
+			const int TabCount = 7;
+			const float TabGap = 4f;
+			float tabStep = (PanelWidth - 40f + TabGap) / TabCount, tabX = 0f;
 			foreach ((string name, Func<UIElement> tab) in new (string, Func<UIElement>)[]
 			{
 				("Stats", () => statsTab), ("Proficiency", () => proficiencyTab), ("Abilities", () => abilitiesTab), ("Overview", () => characterTab), ("Banners", () => bannersTab), ("Journal", () => journalTab), ("Ascension", () => resonanceTab),
 			})
 			{
 				Func<UIElement> getTab = tab;
-				// Seven tabs (Journal added 23 Dec) share the panel's width.
-				var btn = new OrnateButton(name, 100f, 30f, 0.74f, "Tab", "TabOn") { Highlight = () => currentTab == getTab() };
+				var btn = new OrnateButton(name, tabStep - TabGap, 30f, 0.72f, "Tab", "TabOn") { Highlight = () => currentTab == getTab() };
 				btn.Left.Set(tabX, 0f);
 				btn.Top.Set(74f, 0f);
 				btn.OnLeftClick += (_, _) => ShowTab(getTab());
 				updaters.Add(() => btn.TextColor = currentTab == getTab() ? UIArt.Gold : UIArt.Muted);
-				tabX += 105f;
+				tabX += tabStep;
 				if (name == "Ascension")
 					resonanceButton = btn; // only shown once the first Resonance point is earned
 				else

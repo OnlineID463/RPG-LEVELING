@@ -376,6 +376,7 @@ namespace RPGLeveling.Common.Quests
 			Player.GetModPlayer<Abilities.AbilityPlayer>().Add("questsDone");
 			int streak = StreakIfDoneToday(q);
 			streaks[StreakKey(q)] = (Day, streak);
+			Player.GetModPlayer<Secrets.SecretPlayer>().OnQuestStreak(RequesterType(q), streak);
 			return PayReward(q, 1f + StreakBonus(streak));
 		}
 

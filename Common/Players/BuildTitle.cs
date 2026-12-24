@@ -75,6 +75,10 @@ namespace RPGLeveling.Common.Players
 
 		public static string For(Player p)
 		{
+			if (p.GetModPlayer<Secrets.SecretPlayer>().Title is string secret)
+				return secret;
+			if (p.GetModPlayer<Bosses.RushChampionPlayer>().Champion)
+				return Bosses.RushChampionPlayer.TitleName;
 			float[] w = Weights(p);
 			float total = w.Sum();
 			if (total < 6f)
