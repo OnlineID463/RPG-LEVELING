@@ -1136,4 +1136,140 @@ namespace RPGLeveling.Content.Bosses.Arch
 			return false;
 		}
 	}
+
+	/// <summary>
+	/// The Cultist's Lunar Rift. ai[0] = the Cultist, ai[1] = player, ai[2] = kind: 0 Solar (arcing fireballs), 1 Vortex
+	/// (lasers in lines), 2 Nebula (slow homing bolts). Fires for 4 s, then closes; 2% of his life, so it can be
+	/// destroyed early.
+	/// </summary>
+	public class ArchRift : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.CultistBossFireBall;
+		private int t;
+
+		public override void SetDefaults()
+		{
+			Base(40, 40, 500);
+			NPC.HitSound = SoundID.NPCHit5;
+			NPC.DeathSound = SoundID.NPCDeath6;
+		}
+
+		public override void AI()
+		{
+			NPC cu = ArchUtil.BossAt((int)NPC.ai[0], NPCID.CultistBoss);
+			if (cu == null)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			if (++t == 1 && ArchUtil.Server)
+			{
+				NPC.lifeMax = NPC.life = Math.Max(100, (int)(cu.lifeMax * 0.02f));
+				NPC.netUpdate = true;
+			}
+			NPC.velocity = Vector2.Zero;
+			NPC.damage = 0;
+			int kind = (int)NPC.ai[2];
+			int dust = kind switch { 1 => DustID.Vortex, 2 => DustID.PinkTorch, _ => DustID.Torch };
+			if (!Main.dedServ)
+				for (int i = 0; i < 2; i++)
+				{
+					Vector2 at = NPC.Center + Main.rand.NextVector2CircularEdge(22f, 22f);
+					ArchUtil.Dust(at, dust, (NPC.Center - at) * 0.05f, 1.5f);
+				}
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
+			int type = ModContent.ProjectileType<ArchRiftShot>();
+			if (t > 30 && ArchUtil.Server)
+			{
+				Vector2 to = Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0f));
+				if (kind == 0 && t % 40 == 0)
+				{
+					// Lobbed to come down on you.
+					Vector2 d = p.Center - NPC.Center;
+					ArchUtil.Shoot(cu, NPC.Center, new Vector2(d.X / 60f, d.Y / 60f - 0.5f * 0.22f * 60f), type, 0.3f, 0f);
+				}
+				else if (kind == 1 && t % 50 < 9 && t % 4 == 0)
+					ArchUtil.Shoot(cu, NPC.Center, to * 16f, type, 0.3f, 1f);
+				else if (kind == 2 && t % 60 == 0)
+					ArchUtil.Shoot(cu, NPC.Center, to * 3.5f, type, 0.35f, 2f, p.whoAmI);
+			}
+			if (t >= 270 && ArchUtil.Server)
+				ArchUtil.Remove(NPC);
+		}
+
+		public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) => false; // drawn in dust
+	}
+
+	/// <summary>
+	/// The Lunatic Cultist's ritual (Scan rule, every fight): without Scan the clones are drawn solid like him and only
+	/// flicker for 0.25 s every 1.6 s; he never flickers; nobody shows a name or life on hover. With Scan the clones stay
+	/// faint. In an Arch fight, Wrong Answer: hitting a wrong clone fires 3 bolts at you and opens 2 Lunar Rifts, and
+	/// after 6 s every clone left fires.
+	/// </summary>
+	public class CultistRitual : GlobalNPC
+	{
+		public override bool InstancePerEntity => true;
+		private int t;
+		private bool punished;
+
+		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => npc.type is NPCID.CultistBoss or NPCID.CultistBossClone;
+
+		private static NPC Cultist()
+		{
+			int c = NPC.FindFirstNPC(NPCID.CultistBoss);
+			return c >= 0 ? Main.npc[c] : null;
+		}
+
+		public override void PostAI(NPC npc)
+		{
+			bool ritual = NPC.AnyNPCs(NPCID.CultistBossClone);
+			if (!Main.dedServ)
+				npc.ShowNameOnHover = !ritual || ArchUtil.LocalScan;
+			if (npc.type != NPCID.CultistBossClone)
+				return;
+			t++;
+			NPC cu = Cultist();
+			if (t == 360 && cu != null && ArchUtil.IsArch(cu) && ArchUtil.Server)
+				Punish(npc, cu, false);
+		}
+
+		public override void HitEffect(NPC npc, NPC.HitInfo hit)
+		{
+			if (npc.type != NPCID.CultistBossClone || punished || !ArchUtil.Server)
+				return;
+			NPC cu = Cultist();
+			if (cu != null && ArchUtil.IsArch(cu))
+				Punish(npc, cu, true);
+		}
+
+		private void Punish(NPC clone, NPC cu, bool rifts)
+		{
+			punished = true;
+			Player p = ArchUtil.Nearest(clone.Center) ?? ArchUtil.TargetOf(cu);
+			float at = (p.Center - clone.Center).ToRotation();
+			for (int i = -1; i <= 1; i++)
+				ArchUtil.Shoot(cu, clone.Center, (at + i * 0.2f).ToRotationVector2() * 11f, ModContent.ProjectileType<ArchPrismBolt>(), 0.35f);
+			SoundEngine.PlaySound(SoundID.Item125, clone.Center);
+			if (rifts)
+				ArchMoves.OpenRifts(cu, p, 2, false);
+		}
+
+		public override bool PreDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+		{
+			if (!NPC.AnyNPCs(NPCID.CultistBossClone))
+				return true;
+			// Everyone is drawn the same way, with his own texture, so the clones' shimmer doesn't give them away.
+			Main.instance.LoadNPC(NPCID.CultistBoss);
+			Texture2D tex = TextureAssets.Npc[NPCID.CultistBoss].Value;
+			Rectangle f = npc.frame;
+			float alpha = 1f;
+			if (npc.type == NPCID.CultistBossClone && ArchUtil.TellShowing(1.6f, 0.25f, npc.whoAmI * 0.37f))
+				alpha = 0.45f;
+			Color c = Lighting.GetColor(npc.Center.ToTileCoordinates()) * alpha;
+			spriteBatch.Draw(tex, npc.Center - screenPos + new Vector2(0f, npc.gfxOffY), f, c, npc.rotation, f.Size() / 2f, npc.scale,
+				npc.spriteDirection == 1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
+			return false;
+		}
+	}
 }

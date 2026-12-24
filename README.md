@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.61)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.62)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.62
+
+- **Arch Tempered movesets, batch 5 (the last).** Lunatic Cultist: Elemental Storm (homing fireballs, an Ice Mist that bursts into shards, then a lightning orb above you, back to back), Wrong Answer (hitting a wrong clone in his ritual fires bolts at you and opens 2 Lunar Rifts; clones left after 6 s fire too) and Lunar Rift (below half life, Solar, Vortex and Nebula rifts open around you and fire for 4 s; they can be destroyed). Moon Lord: Phantasmal Barrage, Crossing Deathrays, Gravity Well (a pull toward him while rings of spheres spin outward; stronger below half life) and, below half life, the True Eye Triangle. Below half life he can also run two attacks at once, and almost always does in his last 10%. Once his hands are gone, his True Eyes fire the Barrage and the Deathrays. Every boss in the rush now has its Arch moveset.
+- **The Cultist's ritual is harder to read without Scan,** in every fight: the clones look like him and only flicker now and then, and nobody shows a name or life when you hover over them.
 
 ## What's new in 0.2.61
 

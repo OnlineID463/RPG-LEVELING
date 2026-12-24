@@ -1969,6 +1969,7 @@ NPCs: {
 	ArchSpore.DisplayName: Spore Cloud
 	ArchTentacle.DisplayName: Overgrowth
 	ArchEmpressImage.DisplayName: Empress of Light
+	ArchRift.DisplayName: Lunar Rift
 	ArchSkull.DisplayName: Cursed Skull
 	ArchHungry.DisplayName: The Hungry
 }
@@ -1991,6 +1992,11 @@ Projectiles: {
 	ArchSunRay.DisplayName: Sun Dance
 	ArchPrismBolt.DisplayName: Prismatic Bolt
 	ArchSeed.DisplayName: Seed
+	ArchCultistShot.DisplayName: Spell
+	ArchRiftShot.DisplayName: Rift Shot
+	ArchPhantasmalEye.DisplayName: Phantasmal Eye
+	ArchGravityWell.DisplayName: Gravity Well
+	ArchSphere.DisplayName: Phantasmal Sphere
 	ArchIceLine.DisplayName: Ice Line
 	SecretOwl.DisplayName: Owl
 	SecretBird.DisplayName: Bird

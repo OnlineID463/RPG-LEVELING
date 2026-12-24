@@ -731,4 +731,210 @@ namespace RPGLeveling.Content.Bosses.Arch
 			return false;
 		}
 	}
+
+	/// <summary>
+	/// The Cultist's Elemental Storm. ai[0] = kind: 0 fireball (homes on player ai[1] for 1.5 s), 1 Ice Mist (drifts
+	/// 1 s, then bursts into 8 shards), 2 lightning orb (hangs above you and fires 3 bolts).
+	/// </summary>
+	public class ArchCultistShot : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.CultistBossFireBall;
+
+		public override void SetDefaults() => Base(20, 240);
+
+		private Player Target
+		{
+			get
+			{
+				int who = (int)Projectile.ai[1];
+				return who >= 0 && who < Main.maxPlayers && Main.player[who].active ? Main.player[who] : null;
+			}
+		}
+
+		public override void AI()
+		{
+			int t = (int)++Projectile.localAI[0];
+			Player p = Target;
+			switch ((int)Projectile.ai[0])
+			{
+				case 0:
+					if (t <= 90 && p != null)
+						Projectile.velocity = ArchShuriken.Turn(Projectile.velocity, p.Center - Projectile.Center, MathHelper.ToRadians(1.5f));
+					Projectile.rotation = Projectile.velocity.ToRotation();
+					if (!Main.dedServ && Main.rand.NextBool(2))
+						Dust.NewDustPerfect(Projectile.Center, DustID.Torch, Vector2.Zero, 0, default, 1.4f).noGravity = true;
+					break;
+				case 1:
+					Projectile.rotation += 0.1f;
+					if (!Main.dedServ)
+						Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(14f, 14f), DustID.IceTorch, Vector2.Zero, 0, default, 1.3f).noGravity = true;
+					if (t >= 60)
+					{
+						SoundEngine.PlaySound(SoundID.Item27, Projectile.Center);
+						if (Main.netMode != NetmodeID.MultiplayerClient)
+							for (int i = 0; i < 8; i++)
+								Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, (i * MathHelper.TwoPi / 8f).ToRotationVector2() * 8f,
+									ModContent.ProjectileType<ArchShard>(), Projectile.damage, 0f, Main.myPlayer, 90f);
+						Projectile.Kill();
+					}
+					break;
+				case 2:
+					Projectile.velocity = Vector2.Zero;
+					if (!Main.dedServ && Main.rand.NextBool(2))
+						Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(18f, 18f), DustID.Electric, Vector2.Zero, 0, default, 0.9f).noGravity = true;
+					if (t is 30 or 50 or 70 && p != null)
+					{
+						SoundEngine.PlaySound(SoundID.Item122 with { Volume = 0.6f }, Projectile.Center);
+						if (Main.netMode != NetmodeID.MultiplayerClient)
+							Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Normalize(p.Center - Projectile.Center + new Vector2(0.1f, 0f)) * 14f,
+								ModContent.ProjectileType<ArchBolt>(), Projectile.damage, 0f, Main.myPlayer);
+					}
+					if (t >= 90)
+						Projectile.Kill();
+					break;
+			}
+		}
+
+		public override bool CanHitPlayer(Player target) => Projectile.ai[0] != 2f;
+
+		public override bool PreDraw(ref Color lightColor)
+		{
+			int type = Projectile.ai[0] switch { 1f => ProjectileID.CultistBossIceMist, 2f => ProjectileID.CultistBossLightningOrb, _ => ProjectileID.CultistBossFireBall };
+			Main.instance.LoadProjectile(type);
+			Texture2D tex = TextureAssets.Projectile[type].Value;
+			int frames = Math.Max(1, Main.projFrames[type]);
+			Rectangle f = new Rectangle(0, tex.Height / frames * (int)(Main.GameUpdateCount / 5 % frames), tex.Width, tex.Height / frames);
+			Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, f, Color.White, Projectile.rotation, f.Size() / 2f, 1f, SpriteEffects.None, 0);
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// A Lunar Rift's shot. ai[0] = kind: 0 Solar fireball (arcs under gravity), 1 Vortex laser (straight, fast),
+	/// 2 Nebula bolt (slow, homes on player ai[1]).
+	/// </summary>
+	public class ArchRiftShot : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.CultistBossFireBall;
+
+		public override void SetDefaults() => Base(14, 300);
+
+		public override void AI()
+		{
+			switch ((int)Projectile.ai[0])
+			{
+				case 0:
+					Projectile.velocity.Y += 0.22f;
+					break;
+				case 2:
+					int who = (int)Projectile.ai[1];
+					if (who >= 0 && who < Main.maxPlayers && Main.player[who].active)
+						Projectile.velocity = ArchShuriken.Turn(Projectile.velocity, Main.player[who].Center - Projectile.Center, MathHelper.ToRadians(1f));
+					break;
+			}
+			Projectile.rotation = Projectile.velocity.ToRotation();
+			if (!Main.dedServ && Main.rand.NextBool(2))
+				Dust.NewDustPerfect(Projectile.Center, Projectile.ai[0] switch { 1f => DustID.Vortex, 2f => DustID.PinkTorch, _ => DustID.Torch }, Vector2.Zero, 0, default, 1.2f).noGravity = true;
+		}
+
+		public override bool PreDraw(ref Color lightColor)
+		{
+			int type = Projectile.ai[0] switch { 1f => ProjectileID.VortexLaser, 2f => ProjectileID.NebulaBolt, _ => ProjectileID.CultistBossFireBall };
+			Main.instance.LoadProjectile(type);
+			Texture2D tex = TextureAssets.Projectile[type].Value;
+			int frames = Math.Max(1, Main.projFrames[type]);
+			Rectangle f = new Rectangle(0, 0, tex.Width, tex.Height / frames);
+			Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, f, Color.White, Projectile.rotation, f.Size() / 2f, 1f, SpriteEffects.None, 0);
+			return false;
+		}
+	}
+
+	/// <summary>Moon Lord's Phantasmal Eye. ai[0] = player it homes on a little for 0.7 s (-1: none).</summary>
+	public class ArchPhantasmalEye : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.PhantasmalEye;
+
+		public override void SetDefaults() => Base(16, 240);
+
+		public override void AI()
+		{
+			int who = (int)Projectile.ai[0];
+			if (++Projectile.localAI[0] <= 40 && who >= 0 && who < Main.maxPlayers && Main.player[who].active)
+				Projectile.velocity = ArchShuriken.Turn(Projectile.velocity, Main.player[who].Center - Projectile.Center, MathHelper.ToRadians(0.5f));
+			Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+		}
+
+		public override Color? GetAlpha(Color lightColor) => Color.White;
+	}
+
+	/// <summary>
+	/// Moon Lord's Gravity Well: for 4 s it pulls every player toward it, while waves of 14 Phantasmal Spheres circle
+	/// outward. ai[0] = 1 for the stronger version below half life: 7 waves instead of 5, 0.55 s apart instead of 0.8,
+	/// 19 tiles a second instead of 15, and a 12.5-tile pull instead of 10.
+	/// </summary>
+	public class ArchGravityWell : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.PhantasmalSphere;
+
+		public override void SetDefaults() => Base(10, 240);
+
+		private bool Strong => Projectile.ai[0] == 1f;
+
+		public override void AI()
+		{
+			int t = (int)++Projectile.localAI[0];
+			Projectile.velocity = Vector2.Zero;
+			int waves = Strong ? 7 : 5, gap = Strong ? 33 : 48;
+			if (t % gap == 1 && t / gap < waves && Main.netMode != NetmodeID.MultiplayerClient)
+			{
+				float speed = (Strong ? 19f : 15f) * 16f / 60f;
+				float off = Main.rand.NextFloat(MathHelper.TwoPi), spin = t / gap % 2 == 0 ? 1f : -1f;
+				for (int i = 0; i < 14; i++)
+					Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<ArchSphere>(),
+						Projectile.damage, 0f, Main.myPlayer, off + i * MathHelper.TwoPi / 14f, speed, spin);
+			}
+			if (Main.dedServ)
+				return;
+			for (int i = 0; i < 3; i++)
+			{
+				// Purple dust spiralling in.
+				Vector2 at = Projectile.Center + Main.rand.NextVector2CircularEdge(300f, 300f);
+				Dust d = Dust.NewDustPerfect(at, DustID.PurpleTorch, (Projectile.Center - at).RotatedBy(0.6f) * 0.03f, 0, default, 1.6f);
+				d.noGravity = true;
+			}
+			Player me = Main.LocalPlayer;
+			if (me.active && !me.dead && me.Distance(Projectile.Center) < 150f * 16f && me.Distance(Projectile.Center) > 32f)
+			{
+				float pull = (Strong ? 12.5f : 10f) * 16f / 60f;
+				me.position += Collision.TileCollision(me.position, Vector2.Normalize(Projectile.Center - me.Center) * pull, me.width, me.height);
+			}
+		}
+
+		public override bool CanHitPlayer(Player target) => false;
+
+		public override bool PreDraw(ref Color lightColor) => false;
+	}
+
+	/// <summary>A Phantasmal Sphere circling outward. ai[0] = angle, ai[1] = speed outward, ai[2] = spin direction.</summary>
+	public class ArchSphere : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.PhantasmalSphere;
+
+		public override void SetDefaults() => Base(30, 240);
+
+		public override void AI()
+		{
+			if (Projectile.localAI[0] == 0f)
+			{
+				Projectile.localAI[1] = Projectile.Center.X;
+				Projectile.localAI[2] = Projectile.Center.Y;
+			}
+			float t = ++Projectile.localAI[0];
+			float a = Projectile.ai[0] + Projectile.ai[2] * 0.008f * t;
+			Projectile.Center = new Vector2(Projectile.localAI[1], Projectile.localAI[2]) + a.ToRotationVector2() * Projectile.ai[1] * t;
+			Projectile.velocity = Vector2.Zero;
+		}
+
+		public override Color? GetAlpha(Color lightColor) => Color.White * 0.9f;
+	}
 }
