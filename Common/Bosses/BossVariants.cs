@@ -117,6 +117,16 @@ namespace RPGLeveling.Common.Bosses
 				: $"{who} used a Tempering Stone. The next boss summoned in the next 5 minutes will be Tempered.", new Color(255, 140, 60));
 		}
 
+		/// <summary>Server or single player: a Tempered summon was used; the boss it calls is Tempered.</summary>
+		public static void Arm(int byPlayer, string bossName)
+		{
+			TemperArmedUntil = Main.GameUpdateCount + ArmTicks;
+			string who = byPlayer >= 0 && byPlayer < Main.maxPlayers ? Main.player[byPlayer].name : "Someone";
+			bool tipsy = byPlayer >= 0 && byPlayer < Main.maxPlayers && Main.player[byPlayer].HasBuff(BuffID.Tipsy);
+			Say(tipsy ? $"{who} shummoned a Tempered {bossName}. Or two. *hic*"
+				: $"{who} called a Tempered {bossName}.", new Color(255, 140, 60));
+		}
+
 		public static void Say(string text, Color color)
 		{
 			if (Main.netMode == NetmodeID.Server)

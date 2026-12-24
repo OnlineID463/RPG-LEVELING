@@ -2,10 +2,16 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.58)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.59)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.59
+
+- **Tempered summons.** After Plantera, elite enemies have a 15% chance to drop a **Tempering Gem**, a gem with no stats. Infuse any boss's normal summon with one at a Mythril or Orichalcum Anvil to make its Tempered summon, which calls that boss Tempered. There's one for every boss from King Slime to Moon Lord, craftable once you've beaten that boss, and each is used where and when the normal summon is. Bosses with no summon of their own use a stand-in: Guide Voodoo Doll (Wall of Flesh), Life Fruit (Plantera, underground Jungle), Lihzahrd Power Cell (Golem, Jungle Temple), Truffle Worm (Duke Fishron, ocean), Prismatic Lacewing (Empress, Hallow at night) and Ancient Cloth (Lunatic Cultist, Dungeon). Tempered summons glow with a dark aura and **aren't used up**. Config: "Tempering Gem drop chance from elites".
+- **The Tempering Stone can't be made any more.** Stones you already have still work.
+- **The Gauntlet Sigil** is now made from one of every Tempered summon plus 2 Tempering Gems, at the Ancient Manipulator. Tempered Trophies still drop as keepsakes.
 
 ## What's new in 0.2.58
 
@@ -20,7 +26,7 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 - **Skeletron:** *Hand Clap* (a hand pulls back, then both slam together where you stood; for 4 s after, he chases that player), *Skull Storm* (he spins and fires 5 fans of skulls, each turned a little from the last), *Grudge Skull* (a big slow skull follows each player and explodes on touch: heavy damage, knockback and Broken Armor for 10 s; shoot it first).
 - **Deerclops:** *Ice Line* (ice runs along the ground and at your height toward you), *Shadow Hands* (shadow dust gathers on you; stand within 4 tiles of a campfire or get hit and webbed), *Blizzard Roar* (from 50% life: 4 s of wind and ice chunks that push you along).
 - **Wall of Flesh:** 20% faster, never slower than vanilla's top speed. *Hungry Tether* (a Hungry latches on: no life regen or life steal, a slow pull toward the wall. Kill it in time or after 8 s it drains 12% of your life every 0.5 s and heals itself; in multiplayer a death to it heals the wall 10%), *Flesh Surge* (from 50% life: 3 s at 1.5x speed with leeches), *Eye Sweep* (an eye swings a beam through an arc and stops short, so you dodge above or below; below 50% both eyes close in and leave a strip).
-- **Tempered bosses** now use these same moves too, with 35% longer gaps between them, as practice before the rush. Config: "Tempered: gap between new moves (%)".
+- **Tempered bosses** now use these same moves too, with 35% longer gaps between them, as practice before the rush. Config: "Tempered time between attacks (%)".
 
 ## What's new in 0.2.56
 

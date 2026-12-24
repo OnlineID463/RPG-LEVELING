@@ -196,8 +196,22 @@ namespace RPGLeveling.Common.Bosses
 		private static void SpawnCurrent(Player target)
 		{
 			int type = Order[index];
-			int plr = target.whoAmI;
 			BossVariantSystem.FightVariant = BossVariant.Normal; // Decide() sets Arch for the new boss
+			SpawnBoss(target, type);
+			if (partyDress)
+				BossVariantSystem.Say(string.Format(GuestLines[index % GuestLines.Length], Lang.GetNPCNameValue(type)), new Color(255, 150, 220));
+			phase = Phase.Fighting;
+			timer = 0;
+			bossSeen = false;
+			bossKilled = false;
+			Sync();
+		}
+
+		/// <summary>Server or single player: spawns a boss at a player the way the rush and the Tempered summons do.
+		/// The Twins are called by Retinazer's type.</summary>
+		public static void SpawnBoss(Player target, int type)
+		{
+			int plr = target.whoAmI;
 			switch (type)
 			{
 				case NPCID.WallofFlesh:
@@ -220,13 +234,6 @@ namespace RPGLeveling.Common.Bosses
 					NPC.SpawnOnPlayer(plr, type);
 					break;
 			}
-			if (partyDress)
-				BossVariantSystem.Say(string.Format(GuestLines[index % GuestLines.Length], Lang.GetNPCNameValue(type)), new Color(255, 150, 220));
-			phase = Phase.Fighting;
-			timer = 0;
-			bossSeen = false;
-			bossKilled = false;
-			Sync();
 		}
 
 		private static void Announce(NPC npc)

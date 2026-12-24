@@ -51,18 +51,10 @@ namespace RPGLeveling.Content.Bosses
 			return true;
 		}
 
-		public override void AddRecipes()
-		{
-			CreateRecipe()
-				.AddIngredient(ItemID.SoulofNight, 5)
-				.AddIngredient(ItemID.SoulofLight, 5)
-				.AddRecipeGroup(BossVariantSystem.AnyGemGroup)
-				.AddTile(TileID.Anvils)
-				.Register();
-		}
+		// No recipe since 0.2.59: the Tempered summons replace it. Stones already made still work.
 	}
 
-	/// <summary>Dropped by every Tempered boss. Five of them go into a Gauntlet Sigil.</summary>
+	/// <summary>Dropped by every Tempered boss, as a keepsake.</summary>
 	public class TemperedTrophy : ModItem
 	{
 		public override string Texture => "Terraria/Images/Item_" + ItemID.KingSlimeTrophy;
@@ -139,9 +131,11 @@ namespace RPGLeveling.Content.Bosses
 
 		public override void AddRecipes()
 		{
-			CreateRecipe()
-				.AddIngredient(ItemID.LunarBar, 20)
-				.AddIngredient<TemperedTrophy>(5)
+			Recipe r = CreateRecipe();
+			// Damar (24 Dec): one of every Tempered summon plus 2 Tempering Gems.
+			foreach (TemperedSummon t in TemperedSummon.All)
+				r.AddIngredient(t.Type);
+			r.AddIngredient<TemperingGem>(2)
 				.AddTile(TileID.LunarCraftingStation)
 				.AddCondition(Condition.DownedMoonLord)
 				.Register();

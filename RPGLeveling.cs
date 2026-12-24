@@ -26,13 +26,24 @@ namespace RPGLeveling
 			RushState,
 			Secret,
 			RushChampion,
+			TemperedSummon,
 		}
+
+		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
 		{
 			MessageType msg = (MessageType)reader.ReadByte();
 			switch (msg)
 			{
+				case MessageType.TemperedSummon:
+					// Client -> server: a Tempered summon was used.
+					{
+						int boss = reader.ReadInt32();
+						if (Main.netMode == NetmodeID.Server)
+							Content.Bosses.TemperedSummon.Summon(whoAmI, boss);
+					}
+					break;
 				case MessageType.RushChampion:
 					// Server -> one client: you finished the boss rush.
 					Main.LocalPlayer.GetModPlayer<Common.Bosses.RushChampionPlayer>().Award();

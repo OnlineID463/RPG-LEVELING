@@ -14,12 +14,201 @@ Items: {
 		Tooltip: ""
 	}
 
+	TemperingGem: {
+		DisplayName: Tempering Gem
+		Tooltip:
+			'''
+			A gem with no power of its own, waiting to be poured into something
+			Infuse a boss summon with it to call that boss Tempered
+			'''
+	}
+
+	TemperedSlimeCrown: {
+		DisplayName: Tempered Slime Crown
+		Tooltip:
+			'''
+			Calls a Tempered King Slime: tougher, with better rewards
+			Use it anywhere
+			Not used up
+			'''
+	}
+
+	TemperedEye: {
+		DisplayName: Tempered Suspicious Looking Eye
+		Tooltip:
+			'''
+			Calls a Tempered Eye of Cthulhu: tougher, with better rewards
+			Use it at night
+			Not used up
+			'''
+	}
+
+	TemperedWormFood: {
+		DisplayName: Tempered Worm Food
+		Tooltip:
+			'''
+			Calls a Tempered Eater of Worlds: tougher, with better rewards
+			Use it in the Corruption
+			Not used up
+			'''
+	}
+
+	TemperedBloodySpine: {
+		DisplayName: Tempered Bloody Spine
+		Tooltip:
+			'''
+			Calls a Tempered Brain of Cthulhu: tougher, with better rewards
+			Use it in the Crimson
+			Not used up
+			'''
+	}
+
+	TemperedAbeemination: {
+		DisplayName: Tempered Abeemination
+		Tooltip:
+			'''
+			Calls a Tempered Queen Bee: tougher, with better rewards
+			Use it in the Jungle
+			Not used up
+			'''
+	}
+
+	TemperedClothierDoll: {
+		DisplayName: Tempered Clothier Voodoo Doll
+		Tooltip:
+			'''
+			Calls a Tempered Skeletron: tougher, with better rewards
+			Use it at night
+			Not used up
+			'''
+	}
+
+	TemperedDeerThing: {
+		DisplayName: Tempered Deer Thing
+		Tooltip:
+			'''
+			Calls a Tempered Deerclops: tougher, with better rewards
+			Use it in the snow
+			Not used up
+			'''
+	}
+
+	TemperedGuideDoll: {
+		DisplayName: Tempered Guide Voodoo Doll
+		Tooltip:
+			'''
+			Calls a Tempered Wall of Flesh: tougher, with better rewards
+			Use it in the Underworld
+			Not used up
+			'''
+	}
+
+	TemperedGelatinCrystal: {
+		DisplayName: Tempered Gelatin Crystal
+		Tooltip:
+			'''
+			Calls a Tempered Queen Slime: tougher, with better rewards
+			Use it in the Hallow
+			Not used up
+			'''
+	}
+
+	TemperedMechanicalWorm: {
+		DisplayName: Tempered Mechanical Worm
+		Tooltip:
+			'''
+			Calls a Tempered The Destroyer: tougher, with better rewards
+			Use it at night
+			Not used up
+			'''
+	}
+
+	TemperedMechanicalEye: {
+		DisplayName: Tempered Mechanical Eye
+		Tooltip:
+			'''
+			Calls a Tempered The Twins: tougher, with better rewards
+			Use it at night
+			Not used up
+			'''
+	}
+
+	TemperedMechanicalSkull: {
+		DisplayName: Tempered Mechanical Skull
+		Tooltip:
+			'''
+			Calls a Tempered Skeletron Prime: tougher, with better rewards
+			Use it at night
+			Not used up
+			'''
+	}
+
+	TemperedLifeFruit: {
+		DisplayName: Tempered Life Fruit
+		Tooltip:
+			'''
+			Calls a Tempered Plantera: tougher, with better rewards
+			Use it in the underground Jungle
+			Not used up
+			'''
+	}
+
+	TemperedPowerCell: {
+		DisplayName: Tempered Lihzahrd Power Cell
+		Tooltip:
+			'''
+			Calls a Tempered Golem: tougher, with better rewards
+			Use it in the Jungle Temple
+			Not used up
+			'''
+	}
+
+	TemperedTruffleWorm: {
+		DisplayName: Tempered Truffle Worm
+		Tooltip:
+			'''
+			Calls a Tempered Duke Fishron: tougher, with better rewards
+			Use it at the ocean
+			Not used up
+			'''
+	}
+
+	TemperedLacewing: {
+		DisplayName: Tempered Prismatic Lacewing
+		Tooltip:
+			'''
+			Calls a Tempered Empress of Light: tougher, with better rewards
+			Use it in the Hallow at night
+			Not used up
+			'''
+	}
+
+	TemperedAncientCloth: {
+		DisplayName: Tempered Ancient Cloth
+		Tooltip:
+			'''
+			Calls a Tempered Lunatic Cultist: tougher, with better rewards
+			Use it in the Dungeon
+			Not used up
+			'''
+	}
+
+	TemperedCelestialSigil: {
+		DisplayName: Tempered Celestial Sigil
+		Tooltip:
+			'''
+			Calls a Tempered Moon Lord: tougher, with better rewards
+			Use it anywhere
+			Not used up
+			'''
+	}
+
 	TemperingStone: {
 		DisplayName: Tempering Stone
 		Tooltip:
 			'''
 			The next boss summoned within 5 minutes is Tempered: tougher, with better rewards
-			Works on every boss, including the Wall of Flesh, Plantera and Golem
+			No longer made: Tempered summons replace it
 			'''
 	}
 
@@ -30,6 +219,7 @@ Items: {
 			Starts the boss rush: every boss from King Slime to the Moon Lord, one after another, all Arch Tempered
 			The Wall of Flesh fight takes place in the far right of the Underworld, so prepare a bridge there first
 			Use it twice within 5 seconds to start
+			Made from every Tempered summon and 2 Tempering Gems
 			'''
 	}
 
@@ -55,7 +245,10 @@ Imbues: {
 	CursedGemName: Cursed {0} Gem
 }
 
-Conditions.EocOrEvil: After defeating the Eye of Cthulhu or the Eater of Worlds/Brain of Cthulhu
+Conditions: {
+	BossBeaten: After that boss has been beaten once
+	EocOrEvil: After defeating the Eye of Cthulhu or the Eater of Worlds/Brain of Cthulhu
+}
 
 Configs: {
 	LevelingConfig: {
@@ -134,6 +327,11 @@ Configs: {
 		TemperedDamagePercent: {
 			Label: Tempered damage (%)
 			Tooltip: ""
+		}
+
+		TemperingGemDropPercent: {
+			Label: Tempering Gem drop chance from elites (%)
+			Tooltip: After Plantera, the chance that an elite enemy drops a Tempering Gem.
 		}
 
 		TemperedAttackGapPercent: {

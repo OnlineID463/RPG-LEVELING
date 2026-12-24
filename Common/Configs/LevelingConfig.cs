@@ -237,6 +237,11 @@ namespace RPGLeveling.Common.Configs
 		[Range(100, 300)]
 		public int TemperedAttackGapPercent;
 
+		[DefaultValue(15f)]
+		[Range(0f, 100f)]
+		[Increment(0.5f)]
+		public float TemperingGemDropPercent;
+
 		[DefaultValue(10)]
 		[Range(0, 200)]
 		public int TemperedExtraDefense;
