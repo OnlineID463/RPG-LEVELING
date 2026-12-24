@@ -685,33 +685,51 @@ namespace RPGLeveling.Common.Bosses.Arch
 			return MathHelper.Clamp((left - 0.25f) / 0.75f, 0f, 1f);
 		}
 
+		/// <summary>
+		/// Damar (24 Dec, Tempered Eater too easy): it gets angrier as it loses segments. 0 at full length, 1 at 25% or
+		/// fewer: up to +60% damage (contact, spit and clouds) and heads up to 40% faster.
+		/// </summary>
+		private static float Rage() => 1f - Length();
+		private static float RageDamage() => 1f + 0.6f * Rage();
+
+		/// <summary>Run after the worm AI on every side: faster heads (bodies follow) and the damage rise.</summary>
+		private void EaterRage(NPC npc)
+		{
+			if (npc.type < NPCID.EaterofWorldsHead || npc.type > NPCID.EaterofWorldsTail || !IsArchEater(npc))
+				return;
+			npc.damage = (int)(npc.defDamage * RageDamage());
+			// Extra distance along its own path, without touching its velocity, so the speed-up never compounds.
+			if (npc.type == NPCID.EaterofWorldsHead && Move != EaterCoil)
+				npc.position += npc.velocity * 0.4f * Rage();
+		}
+
 		private void EaterDecide(NPC npc)
 		{
 			float k = Length();
 			if (!cdReady)
 			{
 				cdReady = true;
-				cd1 = ArchUtil.Cd(npc, Main.rand.NextFloat(4f, 8f));
+				cd1 = ArchUtil.Cd(npc, Main.rand.NextFloat(3f, 6f));
 				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(2f, 5f));
 			}
-			// Spit Volley: each head on its own timer, 4-7 s at full length, 2.5-4 s at 25% or less.
+			// Spit Volley: each head on its own timer, 3-5 s at full length, 1.5-2.5 s at 25% or less (Damar, 24 Dec: more often).
 			if (--cd2 <= 0)
 			{
-				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(MathHelper.Lerp(2.5f, 4f, k), MathHelper.Lerp(4f, 7f, k)));
+				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(MathHelper.Lerp(1.5f, 3f, k), MathHelper.Lerp(2.5f, 5f, k)));
 				Player p = ArchUtil.Nearest(npc.Center);
 				if (p != null && spitters.Contains(npc.whoAmI) && Vector2.Distance(p.Center, npc.Center) < 60 * 16f)
 				{
 					float a = (p.Center - npc.Center).ToRotation();
 					for (int i = -1; i <= 1; i++)
 						ArchUtil.Shoot(npc, npc.Center, (a + MathHelper.ToRadians(10f) * i).ToRotationVector2() * 8f,
-							ModContent.ProjectileType<ArchDustShot>(), 0.35f, 1f, p.whoAmI);
+							ModContent.ProjectileType<ArchDustShot>(), 0.35f * RageDamage(), 1f, p.whoAmI);
 					SoundEngine.PlaySound(SoundID.NPCDeath13, npc.Center);
 				}
 			}
-			// Sky Coil: every 12 s at full length, down to 6 s at 25%. A player never has two coils at once.
+			// Sky Coil: every 9 s at full length, down to 4.5 s at 25%. A player never has two coils at once.
 			if (--cd1 > 0)
 				return;
-			cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(6f, 12f, k));
+			cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(4.5f, 9f, k));
 			var taken = new HashSet<int>();
 			for (int i = 0; i < Main.maxNPCs; i++)
 				if (Main.npc[i].active && Main.npc[i].type == NPCID.EaterofWorldsHead && Main.npc[i].TryGetGlobalNPC(out ArchMoves m) && m.Move == EaterCoil)
@@ -781,7 +799,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 					n++;
 			if (n >= 8)
 				return;
-			ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, type, 0.15f, ArchUtil.Secs(MathHelper.Lerp(4f, 3f, Length())));
+			ArchUtil.Shoot(npc, npc.Center, Vector2.Zero, type, 0.15f * RageDamage(), ArchUtil.Secs(MathHelper.Lerp(4f, 3f, Length())));
 		}
 
 		// ───────────────────────────── Brain of Cthulhu ─────────────────────────────

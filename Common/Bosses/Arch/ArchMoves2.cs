@@ -78,6 +78,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 		{
 			if (npc.type == NPCID.WallofFlesh && ArchUtil.IsArch(npc))
 				WallSpeed(npc);
+			EaterRage(npc);
 			if (!ArchUtil.Server)
 				return;
 			if (npc.type == NPCID.SkeletronHead && ArchUtil.IsArch(npc))
