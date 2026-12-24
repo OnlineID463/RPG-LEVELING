@@ -1,8 +1,10 @@
 using System;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using RPGLeveling.Common.Bosses.Arch;
 using Terraria;
 using Terraria.Audio;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -351,6 +353,382 @@ namespace RPGLeveling.Content.Bosses.Arch
 				for (int i = 0; i < 25; i++)
 					Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(50f, 50f), DustID.Torch, Main.rand.NextVector2Circular(5f, 5f), 0, default, 2f).noGravity = true;
 			}
+		}
+	}
+
+	/// <summary>Shared setup: a hostile shot that passes through blocks.</summary>
+	public abstract class ArchShot : ModProjectile
+	{
+		protected void Base(int size, int life)
+		{
+			Projectile.width = Projectile.height = size;
+			Projectile.hostile = true;
+			Projectile.friendly = false;
+			Projectile.tileCollide = false;
+			Projectile.penetrate = -1;
+			Projectile.timeLeft = life;
+		}
+	}
+
+	/// <summary>Plantera's Hook Lunge hook. ai[0], ai[1] = where it latches; ai[2] = how long it holds in all.</summary>
+	public class ArchHook : ArchShot
+	{
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.PlanterasHook;
+
+		public override void SetDefaults() => Base(24, 300);
+
+		public override void AI()
+		{
+			if (Projectile.localAI[0] == 0f)
+			{
+				Projectile.localAI[0] = 1f;
+				Projectile.timeLeft = Math.Max(30, (int)Projectile.ai[2]);
+			}
+			Vector2 anchor = new Vector2(Projectile.ai[0], Projectile.ai[1]);
+			if (Projectile.velocity != Vector2.Zero && Vector2.Dot(anchor - Projectile.Center, Projectile.velocity) <= 0f)
+			{
+				// Latched: it holds still and no longer hurts.
+				Projectile.Center = anchor;
+				Projectile.velocity = Vector2.Zero;
+				Projectile.damage = 0;
+				SoundEngine.PlaySound(SoundID.Dig, anchor);
+				for (int i = 0; i < 8; i++)
+					Dust.NewDustPerfect(anchor, DustID.JunglePlants, Main.rand.NextVector2Circular(3f, 3f)).noGravity = true;
+			}
+			if (Projectile.velocity != Vector2.Zero)
+				Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+		}
+
+		public override bool CanHitPlayer(Player target) => Projectile.velocity != Vector2.Zero;
+	}
+
+	/// <summary>
+	/// A Lihzahrd sun-fire column, full screen height, through blocks. ai[0] = ticks before it erupts (stone dust shows
+	/// where), ai[1] = width in tiles, ai[2] = how long it burns.
+	/// </summary>
+	public class ArchSunPillar : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.WoodenArrowFriendly;
+		private const float Half = 60f * 16f;
+
+		public override void SetDefaults() => Base(16, 600);
+
+		private int Delay => (int)Projectile.ai[0];
+		private float Width => Math.Max(1f, Projectile.ai[1]) * 16f;
+		private bool Burning => Projectile.localAI[1] >= Delay && Projectile.localAI[1] < Delay + Projectile.ai[2];
+
+		public override void AI()
+		{
+			Projectile.localAI[1]++;
+			int t = (int)Projectile.localAI[1];
+			if (t >= Delay + Projectile.ai[2])
+			{
+				Projectile.Kill();
+				return;
+			}
+			if (Main.dedServ)
+				return;
+			if (t >= Delay - 30 && t < Delay && t % 3 == 0)
+			{
+				// The tell: stone dust along the ground where it will rise.
+				Vector2 ground = new Vector2(Projectile.Center.X + Main.rand.NextFloat(-Width / 2f, Width / 2f), Main.LocalPlayer.Bottom.Y);
+				Dust.NewDustPerfect(ground, DustID.Stone, new Vector2(0f, -2f), 0, default, 1.2f);
+			}
+			if (t == Delay)
+				SoundEngine.PlaySound(SoundID.Item74 with { Volume = 0.5f }, new Vector2(Projectile.Center.X, Main.LocalPlayer.Center.Y));
+			if (Burning)
+				for (int i = 0; i < 6; i++)
+				{
+					Vector2 at = new Vector2(Projectile.Center.X + Main.rand.NextFloat(-Width / 2f, Width / 2f), Main.LocalPlayer.Center.Y + Main.rand.NextFloat(-Main.screenHeight / 2f - 40f, Main.screenHeight / 2f + 40f));
+					Dust d = Dust.NewDustPerfect(at, DustID.Torch, new Vector2(0f, -6f), 0, default, 2f);
+					d.noGravity = true;
+				}
+		}
+
+		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) =>
+			Burning && targetHitbox.Intersects(new Rectangle((int)(Projectile.Center.X - Width / 2f), (int)(Projectile.Center.Y - Half), (int)Width, (int)(Half * 2f)));
+	}
+
+	/// <summary>Duke Fishron's bubble trail: hangs still for ai[0] ticks and pops when it touches you.</summary>
+	public class ArchBubble : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Bubble;
+
+		public override void SetDefaults() => Base(22, 120);
+
+		public override void AI()
+		{
+			if (Projectile.localAI[0] == 0f)
+			{
+				Projectile.localAI[0] = 1f;
+				Projectile.timeLeft = Math.Max(10, (int)Projectile.ai[0]);
+			}
+			Projectile.velocity *= 0.9f;
+		}
+
+		public override void OnHitPlayer(Player target, Player.HurtInfo info) => Projectile.Kill();
+
+		public override void OnKill(int timeLeft)
+		{
+			SoundEngine.PlaySound(SoundID.Item54, Projectile.Center);
+			for (int i = 0; i < 6; i++)
+				Dust.NewDustPerfect(Projectile.Center, DustID.BubbleBurst_White, Main.rand.NextVector2Circular(2f, 2f));
+		}
+	}
+
+	/// <summary>
+	/// Bubble Prison: one bubble of a shrinking ring. ai[0], ai[1] = the ring's centre; ai[2] = tick it appears (gap
+	/// bubbles close the gap halfway through). The spawn velocity carries its angle (X) and spin direction (Y).
+	/// </summary>
+	public class ArchPrisonBubble : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Bubble;
+		private const int Shrink = 120;
+
+		public override void SetDefaults() => Base(22, 200);
+
+		public override void AI()
+		{
+			if (Projectile.localAI[0] == 0f)
+			{
+				Projectile.localAI[0] = 1f;
+				Projectile.localAI[1] = Projectile.velocity.X; // angle
+				Projectile.localAI[2] = Projectile.velocity.Y; // spin
+				Projectile.timeLeft = Shrink + 1;
+				Projectile.alpha = Projectile.ai[2] > 0f ? 255 : 0;
+			}
+			Projectile.velocity = Vector2.Zero;
+			int t = Shrink + 1 - Projectile.timeLeft;
+			if (t >= Projectile.ai[2] && Projectile.alpha > 0)
+				Projectile.alpha = Math.Max(0, Projectile.alpha - 40);
+			float r = 12f * 16f * (1f - t / (float)Shrink);
+			float a = Projectile.localAI[1] + Projectile.localAI[2] * 0.01f * t;
+			Projectile.Center = new Vector2(Projectile.ai[0], Projectile.ai[1]) + a.ToRotationVector2() * r;
+		}
+
+		public override bool CanHitPlayer(Player target) => Projectile.alpha < 100;
+
+		public override void OnHitPlayer(Player target, Player.HurtInfo info) => Projectile.Kill();
+	}
+
+	/// <summary>
+	/// Riptide: a sharknado, full screen height (or width, for the one above you), through blocks. It drifts in, pulls
+	/// nearby players toward it at 2 tiles a second, and throws a Sharkron at its player every second, for 6 s.
+	/// ai[0] = player, ai[1] = 0 standing up / 1 lying flat above, ai[2] = the player's position when it formed (it
+	/// stops 8 tiles from there).
+	/// </summary>
+	public class ArchSharknado : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Sharknado;
+		private const float Long = 60f * 16f, Thick = 4f * 16f;
+
+		public override void SetDefaults() => Base(16, 390);
+
+		private bool Flat => Projectile.ai[1] != 0f;
+
+		public override void AI()
+		{
+			int t = 390 - Projectile.timeLeft;
+			float pos = Flat ? Projectile.Center.Y : Projectile.Center.X;
+			if (Math.Abs(pos - Projectile.ai[2]) <= 8f * 16f)
+				Projectile.velocity = Vector2.Zero;
+			if (t < 30)
+			{
+				// The tell: water dust where it forms.
+				if (!Main.dedServ && t % 2 == 0)
+					Dust.NewDustPerfect(Projectile.Center + Along(Main.rand.NextFloat(-1f, 1f) * 20f * 16f), DustID.Water, Main.rand.NextVector2Circular(2f, 2f), 0, default, 1.3f);
+				Projectile.position -= Projectile.velocity; // it waits before drifting
+				return;
+			}
+			if (!Main.dedServ)
+			{
+				for (int i = 0; i < 4; i++)
+				{
+					Vector2 at = Projectile.Center + Along(Main.rand.NextFloat(-1f, 1f) * Long) + Across(Main.rand.NextFloat(-0.5f, 0.5f) * Thick);
+					Dust d = Dust.NewDustPerfect(at, DustID.Water, Flat ? new Vector2(Main.rand.NextFloat(-6f, 6f), 0f) : new Vector2(0f, -6f), 0, default, 1.6f);
+					d.noGravity = true;
+				}
+				Player me = Main.LocalPlayer;
+				float gap = Flat ? Projectile.Center.Y - me.Center.Y : Projectile.Center.X - me.Center.X;
+				if (me.active && !me.dead && Math.Abs(gap) < 50f * 16f && me.Distance(Projectile.Center) < 80f * 16f)
+				{
+					// The pull: 2 tiles a second, stopped by blocks like normal movement.
+					float pull = Math.Sign(gap) * 2f * 16f / 60f;
+					me.position += Collision.TileCollision(me.position, Flat ? new Vector2(0f, pull) : new Vector2(pull, 0f), me.width, me.height);
+				}
+			}
+			if (t % 60 == 0 && Main.netMode != NetmodeID.MultiplayerClient)
+			{
+				int who = (int)Projectile.ai[0];
+				Player p = who >= 0 && who < Main.maxPlayers && Main.player[who].active ? Main.player[who] : null;
+				if (p != null)
+				{
+					Vector2 from = Projectile.Center + Along(Main.rand.NextFloat(-0.3f, 0.3f) * Long);
+					int n = NPC.NewNPC(Projectile.GetSource_FromAI(), (int)from.X, (int)from.Y, NPCID.Sharkron2);
+					if (n < Main.maxNPCs)
+					{
+						Main.npc[n].velocity = Vector2.Normalize(p.Center - from + new Vector2(0.1f, 0f)) * 12f;
+						Main.npc[n].netUpdate = true;
+					}
+				}
+			}
+		}
+
+		private Vector2 Along(float d) => Flat ? new Vector2(d, 0f) : new Vector2(0f, d);
+		private Vector2 Across(float d) => Flat ? new Vector2(0f, d) : new Vector2(d, 0f);
+
+		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+		{
+			if (Projectile.timeLeft > 360)
+				return false;
+			Rectangle r = Flat
+				? new Rectangle((int)(Projectile.Center.X - Long), (int)(Projectile.Center.Y - Thick / 2f), (int)(Long * 2f), (int)Thick)
+				: new Rectangle((int)(Projectile.Center.X - Thick / 2f), (int)(Projectile.Center.Y - Long), (int)Thick, (int)(Long * 2f));
+			return targetHitbox.Intersects(r);
+		}
+
+		public override bool PreDraw(ref Color lightColor) => false; // drawn in dust
+	}
+
+	/// <summary>An Ethereal Lance. ai[0] = ticks it waits (still, a faint line of rainbow dust) before it flies.</summary>
+	public class ArchLance : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.FairyQueenLance;
+
+		public override void SetDefaults() => Base(14, 240);
+
+		public override void AI()
+		{
+			if (Projectile.localAI[0] == 0f)
+			{
+				Projectile.localAI[0] = 1f;
+				Projectile.localAI[1] = Projectile.velocity.X;
+				Projectile.localAI[2] = Projectile.velocity.Y;
+			}
+			Vector2 v = new Vector2(Projectile.localAI[1], Projectile.localAI[2]);
+			Projectile.rotation = v.ToRotation();
+			if (Projectile.ai[0] > 0f)
+			{
+				Projectile.ai[0]--;
+				Projectile.velocity = Vector2.Zero;
+				Projectile.alpha = 120;
+				if (!Main.dedServ && Main.rand.NextBool(3))
+					Dust.NewDustPerfect(Projectile.Center, DustID.RainbowMk2, Vector2.Zero, 0, Main.hslToRgb(Main.rand.NextFloat(), 1f, 0.7f), 0.8f).noGravity = true;
+				return;
+			}
+			Projectile.alpha = 0;
+			Projectile.velocity = v;
+		}
+
+		public override bool CanHitPlayer(Player target) => Projectile.ai[0] <= 0f;
+
+		public override Color? GetAlpha(Color lightColor) => Main.hslToRgb((Main.GlobalTimeWrappedHourly * 0.5f + Projectile.whoAmI * 0.1f) % 1f, 1f, 0.7f) * (1f - Projectile.alpha / 255f);
+	}
+
+	/// <summary>
+	/// A Sun Dance ray around the Empress. ai[0] = starting angle, ai[1] = turn per tick, ai[2] = Empress index + 1000 x
+	/// how many ticks it lasts. Harmless for its first half second while it grows.
+	/// </summary>
+	public class ArchSunRay : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.FairyQueenSunDance;
+		private const float Len = 70f * 16f;
+
+		public override void SetDefaults() => Base(16, 600);
+
+		private NPC Owner
+		{
+			get
+			{
+				int i = (int)Projectile.ai[2] % 1000;
+				return i >= 0 && i < Main.maxNPCs && Main.npc[i].active && Main.npc[i].type == NPCID.HallowBoss ? Main.npc[i] : null;
+			}
+		}
+
+		private int Age => (int)Projectile.localAI[1];
+		private float Angle => Projectile.ai[0] + Projectile.ai[1] * Age;
+
+		public override void AI()
+		{
+			if (Projectile.localAI[0] == 0f)
+			{
+				Projectile.localAI[0] = 1f;
+				Projectile.timeLeft = Math.Max(30, (int)(Projectile.ai[2] / 1000f));
+			}
+			Projectile.localAI[1]++;
+			NPC owner = Owner;
+			if (owner == null)
+			{
+				Projectile.Kill();
+				return;
+			}
+			Projectile.Center = owner.Center;
+			Projectile.velocity = Vector2.Zero;
+		}
+
+		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+		{
+			if (Age < 30)
+				return false;
+			float _ = 0f;
+			Vector2 end = Projectile.Center + Angle.ToRotationVector2() * Len;
+			return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center, end, 24f, ref _);
+		}
+
+		public override bool PreDraw(ref Color lightColor)
+		{
+			Texture2D tex = TextureAssets.Projectile[Type].Value;
+			float grow = Math.Min(1f, Age / 30f);
+			Color c = Main.hslToRgb((Main.GlobalTimeWrappedHourly * 0.3f + Projectile.ai[0] * 0.1f) % 1f, 1f, 0.7f) * (Age < 30 ? 0.35f : 0.9f);
+			c.A = 0;
+			Vector2 origin = new Vector2(tex.Width / 2f, tex.Height);
+			Vector2 scale = new Vector2(0.6f, Len * grow / tex.Height);
+			Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, null, c, Angle + MathHelper.PiOver2, origin, scale, SpriteEffects.None, 0);
+			return false;
+		}
+	}
+
+	/// <summary>A prismatic bolt from the Empress (Last Light's spiral).</summary>
+	public class ArchPrismBolt : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.HallowBossRainbowStreak;
+
+		public override void SetDefaults() => Base(14, 240);
+
+		public override void AI() => Projectile.rotation = Projectile.velocity.ToRotation();
+
+		public override Color? GetAlpha(Color lightColor) => Main.hslToRgb((Main.GlobalTimeWrappedHourly + Projectile.whoAmI * 0.13f) % 1f, 1f, 0.7f);
+	}
+
+	/// <summary>
+	/// Plantera's seeds, petals and thorns. ai[0] = kind: 0 seed (Poisoned 5 s), 1 thorn ball (Poisoned 4 s),
+	/// 2 petal (Poisoned 4 s). Passes through blocks.
+	/// </summary>
+	public class ArchSeed : ArchShot
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.SeedPlantera;
+
+		public override void SetDefaults() => Base(12, 240);
+
+		public override void AI()
+		{
+			Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+			if (!Main.dedServ && Main.rand.NextBool(4))
+				Dust.NewDustPerfect(Projectile.Center, Projectile.ai[0] == 2f ? DustID.PinkFairy : DustID.JungleSpore, Vector2.Zero, 0, default, 0.9f).noGravity = true;
+		}
+
+		public override void OnHitPlayer(Player target, Player.HurtInfo info) =>
+			target.AddBuff(BuffID.Poisoned, Projectile.ai[0] == 0f ? 300 : 240);
+
+		public override bool PreDraw(ref Color lightColor)
+		{
+			int type = Projectile.ai[0] switch { 1f => ProjectileID.ThornBall, 2f => ProjectileID.FlowerPetal, _ => ProjectileID.SeedPlantera };
+			Main.instance.LoadProjectile(type);
+			Texture2D tex = TextureAssets.Projectile[type].Value;
+			int frames = Math.Max(1, Main.projFrames[type]);
+			Rectangle f = new Rectangle(0, 0, tex.Width, tex.Height / frames);
+			Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, f, lightColor, Projectile.rotation, f.Size() / 2f, 1f, SpriteEffects.None, 0);
+			return false;
 		}
 	}
 }

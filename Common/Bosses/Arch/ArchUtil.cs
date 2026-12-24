@@ -163,6 +163,10 @@ namespace RPGLeveling.Common.Bosses.Arch
 				NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, npc.whoAmI);
 		}
 
+		/// <summary>The NPC at <paramref name="index"/> if it is an active <paramref name="type"/>, else null.</summary>
+		public static NPC BossAt(int index, int type) =>
+			index >= 0 && index < Main.maxNPCs && Main.npc[index].active && Main.npc[index].type == type ? Main.npc[index] : null;
+
 		public static float AngleDiff(float a, float b) => Math.Abs(MathHelper.WrapAngle(a - b));
 	}
 }

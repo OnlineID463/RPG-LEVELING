@@ -589,6 +589,11 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		public override void ModifyIncomingHit(NPC npc, ref NPC.HitModifiers modifiers)
 		{
+			if (npc.type == NPCID.HallowBoss)
+			{
+				modifiers.FinalDamage *= EmpressDamageTaken();
+				return;
+			}
 			if (npc.type != NPCID.EyeofCthulhu || !ArchUtil.IsArch(npc))
 				return;
 			int w = WatcherCount(npc);

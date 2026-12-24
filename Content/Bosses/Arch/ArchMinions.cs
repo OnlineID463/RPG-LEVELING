@@ -908,4 +908,232 @@ namespace RPGLeveling.Content.Bosses.Arch
 			return false;
 		}
 	}
+
+	/// <summary>
+	/// Plantera's Spore Bloom cloud. ai[0] = Plantera, ai[1] = player. Drifts toward its player through blocks and
+	/// bursts into 6 poison seeds on touching them or after 5 s. Shot down more than 4 tiles from its player, it just pops.
+	/// </summary>
+	public class ArchSpore : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.Spore;
+		private int t;
+
+		public override void SetStaticDefaults()
+		{
+			base.SetStaticDefaults();
+			Main.npcFrameCount[Type] = Main.npcFrameCount[NPCID.Spore];
+		}
+
+		public override void SetDefaults()
+		{
+			Base(30, 30, 60);
+			NPC.scale = 1.6f;
+			NPC.HitSound = SoundID.NPCHit1;
+			NPC.DeathSound = SoundID.Grass;
+		}
+
+		private NPC Plantera() => ArchUtil.BossAt((int)NPC.ai[0], NPCID.Plantera);
+
+		public override void AI()
+		{
+			NPC pl = Plantera();
+			if (pl == null)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			if (++t == 1 && ArchUtil.Server)
+			{
+				NPC.lifeMax = NPC.life = Math.Max(60, (int)(pl.lifeMax * 0.002f));
+				NPC.netUpdate = true;
+			}
+			NPC.damage = ArchUtil.MinionDamage(pl, 0.3f);
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
+			NPC.velocity = Vector2.Lerp(NPC.velocity, Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0f)) * 1.6f, 0.05f);
+			if (!Main.dedServ && Main.rand.NextBool(5))
+				ArchUtil.Dust(NPC.Center + Main.rand.NextVector2Circular(14f, 14f), DustID.JungleSpore, Vector2.Zero, 1f);
+			if ((t >= 300 || p.Distance(NPC.Center) < 24f) && ArchUtil.Server)
+				Burst(pl);
+		}
+
+		private void Burst(NPC pl)
+		{
+			SoundEngine.PlaySound(SoundID.Grass, NPC.Center);
+			for (int i = 0; i < 6; i++)
+				ArchUtil.Shoot(pl, NPC.Center, (i * MathHelper.TwoPi / 6f + Main.rand.NextFloat(0.3f)).ToRotationVector2() * 6f, ModContent.ProjectileType<ArchSeed>(), 0.3f, 0f);
+			ArchUtil.Remove(NPC);
+		}
+
+		public override void HitEffect(NPC.HitInfo hit)
+		{
+			if (NPC.life > 0 || !ArchUtil.Server)
+				return;
+			NPC pl = Plantera();
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
+			if (pl != null && p.Distance(NPC.Center) <= 4f * 16f)
+				for (int i = 0; i < 6; i++)
+					ArchUtil.Shoot(pl, NPC.Center, (i * MathHelper.TwoPi / 6f).ToRotationVector2() * 6f, ModContent.ProjectileType<ArchSeed>(), 0.3f, 0f);
+		}
+
+		public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo) => target.AddBuff(BuffID.Poisoned, 300);
+
+		public override void FindFrame(int frameHeight)
+		{
+			if (++NPC.frameCounter >= 8)
+			{
+				NPC.frameCounter = 0;
+				NPC.frame.Y = (NPC.frame.Y + frameHeight) % Math.Max(frameHeight, frameHeight * Main.npcFrameCount[Type]);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Plantera's Overgrowth tentacle. ai[0] = Plantera, ai[1] = player, ai[2] = 0 chasing / 1 rooted / 2 free,
+	/// ai[3] = timer. It chases for 3 s (can't be hurt yet), then roots if there's ground within 4 tiles and fires a
+	/// thorn ball every second for 5 s; with no ground it follows you about 10 tiles away and fires a seed or petal
+	/// every 1.2 s for 5 s. Then it withers. 1.5% of her life; killing it doesn't hurt her.
+	/// </summary>
+	public class ArchTentacle : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.PlanterasTentacle;
+
+		public override void SetDefaults()
+		{
+			Base(24, 24, 500);
+			NPC.HitSound = SoundID.NPCHit1;
+			NPC.DeathSound = SoundID.NPCDeath1;
+		}
+
+		public override void AI()
+		{
+			NPC pl = ArchUtil.BossAt((int)NPC.ai[0], NPCID.Plantera);
+			if (pl == null)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			int t = (int)++NPC.ai[3];
+			if (t == 1 && ArchUtil.Server)
+			{
+				NPC.lifeMax = NPC.life = Math.Max(100, (int)(pl.lifeMax * 0.015f));
+				NPC.netUpdate = true;
+			}
+			NPC.damage = ArchUtil.MinionDamage(pl, 0.35f);
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
+			NPC.dontTakeDamage = t < 180;
+			NPC.rotation = (p.Center - NPC.Center).ToRotation() + MathHelper.PiOver2;
+			if (t < 180)
+			{
+				ArchUtil.Fly(NPC, p.Center, 9f, 14f);
+				return;
+			}
+			if (t == 180 && ArchUtil.Server)
+			{
+				NPC.ai[2] = GroundNear(NPC.Center, 4) ? 1f : 2f;
+				NPC.netUpdate = true;
+			}
+			if (NPC.ai[2] == 1f)
+				NPC.velocity = Vector2.Zero;
+			else if (NPC.ai[2] == 2f)
+			{
+				// 70% of a fast run, keeping about 10 tiles away.
+				Vector2 want = p.Center + Vector2.Normalize(NPC.Center - p.Center + new Vector2(0.1f, 0f)) * 10f * 16f;
+				ArchUtil.Fly(NPC, want, 4.1f, 12f);
+			}
+			int every = NPC.ai[2] == 1f ? 60 : 72;
+			if ((t - 180) % every == every - 1 && ArchUtil.Server)
+			{
+				int kind = NPC.ai[2] == 1f ? 1 : Main.rand.NextBool() ? 0 : 2;
+				ArchUtil.Shoot(pl, NPC.Center, Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0f)) * 9f, ModContent.ProjectileType<ArchSeed>(), 0.3f, kind);
+			}
+			if (t >= 480 && ArchUtil.Server)
+				ArchUtil.Remove(NPC);
+		}
+
+		private static bool GroundNear(Vector2 at, int tiles)
+		{
+			Point c = at.ToTileCoordinates();
+			for (int x = c.X - tiles; x <= c.X + tiles; x++)
+				for (int y = c.Y - tiles; y <= c.Y + tiles; y++)
+					if (WorldGen.InWorld(x, y, 2) && WorldGen.SolidTile(x, y))
+						return true;
+			return false;
+		}
+
+		public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo) => target.AddBuff(BuffID.Poisoned, 240);
+	}
+
+	/// <summary>
+	/// Empress Mirror Image. ai[0] = the Empress, ai[1] = player, ai[2] = place. For 6 s it circles the player 20 tiles
+	/// out, drawn exactly like her, can't be hurt, and fires half-damage lances. Image 0 also runs the real Empress's
+	/// tell (the Scan rule).
+	/// </summary>
+	public class ArchEmpressImage : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.HallowBoss;
+		private int t;
+
+		public override void SetDefaults()
+		{
+			Base(80, 80, 1000);
+			NPC.dontTakeDamage = true;
+		}
+
+		public override void AI()
+		{
+			NPC emp = ArchUtil.BossAt((int)NPC.ai[0], NPCID.HallowBoss);
+			if (emp == null)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			t++;
+			NPC.damage = ArchUtil.MinionDamage(emp, 0.5f);
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
+			float a = (NPC.Center - p.Center).ToRotation() + 0.01f;
+			ArchUtil.Fly(NPC, p.Center + a.ToRotationVector2() * 20f * 16f, 10f, 16f);
+			NPC.spriteDirection = NPC.direction = p.Center.X < NPC.Center.X ? -1 : 1;
+			if (!Main.dedServ && Main.rand.NextBool(3))
+				ArchUtil.Dust(NPC.Center + Main.rand.NextVector2Circular(30f, 30f), DustID.TintableDustLighted, Vector2.Zero, 1f, new Color(230, 230, 255));
+			if (NPC.ai[2] == 0f)
+				ArchMoves.EmpressTell(emp);
+			if (t % 90 == 45)
+			{
+				SoundEngine.PlaySound(SoundID.Item163, NPC.Center);
+				if (ArchUtil.Server)
+				{
+					float at = (p.Center - NPC.Center).ToRotation();
+					for (int i = -1; i <= 1; i++)
+						ArchUtil.Shoot(emp, NPC.Center, (at + i * 0.15f).ToRotationVector2() * 16f, ModContent.ProjectileType<ArchLance>(), 0.2f, 10f);
+				}
+			}
+			if (t >= 360 && ArchUtil.Server)
+				ArchUtil.Remove(NPC);
+		}
+
+		public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+		{
+			NPC emp = ArchUtil.BossAt((int)NPC.ai[0], NPCID.HallowBoss);
+			if (emp == null)
+				return false;
+			// Draw the real Empress at this image's place, so they look the same.
+			Vector2 saved = emp.position;
+			int dir = emp.spriteDirection;
+			emp.position = NPC.position + (NPC.Size - emp.Size) / 2f;
+			emp.spriteDirection = NPC.spriteDirection;
+			try
+			{
+				Main.instance.DrawNPCDirect(spriteBatch, emp, emp.behindTiles, screenPos);
+			}
+			finally
+			{
+				emp.position = saved;
+				emp.spriteDirection = dir;
+			}
+			return false;
+		}
+	}
 }

@@ -323,26 +323,76 @@ namespace RPGLeveling.Common.Bosses
 
 		/// <summary>
 		/// Damar (24 Dec): no bridge or other building is needed. The players land on the safest spot the mod can find
-		/// as far right in the Underworld as possible: a floor at least 8 tiles wide with no lava on it or within 4 tiles
-		/// below, and open air above (not a closed pocket). Columns are tried from the right edge leftward; if no spot is
-		/// good enough, the rules loosen in two steps (never allowing lava), and if nothing works the mod clears a room
-		/// with an obsidian floor.
+		/// as far right in the Underworld as possible. Columns are tried from 100 tiles in from the right edge (so the
+		/// Wall still spawns its usual 75 tiles away), moving left. The last 300 tiles get every level of strictness
+		/// first, from a floor 8 wide with 10 tiles of air down to 2 wide with 3; only then does the search go further
+		/// left. Every level needs no lava on or in the 4 tiles under the floor, and open space around (not a sealed
+		/// pocket). If nothing passes, the mod clears a room with an obsidian floor.
 		/// </summary>
 		private static Point FindLanding()
 		{
-			int right = Main.maxTilesX - 60; // the world's edge margin, where players can't go
+			int right = Main.maxTilesX - 100;
+			int near = Math.Max(Main.maxTilesX / 2, right - 300);
 			int top = Main.maxTilesY - 200, bottom = Main.maxTilesY - 10;
-			for (int strict = 2; strict >= 0; strict--)
+			(int width, int air)[] levels = { (8, 10), (8, 6), (4, 6), (2, 3) };
+			foreach (var (from, to) in new[] { (right, near), (near - 1, Main.maxTilesX / 2) })
+				foreach (var (width, air) in levels)
+					for (int x = from; x > to; x--)
+						for (int y = top; y < bottom; y++)
+							if (Standable(x, y) && SafeFloor(x, y, width, air) && Open(x, y))
+								return new Point(x, y + 1);
+			return MakePlatform(right, Main.maxTilesY - 150); // nothing safe anywhere: make a spot
+		}
+
+		/// <summary>
+		/// A floor <paramref name="width"/> tiles wide running left from (x, y), with <paramref name="air"/> tiles of
+		/// open air above it and no lava on it or in the 4 tiles under it.
+		/// </summary>
+		private static bool SafeFloor(int x, int y, int width, int air)
+		{
+			for (int dx = 0; dx < width; dx++)
 			{
-				int width = strict == 2 ? 8 : strict == 1 ? 4 : 2, air = strict == 2 ? 10 : strict == 1 ? 6 : 3;
-				for (int x = right; x > Main.maxTilesX / 2; x--)
+				int cx = x - dx;
+				if (!Standable(cx, y))
+					return false;
+				for (int dy = 3; dy < air; dy++)
 				{
-					for (int y = top; y < bottom; y++)
-						if (Standable(x, y) && SafeFloor(x, y, width, air, true))
-							return new Point(x, y + 1);
+					if (!WorldGen.InWorld(cx, y - dy, 5))
+						return false;
+					Tile t = Main.tile[cx, y - dy];
+					if (WorldGen.SolidTile(t) || t.LiquidAmount > 0)
+						return false;
+				}
+				for (int dy = 1; dy <= 4; dy++)
+					if (WorldGen.InWorld(cx, y + dy, 5) && Main.tile[cx, y + dy].LiquidAmount > 0 && Main.tile[cx, y + dy].LiquidType == LiquidID.Lava)
+						return false;
+			}
+			return true;
+		}
+
+		/// <summary>Not a sealed pocket: at least 400 open tiles can be reached from the spot within 40 tiles.</summary>
+		private static bool Open(int x, int y)
+		{
+			var seen = new System.Collections.Generic.HashSet<int>();
+			var queue = new System.Collections.Generic.Queue<Point>();
+			queue.Enqueue(new Point(x, y));
+			seen.Add(x * 10000 + y);
+			while (queue.Count > 0)
+			{
+				Point c = queue.Dequeue();
+				if (seen.Count >= 400)
+					return true;
+				foreach (Point d in new[] { new Point(1, 0), new Point(-1, 0), new Point(0, 1), new Point(0, -1) })
+				{
+					int nx = c.X + d.X, ny = c.Y + d.Y;
+					if (Math.Abs(nx - x) > 40 || Math.Abs(ny - y) > 40 || !WorldGen.InWorld(nx, ny, 5) || !seen.Add(nx * 10000 + ny))
+						continue;
+					Tile t = Main.tile[nx, ny];
+					if (!WorldGen.SolidTile(t) && t.LiquidAmount == 0)
+						queue.Enqueue(new Point(nx, ny));
 				}
 			}
-			return MakePlatform(right - 20, Main.maxTilesY - 150); // nothing safe anywhere: make a spot
+			return false;
 		}
 
 		/// <summary>
@@ -483,7 +533,7 @@ namespace RPGLeveling.Common.Bosses
 
 	/// <summary>
 	/// Arch Tempered bosses only appear in the rush, which can be anywhere, so their time and biome rules are turned off:
-	/// night bosses fight as at night, the Empress of Light uses her normal night form (Damar), and Plantera, Golem, Duke
+	/// night bosses fight as at night, the Empress of Light uses her enraged moveset with her normal-form damage (Damar), and Plantera, Golem, Duke
 	/// Fishron and the evil bosses don't enrage or leave for being outside their biome. Done by setting what their AI
 	/// reads just before it runs and putting it back right after.
 	/// </summary>
@@ -508,7 +558,8 @@ namespace RPGLeveling.Common.Bosses
 			if (!swapped)
 				return true;
 			savedDay = Main.dayTime;
-			Main.dayTime = false;
+			// Damar (24 Dec): the Empress fights with her enraged (daytime) moveset; everyone else as at night.
+			Main.dayTime = npc.type == NPCID.HallowBoss;
 			savedSurface = Main.worldSurface;
 			savedMaxX = Main.maxTilesX;
 			if (NeedsBiomeFix(npc.type))
@@ -546,6 +597,8 @@ namespace RPGLeveling.Common.Bosses
 				return;
 			swapped = false;
 			Main.dayTime = savedDay;
+			if (npc.type == NPCID.HallowBoss && npc.damage >= 9000)
+				npc.damage = npc.defDamage; // her enraged contact damage is 9,999: use her normal-form number
 			Main.worldSurface = savedSurface;
 			Main.maxTilesX = savedMaxX;
 			if (NeedsBiomeFix(npc.type))
@@ -567,6 +620,21 @@ namespace RPGLeveling.Common.Bosses
 		{
 			if (BossRushSystem.Active && (npc.boss || BossVariantSystem.IsEater(npc.type)) && LevelGlobalNPC.VariantOf(npc) == BossVariant.Arch)
 				BossRushSystem.OnArchKill();
+		}
+	}
+
+	/// <summary>
+	/// Damar (24 Dec): the Arch Empress fights with her enraged moveset but her normal-form numbers. Her AI sets every
+	/// attack to 9,999 damage when enraged, so her projectiles get the damage the mod gives other Arch boss shots.
+	/// </summary>
+	public class ArchEmpressShots : GlobalProjectile
+	{
+		public override void OnSpawn(Projectile projectile, Terraria.DataStructures.IEntitySource source)
+		{
+			if (projectile.damage < 9000 || source is not Terraria.DataStructures.EntitySource_Parent { Entity: NPC npc }
+				|| npc.type != NPCID.HallowBoss || LevelGlobalNPC.VariantOf(npc) != BossVariant.Arch)
+				return;
+			projectile.damage = Arch.ArchUtil.ProjDamage(npc, 0.4f);
 		}
 	}
 }

@@ -1966,6 +1966,9 @@ NPCs: {
 	ArchBeeCloud.DisplayName: Bee Swarm
 	ArchCourtCrystal.DisplayName: Crystal Courtier
 	ArchMiniWorm.DisplayName: Severed Segment
+	ArchSpore.DisplayName: Spore Cloud
+	ArchTentacle.DisplayName: Overgrowth
+	ArchEmpressImage.DisplayName: Empress of Light
 	ArchSkull.DisplayName: Cursed Skull
 	ArchHungry.DisplayName: The Hungry
 }
@@ -1979,6 +1982,15 @@ Projectiles: {
 	ArchShard.DisplayName: Crystal Shard
 	ArchBolt.DisplayName: Laser
 	ArchBomb.DisplayName: Bomb
+	ArchHook.DisplayName: Hook
+	ArchSunPillar.DisplayName: Sun Pillar
+	ArchBubble.DisplayName: Bubble
+	ArchPrisonBubble.DisplayName: Bubble
+	ArchSharknado.DisplayName: Sharknado
+	ArchLance.DisplayName: Ethereal Lance
+	ArchSunRay.DisplayName: Sun Dance
+	ArchPrismBolt.DisplayName: Prismatic Bolt
+	ArchSeed.DisplayName: Seed
 	ArchIceLine.DisplayName: Ice Line
 	SecretOwl.DisplayName: Owl
 	SecretBird.DisplayName: Bird
