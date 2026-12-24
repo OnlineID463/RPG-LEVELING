@@ -127,6 +127,8 @@ namespace RPGLeveling.Common.Bosses
 			return null;
 		}
 
+		public override void PostUpdateNPCs() => ArchTemperedAI.RestoreIfLeft();
+
 		public override void PostUpdateWorld()
 		{
 			if (!Active)
@@ -173,7 +175,14 @@ namespace RPGLeveling.Common.Bosses
 						bossSeen = true;
 						return;
 					}
-					if (!bossSeen && timer < 120)
+					if (!bossSeen && timer == 60 && Order[index] != NPCID.WallofFlesh)
+					{
+						// The normal summon can find no room to spawn (Damar, 24 Dec: nothing came after the Eater), so
+						// after 1 s the boss is placed by hand above the player instead.
+						SpawnByHand(target, Order[index]);
+						return;
+					}
+					if (!bossSeen && timer < 180)
 						return; // give the spawn a moment
 					if (!bossKilled)
 					{
@@ -234,6 +243,17 @@ namespace RPGLeveling.Common.Bosses
 					NPC.SpawnOnPlayer(plr, type);
 					break;
 			}
+		}
+
+		private static void SpawnByHand(Player target, int type)
+		{
+			var src = NPC.GetBossSpawnSource(target.whoAmI);
+			int x = (int)target.Center.X, y = (int)target.Center.Y - 400;
+			int n = NPC.NewNPC(src, x, y, type == NPCID.Retinazer ? NPCID.Retinazer : type, 0, 0f, 0f, 0f, 0f, target.whoAmI);
+			if (type == NPCID.Retinazer)
+				NPC.NewNPC(src, x + 200, y, NPCID.Spazmatism, 0, 0f, 0f, 0f, 0f, target.whoAmI);
+			if (n < Main.maxNPCs)
+				Announce(Main.npc[n]);
 		}
 
 		private static void Announce(NPC npc)
@@ -539,11 +559,40 @@ namespace RPGLeveling.Common.Bosses
 	/// </summary>
 	public class ArchTemperedAI : GlobalNPC
 	{
-		private bool savedDay;
-		private double savedSurface;
-		private int savedMaxX;
-		private bool swapped;
-		private readonly bool[] savedZones = new bool[Main.maxPlayers * 5];
+		private static bool savedDay;
+		private static double savedSurface;
+		private static int savedMaxX;
+		private static bool swapped;
+		private static readonly bool[] savedZones = new bool[Main.maxPlayers * 5];
+
+		/// <summary>
+		/// Puts the world back if a boss's turn ended without its PostAI (Damar, 24 Dec: after the Eater the background
+		/// stayed underground on the surface, because the world's surface line was left at 0). Run after every NPC update.
+		/// </summary>
+		public static void RestoreIfLeft()
+		{
+			if (!swapped)
+				return;
+			swapped = false;
+			Main.dayTime = savedDay;
+			Main.worldSurface = savedSurface;
+			Main.maxTilesX = savedMaxX;
+			RestoreZones();
+		}
+
+		private static void RestoreZones()
+		{
+			for (int i = 0; i < Main.maxPlayers; i++)
+			{
+				Player p = Main.player[i];
+				if (!p.active)
+					continue;
+				p.ZoneJungle = savedZones[i * 5];
+				p.ZoneLihzhardTemple = savedZones[i * 5 + 1];
+				p.ZoneCorrupt = savedZones[i * 5 + 2];
+				p.ZoneCrimson = savedZones[i * 5 + 3];
+			}
+		}
 
 		public override bool InstancePerEntity => true;
 
@@ -554,14 +603,25 @@ namespace RPGLeveling.Common.Bosses
 
 		public override bool PreAI(NPC npc)
 		{
-			swapped = LevelGlobalNPC.VariantOf(npc) == BossVariant.Arch;
-			if (!swapped)
+			RestoreIfLeft();
+			if (LevelGlobalNPC.VariantOf(npc) != BossVariant.Arch)
 				return true;
+			swapped = true;
 			savedDay = Main.dayTime;
 			// Damar (24 Dec): the Empress fights with her enraged (daytime) moveset; everyone else as at night.
 			Main.dayTime = npc.type == NPCID.HallowBoss;
 			savedSurface = Main.worldSurface;
 			savedMaxX = Main.maxTilesX;
+			for (int i = 0; i < Main.maxPlayers; i++)
+			{
+				Player p = Main.player[i];
+				if (!p.active)
+					continue;
+				savedZones[i * 5] = p.ZoneJungle;
+				savedZones[i * 5 + 1] = p.ZoneLihzhardTemple;
+				savedZones[i * 5 + 2] = p.ZoneCorrupt;
+				savedZones[i * 5 + 3] = p.ZoneCrimson;
+			}
 			if (NeedsBiomeFix(npc.type))
 			{
 				for (int i = 0; i < Main.maxPlayers; i++)
