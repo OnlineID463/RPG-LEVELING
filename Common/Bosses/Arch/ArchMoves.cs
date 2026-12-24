@@ -49,6 +49,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		// Server only.
 		private int cd1 = -1, cd2 = -1, cd3 = -1;
+		// Set once a boss's first cooldowns are dealt. (A cooldown left waiting below 0 used to reset them all, so
+		// attacks that waited on a condition, like King Slime landing, rarely came.)
+		private bool cdReady;
 		private bool watchersMade;
 		private int watcherWait;
 
@@ -166,8 +169,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void KingSlimeDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 8);
 				cd2 = ArchUtil.Cd(npc, 10);
 			}
@@ -314,8 +318,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void EyeDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 4);
 				cd2 = ArchUtil.Cd(npc, 8);
 				cd3 = ArchUtil.Cd(npc, 6);
@@ -662,8 +667,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 		private void EaterDecide(NPC npc)
 		{
 			float k = Length();
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, Main.rand.NextFloat(4f, 8f));
 				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(2f, 5f));
 			}
@@ -770,8 +776,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void BrainDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 6);
 				cd2 = ArchUtil.Cd(npc, 4);
 				cd3 = ArchUtil.Cd(npc, 4);

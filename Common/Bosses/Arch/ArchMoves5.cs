@@ -107,8 +107,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 		{
 			if (NPC.AnyNPCs(NPCID.CultistBossClone))
 				return; // never during his ritual
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 4);
 				cd2 = ArchUtil.Cd(npc, 8);
 			}
@@ -238,8 +239,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void MoonDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 4);
 				cd2 = ArchUtil.Cd(npc, 10);
 				cd3 = ArchUtil.Cd(npc, 7);

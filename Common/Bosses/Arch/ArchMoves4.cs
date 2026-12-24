@@ -117,8 +117,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void PlanteraDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 3);
 				cd2 = ArchUtil.Cd(npc, 7);
 				cd3 = ArchUtil.Cd(npc, 4);
@@ -238,8 +239,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void GolemDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 3);
 				cd2 = ArchUtil.Cd(npc, 7);
 				cd3 = ArchUtil.Cd(npc, 5);
@@ -387,8 +389,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void DukeDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 3);
 				cd2 = ArchUtil.Cd(npc, 7);
 				cd3 = ArchUtil.Cd(npc, 11);
@@ -532,8 +535,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void EmpressDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 3);
 				cd2 = ArchUtil.Cd(npc, 7);
 				cd3 = ArchUtil.Cd(npc, 10);

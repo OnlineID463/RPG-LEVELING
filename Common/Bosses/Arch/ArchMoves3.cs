@@ -163,8 +163,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void QueenSlimeDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 3);
 				cd2 = ArchUtil.Cd(npc, 7);
 				cd3 = ArchUtil.Cd(npc, 2);
@@ -384,8 +385,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 		{
 			if (Holding(npc))
 				return;
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 2.5f);
 				cd2 = ArchUtil.Cd(npc, 7);
 				cd3 = ArchUtil.Cd(npc, 1);
@@ -551,8 +553,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 			NPC other = OtherTwin(npc);
 			if (other == null || vengeful)
 				return; // alone: its own attacks plus the borrowed one
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 3);
 				cd2 = ArchUtil.Cd(npc, 8);
 			}

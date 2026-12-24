@@ -477,6 +477,9 @@ namespace RPGLeveling.Common.UI
 						label.SetText(def.Name);
 						label.TextColor = UIArt.Gold;
 						sub.SetText(ReadOnly ? $"{def.Cost} AP" : $"{def.Cost} AP · click to remove");
+						// Damar (24 Dec): hovering an equipped ability shows what it does.
+						if (box.IsMouseHovering)
+							Main.hoverItemName = $"{def.Name} ({def.Cost} AP)\n{def.Effect}";
 					}
 					else if (slot < ap.Slots)
 					{

@@ -105,8 +105,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void QueenBeeDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 5);
 				cd2 = ArchUtil.Cd(npc, 10);
 				cd3 = ArchUtil.Cd(npc, 3);
@@ -197,8 +198,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void SkeletronDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 4);
 				cd2 = ArchUtil.Cd(npc, 8);
 			}
@@ -338,8 +340,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void DeerclopsDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 3);
 				cd2 = ArchUtil.Cd(npc, 7);
 				cd3 = ArchUtil.Cd(npc, 2);
@@ -484,8 +487,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void WallDecide(NPC npc)
 		{
-			if (cd1 < 0)
+			if (!cdReady)
 			{
+				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 5);
 				cd2 = ArchUtil.Cd(npc, 3);
 				cd3 = ArchUtil.Cd(npc, 4);
