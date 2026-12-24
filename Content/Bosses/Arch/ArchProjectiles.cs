@@ -260,4 +260,97 @@ namespace RPGLeveling.Content.Bosses.Arch
 					new Vector2(0, -2.5f), 1.5f);
 		}
 	}
+
+	/// <summary>Queen Slime's crystal shard. ai[0] = how many ticks it lasts. Passes through blocks.</summary>
+	public class ArchShard : ModProjectile
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.QueenSlimeMinionBlueSpike;
+
+		public override void SetDefaults()
+		{
+			Projectile.width = Projectile.height = 12;
+			Projectile.hostile = true;
+			Projectile.friendly = false;
+			Projectile.tileCollide = false;
+			Projectile.penetrate = -1;
+			Projectile.timeLeft = 300;
+		}
+
+		public override void AI()
+		{
+			if (Projectile.localAI[0] == 0f && Projectile.ai[0] > 0f)
+			{
+				Projectile.localAI[0] = 1f;
+				Projectile.timeLeft = (int)Projectile.ai[0];
+			}
+			Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+			if (Main.rand.NextBool(6))
+				Dust.NewDustPerfect(Projectile.Center, DustID.BlueCrystalShard, Vector2.Zero, 0, default, 0.8f).noGravity = true;
+		}
+	}
+
+	/// <summary>A red laser bolt (Destroyer, Twins, Prime). Passes through blocks.</summary>
+	public class ArchBolt : ModProjectile
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.DeathLaser;
+
+		public override void SetDefaults()
+		{
+			Projectile.width = Projectile.height = 8;
+			Projectile.hostile = true;
+			Projectile.friendly = false;
+			Projectile.tileCollide = false;
+			Projectile.penetrate = -1;
+			Projectile.timeLeft = 180;
+			Projectile.extraUpdates = 1;
+		}
+
+		public override void AI() => Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+
+		public override Color? GetAlpha(Color lightColor) => Color.White;
+	}
+
+	/// <summary>
+	/// Prime's cannon bomb: lobbed, falls under <see cref="Gravity"/>, and bursts after ai[0] ticks in a 4-tile blast.
+	/// Passes through blocks, so building over it doesn't help.
+	/// </summary>
+	public class ArchBomb : ModProjectile
+	{
+		public const float Gravity = 0.3f;
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.BombSkeletronPrime;
+
+		public override void SetDefaults()
+		{
+			Projectile.width = Projectile.height = 22;
+			Projectile.hostile = true;
+			Projectile.friendly = false;
+			Projectile.tileCollide = false;
+			Projectile.penetrate = -1;
+			Projectile.timeLeft = 300;
+		}
+
+		public override void AI()
+		{
+			Projectile.ai[1]++;
+			if (Projectile.ai[1] < Math.Max(1f, Projectile.ai[0]))
+			{
+				Projectile.velocity.Y += Gravity;
+				Projectile.rotation += 0.15f;
+				if (Main.rand.NextBool(3))
+					Dust.NewDustPerfect(Projectile.Center, DustID.Smoke, Vector2.Zero, 100, default, 1f);
+				return;
+			}
+			if (Projectile.ai[1] == Math.Max(1f, Projectile.ai[0]))
+			{
+				// Blow up: grow to the blast size for a few ticks.
+				Projectile.velocity = Vector2.Zero;
+				Projectile.Resize(128, 128);
+				Projectile.alpha = 255;
+				Projectile.timeLeft = 4;
+				SoundEngine.PlaySound(SoundID.Item14, Projectile.Center);
+				for (int i = 0; i < 25; i++)
+					Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(50f, 50f), DustID.Torch, Main.rand.NextVector2Circular(5f, 5f), 0, default, 2f).noGravity = true;
+			}
+		}
+	}
 }

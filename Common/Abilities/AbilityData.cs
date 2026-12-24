@@ -33,6 +33,8 @@ namespace RPGLeveling.Common.Abilities
 		BloodPrice, Overchannel, Adversity, Relentless, Overkill, WarBand, LuckyStrike, IronWill, Stagger, FieldMedic,
 		// 23 Dec (Damar)
 		PeoplePerson,
+		// 24 Dec (Damar)
+		Slipstream,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -147,6 +149,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Stagger] = AbilityTag.Defense,
 			[AbilityId.FieldMedic] = AbilityTag.Support,
 			[AbilityId.PeoplePerson] = AbilityTag.Support | AbilityTag.Offense,
+			[AbilityId.Slipstream] = AbilityTag.Defense,
 			[AbilityId.Plunder] = AbilityTag.Events | AbilityTag.Utility,
 			[AbilityId.HarvestMoon] = AbilityTag.Events | AbilityTag.Offense,
 			[AbilityId.Frostbite] = AbilityTag.Events | AbilityTag.Offense,
@@ -307,6 +310,10 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Flag(BossKey(NPCID.WallofFlesh), "Beat the Wall of Flesh"), Requirement.Stat(StatType.Vitality, 20), N("damageTaken", 50000, "Take 50,000 damage"));
 			Add(AbilityId.FieldMedic, "Field Medic", U, 3, ItemID.HeartLantern, "Healing potions you drink also heal allies within 40 tiles for 65% of the potion's healing (not you, and not Lifeline's drink)",
 				Requirement.Stat(StatType.Devotion, 15), N("healPotions", 150, "Drink 150 healing potions"));
+			// Damar (24 Dec): dodge chance that builds with crits and resets when you dodge. Kept small on purpose
+			// ("dont make the dodge chance too high"): 0.6% per crit, 6% at the full 10 stacks.
+			Add(AbilityId.Slipstream, "Slipstream", D, 3, ItemID.BlackBelt, "Each critical hit you land adds 0.6% chance to dodge the next hit you take, up to 10 times (6%). Dodging a hit resets it",
+				Requirement.Level(25), N("crits", 2000, "Land 2,000 critical hits"));
 			// Damar (23 Dec): People Person, "Social Butterfly" version: a little of everything per town NPC nearby.
 			Add(AbilityId.PeoplePerson, "People Person", U, 3, ItemID.Confetti, $"Each town NPC within 40 tiles (up to {TradeoffAbilitiesPlayer.PeoplePersonMax}): +1% XP, +1% damage and +0.5 life regen per second",
 				N("questsDone", 25, "Complete 25 Guide quests"));

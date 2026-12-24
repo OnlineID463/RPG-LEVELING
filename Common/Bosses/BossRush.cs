@@ -20,7 +20,7 @@ namespace RPGLeveling.Common.Bosses
 	/// Damar (23 Dec): the Gauntlet Sigil boss rush. After Moon Lord, every boss from King Slime to Moon Lord comes in
 	/// order, all Arch Tempered. Each one is announced by the build-up vanilla plays before Moon Lord (screen shake and
 	/// "Impending doom approaches..."), with a 15-second break between bosses. The rush starts anywhere. Only the Wall
-	/// of Flesh moves the players: they go to the far right of the Underworld (no bridge is built; prepare one), get
+	/// of Flesh moves the players: they go to the safest spot furthest right in the Underworld (nothing needs building), get
 	/// 5 seconds, fight, and return to where they each stood. Dying ends the rush in single player; in multiplayer it
 	/// goes on while one of the players who started it is alive. A boss that despawns ends it too.
 	/// The rush logic runs on the server (or in single player); clients get the phase for the screen effect.
@@ -273,7 +273,7 @@ namespace RPGLeveling.Common.Bosses
 			foreach (Player p in Alive())
 			{
 				returnSpots[p.whoAmI] = p.position;
-				Vector2 pos = new Point(land.X - n * 3, land.Y).ToWorldCoordinates(0, 0) - new Vector2(0, p.height);
+				Vector2 pos = new Point(land.X - n * 2, land.Y).ToWorldCoordinates(0, 0) - new Vector2(0, p.height);
 				Teleport(p, pos);
 				n++;
 			}
@@ -321,23 +321,83 @@ namespace RPGLeveling.Common.Bosses
 			return below.HasTile && (Main.tileSolid[below.TileType] || TileID.Sets.Platforms[below.TileType]) && !below.IsActuated;
 		}
 
-		/// <summary>Bottom-left tile to stand on, 250 tiles in from the right edge, highest first. Searches left if needed.</summary>
+		/// <summary>
+		/// Damar (24 Dec): no bridge or other building is needed. The players land on the safest spot the mod can find
+		/// as far right in the Underworld as possible: a floor at least 8 tiles wide with no lava on it or within 4 tiles
+		/// below, and open air above (not a closed pocket). Columns are tried from the right edge leftward; if no spot is
+		/// good enough, the rules loosen in two steps (never allowing lava), and if nothing works the mod clears a room
+		/// with an obsidian floor.
+		/// </summary>
 		private static Point FindLanding()
 		{
-			int startX = Main.maxTilesX - 250;
+			int right = Main.maxTilesX - 60; // the world's edge margin, where players can't go
 			int top = Main.maxTilesY - 200, bottom = Main.maxTilesY - 10;
-			for (int off = 0; off < startX - 50; off++)
+			for (int strict = 2; strict >= 0; strict--)
 			{
-				foreach (int x in off == 0 ? new[] { startX } : new[] { startX - off, startX + off })
+				int width = strict == 2 ? 8 : strict == 1 ? 4 : 2, air = strict == 2 ? 10 : strict == 1 ? 6 : 3;
+				for (int x = right; x > Main.maxTilesX / 2; x--)
 				{
-					if (x < 50 || x > Main.maxTilesX - 50)
-						continue;
 					for (int y = top; y < bottom; y++)
-						if (Standable(x, y))
+						if (Standable(x, y) && SafeFloor(x, y, width, air, true))
 							return new Point(x, y + 1);
 				}
 			}
-			return new Point(startX, top); // nothing found: drop in from the top of the Underworld
+			return MakePlatform(right - 20, Main.maxTilesY - 150); // nothing safe anywhere: make a spot
+		}
+
+		/// <summary>
+		/// Last resort: clears a 14 x 10 room (blocks and liquid) and lays an obsidian floor 14 tiles wide under it.
+		/// Returns the tile to stand on, like <see cref="FindLanding"/>.
+		/// </summary>
+		private static Point MakePlatform(int x, int floorY)
+		{
+			for (int dx = -13; dx <= 0; dx++)
+			{
+				for (int dy = 1; dy <= 10; dy++)
+				{
+					int cx = x + dx, cy = floorY - dy;
+					if (!WorldGen.InWorld(cx, cy, 5))
+						continue;
+					WorldGen.KillTile(cx, cy, noItem: true);
+					Main.tile[cx, cy].LiquidAmount = 0;
+				}
+				if (WorldGen.InWorld(x + dx, floorY, 5))
+				{
+					WorldGen.KillTile(x + dx, floorY, noItem: true);
+					Main.tile[x + dx, floorY].LiquidAmount = 0;
+					WorldGen.PlaceTile(x + dx, floorY, TileID.Obsidian, mute: true, forced: true);
+				}
+			}
+			if (Main.netMode == NetmodeID.Server)
+				NetMessage.SendTileSquare(-1, x - 13, floorY - 10, 14, 11);
+			return new Point(x, floorY);
+		}
+
+		/// <summary>
+		/// A floor <paramref name="width"/> tiles wide running left from (x, y), with <paramref name="air"/> tiles of
+		/// open air above it, and (if <paramref name="noLavaBelow"/>) no lava in the 4 tiles under it.
+		/// </summary>
+		private static bool SafeFloor(int x, int y, int width, int air, bool noLavaBelow)
+		{
+			for (int dx = 0; dx < width; dx++)
+			{
+				int cx = x - dx;
+				if (!Standable(cx, y))
+					return false;
+				for (int dy = 3; dy < air; dy++)
+				{
+					if (!WorldGen.InWorld(cx, y - dy, 5))
+						return false;
+					Tile t = Main.tile[cx, y - dy];
+					if (WorldGen.SolidTile(t) || t.LiquidAmount > 0)
+						return false;
+				}
+				if (noLavaBelow)
+					for (int dy = 1; dy <= 4; dy++)
+						if (WorldGen.InWorld(cx, y + dy, 5) && Main.tile[cx, y + dy].LiquidAmount > 0 && Main.tile[cx, y + dy].LiquidType == LiquidID.Lava)
+							return false;
+			}
+			return true;
 		}
 
 		private static Vector2 SafeSpot(Vector2 spot, Player p)

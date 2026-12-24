@@ -739,6 +739,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		public override void OnKill(NPC npc)
 		{
+			OnKillBatch3(npc);
 			// Corrupt Bloom: a dying segment leaves a cloud (at most 8 at once).
 			if (npc.type < NPCID.EaterofWorldsHead || npc.type > NPCID.EaterofWorldsTail || !IsArchEater(npc) || !ArchUtil.Server)
 				return;

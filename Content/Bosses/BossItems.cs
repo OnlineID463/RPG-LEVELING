@@ -110,7 +110,6 @@ namespace RPGLeveling.Content.Bosses
 			if (now > confirmUntil)
 			{
 				confirmUntil = now + 300;
-				Main.NewText("The Wall of Flesh fight takes place in the far right of the Underworld. Prepare a bridge there before starting the rush.", new Color(255, 120, 90));
 				Main.NewText("Use the Gauntlet Sigil again within 5 seconds to begin.", new Color(200, 130, 255));
 				return true;
 			}

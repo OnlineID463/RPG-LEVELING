@@ -217,7 +217,6 @@ Items: {
 		Tooltip:
 			'''
 			Starts the boss rush: every boss from King Slime to the Moon Lord, one after another, all Arch Tempered
-			The Wall of Flesh fight takes place in the far right of the Underworld, so prepare a bridge there first
 			Use it twice within 5 seconds to start
 			Made from every Tempered summon and 2 Tempering Gems
 			'''
@@ -1965,6 +1964,8 @@ NPCs: {
 	ArchBrainIllusion.DisplayName: Brain of Cthulhu
 	ArchHornet.DisplayName: Royal Guard
 	ArchBeeCloud.DisplayName: Bee Swarm
+	ArchCourtCrystal.DisplayName: Crystal Courtier
+	ArchMiniWorm.DisplayName: Severed Segment
 	ArchSkull.DisplayName: Cursed Skull
 	ArchHungry.DisplayName: The Hungry
 }
@@ -1975,6 +1976,9 @@ Projectiles: {
 	ArchWatcherLaser.DisplayName: Eye Laser
 	ArchCorruptCloud.DisplayName: Corrupt Cloud
 	ArchBee.DisplayName: Bee
+	ArchShard.DisplayName: Crystal Shard
+	ArchBolt.DisplayName: Laser
+	ArchBomb.DisplayName: Bomb
 	ArchIceLine.DisplayName: Ice Line
 	SecretOwl.DisplayName: Owl
 	SecretBird.DisplayName: Bird

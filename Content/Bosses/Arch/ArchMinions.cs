@@ -719,4 +719,193 @@ namespace RPGLeveling.Content.Bosses.Arch
 			}
 		}
 	}
+
+	/// <summary>
+	/// Queen Slime's Heavenly Court. ai[0] = Queen Slime, ai[1] = place in the line, ai[2] = how many, ai[3] = player.
+	/// They line up above the players, then dive one by one and burst into 6 shards where they land. One shot early
+	/// (about a second of the nearest player's weapon) means no burst.
+	/// </summary>
+	public class ArchCourtCrystal : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.QueenSlimeMinionBlue;
+		private int t;
+		private Vector2 aim;
+
+		/// <summary>The tick slime <paramref name="j"/> dives at.</summary>
+		public static int Go(int j) => 36 + 60 + 24 * j;
+
+		public override void SetStaticDefaults()
+		{
+			base.SetStaticDefaults();
+			Main.npcFrameCount[Type] = Main.npcFrameCount[NPCID.QueenSlimeMinionBlue];
+		}
+
+		public override void SetDefaults()
+		{
+			Base(26, 22, 300);
+			NPC.alpha = 60;
+		}
+
+		public override void AI()
+		{
+			int q = (int)NPC.ai[0];
+			NPC qs = q >= 0 && q < Main.maxNPCs && Main.npc[q].active && Main.npc[q].type == NPCID.QueenSlimeBoss ? Main.npc[q] : null;
+			if (qs == null)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			NPC.damage = ArchUtil.MinionDamage(qs, 0.4f);
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[3]);
+			int j = (int)NPC.ai[1], n = Math.Max(1, (int)NPC.ai[2]), go = Go(j);
+			t++;
+			if (t == 1 && ArchUtil.Server)
+			{
+				// Health: about one second of the nearest player's weapon.
+				Player near = ArchUtil.Nearest(NPC.Center);
+				Item w = near?.HeldItem;
+				int dps = w != null && w.damage > 0 ? (int)(near.GetWeaponDamage(w) * 60f / Math.Max(1, w.useTime)) : 200;
+				NPC.lifeMax = NPC.life = Math.Max(100, dps);
+				NPC.netUpdate = true;
+			}
+			if (t < go)
+			{
+				float x = (j - (n - 1) / 2f) * 4.75f * 16f;
+				ArchUtil.Fly(NPC, p.Center + new Vector2(x, -20f * 16f), 14f, 8f);
+				if (t == go - 15)
+					SoundEngine.PlaySound(SoundID.NPCHit1 with { Pitch = 0.4f }, NPC.Center);
+				aim = p.Center;
+			}
+			else if (t == go)
+				NPC.velocity = Vector2.Normalize(aim - NPC.Center + new Vector2(0.1f, 0f)) * 13.3f;
+			else if (Vector2.Dot(aim - NPC.Center, NPC.velocity) <= 0f || t > go + 120)
+			{
+				// Landed: burst into 6 shards.
+				SoundEngine.PlaySound(SoundID.Item154, NPC.Center);
+				ArchUtil.Poof(NPC.Center, DustID.BlueCrystalShard, 16, 5f);
+				if (ArchUtil.Server)
+				{
+					for (int i = 0; i < 6; i++)
+						ArchUtil.Shoot(qs, NPC.Center, (i * MathHelper.TwoPi / 6f).ToRotationVector2() * 8.3f, ModContent.ProjectileType<ArchShard>(), 0.35f, 23f);
+					ArchUtil.Remove(NPC);
+				}
+			}
+			NPC.rotation = t > go ? NPC.velocity.ToRotation() - MathHelper.PiOver2 : 0f;
+		}
+
+		public override void FindFrame(int frameHeight)
+		{
+			if (++NPC.frameCounter >= 6)
+			{
+				NPC.frameCounter = 0;
+				NPC.frame.Y = (NPC.frame.Y + frameHeight) % Math.Max(frameHeight, frameHeight * Main.npcFrameCount[Type]);
+			}
+		}
+	}
+
+	/// <summary>
+	/// The Destroyer's Severed Segments: a small 6-piece worm. ai[0] = the Destroyer's head, ai[1] = player. It has 3% of
+	/// the boss's life, and every hit on it also comes off the boss. It chases for 8 s, beeps, then explodes (5 tiles).
+	/// </summary>
+	public class ArchMiniWorm : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.TheDestroyer;
+		private const int Life = 480, Beep = 408, Pieces = 6;
+		private readonly Vector2[] trail = new Vector2[Pieces * 4];
+		private int t;
+
+		public override void SetDefaults()
+		{
+			Base(26, 26, 1000);
+			NPC.HitSound = SoundID.NPCHit4;
+			NPC.DeathSound = SoundID.NPCDeath14;
+			NPC.defense = 20;
+		}
+
+		private NPC Head()
+		{
+			int h = (int)NPC.ai[0];
+			return h >= 0 && h < Main.maxNPCs && Main.npc[h].active && Main.npc[h].type == NPCID.TheDestroyer ? Main.npc[h] : null;
+		}
+
+		public override void AI()
+		{
+			NPC head = Head();
+			if (head == null)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			t++;
+			if (t == 1 && ArchUtil.Server)
+			{
+				NPC.lifeMax = NPC.life = Math.Max(100, (int)(head.lifeMax * 0.03f));
+				NPC.netUpdate = true;
+			}
+			NPC.damage = ArchUtil.MinionDamage(head, 0.3f);
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
+			// 20% faster than first planned (Damar), and 30% faster again while the Destroyer holds on.
+			float speed = 5.7f * 1.2f * (ArchMoves.Holding(head) ? 1.3f : 1f) * Math.Min(1f, 0.4f + t / 60f);
+			Vector2 want = p.Center - NPC.Center;
+			Vector2 v = NPC.velocity == Vector2.Zero ? Vector2.Normalize(want + new Vector2(0.1f, 0f)) : NPC.velocity;
+			NPC.velocity = Vector2.Normalize(ArchShuriken.Turn(v, want, 0.043f)) * speed;
+			NPC.rotation = NPC.velocity.ToRotation() + MathHelper.PiOver2;
+			if (!Main.dedServ)
+			{
+				for (int i = trail.Length - 1; i > 0; i--)
+					trail[i] = trail[i - 1] == Vector2.Zero ? NPC.Center : trail[i - 1];
+				trail[0] = NPC.Center;
+			}
+			if (t == Beep)
+				SoundEngine.PlaySound(SoundID.Item93, NPC.Center);
+			if (t > Beep && !Main.dedServ && t % 6 == 0)
+				ArchUtil.Dust(NPC.Center, DustID.Torch, Main.rand.NextVector2Circular(3f, 3f), 1.5f);
+			if (t >= Life)
+			{
+				SoundEngine.PlaySound(SoundID.Item14, NPC.Center);
+				if (!Main.dedServ)
+				{
+					ArchUtil.Poof(NPC.Center, DustID.Torch, 30, 7f);
+					if (Main.LocalPlayer.Distance(NPC.Center) < 5f * 16f)
+						ArchUtil.HurtLocal(head, 0.6f, NPC.Center);
+				}
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+			}
+		}
+
+		public override void HitEffect(NPC.HitInfo hit)
+		{
+			// Shared life: the hit also comes off the Destroyer (never below 1, so it can't skip its hold).
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+				return;
+			NPC head = Head();
+			if (head == null || head.life <= 1)
+				return;
+			head.life = Math.Max(1, head.life - hit.Damage);
+			head.netUpdate = true;
+		}
+
+		public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+		{
+			Main.instance.LoadNPC(NPCID.TheDestroyer);
+			Main.instance.LoadNPC(NPCID.TheDestroyerBody);
+			Main.instance.LoadNPC(NPCID.TheDestroyerTail);
+			for (int i = Pieces - 1; i >= 0; i--)
+			{
+				int type = i == 0 ? NPCID.TheDestroyer : i == Pieces - 1 ? NPCID.TheDestroyerTail : NPCID.TheDestroyerBody;
+				Texture2D tex = TextureAssets.Npc[type].Value;
+				Vector2 at = i == 0 ? NPC.Center : trail[Math.Min(trail.Length - 1, i * 4)];
+				if (at == Vector2.Zero)
+					at = NPC.Center;
+				Vector2 ahead = i == 0 ? NPC.Center + NPC.velocity : trail[Math.Max(0, i * 4 - 4)];
+				float rot = i == 0 ? NPC.rotation : (ahead - at).ToRotation() + MathHelper.PiOver2;
+				Color c = Lighting.GetColor((int)(at.X / 16f), (int)(at.Y / 16f));
+				spriteBatch.Draw(tex, at - screenPos, null, c, rot, tex.Size() / 2f, 0.6f, SpriteEffects.None, 0f);
+			}
+			return false;
+		}
+	}
 }
