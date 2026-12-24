@@ -30,7 +30,15 @@ namespace RPGLeveling.Common.NPCs
 		private static float RushExtra => 1f + Cfg.BossRushExtraPercent / 100f;
 
 		/// <summary>Extra health for a Tempered or Arch Tempered boss, on top of its normal scaling.</summary>
-		public static float VariantHealth(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
+		public static float VariantHealth(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) =>
+			VariantHealthBase(npc, v) * (v != global::RPGLeveling.Common.Bosses.BossVariant.Normal
+				&& global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type) ? EaterSegmentExtra : 1f);
+
+		/// <summary>Damar (24 Dec): Tempered and Arch Tempered Eater segments get 3 times the health, so a maxed
+		/// character can't cut through one per hit.</summary>
+		private const float EaterSegmentExtra = 3f;
+
+		private static float VariantHealthBase(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
 		{
 			global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, false, true) * Cfg.TemperedHealthPercent / 100f,
 			global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.Lift(npc, true, true) * Cfg.ArchHealthPercent / 100f * RushExtra,
