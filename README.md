@@ -2,10 +2,16 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.66)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.67)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.67
+
+- **Every Arch and Tempered boss chains its attacks faster as its life falls.** The gaps between its new attacks shrink steadily, down to 60% of their length at 25% life, on top of each attack's own speed-up.
+- **King Slime:** Royal Decree comes every 14 s, down to 8 s at low life (was 20 s down to 12 s), and the first one comes 6 s in.
+- **Eye of Cthulhu:** in phase 2 he calls 2 Servants every 5 s, rising to 3 every 3.5 s at low life, with up to 8 at once. His attacks come closer together in both phases.
 
 ## What's new in 0.2.66
 

@@ -20,8 +20,11 @@ namespace RPGLeveling.Common.Bosses.Arch
 		public static bool IsTempered(NPC npc) => LevelGlobalNPC.VariantOf(npc) == BossVariant.Tempered;
 
 		/// <summary>A wait between attacks in ticks: longer for Tempered bosses.</summary>
+		// Damar (24 Dec): every boss chains its attacks faster as its life falls: the gaps shrink evenly from full life
+		// to 60% of their length at 25% life and below, on top of each attack's own speed-up.
 		public static int Cd(NPC npc, float seconds) =>
-			Secs(seconds * (IsTempered(npc) ? Configs.LevelingConfig.Instance.TemperedAttackGapPercent / 100f : 1f));
+			Secs(seconds * (IsTempered(npc) ? Configs.LevelingConfig.Instance.TemperedAttackGapPercent / 100f : 1f)
+				* MathHelper.Lerp(1f, 0.6f, Low(npc, 100f, 25f)));
 
 		/// <summary>The server, or single player: the side that decides moves and spawns things.</summary>
 		public static bool Server => Main.netMode != NetmodeID.MultiplayerClient;

@@ -173,7 +173,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			{
 				cdReady = true;
 				cd1 = ArchUtil.Cd(npc, 8);
-				cd2 = ArchUtil.Cd(npc, 10);
+				cd2 = ArchUtil.Cd(npc, 6);
 			}
 			cd1--;
 			cd2--;
@@ -183,8 +183,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			Player p = ArchUtil.TargetOf(npc);
 			if (cd2 <= 0)
 			{
-				// Royal Decree: every 20 s, down to 12 s at 25% life.
-				cd2 = ArchUtil.Cd(npc, MathHelper.Lerp(20f, 12f, ArchUtil.Low(npc, 100f, 25f)));
+				// Royal Decree: every 14 s, down to 8 s at 25% life (Damar: more often, 24 Dec).
+				cd2 = ArchUtil.Cd(npc, MathHelper.Lerp(14f, 8f, ArchUtil.Low(npc, 100f, 25f)));
 				Start(npc, KsDecree, p.whoAmI);
 				int[] offs = { -11, -4, 4, 11 };
 				foreach (Player f in ArchUtil.Fighters(npc.Center))
@@ -333,15 +333,36 @@ namespace RPGLeveling.Common.Bosses.Arch
 			Player p = ArchUtil.TargetOf(npc);
 			if (EyePhase2(npc))
 			{
+				if (cd2 <= 0 && ArchUtil.Server)
+				{
+					// Damar (24 Dec): servants keep coming in phase 2: 2 every 5 s, 3 every 3.5 s at 25% life, at most 8 alive.
+					cd2 = ArchUtil.Cd(npc, MathHelper.Lerp(5f, 3.5f, ArchUtil.Low(npc, 50f, 25f)));
+					int alive = 0;
+					for (int i = 0; i < Main.maxNPCs; i++)
+						if (Main.npc[i].active && Main.npc[i].type == NPCID.ServantofCthulhu)
+							alive++;
+					int count = Math.Min(ArchUtil.LifeFrac(npc) < 0.25f ? 3 : 2, 8 - alive);
+					for (int i = 0; i < count; i++)
+					{
+						int id = ArchUtil.Spawn(npc, npc.Center, NPCID.ServantofCthulhu);
+						if (id >= 0)
+						{
+							Main.npc[id].velocity = Main.rand.NextVector2CircularEdge(6f, 6f);
+							Main.npc[id].netUpdate = true;
+						}
+					}
+					if (count > 0)
+						SoundEngine.PlaySound(SoundID.NPCDeath13, npc.Center);
+				}
 				if (cd1 <= 0)
 				{
-					// Bloodshot Barrage: every 10 s, down to 6 s at 25% life.
-					cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(10f, 6f, ArchUtil.Low(npc, 50f, 25f)));
+					// Bloodshot Barrage: every 7 s, down to 4 s at 25% life (was 10 to 6; Damar wanted tighter chains).
+					cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(7f, 4f, ArchUtil.Low(npc, 50f, 25f)));
 					Start(npc, EyeBarrage, p.whoAmI);
 				}
 				return;
 			}
-			float every = MathHelper.Lerp(10f, 6f, ArchUtil.Low(npc, 100f, 50f));
+			float every = MathHelper.Lerp(8f, 5f, ArchUtil.Low(npc, 100f, 50f));
 			if (cd1 <= 0)
 			{
 				cd1 = ArchUtil.Cd(npc, every);
@@ -356,7 +377,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			else if (cd3 <= 0)
 			{
 				// Feint Charge: takes the place of some of its charges, more often as it weakens.
-				cd3 = ArchUtil.Cd(npc, MathHelper.Lerp(9f, 6f, ArchUtil.Low(npc, 100f, 50f)));
+				cd3 = ArchUtil.Cd(npc, MathHelper.Lerp(7f, 4.5f, ArchUtil.Low(npc, 100f, 50f)));
 				Start(npc, EyeFeint, p.whoAmI);
 				D = npc.Center.X < p.Center.X ? -1f : 1f;
 			}
