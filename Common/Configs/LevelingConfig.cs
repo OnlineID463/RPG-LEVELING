@@ -225,6 +225,11 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 100)]
 		public int TemperedNaturalChancePercent;
 
+		// Damar (24 Dec): Tempered and Arch Tempered bosses are 15% bigger (picture and hitbox).
+		[DefaultValue(115)]
+		[Range(100, 200)]
+		public int TemperedBossSizePercent;
+
 		[DefaultValue(130)]
 		[Range(100, 500)]
 		public int TemperedHealthPercent;

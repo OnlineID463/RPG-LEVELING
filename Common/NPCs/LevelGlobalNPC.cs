@@ -22,7 +22,7 @@ namespace RPGLeveling.Common.NPCs
 
 		/// <summary>A rare, tougher version of a normal enemy: higher level, more health, more XP, a better gem.</summary>
 		public bool Elite;
-		private bool eliteScaled;
+		private bool eliteScaled, variantScaled;
 
 		/// <summary>Damar (23 Dec): Tempered or Arch Tempered boss (and its parts). Set on the server.</summary>
 		public global::RPGLeveling.Common.Bosses.BossVariant Variant;
@@ -206,6 +206,7 @@ namespace RPGLeveling.Common.NPCs
 					Level = TemperedLevel; // Damar (24 Dec): level 75 is the level a Tempered boss is meant to be beaten at
 				else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
 					Level = Math.Max(Level, MobLevels.TableLevel("MoonLord"));
+				ApplyVariantScale(npc);
 			}
 			// Taken before any health changes, so an Elite still spawns at full health.
 			float lifeFraction = npc.lifeMax > 0 ? Math.Clamp((float)npc.life / npc.lifeMax, 0.01f, 1f) : 1f;
@@ -239,6 +240,7 @@ namespace RPGLeveling.Common.NPCs
 			Level = binaryReader.ReadInt16();
 			Elite = binaryReader.ReadBoolean();
 			Variant = (global::RPGLeveling.Common.Bosses.BossVariant)binaryReader.ReadByte();
+			ApplyVariantScale(npc);
 			if (Elite)
 				ApplyEliteScale(npc);
 			int lifeMax = binaryReader.ReadInt32();
@@ -511,6 +513,29 @@ namespace RPGLeveling.Common.NPCs
 			"MoonLord" => ItemID.MoonLordBossBag,
 			_ => 0,
 		};
+
+		/// <summary>
+		/// Damar (24 Dec): Tempered and Arch Tempered bosses are bigger, picture and hitbox, grown around their middle.
+		/// Done once on every side from the synced variant. The Wall of Flesh and Moon Lord are left alone: their
+		/// parts sit at fixed places that a bigger hitbox would not match.
+		/// </summary>
+		private void ApplyVariantScale(NPC npc)
+		{
+			if (variantScaled || Variant == global::RPGLeveling.Common.Bosses.BossVariant.Normal)
+				return;
+			variantScaled = true;
+			if (npc.type is NPCID.WallofFlesh or NPCID.WallofFleshEye or NPCID.MoonLordCore or NPCID.MoonLordHand
+				or NPCID.MoonLordHead or NPCID.MoonLordFreeEye or NPCID.MoonLordLeechBlob)
+				return;
+			float f = Cfg.TemperedBossSizePercent / 100f;
+			if (f <= 1f)
+				return;
+			Vector2 c = npc.Center;
+			npc.scale *= f;
+			npc.width = (int)(npc.width * f);
+			npc.height = (int)(npc.height * f);
+			npc.Center = c;
+		}
 
 		private void ApplyEliteScale(NPC npc)
 		{

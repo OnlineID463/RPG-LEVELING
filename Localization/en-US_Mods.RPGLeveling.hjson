@@ -313,6 +313,11 @@ Configs: {
 			Tooltip: Tempering Stones, Tempered bosses that appear on their own, and the Gauntlet Sigil boss rush.
 		}
 
+		TemperedBossSizePercent: {
+			Label: Tempered boss size (%)
+			Tooltip: How big Tempered and Arch Tempered bosses are, picture and hitbox, compared with normal. The Wall of Flesh and Moon Lord keep their normal size.
+		}
+
 		TemperedNaturalChancePercent: {
 			Label: Chance a boss that arrives on its own is Tempered (%)
 			Tooltip: After Golem is beaten, a boss that turns up without a summon is Tempered this often. +2% more after the Lunatic Cultist, and +1% more for each Celestial Pillar destroyed.
