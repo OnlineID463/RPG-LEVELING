@@ -2,10 +2,20 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.55)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.56)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.56
+
+**Arch Tempered bosses, part 1 of 5.** In the Gauntlet Sigil boss rush, the first four bosses now fight with their own Arch Tempered moves. While one of these moves runs, the boss's normal attacks pause.
+
+- **King Slime:** *Ninja's Escape* (from 75% life): the ninja jumps out, dashes and throws homing shuriken three times. In multiplayer every player gets a ninja, and only one is real: it shares King Slime's life and takes 25% more damage. A shadow clone pops after 6 hits. *Royal Decree*: his crown glows gold, he leaps out of sight, dark patches mark where his court will land, and he slams down on you with 4 gold slimes per player. Each slime still alive after 6 s heals him.
+- **Eye of Cthulhu:** *Stare Down* (get out of the closing blood ring or be Confused for 2 s), *Servant Swarm* (a wall of Servants sweeps across, find the gap), *Feint Charge* (3 Servants, half a charge, a stop, then the real charge at the nearest player). In phase 2: *Bloodshot Barrage* (6 falling blood tears, then 4 dashes, then it is dizzy and takes 10% more damage) and *Watchers* (3 Servants, +1 per extra player, circle it and fire slow lasers; each blocks 15% of damage, up to 45%).
+- **Eater of Worlds:** *Sky Coil* (a head loops around you, leaves an open quarter, then cuts through at 1.6 times its speed), *Spit Volley* (3 globs that bend toward you and pass through blocks, Weak 2 s; at most 6 heads spit, +1 per extra player; it replaces the normal Expert spit), *Corrupt Bloom* (dying segments leave a cloud, at most 8).
+- **Brain of Cthulhu:** *Mind Games* (it splits into copies around you and they charge 3 times; the copies can't be hit until the charges start, then pop in one hit), *Creeper Crush* (Creepers ring you with a gap on one side, then crush inward), *Psychic Wave* (a ring grows from the Brain through blocks, with two turning gaps; one starts pointing at the ground).
+- **Spotting the real one:** with Scan you always see which ninja and which Brain is real. Without Scan the same clue only shows for a moment now and then. This also applies to the normal Brain of Cthulhu's Expert images.
 
 ## What's new in 0.2.55
 

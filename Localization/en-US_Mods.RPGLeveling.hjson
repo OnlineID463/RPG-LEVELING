@@ -1749,3 +1749,17 @@ Configs: {
 		}
 	}
 }
+
+NPCs: {
+	ArchNinja.DisplayName: Ninja
+	ArchCourtSlime.DisplayName: Royal Court Slime
+	ArchServant.DisplayName: Servant of Cthulhu
+	ArchBrainIllusion.DisplayName: Brain of Cthulhu
+}
+
+Projectiles: {
+	ArchShuriken.DisplayName: Shuriken
+	ArchDustShot.DisplayName: Blood Tear
+	ArchWatcherLaser.DisplayName: Eye Laser
+	ArchCorruptCloud.DisplayName: Corrupt Cloud
+}
