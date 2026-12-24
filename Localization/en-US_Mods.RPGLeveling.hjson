@@ -313,6 +313,21 @@ Configs: {
 			Tooltip: Tempering Stones, Tempered bosses that appear on their own, and the Gauntlet Sigil boss rush.
 		}
 
+		TemperedBossHealthPercent: {
+			Label: Tempered boss extra health (%)
+			Tooltip: Tempered and Arch Tempered bosses get this much of their health, on top of everything else. The Eater of Worlds has its own rule.
+		}
+
+		TemperedBossSpeedPercent: {
+			Label: Tempered boss speed (%)
+			Tooltip: How fast a Tempered boss moves compared with normal. Its parts follow it. Not the Wall of Flesh, Eater of Worlds, Golem, Brain of Cthulhu or Moon Lord.
+		}
+
+		ArchBossSpeedPercent: {
+			Label: Arch Tempered boss speed (%)
+			Tooltip: The same for Arch Tempered bosses.
+		}
+
 		TemperedBossSizePercent: {
 			Label: Tempered boss size (%)
 			Tooltip: How big Tempered and Arch Tempered bosses are, picture and hitbox, compared with normal. The Wall of Flesh and Moon Lord keep their normal size.

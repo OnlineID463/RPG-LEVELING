@@ -230,6 +230,19 @@ namespace RPGLeveling.Common.Configs
 		[Range(100, 200)]
 		public int TemperedBossSizePercent;
 
+		// Damar (24 Dec): Tempered bosses had too little health and weren't fast enough for a maxed character.
+		[DefaultValue(175)]
+		[Range(100, 500)]
+		public int TemperedBossHealthPercent;
+
+		[DefaultValue(120)]
+		[Range(100, 200)]
+		public int TemperedBossSpeedPercent;
+
+		[DefaultValue(130)]
+		[Range(100, 200)]
+		public int ArchBossSpeedPercent;
+
 		[DefaultValue(130)]
 		[Range(100, 500)]
 		public int TemperedHealthPercent;

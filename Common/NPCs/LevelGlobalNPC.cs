@@ -24,6 +24,25 @@ namespace RPGLeveling.Common.NPCs
 		public bool Elite;
 		private bool eliteScaled, variantScaled;
 
+		/// <summary>
+		/// Damar (24 Dec): Tempered bosses weren't fast enough. A boss's own body (not its parts, which follow it)
+		/// travels further along its own path each tick, without touching its velocity, so it never compounds.
+		/// Left out: the Wall of Flesh (own speed rule), the Eater (hunts on its own), Golem, the Brain and Moon Lord.
+		/// </summary>
+		public override void PostAI(NPC npc)
+		{
+			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Normal || !npc.boss || npc.velocity == Vector2.Zero
+				|| npc.type is NPCID.WallofFlesh or NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail
+				or NPCID.Golem or NPCID.BrainofCthulhu or NPCID.MoonLordCore)
+				return;
+			// Not during one of our own attacks: those steer to exact spots and would overshoot.
+			if (npc.TryGetGlobalNPC(out global::RPGLeveling.Common.Bosses.Arch.ArchMoves m) && m.Move != 0)
+				return;
+			float pct = Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch ? Cfg.ArchBossSpeedPercent : Cfg.TemperedBossSpeedPercent;
+			if (pct > 100)
+				npc.position += npc.velocity * ((pct - 100) / 100f);
+		}
+
 		/// <summary>Damar (23 Dec): Tempered or Arch Tempered boss (and its parts). Set on the server.</summary>
 		public global::RPGLeveling.Common.Bosses.BossVariant Variant;
 
@@ -34,8 +53,9 @@ namespace RPGLeveling.Common.NPCs
 
 		/// <summary>Extra health for a Tempered or Arch Tempered boss, on top of its normal scaling.</summary>
 		public static float VariantHealth(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) =>
-			VariantHealthBase(npc, v) * (v != global::RPGLeveling.Common.Bosses.BossVariant.Normal
-				&& global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type) ? EaterSegmentExtra : 1f);
+			VariantHealthBase(npc, v) * (v == global::RPGLeveling.Common.Bosses.BossVariant.Normal ? 1f
+				: global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type) ? EaterSegmentExtra
+				: Cfg.TemperedBossHealthPercent / 100f); // Damar (24 Dec): mechs died too fast for test 3; the Eater has its own
 
 		/// <summary>Damar (24 Dec): Tempered and Arch Tempered Eater segments get 3 times the health, so a maxed
 		/// character can't cut through one per hit.</summary>
