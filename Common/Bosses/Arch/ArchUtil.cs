@@ -11,7 +11,17 @@ namespace RPGLeveling.Common.Bosses.Arch
 	/// <summary>Shared helpers for the Arch Tempered movesets (boss rush).</summary>
 	public static class ArchUtil
 	{
-		public static bool IsArch(NPC npc) => npc != null && npc.active && LevelGlobalNPC.VariantOf(npc) == BossVariant.Arch;
+		/// <summary>
+		/// Whether a boss uses the new moves: Arch Tempered, and also Tempered (Damar, 24 Dec), which is the practice
+		/// version with more time between attacks and less health.
+		/// </summary>
+		public static bool IsArch(NPC npc) => npc != null && npc.active && LevelGlobalNPC.VariantOf(npc) != BossVariant.Normal;
+
+		public static bool IsTempered(NPC npc) => LevelGlobalNPC.VariantOf(npc) == BossVariant.Tempered;
+
+		/// <summary>A wait between attacks in ticks: longer for Tempered bosses.</summary>
+		public static int Cd(NPC npc, float seconds) =>
+			Secs(seconds * (IsTempered(npc) ? Configs.LevelingConfig.Instance.TemperedAttackGapPercent / 100f : 1f));
 
 		/// <summary>The server, or single player: the side that decides moves and spawns things.</summary>
 		public static bool Server => Main.netMode != NetmodeID.MultiplayerClient;

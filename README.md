@@ -2,10 +2,20 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.56)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.57)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.57
+
+**Arch Tempered bosses, part 2 of 5.** The next four bosses in the boss rush get their own moves.
+
+- **Queen Bee:** *Royal Guard* (4 hornets, +2 per extra player, circle her and dive at you one by one; each takes 3 hits, and while any are alive her stingers come in threes), *Hive Mind* (a bee swarm per player drifts toward you, then darts; 2 hits pop it), *Beehive Barrage* (below 50% life: 3 waves of bees with a gap to slip through).
+- **Skeletron:** *Hand Clap* (a hand pulls back, then both slam together where you stood; for 4 s after, he chases that player), *Skull Storm* (he spins and fires 5 fans of skulls, each turned a little from the last), *Grudge Skull* (a big slow skull follows each player and explodes on touch: heavy damage, knockback and Broken Armor for 10 s; shoot it first).
+- **Deerclops:** *Ice Line* (ice runs along the ground and at your height toward you), *Shadow Hands* (shadow dust gathers on you; stand within 4 tiles of a campfire or get hit and webbed), *Blizzard Roar* (from 50% life: 4 s of wind and ice chunks that push you along).
+- **Wall of Flesh:** 20% faster, never slower than vanilla's top speed. *Hungry Tether* (a Hungry latches on: no life regen or life steal, a slow pull toward the wall. Kill it in time or after 8 s it drains 12% of your life every 0.5 s and heals itself; in multiplayer a death to it heals the wall 10%), *Flesh Surge* (from 50% life: 3 s at 1.5x speed with leeches), *Eye Sweep* (an eye swings a beam through an arc and stops short, so you dodge above or below; below 50% both eyes close in and leave a strip).
+- **Tempered bosses** now use these same moves too, with 35% longer gaps between them, as practice before the rush. Config: "Tempered: gap between new moves (%)".
 
 ## What's new in 0.2.56
 

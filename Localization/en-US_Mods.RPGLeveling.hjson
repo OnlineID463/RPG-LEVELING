@@ -136,6 +136,11 @@ Configs: {
 			Tooltip: ""
 		}
 
+		TemperedAttackGapPercent: {
+			Label: Tempered time between attacks (%)
+			Tooltip: Tempered bosses use the Arch Tempered moves, with this much time between attacks compared with Arch Tempered.
+		}
+
 		TemperedExtraDefense: {
 			Label: Tempered extra defense
 			Tooltip: ""
@@ -1755,6 +1760,10 @@ NPCs: {
 	ArchCourtSlime.DisplayName: Royal Court Slime
 	ArchServant.DisplayName: Servant of Cthulhu
 	ArchBrainIllusion.DisplayName: Brain of Cthulhu
+	ArchHornet.DisplayName: Royal Guard
+	ArchBeeCloud.DisplayName: Bee Swarm
+	ArchSkull.DisplayName: Cursed Skull
+	ArchHungry.DisplayName: The Hungry
 }
 
 Projectiles: {
@@ -1762,4 +1771,6 @@ Projectiles: {
 	ArchDustShot.DisplayName: Blood Tear
 	ArchWatcherLaser.DisplayName: Eye Laser
 	ArchCorruptCloud.DisplayName: Corrupt Cloud
+	ArchBee.DisplayName: Bee
+	ArchIceLine.DisplayName: Ice Line
 }

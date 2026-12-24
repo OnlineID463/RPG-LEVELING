@@ -232,6 +232,11 @@ namespace RPGLeveling.Common.Configs
 		[Range(100, 500)]
 		public int TemperedDamagePercent;
 
+		/// <summary>Tempered bosses use the Arch Tempered moves, with this much longer between attacks (Damar, 24 Dec).</summary>
+		[DefaultValue(135)]
+		[Range(100, 300)]
+		public int TemperedAttackGapPercent;
+
 		[DefaultValue(10)]
 		[Range(0, 200)]
 		public int TemperedExtraDefense;

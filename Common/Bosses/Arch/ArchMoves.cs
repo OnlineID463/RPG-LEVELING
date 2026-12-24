@@ -19,7 +19,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 	/// move that copies a vanilla one replaces it. The server picks moves; every side runs the same timeline, so
 	/// clients draw the tells and check hits on their own player.
 	/// </summary>
-	public class ArchMoves : GlobalNPC
+	public partial class ArchMoves : GlobalNPC
 	{
 		// King Slime
 		public const byte KsNinja = 1, KsDecree = 2;
@@ -35,7 +35,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) =>
 			npc.type is NPCID.KingSlime or NPCID.EyeofCthulhu or NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody
-				or NPCID.EaterofWorldsTail or NPCID.BrainofCthulhu or NPCID.Creeper or NPCID.VileSpitEaterOfWorlds;
+				or NPCID.EaterofWorldsTail or NPCID.BrainofCthulhu or NPCID.Creeper or NPCID.VileSpitEaterOfWorlds
+				|| AppliesLater(npc.type);
 
 		/// <summary>The running move (0 = none) and its tick.</summary>
 		public byte Move;
@@ -89,6 +90,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 				case NPCID.EaterofWorldsTail:
 					return true;
 			}
+			if (PartAI(npc, out bool partResult))
+				return partResult;
 
 			bool arch = npc.type == NPCID.EaterofWorldsHead ? IsArchEater(npc) : ArchUtil.IsArch(npc);
 			if (!arch)
@@ -106,6 +109,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 						case NPCID.EyeofCthulhu: EyeDecide(npc); break;
 						case NPCID.EaterofWorldsHead: EaterDecide(npc); break;
 						case NPCID.BrainofCthulhu: BrainDecide(npc); break;
+						default: DecideLater(npc); break;
 					}
 				}
 				if (Move == 0)
@@ -119,6 +123,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 				case NPCID.EyeofCthulhu: EyeMove(npc); break;
 				case NPCID.EaterofWorldsHead: EaterMove(npc); break;
 				case NPCID.BrainofCthulhu: BrainMove(npc); break;
+				default: return MoveLater(npc);
 			}
 			return false;
 		}
@@ -134,6 +139,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			w.Write(SpotCount);
 			for (int i = 0; i < SpotCount; i++)
 				w.WriteVector2(Spots[i]);
+			w.Write((short)surgeLeft);
 		}
 
 		public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader r)
@@ -147,6 +153,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			SpotCount = Math.Min(r.ReadByte(), (byte)Spots.Length);
 			for (int i = 0; i < SpotCount; i++)
 				Spots[i] = r.ReadVector2();
+			surgeLeft = r.ReadInt16();
 		}
 
 		private void AddSpot(Vector2 v)
@@ -161,8 +168,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 		{
 			if (cd1 < 0)
 			{
-				cd1 = ArchUtil.Secs(8);
-				cd2 = ArchUtil.Secs(10);
+				cd1 = ArchUtil.Cd(npc, 8);
+				cd2 = ArchUtil.Cd(npc, 10);
 			}
 			cd1--;
 			cd2--;
@@ -173,7 +180,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (cd2 <= 0)
 			{
 				// Royal Decree: every 20 s, down to 12 s at 25% life.
-				cd2 = ArchUtil.Secs(MathHelper.Lerp(20f, 12f, ArchUtil.Low(npc, 100f, 25f)));
+				cd2 = ArchUtil.Cd(npc, MathHelper.Lerp(20f, 12f, ArchUtil.Low(npc, 100f, 25f)));
 				Start(npc, KsDecree, p.whoAmI);
 				int[] offs = { -11, -4, 4, 11 };
 				foreach (Player f in ArchUtil.Fighters(npc.Center))
@@ -184,7 +191,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (life <= 75f && cd1 <= 0)
 			{
 				// Ninja's Escape: from 75% life, every 15 s, down to 9 s at 25%.
-				cd1 = ArchUtil.Secs(MathHelper.Lerp(15f, 9f, ArchUtil.Low(npc, 75f, 25f)));
+				cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(15f, 9f, ArchUtil.Low(npc, 75f, 25f)));
 				Start(npc, KsNinja, p.whoAmI);
 			}
 		}
@@ -309,9 +316,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 		{
 			if (cd1 < 0)
 			{
-				cd1 = ArchUtil.Secs(4);
-				cd2 = ArchUtil.Secs(8);
-				cd3 = ArchUtil.Secs(6);
+				cd1 = ArchUtil.Cd(npc, 4);
+				cd2 = ArchUtil.Cd(npc, 8);
+				cd3 = ArchUtil.Cd(npc, 6);
 			}
 			cd1--;
 			cd2--;
@@ -324,7 +331,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 				if (cd1 <= 0)
 				{
 					// Bloodshot Barrage: every 10 s, down to 6 s at 25% life.
-					cd1 = ArchUtil.Secs(MathHelper.Lerp(10f, 6f, ArchUtil.Low(npc, 50f, 25f)));
+					cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(10f, 6f, ArchUtil.Low(npc, 50f, 25f)));
 					Start(npc, EyeBarrage, p.whoAmI);
 				}
 				return;
@@ -332,19 +339,19 @@ namespace RPGLeveling.Common.Bosses.Arch
 			float every = MathHelper.Lerp(10f, 6f, ArchUtil.Low(npc, 100f, 50f));
 			if (cd1 <= 0)
 			{
-				cd1 = ArchUtil.Secs(every);
+				cd1 = ArchUtil.Cd(npc, every);
 				Start(npc, EyeStare, p.whoAmI);
 			}
 			else if (cd2 <= 0)
 			{
-				cd2 = ArchUtil.Secs(every);
+				cd2 = ArchUtil.Cd(npc, every);
 				Start(npc, EyeSwarm, p.whoAmI);
 				D = Main.rand.NextBool() ? 1f : -1f;
 			}
 			else if (cd3 <= 0)
 			{
 				// Feint Charge: takes the place of some of its charges, more often as it weakens.
-				cd3 = ArchUtil.Secs(MathHelper.Lerp(9f, 6f, ArchUtil.Low(npc, 100f, 50f)));
+				cd3 = ArchUtil.Cd(npc, MathHelper.Lerp(9f, 6f, ArchUtil.Low(npc, 100f, 50f)));
 				Start(npc, EyeFeint, p.whoAmI);
 				D = npc.Center.X < p.Center.X ? -1f : 1f;
 			}
@@ -593,7 +600,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		// ───────────────────────────── Eater of Worlds ─────────────────────────────
 
-		private static bool IsArchEater(NPC npc) => ArchUtil.IsArch(npc) || BossVariantSystem.FightVariant == BossVariant.Arch;
+		private static bool IsArchEater(NPC npc) => ArchUtil.IsArch(npc) || BossVariantSystem.FightVariant != BossVariant.Normal;
 
 		private static ulong eaterTick = ulong.MaxValue;
 		private static bool eaterArch;
@@ -652,13 +659,13 @@ namespace RPGLeveling.Common.Bosses.Arch
 			float k = Length();
 			if (cd1 < 0)
 			{
-				cd1 = ArchUtil.Secs(Main.rand.NextFloat(4f, 8f));
-				cd2 = ArchUtil.Secs(Main.rand.NextFloat(2f, 5f));
+				cd1 = ArchUtil.Cd(npc, Main.rand.NextFloat(4f, 8f));
+				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(2f, 5f));
 			}
 			// Spit Volley: each head on its own timer, 4-7 s at full length, 2.5-4 s at 25% or less.
 			if (--cd2 <= 0)
 			{
-				cd2 = ArchUtil.Secs(Main.rand.NextFloat(MathHelper.Lerp(2.5f, 4f, k), MathHelper.Lerp(4f, 7f, k)));
+				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(MathHelper.Lerp(2.5f, 4f, k), MathHelper.Lerp(4f, 7f, k)));
 				Player p = ArchUtil.Nearest(npc.Center);
 				if (p != null && spitters.Contains(npc.whoAmI) && Vector2.Distance(p.Center, npc.Center) < 60 * 16f)
 				{
@@ -672,7 +679,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			// Sky Coil: every 12 s at full length, down to 6 s at 25%. A player never has two coils at once.
 			if (--cd1 > 0)
 				return;
-			cd1 = ArchUtil.Secs(MathHelper.Lerp(6f, 12f, k));
+			cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(6f, 12f, k));
 			var taken = new HashSet<int>();
 			for (int i = 0; i < Main.maxNPCs; i++)
 				if (Main.npc[i].active && Main.npc[i].type == NPCID.EaterofWorldsHead && Main.npc[i].TryGetGlobalNPC(out ArchMoves m) && m.Move == EaterCoil)
@@ -759,9 +766,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 		{
 			if (cd1 < 0)
 			{
-				cd1 = ArchUtil.Secs(6);
-				cd2 = ArchUtil.Secs(4);
-				cd3 = ArchUtil.Secs(4);
+				cd1 = ArchUtil.Cd(npc, 6);
+				cd2 = ArchUtil.Cd(npc, 4);
+				cd3 = ArchUtil.Cd(npc, 4);
 			}
 			cd1--;
 			cd2--;
@@ -772,7 +779,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (cd1 <= 0)
 			{
 				// Mind Games: every 12 s, down to 7 s at 25% life.
-				cd1 = ArchUtil.Secs(MathHelper.Lerp(12f, 7f, low));
+				cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(12f, 7f, low));
 				Start(npc, BrainMind, p.whoAmI);
 				int count = Math.Min(6, 2 + ArchUtil.Fighters(npc.Center).Count);
 				E = count;
@@ -786,7 +793,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (phase1 && cd2 <= 0)
 			{
 				// Creeper Crush: every 7 s while Creepers are left.
-				cd2 = ArchUtil.Secs(7);
+				cd2 = ArchUtil.Cd(npc, 7);
 				Start(npc, BrainCrush, p.whoAmI);
 				D = Main.rand.NextFloat(MathHelper.TwoPi);
 				foreach (Player f in ArchUtil.Fighters(npc.Center))
@@ -796,7 +803,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (!phase1 && cd3 <= 0)
 			{
 				// Psychic Wave: every 8 s, down to 5 s at 25% life.
-				cd3 = ArchUtil.Secs(MathHelper.Lerp(8f, 5f, low));
+				cd3 = ArchUtil.Cd(npc, MathHelper.Lerp(8f, 5f, low));
 				Start(npc, BrainWave, p.whoAmI);
 				ArchUtil.Poof(npc.Center, DustID.Blood, 20, 4f);
 				float a = Main.rand.NextFloat(MathHelper.Pi * 1.1f, MathHelper.Pi * 1.9f); // somewhere above you

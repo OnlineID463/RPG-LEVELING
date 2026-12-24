@@ -319,4 +319,404 @@ namespace RPGLeveling.Content.Bosses.Arch
 			return false;
 		}
 	}
+
+	/// <summary>Plays an NPC's frames in a loop.</summary>
+	internal static class Frames
+	{
+		public static void Loop(NPC npc, int frameHeight, int ticks)
+		{
+			if (++npc.frameCounter >= ticks)
+			{
+				npc.frameCounter = 0;
+				npc.frame.Y = (npc.frame.Y + frameHeight) % (frameHeight * Main.npcFrameCount[npc.type]);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Queen Bee's Royal Guard: a Moss Hornet that circles her, then dives at the nearest player, 0.4 s after the
+	/// one before. ai[0] = Queen Bee, ai[1] = its place, ai[2] = guards in the group, ai[3] = timer. Dies in 3 hits.
+	/// </summary>
+	public class ArchHornet : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.MossHornet;
+		private int hits;
+
+		public override void SetStaticDefaults()
+		{
+			base.SetStaticDefaults();
+			Main.npcFrameCount[Type] = Main.npcFrameCount[NPCID.MossHornet];
+		}
+
+		public override void SetDefaults()
+		{
+			Base(34, 34, 60);
+			NPC.HitSound = SoundID.NPCHit1;
+			NPC.DeathSound = SoundID.NPCDeath1;
+		}
+
+		public override void AI()
+		{
+			int q = (int)NPC.ai[0];
+			if (q < 0 || q >= Main.maxNPCs || !Main.npc[q].active || Main.npc[q].type != NPCID.QueenBee)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			NPC qb = Main.npc[q];
+			NPC.damage = ArchUtil.MinionDamage(qb, 0.5f);
+			int t = (int)++NPC.ai[3], n = Math.Max(1, (int)NPC.ai[2]), i = (int)NPC.ai[1];
+			int cycle = 102 + n * 24 + 60, c = t % cycle, dive = 102 + i * 24;
+			if (c >= dive && c < dive + 45)
+			{
+				if (c == dive)
+				{
+					Player p = ArchUtil.Nearest(NPC.Center);
+					if (p != null)
+						NPC.velocity = Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0)) * 15f;
+					NPC.netUpdate = true;
+				}
+			}
+			else
+			{
+				float a = MathHelper.TwoPi * i / n + t * 0.05f;
+				Vector2 to = qb.Center + a.ToRotationVector2() * 112f;
+				NPC.velocity = Vector2.Lerp(NPC.velocity, (to - NPC.Center) * 0.15f, 0.2f);
+			}
+			NPC.spriteDirection = NPC.direction = NPC.velocity.X < 0 ? -1 : 1;
+			NPC.rotation = NPC.velocity.X * 0.05f;
+		}
+
+		public override void FindFrame(int frameHeight) => Frames.Loop(NPC, frameHeight, 4);
+
+		public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
+		{
+			if (++hits >= 3)
+				modifiers.SetInstantKill();
+			else
+				modifiers.SetMaxDamage(1);
+		}
+	}
+
+	/// <summary>Queen Bee's Hive Mind: a bee cloud that drifts toward player ai[0] for 2 s, then darts. 2 hits pop it.</summary>
+	public class ArchBeeCloud : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Bee;
+		private int hits, t;
+
+		public override void SetDefaults()
+		{
+			Base(56, 56, 60);
+			NPC.HitSound = SoundID.NPCHit1;
+			NPC.DeathSound = SoundID.NPCDeath1;
+		}
+
+		public override void AI()
+		{
+			int q = (int)NPC.ai[1];
+			NPC qb = q >= 0 && q < Main.maxNPCs && Main.npc[q].active && Main.npc[q].type == NPCID.QueenBee ? Main.npc[q] : null;
+			if (qb == null)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			NPC.damage = ArchUtil.MinionDamage(qb, 0.4f);
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[0]);
+			t++;
+			if (t < 120)
+				NPC.velocity = Vector2.Lerp(NPC.velocity, Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0)) * 2.5f, 0.1f);
+			else if (t == 120)
+			{
+				NPC.velocity = Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0)) * 17f;
+				SoundEngine.PlaySound(SoundID.Item97 with { Volume = 0.5f }, NPC.Center);
+			}
+			else if (t > 171 && ArchUtil.Server)
+				ArchUtil.Remove(NPC);
+		}
+
+		public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
+		{
+			if (++hits >= 2)
+				modifiers.SetInstantKill();
+			else
+				modifiers.SetMaxDamage(1);
+		}
+
+		public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+		{
+			Main.instance.LoadProjectile(ProjectileID.Bee);
+			Texture2D tex = TextureAssets.Projectile[ProjectileID.Bee].Value;
+			int frames = Math.Max(1, Main.projFrames[ProjectileID.Bee]), fh = tex.Height / frames;
+			for (int i = 0; i < 8; i++)
+			{
+				float a = i * 0.785f + (float)Main.timeForVisualEffects * (0.05f + i * 0.01f);
+				Vector2 at = NPC.Center + new Vector2((float)Math.Cos(a) * 20f, (float)Math.Sin(a * 1.3f) * 16f);
+				Rectangle f = new Rectangle(0, fh * ((i + (int)(Main.timeForVisualEffects / 3)) % frames), tex.Width, fh);
+				spriteBatch.Draw(tex, at - screenPos, f, drawColor, 0f, f.Size() / 2f, 1f, NPC.velocity.X < 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0f);
+			}
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// Skeletron's skulls. ai[0] = 0: a Skull Storm skull (velocity ai[1], ai[2]) that fades after 2 s and pops in one
+	/// hit. ai[0] = 1: a Grudge Skull that follows player ai[1] until it explodes. ai[3] = Skeletron.
+	/// </summary>
+	public class ArchSkull : ArchMinion
+	{
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.CursedSkull;
+		private int t;
+
+		private bool Grudge => NPC.ai[0] == 1f;
+
+		public override void SetStaticDefaults()
+		{
+			base.SetStaticDefaults();
+			Main.npcFrameCount[Type] = Main.npcFrameCount[NPCID.CursedSkull];
+		}
+
+		public override void SetDefaults()
+		{
+			Base(26, 28, 10);
+			NPC.HitSound = SoundID.NPCHit2;
+			NPC.DeathSound = SoundID.NPCDeath2;
+		}
+
+		private NPC Head()
+		{
+			int h = (int)NPC.ai[3];
+			return h >= 0 && h < Main.maxNPCs && Main.npc[h].active && Main.npc[h].type == NPCID.SkeletronHead ? Main.npc[h] : null;
+		}
+
+		public override bool CanHitPlayer(Player target, ref int cooldownSlot) => !Grudge;
+
+		public override void AI()
+		{
+			NPC head = Head();
+			t++;
+			if (!Grudge)
+			{
+				if (t == 1)
+					NPC.velocity = new Vector2(NPC.ai[1], NPC.ai[2]);
+				if (head != null)
+					NPC.damage = ArchUtil.MinionDamage(head, 0.5f);
+				NPC.rotation = NPC.velocity.ToRotation() + MathHelper.PiOver2;
+				if (t > 90)
+					NPC.alpha = Math.Min(255, NPC.alpha + 9);
+				if (t >= 120 && ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			if (head == null)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			NPC.scale = 1.5f;
+			if (t == 1 && ArchUtil.Server)
+			{
+				NPC.lifeMax = Math.Max(50, (int)(head.lifeMax * 0.02f));
+				NPC.life = NPC.lifeMax;
+				NPC.netUpdate = true;
+			}
+			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
+			if (p.dead || !p.active)
+				p = ArchUtil.Nearest(NPC.Center) ?? p;
+			NPC.velocity = Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.01f, 0)) * 1.1f; // 4 tiles a second
+			NPC.rotation = NPC.velocity.X * 0.1f;
+			if (Main.rand.NextBool(3))
+				ArchUtil.Dust(NPC.Center + Main.rand.NextVector2Circular(16, 16), DustID.Shadowflame, Vector2.Zero, 1.2f);
+			if (!ArchUtil.Server)
+				return;
+			// It explodes when it touches anyone, not only its own player.
+			for (int i = 0; i < Main.maxPlayers; i++)
+			{
+				Player f = Main.player[i];
+				if (f.active && !f.dead && f.Hitbox.Intersects(NPC.Hitbox))
+				{
+					NPC.StrikeInstantKill();
+					break;
+				}
+			}
+		}
+
+		public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
+		{
+			if (!Grudge)
+				modifiers.SetInstantKill();
+		}
+
+		public override void HitEffect(NPC.HitInfo hit)
+		{
+			if (!Grudge || NPC.life > 0)
+				return;
+			// The blast: 5 tiles, a big knockback and Broken Armor for 10 s.
+			SoundEngine.PlaySound(SoundID.Item14, NPC.Center);
+			ArchUtil.Poof(NPC.Center, DustID.Shadowflame, 40, 8f);
+			NPC head = Head();
+			if (head != null && !Main.dedServ && Vector2.Distance(Main.LocalPlayer.Center, NPC.Center) < 80f + Main.LocalPlayer.width / 2f)
+				ArchUtil.HurtLocal(head, 1f, NPC.Center, BuffID.BrokenArmor, 600, 14f);
+		}
+
+		public override void FindFrame(int frameHeight) => Frames.Loop(NPC, frameHeight, 6);
+	}
+
+	/// <summary>
+	/// The Wall of Flesh's Hungry Tether. ai[0] = player, ai[1] = the wall, ai[2] = timer, ai[3] = 1 once latched.
+	/// It reaches out for 0.7 s and can't be hit until it latches. Latched, it stops life regen and life steal and
+	/// pulls you toward the wall. Its life is about 3 s of your damage. 8 s after latching it starts to drain.
+	/// </summary>
+	public class ArchHungry : ArchMinion
+	{
+		public const int Reach = 42, Drain = Reach + 480, Bite = 30;
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.TheHungry;
+
+		public override void SetStaticDefaults()
+		{
+			base.SetStaticDefaults();
+			Main.npcFrameCount[Type] = Main.npcFrameCount[NPCID.TheHungry];
+		}
+
+		public override void SetDefaults()
+		{
+			Base(30, 30, 100);
+			NPC.HitSound = SoundID.NPCHit9;
+			NPC.DeathSound = SoundID.NPCDeath12;
+			NPC.dontTakeDamage = true;
+		}
+
+		public NPC Wall()
+		{
+			int w = (int)NPC.ai[1];
+			return w >= 0 && w < Main.maxNPCs && Main.npc[w].active && Main.npc[w].type == NPCID.WallofFlesh ? Main.npc[w] : null;
+		}
+
+		public bool Latched => NPC.ai[3] == 1f;
+
+		public override void AI()
+		{
+			NPC wall = Wall();
+			int who = (int)NPC.ai[0];
+			Player p = who >= 0 && who < Main.maxPlayers ? Main.player[who] : null;
+			if (wall == null || p == null || !p.active)
+			{
+				if (ArchUtil.Server)
+					ArchUtil.Remove(NPC);
+				return;
+			}
+			int t = (int)++NPC.ai[2];
+			NPC.damage = ArchUtil.MinionDamage(wall, 0.3f);
+			if (p.dead)
+			{
+				if (ArchUtil.Server)
+				{
+					// The drain killed someone: in multiplayer the wall heals 10% of its life.
+					if (t > Drain && Main.netMode == NetmodeID.Server)
+					{
+						int heal = wall.lifeMax / 10;
+						wall.life = Math.Min(wall.lifeMax, wall.life + heal);
+						wall.HealEffect(heal);
+						wall.netUpdate = true;
+					}
+					ArchUtil.Remove(NPC);
+				}
+				return;
+			}
+			NPC.rotation = (wall.Center.X < NPC.Center.X ? 0f : MathHelper.Pi);
+			if (t < Reach)
+			{
+				if (t == 1)
+					SoundEngine.PlaySound(SoundID.NPCDeath13, wall.Center);
+				NPC.Center = Vector2.Lerp(new Vector2(wall.Center.X, p.Center.Y), p.Center, t / (float)Reach);
+				NPC.velocity = Vector2.Zero;
+				return;
+			}
+			if (t == Reach)
+			{
+				NPC.ai[3] = 1f;
+				NPC.dontTakeDamage = false;
+				if (ArchUtil.Server)
+				{
+					Item held = p.HeldItem;
+					float dps = held != null && held.damage > 0 ? p.GetWeaponDamage(held) * 60f / Math.Max(1, held.useTime) : 60f;
+					NPC.lifeMax = Math.Max(60, (int)(dps * 3f));
+					NPC.life = NPC.lifeMax;
+					NPC.netUpdate = true;
+				}
+			}
+			NPC.Center = p.Center + new Vector2(wall.Center.X < p.Center.X ? -10f : 10f, 0f);
+			NPC.velocity = Vector2.Zero;
+			if (t >= Drain && (t - Drain) % Bite == 0 && ArchUtil.Server)
+			{
+				int heal = Math.Max(1, NPC.lifeMax / 20);
+				NPC.life = Math.Min(NPC.lifeMax, NPC.life + heal);
+				NPC.HealEffect(heal);
+				NPC.netUpdate = true;
+			}
+		}
+
+		public override void FindFrame(int frameHeight) => Frames.Loop(NPC, frameHeight, 6);
+
+		public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+		{
+			NPC wall = Wall();
+			if (wall != null)
+			{
+				// The tether, drawn with the game's own Hungry chain.
+				Texture2D chain = TextureAssets.Chain12.Value;
+				Vector2 from = new Vector2(wall.Center.X, NPC.Center.Y), to = NPC.Center;
+				Vector2 d = to - from;
+				float len = d.Length(), rot = d.ToRotation() - MathHelper.PiOver2;
+				for (float s = 0; s < len; s += chain.Height)
+				{
+					Vector2 at = from + d * (s / Math.Max(1f, len));
+					spriteBatch.Draw(chain, at - screenPos, null, Lighting.GetColor(at.ToTileCoordinates()), rot, chain.Size() / 2f, 1f, SpriteEffects.None, 0f);
+				}
+			}
+			Texture2D tex = TextureAssets.Npc[NPCID.TheHungry].Value;
+			spriteBatch.Draw(tex, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2f, 1f, SpriteEffects.None, 0f);
+			return false;
+		}
+	}
+
+	/// <summary>What a latched Hungry does to its player: no life regen or life steal, a pull, and the drain.</summary>
+	public class ArchTetherPlayer : ModPlayer
+	{
+		public override void PostUpdate()
+		{
+			if (Player.whoAmI != Main.myPlayer || Player.dead)
+				return;
+			int type = ModContent.NPCType<ArchHungry>();
+			for (int i = 0; i < Main.maxNPCs; i++)
+			{
+				NPC n = Main.npc[i];
+				if (!n.active || n.type != type || (int)n.ai[0] != Player.whoAmI || n.ModNPC is not ArchHungry h || !h.Latched)
+					continue;
+				NPC wall = h.Wall();
+				if (wall == null)
+					continue;
+				Player.AddBuff(BuffID.MoonLeech, 2); // like Moon Lord's tongue: no life regen, no life steal
+				Player.position.X += Math.Sign(wall.Center.X - Player.Center.X) * (32f / 60f); // 2 tiles a second
+				int t = (int)n.ai[2];
+				if (t >= ArchHungry.Drain && (t - ArchHungry.Drain) % ArchHungry.Bite == 0)
+				{
+					// The drain: 12% of your life every 0.5 s, through any defense.
+					int bite = Math.Max(1, Player.statLifeMax2 * 12 / 100);
+					Player.statLife -= bite;
+					CombatText.NewText(Player.Hitbox, CombatText.DamagedFriendly, bite);
+					if (Player.statLife <= 0)
+					{
+						Player.statLife = 0;
+						Player.KillMe(Terraria.DataStructures.PlayerDeathReason.ByNPC(wall.whoAmI), bite, 0);
+					}
+					else if (Main.netMode == NetmodeID.MultiplayerClient)
+						NetMessage.SendData(MessageID.PlayerLifeMana, -1, -1, null, Player.whoAmI);
+				}
+				break;
+			}
+		}
+	}
 }

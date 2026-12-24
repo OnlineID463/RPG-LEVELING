@@ -2,6 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using RPGLeveling.Common.Bosses.Arch;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -76,6 +77,14 @@ namespace RPGLeveling.Content.Bosses.Arch
 				for (int i = 0; i < 2; i++)
 					ArchUtil.Dust(Projectile.Center + Main.rand.NextVector2Circular(6, 6), DustID.Demonite, Projectile.velocity * 0.1f, 1.5f);
 			}
+			else if (kind == 2)
+			{
+				Lighting.AddLight(Projectile.Center, 0.3f, 0.5f, 0.7f);
+				for (int i = 0; i < 2; i++)
+					ArchUtil.Dust(Projectile.Center + Main.rand.NextVector2Circular(10, 10), DustID.Ice, Projectile.velocity * 0.1f, 1.6f);
+				if (Main.rand.NextBool(3))
+					ArchUtil.Dust(Projectile.Center + Main.rand.NextVector2Circular(80, 80), DustID.Snow, Projectile.velocity * 0.3f, 1.1f);
+			}
 			else
 			{
 				Lighting.AddLight(Projectile.Center, 0.6f, 0.05f, 0.05f);
@@ -88,6 +97,8 @@ namespace RPGLeveling.Content.Bosses.Arch
 		{
 			if ((int)Projectile.ai[0] == 1)
 				target.AddBuff(BuffID.Weak, 120);
+			if ((int)Projectile.ai[0] == 2)
+				target.velocity.X += Math.Sign(Projectile.velocity.X) * 8f; // the wind shoves you along
 		}
 	}
 
@@ -163,5 +174,90 @@ namespace RPGLeveling.Content.Bosses.Arch
 		}
 
 		public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffID.Weak, 120);
+	}
+
+	/// <summary>Queen Bee's Beehive Barrage: a bee that turns slightly toward player ai[0] for 1 s.</summary>
+	public class ArchBee : ModProjectile
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Bee;
+
+		public override void SetStaticDefaults() => Main.projFrames[Type] = Main.projFrames[ProjectileID.Bee];
+
+		public override void SetDefaults()
+		{
+			Projectile.width = Projectile.height = 12;
+			Projectile.hostile = true;
+			Projectile.friendly = false;
+			Projectile.tileCollide = false;
+			Projectile.penetrate = -1;
+			Projectile.timeLeft = 300;
+		}
+
+		public override void AI()
+		{
+			int who = (int)Projectile.ai[0];
+			if (++Projectile.ai[1] <= 60 && who >= 0 && who < Main.maxPlayers && Main.player[who].active)
+				Projectile.velocity = ArchShuriken.Turn(Projectile.velocity, Main.player[who].Center - Projectile.Center, MathHelper.ToRadians(0.5f));
+			Projectile.spriteDirection = Projectile.velocity.X < 0 ? -1 : 1;
+			if (++Projectile.frameCounter >= 3)
+			{
+				Projectile.frameCounter = 0;
+				Projectile.frame = (Projectile.frame + 1) % Main.projFrames[Type];
+			}
+		}
+	}
+
+	/// <summary>
+	/// Deerclops' Ice Line: ice that runs along a line toward a player. ai[0] = delay in ticks, ai[1] = player,
+	/// ai[2] = 0 on the ground, 1 at the player's height (taken when it starts).
+	/// </summary>
+	public class ArchIceLine : ModProjectile
+	{
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.WoodenArrowFriendly;
+
+		public override void SetDefaults()
+		{
+			Projectile.width = 24;
+			Projectile.height = 44;
+			Projectile.hostile = true;
+			Projectile.friendly = false;
+			Projectile.tileCollide = false;
+			Projectile.penetrate = -1;
+			Projectile.timeLeft = 400;
+		}
+
+		public override bool PreDraw(ref Color lightColor) => false;
+
+		private bool Waiting => Projectile.localAI[1] <= Projectile.ai[0];
+
+		public override bool CanHitPlayer(Player target) => !Waiting;
+
+		public override void AI()
+		{
+			if (Projectile.localAI[1] == 0)
+			{
+				Projectile.localAI[0] = Projectile.velocity.X;
+				Projectile.position.Y -= Projectile.height; // the spawn point is the line's floor
+				Projectile.timeLeft = (int)Projectile.ai[0] + 110;
+			}
+			Projectile.localAI[1]++;
+			if (Waiting)
+			{
+				Projectile.velocity = Vector2.Zero;
+				return;
+			}
+			if (Projectile.localAI[1] == Projectile.ai[0] + 1)
+			{
+				int who = (int)Projectile.ai[1];
+				if (Projectile.ai[2] == 1f && who >= 0 && who < Main.maxPlayers && Main.player[who].active)
+					Projectile.position.Y = Main.player[who].Bottom.Y - Projectile.height;
+				SoundEngine.PlaySound(SoundID.DeerclopsIceAttack with { Volume = 0.6f }, Projectile.Center);
+			}
+			Projectile.velocity = new Vector2(Projectile.localAI[0], 0f);
+			Lighting.AddLight(Projectile.Center, 0.3f, 0.5f, 0.8f);
+			for (int i = 0; i < 3; i++)
+				ArchUtil.Dust(Projectile.Bottom + new Vector2(Main.rand.NextFloat(-12f, 12f), -Main.rand.NextFloat(44f)), DustID.Ice,
+					new Vector2(0, -2.5f), 1.5f);
+		}
 	}
 }
