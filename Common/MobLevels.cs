@@ -163,7 +163,9 @@ namespace RPGLeveling.Common
 
 		// Damar (24 Dec): a maxed character one-shot Tempered bosses and took 1 damage from them, because the boss tables
 		// only scale a boss against its own tier. Tempered and Arch Tempered bosses are now lifted to a stronger boss's
-		// vanilla strength first. Rough vanilla Classic numbers: total life of every part, and how hard its attacks hit.
+		// vanilla strength first. Rough vanilla Classic numbers: total life of every part, and how hard its attacks hit
+		// (Moon Lord uses his Deathray, 150: matched to his touch, 80, a maxed player could stand still through a
+		// Tempered Eye, Damar 24 Dec).
 		private static readonly Dictionary<string, (int life, int hit)> Vanilla = new()
 		{
 			["KingSlime"] = (2000, 40), ["EyeOfCthulhu"] = (2800, 23), ["EaterOfWorlds"] = (10000, 22),
@@ -171,7 +173,7 @@ namespace RPGLeveling.Common
 			["Skeletron"] = (5600, 32), ["WallOfFlesh"] = (8000, 50), ["QueenSlime"] = (18000, 60),
 			["TheDestroyer"] = (80000, 70), ["TheTwins"] = (43000, 50), ["SkeletronPrime"] = (58000, 50),
 			["Plantera"] = (30000, 60), ["Golem"] = (73000, 72), ["DukeFishron"] = (50000, 100),
-			["EmpressOfLight"] = (70000, 80), ["LunaticCultist"] = (32000, 50), ["MoonLord"] = (145000, 80),
+			["EmpressOfLight"] = (70000, 80), ["LunaticCultist"] = (32000, 50), ["MoonLord"] = (145000, 150),
 		};
 
 		private static readonly (Func<bool> beaten, string key)[] Beaten =
