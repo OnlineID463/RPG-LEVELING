@@ -413,7 +413,7 @@ namespace RPGLeveling.Common.UI
 					lb.SetText(open ? (index + 1).ToString() : $"{index + 1}");
 					lb.TextColor = !open ? new Color(110, 95, 75) : AP.ActiveLoadout != index && AP.Loadouts[index].Count == 0 ? UIArt.Muted : new Color(255, 236, 190);
 					if (lb.IsMouseHovering)
-						Main.hoverItemName = (!open ? $"Loadout {index + 1}: opens at level {Abilities.AbilityPlayer.LoadoutLevel(index)}"
+						hoverText = (!open ? $"Loadout {index + 1}: opens at level {Abilities.AbilityPlayer.LoadoutLevel(index)}"
 							: AP.Loadouts[index].Count == 0 ? $"Loadout {index + 1}: empty. Switch to it, then equip abilities to fill it."
 							: $"Loadout {index + 1}: " + string.Join(", ", AP.Loadouts[index].Select(a => Abilities.AbilityData.Get(a).Name)));
 				});
@@ -476,10 +476,12 @@ namespace RPGLeveling.Common.UI
 						icon.SetItem(def.Icon);
 						label.SetText(def.Name);
 						label.TextColor = UIArt.Gold;
-						sub.SetText(ReadOnly ? $"{def.Cost} AP" : $"{def.Cost} AP · click to remove");
+						// Damar (24 Dec): only the AP stays on the slot; "click to remove" moved into the hover box.
+						sub.SetText($"{def.Cost} AP");
 						// Damar (24 Dec): hovering an equipped ability shows what it does.
+						// Set through hoverText: Main.hoverItemName set here, during Update, is cleared before the mouse text draws.
 						if (box.IsMouseHovering)
-							Main.hoverItemName = $"{def.Name} ({def.Cost} AP)\n{def.Effect}";
+							hoverText = $"{def.Name} ({def.Cost} AP)\n{def.Effect}" + (ReadOnly ? "" : "\nClick to remove");
 					}
 					else if (slot < ap.Slots)
 					{
