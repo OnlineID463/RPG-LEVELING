@@ -643,6 +643,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 		private static bool eaterArch;
 		private static int segments, maxSegments, headCount, headDamage;
 		private static readonly HashSet<int> spitters = new();
+		/// <summary>Each hunting head's player, its place among the heads on that player, and how many share them.</summary>
+		private static readonly Dictionary<int, (int player, int slot, int count)> hunt = new();
+		private int dive;
 
 		private static bool ArchEaterAlive()
 		{
@@ -688,6 +691,40 @@ namespace RPGLeveling.Common.Bosses.Arch
 			spitters.Clear();
 			for (int i = 0; i < heads.Count && i < cap; i++)
 				spitters.Add(heads[i].id);
+			AssignHunt(heads);
+		}
+
+		/// <summary>
+		/// Damar (24 Dec): the worms hunt like Pac-Man ghosts. Heads are shared out evenly between players; every 25 s,
+		/// for the last 8 s of it, they all gang up on one player instead (taking turns). Worked out from the game clock
+		/// and slot order, so every side gets the same answer.
+		/// </summary>
+		private static void AssignHunt(List<(int id, float d)> heads)
+		{
+			hunt.Clear();
+			if (heads.Count == 0)
+				return;
+			var ids = new List<int>();
+			foreach (var h in heads)
+				ids.Add(h.id);
+			ids.Sort();
+			var fighters = ArchUtil.Fighters(Main.npc[ids[0]].Center, 400f);
+			if (fighters.Count == 0)
+				return;
+			const int Cycle = 25 * 60, FocusFrom = 17 * 60;
+			bool focus = fighters.Count > 1 && Main.GameUpdateCount % Cycle >= FocusFrom;
+			int focused = fighters[(int)(Main.GameUpdateCount / Cycle % (ulong)fighters.Count)].whoAmI;
+			var perPlayer = new Dictionary<int, List<int>>();
+			for (int k = 0; k < ids.Count; k++)
+			{
+				int who = focus ? focused : fighters[k % fighters.Count].whoAmI;
+				if (!perPlayer.TryGetValue(who, out var list))
+					perPlayer[who] = list = new List<int>();
+				list.Add(ids[k]);
+			}
+			foreach (var kv in perPlayer)
+				for (int i = 0; i < kv.Value.Count; i++)
+					hunt[kv.Value[i]] = (kv.Key, i, kv.Value.Count);
 		}
 
 		/// <summary>1 at full length, 0 at 25% of its segments or fewer.</summary>
@@ -733,11 +770,25 @@ namespace RPGLeveling.Common.Bosses.Arch
 			// Damar (24 Dec, v0.2.75 still too easy): every worm hunts the nearest player instead of only digging about.
 			// It flies at them, through the air too, turning hard enough to keep coming back: 11 px a tick at full length,
 			// 15 at 25% (Arch Tempered 15% faster), turning 2 to 3.5 degrees a tick.
-			Player p = ArchUtil.Nearest(npc.Center);
-			if (p == null)
+			Player p = hunt.TryGetValue(npc.whoAmI, out var job) ? Main.player[job.player] : ArchUtil.Nearest(npc.Center);
+			if (p == null || !p.active || p.dead)
 				return;
+			// Surround (Damar, 24 Dec): heads on the same player each head for their own side of them, 10 tiles out,
+			// spaced evenly round them and slowly turning. Reaching its side, a head dives straight at the player for
+			// 1.2 s, then circles out to its side again. So they come from different directions at different times,
+			// and there is always a way out between them. A lone head just dives.
+			Vector2 aim = p.Center;
+			if (dive > 0)
+				dive--;
+			else if (job.count > 1)
+			{
+				float ang = Main.GameUpdateCount * 0.004f + MathHelper.TwoPi * job.slot / job.count;
+				aim = p.Center + ang.ToRotationVector2() * 10 * 16f;
+				if (Vector2.Distance(npc.Center, aim) < 6 * 16f)
+					dive = 72;
+			}
 			float speed = MathHelper.Lerp(11f, 15f, Rage()) * (ArchUtil.IsTempered(npc) ? 1f : 1.15f);
-			Vector2 to = p.Center - npc.Center;
+			Vector2 to = aim - npc.Center;
 			Vector2 v = npc.velocity.Length() < 1f ? to : npc.velocity;
 			v = ArchShuriken.Turn(v, to, MathHelper.ToRadians(MathHelper.Lerp(2f, 3.5f, Rage())));
 			npc.velocity = v.SafeNormalize(Vector2.UnitY) * speed;
