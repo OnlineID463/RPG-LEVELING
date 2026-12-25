@@ -13,7 +13,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 	public partial class ArchMoves
 	{
 		public const byte QsRain = 1, QsBounce = 2, QsCourt = 3;
-		public const byte DsLattice = 1, DsRail = 2, DsSever = 3;
+		public const byte DsLattice = 1, DsRail = 2, DsSever = 3, DsRing = 4;
 		public const byte TwCross = 1, TwPincer = 2, TwVenge = 3;
 		public const byte PrMelt = 1, PrHunt = 1; // PrHunt is an arm's move
 
@@ -38,6 +38,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 				NPC head = DestroyerHead(npc);
 				if (head != null && Holding(head))
 					npc.dontTakeDamage = true;
+				if (head != null && head.GetGlobalNPC<ArchMoves>().Move == DsRing)
+					npc.localAI[0] = 0f; // its own lasers wait while the Drone Ring fires
 				return true;
 			}
 			if (IsTwin(npc.type))
@@ -391,9 +393,11 @@ namespace RPGLeveling.Common.Bosses.Arch
 				cd1 = ArchUtil.Cd(npc, 2.5f);
 				cd2 = ArchUtil.Cd(npc, 7);
 				cd3 = ArchUtil.Cd(npc, 1);
+				cd4 = ArchUtil.Cd(npc, 10);
 			}
 			cd1--;
 			cd2--;
+			cd4--;
 			float life = ArchUtil.LifeFrac(npc);
 			if (life <= 0.35f)
 				cd3--;
@@ -415,6 +419,21 @@ namespace RPGLeveling.Common.Bosses.Arch
 				for (int i = 0; i < n; i++)
 					Spots[i] = new Vector2(segs[(int)((i + 0.5f) * segs.Count / n)].whoAmI, 0f);
 				SpotCount = (byte)n;
+				return;
+			}
+			if (cd4 <= 0)
+			{
+				// Drone Ring (Damar, 25 Dec): every 16 s, down to 11 s at 25% life.
+				cd4 = ArchUtil.Cd(npc, MathHelper.Lerp(16f, 11f, low));
+				Start(npc, DsRing, RandomFighter(npc).whoAmI);
+				bool late = life <= 0.35f;
+				int waves = late ? 8 : 6;
+				int gap = ArchUtil.Secs(ArchUtil.IsTempered(npc) ? 0.85f : 0.65f);
+				E = ArchDrone.FormTime + waves * gap + 20;
+				int info = ArchDrone.Pack(gap, waves, late ? 6 : 4, Main.rand.Next(ArchDrone.Count));
+				Player ringed = Main.player[Tgt];
+				for (int i = 0; i < ArchDrone.Count; i++)
+					ArchUtil.Shoot(npc, ringed.Center + ArchDrone.Offset(i, 0), Vector2.Zero, ModContent.ProjectileType<ArchDrone>(), 0.25f, Tgt, i, info);
 				return;
 			}
 			if (cd2 <= 0)
@@ -468,6 +487,20 @@ namespace RPGLeveling.Common.Bosses.Arch
 					if (T >= 174 && ArchUtil.Server)
 						End(npc);
 					return true; // it keeps moving
+
+				case DsRing:
+				{
+					// The worm keeps its distance, circling 45 tiles out, while the drones do the work.
+					if (T == 1)
+						SoundEngine.PlaySound(SoundID.Item15 with { Pitch = 0.4f }, p.Center);
+					Vector2 out_ = npc.Center - p.Center;
+					Vector2 to = p.Center + (out_.ToRotation() + 0.5f).ToRotationVector2() * 45f * 16f;
+					npc.velocity = Vector2.Lerp(npc.velocity, Vector2.Normalize(to - npc.Center + new Vector2(0.1f, 0f)) * 18f, 0.05f);
+					npc.rotation = npc.velocity.ToRotation() + MathHelper.PiOver2;
+					if ((T >= E || !p.active || p.dead) && ArchUtil.Server)
+						End(npc);
+					return false;
+				}
 
 				case DsRail:
 					if (T == 1)

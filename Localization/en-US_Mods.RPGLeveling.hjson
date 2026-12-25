@@ -2037,4 +2037,6 @@ Projectiles: {
 	SecretBird.DisplayName: Bird
 	SecretReflection.DisplayName: Reflection
 	ArchEyeBolt.DisplayName: Arch Eye Bolt
+	ArchDrone.DisplayName: Arch Drone
+	ArchDroneBolt.DisplayName: Arch Drone Bolt
 }

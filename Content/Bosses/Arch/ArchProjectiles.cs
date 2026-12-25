@@ -402,6 +402,108 @@ namespace RPGLeveling.Content.Bosses.Arch
 		}
 	}
 
+	/// <summary>
+	/// One drone of the Destroyer's Drone Ring (Damar, 25 Dec): 12 drones close in to a circle 15 tiles around one player,
+	/// stay on them, and fire in waves until the attack is over. They can't be shot down and don't hurt to touch.
+	/// Before each wave the drones about to fire show a faint line for a third of a second. Half aim at where you are,
+	/// half at where you're heading. ai[0] = the player, ai[1] = its place in the circle, ai[2] = <see cref="Pack"/>.
+	/// </summary>
+	public class ArchDrone : ArchShot
+	{
+		public const int Count = 12, FormTime = 70;
+		private const int Tell = 20;
+
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.Probe;
+
+		public static int Pack(int gap, int waves, int perWave, int seed) => gap + waves * 100 + perWave * 1000 + seed * 10000;
+
+		/// <summary>Where a drone sits around the player, t ticks in.</summary>
+		public static Vector2 Offset(int slot, int t)
+		{
+			float form = MathHelper.SmoothStep(0f, 1f, Math.Min(1f, t / (float)(FormTime - Tell)));
+			float angle = slot * MathHelper.TwoPi / Count + MathHelper.ToRadians(0.35f) * t;
+			return angle.ToRotationVector2() * (MathHelper.Lerp(30f, 15f, form) * 16f + 5f * (float)Math.Sin(t * 0.08f + slot * 2f));
+		}
+
+		public override void SetDefaults()
+		{
+			Base(26, 1200);
+			Projectile.alpha = 255;
+		}
+
+		public override bool CanHitPlayer(Player target) => false;
+
+		public override void AI()
+		{
+			int t = (int)Projectile.localAI[0]++;
+			int info = (int)Projectile.ai[2], gap = info % 100, waves = info / 100 % 10, perWave = info / 1000 % 10, seed = info / 10000;
+			int slot = (int)Projectile.ai[1];
+			Player p = Main.player[(int)Projectile.ai[0]];
+			if (!p.active || p.dead || t >= FormTime + waves * gap + 10 || !NPC.AnyNPCs(NPCID.TheDestroyer))
+			{
+				Projectile.Kill();
+				return;
+			}
+			Projectile.velocity = Vector2.Zero;
+			Projectile.Center = p.Center + Offset(slot, t);
+			Projectile.alpha = Math.Max(0, 255 - t * 8);
+			Projectile.rotation = (p.Center - Projectile.Center).ToRotation();
+
+			int beat = t - (FormTime - Tell);
+			int wave = beat / gap, at = beat % gap;
+			if (beat < 0 || wave >= waves)
+				return;
+			// Evenly spread round the circle, one place further on each wave.
+			int step = Count / perWave, turn = (slot - seed - wave + Count * 4) % Count;
+			if (turn % step != 0 || at > Tell)
+				return;
+			if (at == 0)
+			{
+				Vector2 lead = turn / step % 2 == 0 ? Vector2.Zero : p.velocity * 36f;
+				if (lead.Length() > 12f * 16f)
+					lead = Vector2.Normalize(lead) * 12f * 16f;
+				Projectile.localAI[1] = p.Center.X + lead.X;
+				Projectile.localAI[2] = p.Center.Y + lead.Y;
+			}
+			Vector2 dir = Vector2.Normalize(new Vector2(Projectile.localAI[1], Projectile.localAI[2]) - Projectile.Center + new Vector2(0.01f, 0f));
+			Projectile.rotation = dir.ToRotation();
+			if (at < Tell)
+			{
+				Common.Bosses.Arch.ArchBeamDraw.Add(Projectile.Center, dir.ToRotation(), 30f * 16f, 2f, new Color(255, 60, 50) * (0.15f + 0.25f * at / Tell));
+				return;
+			}
+			SoundEngine.PlaySound(SoundID.Item12 with { Volume = 0.6f }, Projectile.Center);
+			if (Main.netMode != NetmodeID.MultiplayerClient)
+				Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * 6f, ModContent.ProjectileType<ArchDroneBolt>(), Projectile.damage, 0f, Main.myPlayer);
+		}
+
+		public override void OnKill(int timeLeft)
+		{
+			for (int i = 0; i < 6; i++)
+				Dust.NewDustPerfect(Projectile.Center, DustID.Smoke, Main.rand.NextVector2Circular(2f, 2f));
+		}
+
+		public override bool PreDraw(ref Color lightColor)
+		{
+			// The game's Probe art faces left.
+			Texture2D tex = TextureAssets.Projectile[Type].Value;
+			bool left = Math.Cos(Projectile.rotation) < 0;
+			Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, null, Color.Lerp(lightColor, Color.White, 0.5f) * Projectile.Opacity,
+				Projectile.rotation + MathHelper.Pi, tex.Size() / 2f, 1f, left ? SpriteEffects.None : SpriteEffects.FlipVertically);
+			return false;
+		}
+	}
+
+	/// <summary>A drone's laser. It fades 30 tiles out, so it only reaches just past the circle it was fired in.</summary>
+	public class ArchDroneBolt : ArchBolt
+	{
+		public override void SetDefaults()
+		{
+			base.SetDefaults();
+			Projectile.timeLeft = 80;
+		}
+	}
+
 	/// <summary>Plantera's Hook Lunge hook. ai[0], ai[1] = where it latches; ai[2] = how long it holds in all.</summary>
 	public class ArchHook : ArchShot
 	{
