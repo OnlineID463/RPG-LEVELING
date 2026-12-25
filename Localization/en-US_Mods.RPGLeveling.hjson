@@ -270,7 +270,7 @@ Configs: {
 
 		EnableQuests: {
 			Label: Guide quests
-			Tooltip: The Guide passes on requests from the town's NPCs (his Help button becomes Quests).
+			Tooltip: Every NPC in the world offers one quest a day. The Guide has his own and passes on some of the others' (his Help button becomes Quests).
 		}
 
 		QuestSlotsBase: {

@@ -2,15 +2,20 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.UI.Chat;
 
 namespace RPGLeveling.Common.Quests
 {
 	/// <summary>The Guide's "Quests" button, presented like the Angler's: each press shows the next request in the voice of
-	/// the NPC who asked, and hands in a quest when it's ready. The vanilla Help button's tips come after the last request.</summary>
+	/// the NPC who asked, and hands in a quest when it's ready. The vanilla Help button's tips come after the last request.
+	/// Damar (25 Dec): everyone else has a Quest button of their own, under the chat window, for their own quest only.</summary>
 	public class GuideQuests : GlobalNPC
 	{
 		private delegate void SetButtonsOrig(ref string button, ref string button2);
@@ -21,6 +26,11 @@ namespace RPGLeveling.Common.Quests
 			MethodInfo m = typeof(NPCLoader).GetMethod("SetChatButtons", BindingFlags.Public | BindingFlags.Static);
 			if (m != null)
 				MonoModHooks.Add(m, (SetButtonsHook)SetButtons);
+			On_Main.DrawNPCChatButtons += (orig, superColor, chatColor, numLines, focusText, focusText3) =>
+			{
+				orig(superColor, chatColor, numLines, focusText, focusText3);
+				DrawQuestButton(numLines);
+			};
 			var help = typeof(Main).GetMethod("HelpText", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance);
 			Mod.Logger.Info($"Guide quests: chat button hook {(m != null ? "on" : "MISSING")}, help tips {(help != null ? "found" : "missing")}, {QuestData.All.Count} quests");
 		}
@@ -49,6 +59,12 @@ namespace RPGLeveling.Common.Quests
 				var offer = qp.PendingOffer;
 				if (offer == null || !offer.Offered)
 					return true; // Crafting as normal
+				if (qp.FreeSlots == 0)
+				{
+					qp.PendingOffer = null;
+					Main.npcChatText = SlotsFull;
+					return false;
+				}
 				qp.Accept(offer);
 				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? "Thank you! I'll be waiting." : $"Thank you! I'll let {QuestPlayer.RequesterName(offer.Def)} know you're on it.";
 				Main.npcChatText = $"{from}\n\n[c/E2B85A:Quest accepted:] {offer.Def.Objective}\nIt's in your Journal (character panel, K).";
@@ -71,13 +87,15 @@ namespace RPGLeveling.Common.Quests
 			}
 
 			// Offers first (each can be accepted), then the quests already picked up, with their progress.
-			var open = qp.Board.Where(a => a.Offered).Concat(qp.Board.Where(a => a.Active)).ToList();
+			bool full = qp.FreeSlots == 0;
+			var open = (full ? new() : qp.GuideOffers()).Concat(qp.Board.Where(a => a.Active)).ToList();
 			qp.PendingOffer = null;
 			if (open.Count == 0)
 			{
 				int done = qp.Board.Count(a => a.Done);
-				Main.npcChatText = done > 0
-					? "That's everyone's requests done for today. Come back after dawn and I'll have new ones."
+				Main.npcChatText = full && done > 0
+					? "You've done all you can for one day. Come back after dawn and I'll have new requests."
+					: done > 0 ? "I've nothing more for today. Come back after dawn and I'll have new requests."
 					: "Nobody in town needs anything right now. Requests come in at dawn, and more of them as more people move in.";
 				return false;
 			}
@@ -95,14 +113,7 @@ namespace RPGLeveling.Common.Quests
 				return false;
 			}
 			var q = open[qp.GuideIndex++];
-			var (have, need, detail) = qp.Progress(q);
-			string progress = q.Def.Kind switch
-			{
-				QuestKind.Fetch => detail,
-				QuestKind.Kill => $"{have} / {need}",
-				_ => need > 1 ? $"{have} / {need}" : "not yet",
-			};
-			string diff = q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]";
+			string progress = ProgressText(qp, q), diff = Difficulty(q);
 			// Damar (23 Dec): the Guide's own requests are in his own words, not relayed about himself. Pets and town
 			// slimes can't talk, so the Guide describes them instead of quoting them.
 			int asker = QuestPlayer.RequesterType(q.Def);
@@ -114,6 +125,7 @@ namespace RPGLeveling.Common.Quests
 			if (q.Offered)
 			{
 				qp.PendingOffer = q;
+				qp.PendingNpc = Main.LocalPlayer.talkNPC;
 				footer = $"{diff} {q.Def.Objective}\nReward: {QuestPlayer.RewardText(q.Def)}\n[c/E2B85A:Press Accept to take it on], or Quests for the next request. ({qp.GuideIndex} of {open.Count})";
 			}
 			else
@@ -121,6 +133,89 @@ namespace RPGLeveling.Common.Quests
 			Main.npcChatText = $"{intro}\n\n{footer}";
 			SoundEngine.PlaySound(SoundID.MenuTick);
 			return false;
+		}
+
+		private const string SlotsFull = "You've taken on as many quests as you can for now. A slot frees up at the dawn after you finish or abandon one.";
+
+		private static string Difficulty(ActiveQuest q) => q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]";
+
+		private static string ProgressText(QuestPlayer qp, ActiveQuest q)
+		{
+			var (have, need, detail) = qp.Progress(q);
+			return q.Def.Kind == QuestKind.Fetch ? detail : q.Def.Kind == QuestKind.Kill || need > 1 ? $"{have} / {need}" : "not yet";
+		}
+
+		/// <summary>The Quest button of every NPC but the Guide. It hangs under the chat window because some NPCs already use
+		/// all of the vanilla buttons. Shown only while they have something for the player.</summary>
+		private static void DrawQuestButton(int numLines)
+		{
+			Player p = Main.LocalPlayer;
+			if (!QuestPlayer.Enabled || p.talkNPC < 0 || Main.npc[p.talkNPC].type == NPCID.Guide)
+				return;
+			NPC npc = Main.npc[p.talkNPC];
+			var qp = p.GetModPlayer<QuestPlayer>();
+			var q = qp.From(npc);
+			if (q == null)
+				return;
+			bool ready = qp.IsReady(q), pending = qp.PendingOffer == q;
+			string label = ready ? "Hand in quest" : pending ? "Accept quest" : q.Accepted ? "Quest progress" : "Quest";
+
+			var font = FontAssets.MouseText.Value;
+			Vector2 size = ChatManager.GetStringSize(font, label, new Vector2(0.9f));
+			int right = Main.screenWidth / 2 + TextureAssets.ChatBack.Width() / 2;
+			var box = new Rectangle(right - (int)size.X - 32, 100 + (numLines + 2) * 30 + 4, (int)size.X + 32, 34);
+			bool hover = box.Contains(Main.mouseX, Main.mouseY) && !PlayerInput.IgnoreMouseInterface;
+			Utils.DrawInvBG(Main.spriteBatch, box, new Color(63, 65, 151, 255) * (hover ? 1f : 0.8f));
+			Color text = hover ? Color.White : ready ? new Color(150, 255, 120) : q.Accepted ? new Color(200, 200, 200) : new Color(226, 184, 90);
+			ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, font, label, new Vector2(box.X + 16, box.Y + 7), text, 0f, Vector2.Zero, new Vector2(0.9f));
+			if (!hover)
+				return;
+			p.mouseInterface = true;
+			if (!Main.mouseLeft || !Main.mouseLeftRelease)
+				return;
+			Main.mouseLeftRelease = false;
+			p.releaseUseItem = false;
+			PressQuest(qp, npc, q);
+		}
+
+		/// <summary>One press of an NPC's Quest button: hand in, accept the offer on show, or read it out.</summary>
+		internal static void PressQuest(QuestPlayer qp, NPC npc, ActiveQuest q)
+		{
+			bool critter = NPCID.Sets.IsTownPet[npc.type] || NPCID.Sets.IsTownSlime[npc.type];
+			Main.npcChatCornerItem = 0;
+			if (qp.IsReady(q))
+			{
+				string reward = qp.HandIn(q);
+				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} is delighted." : "You did it! Thank you. Here, you've earned this.")}\n\n[c/96FF78:Quest complete:] {q.Def.Objective}\nReward: {reward}";
+				SoundEngine.PlaySound(SoundID.Grab);
+				return;
+			}
+			if (q.Offered && qp.PendingOffer == q)
+			{
+				if (qp.FreeSlots == 0)
+				{
+					qp.PendingOffer = null;
+					Main.npcChatText = SlotsFull;
+					return;
+				}
+				qp.Accept(q);
+				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} looks at you hopefully." : "Thank you! Bring it to me or the Guide when it's done.")}\n\n[c/E2B85A:Quest accepted:] {q.Def.Objective}\nIt's in your Journal (character panel, K).";
+				SoundEngine.PlaySound(SoundID.Grab);
+				return;
+			}
+			string footer = $"{Difficulty(q)} {q.Def.Objective}";
+			if (q.Accepted)
+				footer += $" [c/96FF78:(accepted)]\nProgress: {ProgressText(qp, q)}\nReward: {QuestPlayer.RewardText(q.Def)}";
+			else if (qp.FreeSlots == 0)
+				footer += $"\nReward: {QuestPlayer.RewardText(q.Def)}\n[c/E6A05A:Your quest slots are full until dawn.]";
+			else
+			{
+				qp.PendingOffer = q;
+				qp.PendingNpc = npc.whoAmI;
+				footer += $"\nReward: {QuestPlayer.RewardText(q.Def)}\n[c/E2B85A:Press Accept quest to take it on.]";
+			}
+			Main.npcChatText = $"{q.Def.Voice}\n\n{footer}";
+			SoundEngine.PlaySound(SoundID.MenuTick);
 		}
 
 		private static string Capital(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);

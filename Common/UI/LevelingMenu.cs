@@ -875,9 +875,9 @@ namespace RPGLeveling.Common.UI
 				var qp = Main.LocalPlayer.GetModPlayer<Quests.QuestPlayer>();
 				int slots = Quests.QuestPlayer.SlotCount(), next = Quests.QuestPlayer.NPCsForNextSlot(), have = Quests.QuestPlayer.MovedInCount();
 				string more = next > 0 ? $" Next slot at {next} town NPCs (you have {have})." : "";
-				int waiting = qp.Board.Count(a => a.Offered);
-				string offers = waiting > 0 ? $" {waiting} request{(waiting == 1 ? "" : "s")} waiting at the Guide." : "";
-				info.SetText($"Quests you picked up from the Guide. Quest slots: {slots}.{more}\nPress Quests at the Guide to pick up or hand in.{offers} New requests at dawn. Completed: {qp.TotalCompleted:N0}.");
+				int waiting = qp.Board.Count(a => a.Offered && Quests.QuestPlayer.Requester(a.Def) != null);
+				string offers = waiting > 0 ? $" {waiting} {(waiting == 1 ? "NPC has" : "NPCs have")} a request." : "";
+				info.SetText($"Quest slots: {qp.SlotsUsed} of {slots} used.{more}\nPick up and hand in at the NPC who asked, or at the Guide.{offers} New requests at dawn. Completed: {qp.TotalCompleted:N0}.");
 			});
 
 			var list = new UIList();
@@ -912,7 +912,7 @@ namespace RPGLeveling.Common.UI
 					list.Add(new QuestCard(a));
 				if (order.Count == 0)
 				{
-					var none = new UIText("No quests picked up yet. Talk to the Guide and press Quests: the town's NPCs send their requests through him.", 0.75f) { TextColor = UIArt.Muted };
+					var none = new UIText("No quests picked up yet. Ask the town's NPCs, or the Guide, who passes on some of their requests.", 0.75f) { TextColor = UIArt.Muted };
 					none.Width.Set(0f, 1f);
 					none.Height.Set(30f, 0f);
 					list.Add(none);

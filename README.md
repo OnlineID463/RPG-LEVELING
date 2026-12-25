@@ -2,10 +2,18 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.83)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.84)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.84
+
+- **Every NPC gives their own quest.** Each NPC in the world, housed or not, offers one quest a day. A Quest button hangs under their chat window while they have something for you: it reads out the request, then becomes Accept, then Hand in.
+- **The Guide passes some of them on.** He always has his own quest, plus a random pick of what the others are offering that day, one for each free quest slot. A quest taken in one place is gone from the other.
+- **Hand in at either place:** the NPC who asked, or the Guide, wherever you picked it up.
+- **Quest slots** (1, plus 1 for every 4 NPCs moved in, up to 4) now limit how many quests you can take on, not how many are offered.
+- **The Travelling Merchant has 8 quests.** He leaves at dusk, but an accepted quest stays and the Guide takes it. An offer you didn't accept leaves with him.
 
 ## What's new in 0.2.83
 

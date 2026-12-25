@@ -21,6 +21,9 @@ namespace RPGLeveling.Common.Quests
 		public bool Tracked, Done, Abandoned, Announced;
 		/// <summary>Damar (23 Dec): quests are offers until picked up at the Guide; only accepted ones count and show in the Journal.</summary>
 		public bool Accepted;
+		/// <summary>Damar (25 Dec): the Guide passes this offer on today. Every offer can be picked up from the NPC who made it.</summary>
+		public bool AtGuide;
+		public readonly int Order = Main.rand?.Next() ?? 0; // the order the Guide brings them up in
 		public readonly HashSet<int> Seen = new(); // NPC types already counted (Bestiary quests)
 
 		public bool Open => !Done && !Abandoned;
@@ -29,7 +32,10 @@ namespace RPGLeveling.Common.Quests
 	}
 
 	/// <summary>Damar (23 Dec): the Guide passes on requests from the town's NPCs, like the Angler's quests. Slots grow
-	/// with the NPCs that have moved in, the board refreshes at dawn, Hard quests also give a gem. Saved per character.</summary>
+	/// with the NPCs that have moved in, the board refreshes at dawn, Hard quests also give a gem. Saved per character.
+	/// Damar (25 Dec): every NPC in the world offers one quest of their own a day. The Guide has his own, plus a random
+	/// pick of the others' (as many as there are free slots). The board holds all of these offers; slots limit how many
+	/// can be accepted.</summary>
 	public class QuestPlayer : ModPlayer
 	{
 		private static LevelingConfig Cfg => LevelingConfig.Instance;
@@ -40,8 +46,9 @@ namespace RPGLeveling.Common.Quests
 		public int Version;
 		/// <summary>Which open quest the Guide shows next.</summary>
 		public int GuideIndex;
-		/// <summary>The offer the Guide is showing right now: his second button reads Accept while it's set.</summary>
+		/// <summary>The offer being shown right now by the NPC in PendingNpc: their button reads Accept while it's set.</summary>
 		public ActiveQuest PendingOffer;
+		public int PendingNpc = -1;
 
 		// Damar (23 Dec): a hidden streak per NPC. Finishing one of their quests on consecutive days raises the rewards
 		// from them: +10% per day after the first, up to +50%. Missing a day starts it over. Days count dawns you play through.
@@ -50,7 +57,7 @@ namespace RPGLeveling.Common.Quests
 		public const float StreakStep = 0.10f;
 		public const int StreakMaxDays = 6;
 
-		private static int StreakKey(QuestDef q) => q.Requesters[0];
+		private static int StreakKey(QuestDef q) => q.Asker;
 
 		/// <summary>The streak a hand-in today would make for this NPC.</summary>
 		private int StreakIfDoneToday(QuestDef q)
@@ -64,9 +71,6 @@ namespace RPGLeveling.Common.Quests
 
 		public static float StreakBonus(int streak) => StreakStep * (Math.Clamp(streak, 1, StreakMaxDays) - 1);
 
-		/// <summary>True if this NPC's streak is still alive (done yesterday or today).</summary>
-		private bool StreakAlive(QuestDef q) => streaks.TryGetValue(StreakKey(q), out var s) && s.lastDay >= Day - 1 && s.streak >= 1;
-
 		private bool wasDay = true;
 		private int tick;
 
@@ -76,11 +80,14 @@ namespace RPGLeveling.Common.Quests
 
 		public static bool MovedIn(NPC n) => n.active && n.townNPC && (n.type == NPCID.Guide || !n.homeless);
 
+		/// <summary>Anyone in the world can ask for something, housed or not (the Travelling Merchant never has a house).</summary>
+		public static bool InWorld(NPC n) => n.active && n.townNPC;
+
 		public static int MovedInCount()
 		{
 			int c = 0;
 			for (int i = 0; i < Main.maxNPCs; i++)
-				if (MovedIn(Main.npc[i]) && Main.npc[i].type != NPCID.OldMan)
+				if (MovedIn(Main.npc[i]) && Main.npc[i].type != NPCID.OldMan && Main.npc[i].type != NPCID.TravellingMerchant)
 					c++;
 			return c;
 		}
@@ -96,18 +103,22 @@ namespace RPGLeveling.Common.Quests
 			return (slots - Cfg.QuestSlotsBase + 1) * Math.Max(1, Cfg.QuestNPCsPerSlot);
 		}
 
-		/// <summary>The NPC that stands behind a quest: the first of its requesters living in town.</summary>
+		/// <summary>Accepted quests, with today's finished and abandoned ones: they hold their slot until dawn.</summary>
+		public int SlotsUsed => Board.Count(a => a.Accepted);
+		public int FreeSlots => Math.Max(0, SlotCount() - SlotsUsed);
+
+		/// <summary>The NPC that stands behind a quest: the first of its requesters in the world.</summary>
 		public static NPC Requester(QuestDef q)
 		{
 			for (int i = 0; i < Main.maxNPCs; i++)
-				if (MovedIn(Main.npc[i]) && q.Requesters.Contains(Main.npc[i].type))
+				if (InWorld(Main.npc[i]) && q.Requesters.Contains(Main.npc[i].type))
 					return Main.npc[i];
 			return null;
 		}
 
 		public static int RequesterType(QuestDef q) => Requester(q)?.type ?? q.Requesters[0];
 
-		/// <summary>"Wanda the Nurse", or just the role when nobody of that kind lives here now.</summary>
+		/// <summary>"Wanda the Nurse", or just the role when nobody of that kind is here now.</summary>
 		public static string RequesterName(QuestDef q)
 		{
 			NPC n = Requester(q);
@@ -118,7 +129,13 @@ namespace RPGLeveling.Common.Quests
 			return string.IsNullOrEmpty(given) || given == role ? "the " + role : $"{given} the {role}";
 		}
 
-		private bool Available(QuestDef q) => q.StageMet && Player.GetModPlayer<LevelPlayer>().Level >= q.LevelNeeded && Requester(q) != null && !Board.Any(a => a.Def == q);
+		private bool Available(QuestDef q) => q.StageMet && Player.GetModPlayer<LevelPlayer>().Level >= q.LevelNeeded;
+
+		/// <summary>What this NPC has for the player: their open quest or offer, or null.</summary>
+		public ActiveQuest From(NPC npc) => Board.FirstOrDefault(a => a.Open && a.Def.Requesters.Contains(npc.type));
+
+		/// <summary>The offers the Guide can bring up now, in a random order. An NPC who has left takes their offer along.</summary>
+		public List<ActiveQuest> GuideOffers() => Board.Where(a => a.Offered && a.AtGuide && Requester(a.Def) != null).OrderBy(a => a.Order).ToList();
 
 		public void Accept(ActiveQuest a)
 		{
@@ -133,28 +150,41 @@ namespace RPGLeveling.Common.Quests
 
 		// ---------- Board upkeep ----------
 
-		/// <summary>Fills empty slots. Done and abandoned quests hold their slot until dawn.</summary>
+		/// <summary>Gives every NPC in the world without a quest today a new one to offer, and the Guide his pick of them.
+		/// Done and abandoned quests stay until dawn, so an NPC asks once a day.</summary>
 		public void Fill()
 		{
 			if (!Enabled || Main.gameMenu)
 				return;
-			int slots = SlotCount();
-			bool added = false;
-			while (Board.Count < slots)
+			// An offer to beat a boss is void once somebody has beaten it.
+			bool changed = Board.RemoveAll(a => a.Offered && !a.Def.StageMet) > 0;
+
+			var present = new HashSet<int>();
+			for (int i = 0; i < Main.maxNPCs; i++)
+				if (InWorld(Main.npc[i]))
+					present.Add(Main.npc[i].type);
+			var busy = Board.Select(a => a.Def.Asker).ToHashSet();
+			foreach (var asker in QuestData.All.Where(q => !busy.Contains(q.Asker) && q.Requesters.Any(present.Contains) && Available(q)).GroupBy(q => q.Asker))
 			{
-				var pool = QuestData.All.Where(Available).ToList();
-				// NPCs on a streak ask a little more often, so a streak can actually be kept going.
-				pool.AddRange(pool.Where(StreakAlive).SelectMany(q => new[] { q, q }).ToList());
+				var pool = asker.ToList();
+				Board.Add(new ActiveQuest { Def = pool[Main.rand.Next(pool.Count)], AtGuide = asker.Key == NPCID.Guide });
+				changed = true;
+			}
+
+			// The Guide's pick of the others' requests: one for every free slot.
+			int picks = GuideOffers().Count(a => a.Def.Asker != NPCID.Guide);
+			for (int free = FreeSlots; picks < free; picks++)
+			{
+				var pool = Board.Where(a => a.Offered && !a.AtGuide && Requester(a.Def) != null).ToList();
 				if (pool.Count == 0)
 					break;
-				// Damar: the board always offers at least one Easy quest.
-				bool needEasy = !Board.Any(a => a.Open && !a.Def.Hard) && pool.Any(q => !q.Hard);
-				if (needEasy)
-					pool = pool.Where(q => !q.Hard).ToList();
-				Board.Add(new ActiveQuest { Def = pool[Main.rand.Next(pool.Count)] });
-				added = true;
+				// Damar: the Guide always has at least one Easy quest, if anyone does.
+				if (!Board.Any(a => a.Open && (a.Accepted || a.AtGuide) && !a.Def.Hard) && pool.Any(a => !a.Def.Hard))
+					pool.RemoveAll(a => a.Def.Hard);
+				pool[Main.rand.Next(pool.Count)].AtGuide = true;
+				changed = true;
 			}
-			if (added)
+			if (changed)
 				Version++;
 		}
 
@@ -189,7 +219,7 @@ namespace RPGLeveling.Common.Quests
 			if (Main.dayTime && !wasDay)
 				NewDay();
 			wasDay = Main.dayTime;
-			if (PendingOffer != null && (Player.talkNPC < 0 || Main.npc[Player.talkNPC].type != NPCID.Guide))
+			if (PendingOffer != null && Player.talkNPC != PendingNpc)
 				PendingOffer = null;
 
 			if (++tick % 20 != 0)
@@ -213,7 +243,7 @@ namespace RPGLeveling.Common.Quests
 				{
 					a.Announced = true;
 					if (a.Tracked || a.Def.Kind != QuestKind.Fetch)
-						Main.NewText($"Quest ready: {a.Def.Objective}. Hand it in to the Guide.", new Color(150, 255, 120));
+						Main.NewText($"Quest ready: {a.Def.Objective}. Hand it in to {HandInTo(a.Def)}.", new Color(150, 255, 120));
 				}
 				else if (!ready)
 					a.Announced = false;
@@ -280,6 +310,8 @@ namespace RPGLeveling.Common.Quests
 					Version++;
 				}
 		}
+
+		private static string HandInTo(QuestDef q) => q.Asker == NPCID.Guide || Requester(q) == null ? "the Guide" : $"{RequesterName(q)} or the Guide";
 
 		private int CountItems(int[] types)
 		{
@@ -478,6 +510,7 @@ namespace RPGLeveling.Common.Quests
 				["a"] = a.Abandoned,
 				["seen"] = a.Seen.ToList(),
 				["acc"] = a.Accepted,
+				["guide"] = a.AtGuide,
 			}).ToList();
 		}
 
@@ -499,6 +532,9 @@ namespace RPGLeveling.Common.Quests
 				var a = new ActiveQuest { Def = def, Progress = t.GetInt("p"), Tracked = t.GetBool("t"), Done = t.GetBool("d"), Abandoned = t.GetBool("a") };
 				// 0.2.50 had no pick-up step: keep quests with progress, the rest become offers again.
 				a.Accepted = t.ContainsKey("acc") ? t.GetBool("acc") : a.Progress > 0 || a.Done;
+				a.AtGuide = t.GetBool("guide");
+				if (a.Offered && !t.ContainsKey("guide"))
+					continue; // an offer from before 0.2.84, when an NPC could have several: they'll make a new one
 				foreach (int s in t.GetList<int>("seen"))
 					a.Seen.Add(s);
 				Board.Add(a);

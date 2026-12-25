@@ -281,7 +281,11 @@ namespace RPGLeveling.Common.Commands
 								foreach (var q in qp.Board.Where(q => q.Open))
 								{
 									if (!q.Accepted)
+									{
+										if (qp.FreeSlots == 0)
+											continue;
 										qp.Accept(q);
+									}
 									if (q.Def.Kind == Quests.QuestKind.Fetch)
 									{
 										if (q.Def.CoinCost > 0)
@@ -302,7 +306,7 @@ namespace RPGLeveling.Common.Commands
 						}
 						caller.Reply($"Quest slots {Quests.QuestPlayer.SlotCount()} ({Quests.QuestPlayer.MovedInCount()} town NPCs moved in):", Info);
 						foreach (var q in qp.Board)
-							caller.Reply($"  {(q.Done ? "[done] " : q.Abandoned ? "[abandoned] " : qp.IsReady(q) ? "[ready] " : !q.Accepted ? "[offer] " : "")}{q.Def.Objective} ({(q.Def.Hard ? "Hard" : "Easy")}, {Quests.QuestPlayer.RequesterName(q.Def)})", Info);
+							caller.Reply($"  {(q.Done ? "[done] " : q.Abandoned ? "[abandoned] " : qp.IsReady(q) ? "[ready] " : !q.Accepted ? q.AtGuide ? "[offer, also at the Guide] " : "[offer] " : "")}{q.Def.Objective} ({(q.Def.Hard ? "Hard" : "Easy")}, {Quests.QuestPlayer.RequesterName(q.Def)})", Info);
 						break;
 					}
 					default:

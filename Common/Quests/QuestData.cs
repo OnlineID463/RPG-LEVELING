@@ -20,6 +20,8 @@ namespace RPGLeveling.Common.Quests
 	{
 		public string Id;
 		public int[] Requesters;
+		/// <summary>Who asks, as one type (all town pets count as one asker, and so do all town slimes).</summary>
+		public int Asker => Requesters[0];
 		public QuestStage Stage;
 		public QuestKind Kind;
 		public bool Hard;
@@ -55,7 +57,7 @@ namespace RPGLeveling.Common.Quests
 		public QuestDef When(Func<bool> extra) { Extra = extra; return this; }
 		public QuestDef Level(int level) { MinLevel = level; return this; }
 
-		/// <summary>Player level needed before the Guide offers it: Easy quests none, Hard quests 4 under the level cap of
+		/// <summary>Player level needed before it's offered: Easy quests none, Hard quests 4 under the level cap of
 		/// their stage, boss quests 2 under (the cap is set for that boss).</summary>
 		public int LevelNeeded
 		{
@@ -124,7 +126,7 @@ namespace RPGLeveling.Common.Quests
 			Zoo = N(NPCID.BestiaryGirl), Tavern = N(NPCID.DD2Bartender), Goblin = N(NPCID.GoblinTinkerer), Witch = N(NPCID.WitchDoctor),
 			Mech = N(NPCID.Mechanic), Cloth = N(NPCID.Clothier), Stylist = N(NPCID.Stylist), Party = N(NPCID.PartyGirl), Wizard = N(NPCID.Wizard),
 			Tax = N(NPCID.TaxCollector), Pirate = N(NPCID.Pirate), Steam = N(NPCID.Steampunker), Truffle = N(NPCID.Truffle), Cyborg = N(NPCID.Cyborg),
-			Santa = N(NPCID.SantaClaus), Princess = N(NPCID.Princess),
+			Santa = N(NPCID.SantaClaus), Princess = N(NPCID.Princess), Traveller = N(NPCID.TravellingMerchant),
 			Pets = N(NPCID.TownCat, NPCID.TownDog, NPCID.TownBunny),
 			Slimes = N(NPCID.TownSlimeBlue, NPCID.TownSlimeGreen, NPCID.TownSlimeOld, NPCID.TownSlimePurple, NPCID.TownSlimeRainbow, NPCID.TownSlimeRed, NPCID.TownSlimeYellow, NPCID.TownSlimeCopper);
 
@@ -491,6 +493,25 @@ namespace RPGLeveling.Common.Quests
 				.Need(1, "Prismatic Lacewing", ItemID.EmpressButterfly);
 			Q(Princess, Plant, true, "Bring a Pumpkin Moon or Frost Moon boss drop", "A trophy from the Pumpkin Moon or the Frost Moon, for the royal hall.")
 				.Need(1, "Pumpkin or Frost Moon boss drop", MoonBossDrops);
+
+			// ---------- Travelling Merchant (Damar, 25 Dec) ----------
+			// He leaves at dusk, so nothing here has to be handed to him in person: the Guide takes it too.
+			Q(Traveller, S, false, "Visit the Desert, the Snow and the Jungle", "I've sold trinkets from every land but this one. Walk the sand, the snow and the jungle, and tell me what sells there.")
+				.ReachBits(3, p => (p.ZoneDesert ? 1 : 0) | (p.ZoneSnow ? 2 : 0) | (p.ZoneJungle ? 4 : 0));
+			Q(Traveller, S, false, "Bring 5 Coral and 5 Seashells", "Inland folk pay silly money for a bit of the sea. Five Coral, five Seashells.")
+				.Need(5, "Coral", ItemID.Coral).Need(5, "Seashells", ItemID.Seashell);
+			Q(Traveller, S, false, "Bring 3 Sapphires and 3 Emeralds", "A sultan I know collects blue and green. Three Sapphires and three Emeralds, uncut.")
+				.Need(3, "Sapphires", ItemID.Sapphire).Need(3, "Emeralds", ItemID.Emerald);
+			Q(Traveller, S, true, "Bring 1 Magic Mirror or Ice Mirror", "A mirror that takes you home! I haven't been home in years. Find me one, would you?")
+				.Need(1, "Magic Mirror or Ice Mirror", ItemID.MagicMirror, ItemID.IceMirror);
+			Q(Traveller, Evil, false, "Bring 10 Sturdy Fossils", "Old bones, new money. Ten Sturdy Fossils from under the desert.")
+				.Need(10, "Sturdy Fossils", ItemID.FossilOre);
+			Q(Traveller, HM, false, "Defeat 20 Mummies", "The desert road isn't safe since the mummies woke up. Twenty fewer and I might make it here on time.")
+				.Kill(20, Types(NPCID.Mummy, NPCID.DarkMummy, NPCID.LightMummy, NPCID.BloodMummy));
+			Q(Traveller, HM, true, "Visit Space, the Ocean and the Underworld", "The grand tour! Up to the stars, out to the sea and down to the fire. I'd go myself, but my knees...")
+				.ReachBits(3, p => (p.ZoneSkyHeight ? 1 : 0) | (p.ZoneBeach ? 2 : 0) | (p.ZoneUnderworldHeight ? 4 : 0));
+			Q(Traveller, Plant, true, "Bring 10 Ectoplasm", "Bottled ghost. There's a buyer for everything, my friend. Ten Ectoplasm.")
+				.Need(10, "Ectoplasm", ItemID.Ectoplasm);
 
 			// ---------- Beat the next boss (Damar, 23 Dec): offered only until the world has beaten it ----------
 			Q(Guide, S, true, "Defeat King Slime", "There's a slime out there the size of a house, wearing a crown. Show it who's king.")
