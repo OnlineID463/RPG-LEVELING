@@ -188,7 +188,7 @@ namespace RPGLeveling.Common.Abilities
 			Requirement N(string k, long t, string s) => Requirement.Count(k, t, s);
 
 			// Combat
-			Add(AbilityId.Scan, "Scan", C, 1, ItemID.LifeformAnalyzer, "Shows the portrait, level and life bar of enemies and allies", Requirement.Level(5));
+			Add(AbilityId.Scan, "Scan", C, 1, ItemID.LifeformAnalyzer, "Shows the portrait, level and life bar of enemies and allies. Bosses get a big bar at the bottom of the screen", Requirement.Level(5));
 			Add(AbilityId.Bloodrush, "Bloodrush", C, 4, ItemID.BloodySpine, "Your kills heal 0.8% of max life (once a second)", N("kills", 1000, "Kill 1,000 enemies"), Requirement.Stat(StatType.Devotion, 10),
 				N("evilBossDefeats", 10, "Defeat the Eater of Worlds or Brain of Cthulhu 10 times"));
 			Add(AbilityId.CoupDeGrace, "Coup de Grace", C, 3, ItemID.EyeoftheGolem, "+8% damage to enemies below 15% life", N("critKills", 650, "Finish 650 enemies with a critical hit"));
@@ -198,7 +198,7 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.BountyHunter, "Bounty Hunter", C, 2, ItemID.GoldChest, "+25% XP from Elite enemies and +15% XP from bosses", N("elites", 30, "Kill 30 Elite enemies"));
 			Add(AbilityId.GiantSlayer, "Giant Slayer", C, 3, ItemID.Ruler, "+6% damage to enemies 5 or more levels above you", N("underBossKills", 5, "Beat 5 bosses while 5+ levels below them"));
 			Add(AbilityId.OpeningStrike, "Opening Strike", C, 4, ItemID.FeralClaws, "+12% damage on your first hit against an enemy at full life", N("kills", 2500, "Kill 2,500 enemies"));
-			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
+			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.
 			var K = AbilityCategory.Class;

@@ -26,9 +26,23 @@ namespace RPGLeveling.Common.UI
 		private static readonly Color Gold = new(255, 196, 40), GoldLight = new(255, 236, 130);
 
 		/// <summary>Scan of an enemy NPC, in the main Scan spot.</summary>
-		public static void Draw(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus, float lifeNow = -1, int lifeMax = -1)
+		public static void Draw(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus, float lifeNow = -1, int lifeMax = -1) =>
+			DrawNPC(sb, npc, level, playerLevel, plus, null, lifeNow, lifeMax);
+
+		/// <summary>A boss's bar, a third bigger, centred with its bottom edge at <paramref name="bottom"/>. Returns its height.</summary>
+		public static float DrawBoss(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus, float bottom, float lifeNow, int lifeMax)
+		{
+			DrawNPC(sb, npc, level, playerLevel, plus, bottom, lifeNow, lifeMax);
+			return lastHeight;
+		}
+
+		private static float lastHeight;
+
+		private static void DrawNPC(SpriteBatch sb, NPC npc, int level, int playerLevel, bool plus, float? bossBottom, float lifeNow, int lifeMax)
 		{
 			float s = LevelingClientConfig.Instance.HudScale * 1.12f; // a touch larger than the raw HUD scale (Damar)
+			if (bossBottom != null)
+				s *= 1.35f;
 			float shownLife = lifeNow >= 0 ? lifeNow : npc.life;
 			var secrets = Main.LocalPlayer.GetModPlayer<Secrets.SecretPlayer>();
 			// A voodoo doll's victim shows as what the doll really calls.
@@ -50,8 +64,9 @@ namespace RPGLeveling.Common.UI
 					Utils.DrawBorderString(sb, "...", new Vector2(r.Right - 14f * sc, r.Y), Color.White, 0.8f * sc);
 			}
 			DrawCore(sb, s, null, shownName, null, default, lifeNow >= 0 ? lifeNow : npc.life, lifeMax > 0 ? lifeMax : npc.lifeMax, level, playerLevel,
-				plus ? $"Defense {(int)(npc.defense * MobLevels.DefenseFor(npc, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.LevelOf(npc)))}   Contact damage {npc.damage}" : null, Portrait, true,
-				buffs: plus ? ShownBuffs(npc) : null, buffName: npc.GivenOrTypeName, buffMax: 33, buffPerRow: 11);
+				plus ? $"Defense {(int)(npc.defense * MobLevels.DefenseFor(npc, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.LevelOf(npc)))}   Contact damage {npc.damage}" : null, Portrait, bossBottom == null,
+				buffs: plus ? ShownBuffs(npc) : null, buffName: npc.GivenOrTypeName, buffMax: bossBottom == null ? 33 : 14, buffPerRow: bossBottom == null ? 11 : 14,
+				centreBottom: bossBottom);
 		}
 
 		/// <summary>
@@ -182,7 +197,7 @@ namespace RPGLeveling.Common.UI
 		/// <param name="fixedAnchor">Where to draw; null = the main Scan spot (beside the hotbar, or where the player dragged it).</param>
 		private static Rectangle DrawCore(SpriteBatch sb, float s, Vector2? fixedAnchor, string name, string tag, Color tagColor,
 			float lifeNow, int lifeMaxNow, int level, int playerLevel, string extraLine, Action<Rectangle, float> drawPortrait, bool movable,
-			bool playerBar = false, int lifeFruit = 0, System.Collections.Generic.List<(int type, int time)> buffs = null, string buffName = null, int buffMax = 0, int buffPerRow = 1)
+			bool playerBar = false, int lifeFruit = 0, System.Collections.Generic.List<(int type, int time)> buffs = null, string buffName = null, int buffMax = 0, int buffPerRow = 1, float? centreBottom = null)
 		{
 			int buffRows = 0;
 			if (buffs != null)
@@ -226,6 +241,9 @@ namespace RPGLeveling.Common.UI
 			int nameRoom = (int)(26 * s); // the name and level sit above the bar, level with the portrait's top
 			float panelW = portraitSize + 10 * s + (left.Width * 2 + segments * mid.Width) * s;
 			float panelH = Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)) + portraitSize + (plus ? 26 * s : 8 * s) + buffRows * BuffRowHeight * s;
+			lastHeight = panelH;
+			if (centreBottom != null)
+				fixedAnchor = new Vector2((Main.screenWidth - panelW) / 2f, centreBottom.Value - panelH);
 			Vector2 anchor = fixedAnchor ?? (place.Custom ? new Vector2(place.X, place.Y)
 				: new Vector2((Main.playerInventory ? 640 : 490) + client.ScanOffsetX, 14 + client.ScanOffsetY));
 			float uiW = Main.screenWidth, uiH = Main.screenHeight; // already in UI units inside a UI-scaled layer

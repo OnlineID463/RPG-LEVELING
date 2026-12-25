@@ -214,6 +214,7 @@ namespace RPGLeveling.Common.Systems
 				return;
 			bool plus = ap.Has(Abilities.AbilityId.ScanPlus);
 			int myLevel = Main.LocalPlayer.GetModPlayer<LevelPlayer>().EffectiveLevel;
+			bool bossUp = DrawBossScan(ap, myLevel, plus);
 			DrawPartyScan(myLevel, plus);
 			if (Main.LocalPlayer.GetModPlayer<Secrets.SecretPlayer>().SelfScan)
 			{
@@ -227,7 +228,8 @@ namespace RPGLeveling.Common.Systems
 					UI.ScanPanel.DrawPlayer(Main.spriteBatch, other, ap.ScanPlayerEnemy, myLevel, plus);
 				return;
 			}
-			if (ap.ScanTarget < 0)
+			// Damar (25 Dec): while a boss bar is up, plain Scan shows only the boss; Scan+ keeps showing other enemies.
+			if (ap.ScanTarget < 0 || bossUp && !plus)
 				return;
 			NPC npc = Main.npc[ap.ScanTarget];
 			if (!npc.active || npc.lifeMax <= 1)
@@ -236,6 +238,69 @@ namespace RPGLeveling.Common.Systems
 			GroupLife(ref npc, out float life, out int lifeMax);
 			level = npc.TryGetGlobalNPC(out NPCs.LevelGlobalNPC g2) ? g2.Level : level;
 			UI.ScanPanel.Draw(Main.spriteBatch, npc, level, myLevel, plus, life, lifeMax);
+		}
+
+		/// <summary>
+		/// Scan of bosses (Damar, 25 Dec): a bigger bar at the bottom middle, where the game's own boss bar would be. It
+		/// stays for as long as the boss lives and is in range (the game's own 5,000 pixels) or being fought. At most 3 at
+		/// once, stacked upward, the one being fought at the bottom.
+		/// </summary>
+		private static bool DrawBossScan(Abilities.AbilityPlayer ap, int myLevel, bool plus)
+		{
+			bossBars.Clear();
+			Vector2 me = Main.LocalPlayer.Center;
+			int fought = ap.ScanBoss >= 0 && Main.npc[ap.ScanBoss].active ? BossKey(Main.npc[ap.ScanBoss]) : int.MinValue;
+			foreach (NPC n in Main.ActiveNPCs)
+			{
+				if (!HasBossBar(n) || n.lifeMax <= 1)
+					continue;
+				int key = BossKey(n);
+				float d = n.Distance(me);
+				if (d > 5000f && key != fought)
+					continue;
+				int at = bossBars.FindIndex(b => b.key == key);
+				if (at < 0)
+					bossBars.Add((n, key, key == fought ? -1f : d));
+				else if (d < bossBars[at].distance)
+					bossBars[at] = (n, key, d);
+			}
+			if (bossBars.Count == 0)
+				return false;
+			bossBars.Sort((a, b) => a.distance.CompareTo(b.distance));
+			float bottom = Math.Min(Main.screenHeight - 24, XPBarTop() - 4);
+			for (int i = 0; i < Math.Min(3, bossBars.Count); i++)
+			{
+				NPC npc = bossBars[i].npc;
+				GroupLife(ref npc, out float life, out int lifeMax);
+				int level = npc.TryGetGlobalNPC(out NPCs.LevelGlobalNPC g) ? g.Level : 0;
+				bottom -= UI.ScanPanel.DrawBoss(Main.spriteBatch, npc, level, myLevel, plus, bottom, life, lifeMax) + 6f;
+			}
+			return true;
+		}
+
+		private static readonly List<(NPC npc, int key, float distance)> bossBars = new();
+
+		/// <summary>Bosses, their parts, and the event bosses and pillars that have a boss icon on the map.</summary>
+		public static bool HasBossBar(NPC npc)
+		{
+			if (npc.realLife >= 0 && npc.realLife < Main.maxNPCs && Main.npc[npc.realLife].active)
+				npc = Main.npc[npc.realLife];
+			return !npc.friendly && (npc.boss || GroupOf(npc.type) >= 0 || npc.GetBossHeadTextureIndex() >= 0);
+		}
+
+		private static int GroupOf(int type)
+		{
+			for (int i = 0; i < BossGroups.Length; i++)
+				if (Array.IndexOf(BossGroups[i], type) >= 0)
+					return i;
+			return -1;
+		}
+
+		/// <summary>The same number for every part of one boss: its group, or the NPC that holds its life.</summary>
+		private static int BossKey(NPC npc)
+		{
+			int group = GroupOf(npc.type);
+			return group >= 0 ? -1 - group : npc.realLife >= 0 ? npc.realLife : npc.whoAmI;
 		}
 
 		/// <summary>Bosses made of several NPCs. The first type of each group is the one shown (portrait, name, level).</summary>

@@ -46,8 +46,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 			if (m.Move == 0 || npc.type == NPCID.MoonLordFreeEye)
 				return true; // True Eyes keep flying; they fire the moves' shots once the hands are gone
-			result = false; // the hands and head hold still while a move runs
-			npc.velocity = Vector2.Zero;
+			result = false; // the hands and head pause while a move runs, and travel with the core
+			npc.velocity = core.velocity;
 			return true;
 		}
 
@@ -186,8 +186,14 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private static bool PartDown(NPC n) => n.ai[0] == -2f;
 
+		/// <summary>Fighting, as opposed to appearing or teleporting (-1, -2), dying (2) or leaving (3).</summary>
+		private static bool MoonFighting(NPC core) => core.localAI[3] != 0f && core.ai[0] is 0f or 1f;
+
 		/// <summary>Below half his total life (core, hands and head together): Damar wants the second half harder.</summary>
-		private static bool MoonLow(NPC core)
+		private static bool MoonLow(NPC core) => MoonLife(core) <= 0.5f;
+
+		/// <summary>His total life, 0 to 1: core, hands and head together.</summary>
+		internal static float MoonLife(NPC core)
 		{
 			long life = core.life, max = core.lifeMax;
 			foreach (NPC n in Main.ActiveNPCs)
@@ -196,7 +202,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 					life += PartDown(n) ? 0 : Math.Max(0, n.life);
 					max += n.lifeMax;
 				}
-			return life * 2 <= max;
+			return max > 0 ? (float)((double)life / max) : 1f;
 		}
 
 		private static bool HandDown()
@@ -287,8 +293,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			// below 10% life. The second starts 0.7 s later (Barrage 1.2 s and the Well 1.6 s after a Triangle), and
 			// is never a second one that needs the True Eyes.
 			attacksSincePair++;
-			if (!low || pairMove != 0)
-				return;
+			if (!low || pairMove != 0 || chainCount > 0 && chainCount + 2 > ChainMax(npc))
+				return; // never more than 3 in a chain, this pair included
 			float chance = ArchUtil.LifeFrac(npc) < 0.1f ? 0.9f : attacksSincePair >= 2 ? 1f / 3f : 0f;
 			if (Main.rand.NextFloat() >= chance)
 				return;
@@ -309,7 +315,14 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void MoonMove(NPC npc)
 		{
-			npc.velocity *= 0.9f;
+			// He keeps up with a player who flies off (vanilla speed, faster when far behind). Standing still for a whole
+			// move left him so far back that he teleported, with a full-screen flash (Damar, 25 Dec).
+			Player near = ArchUtil.TargetOf(npc);
+			float behind = npc.Distance(near.Center) / 16f;
+			if (behind > 45f)
+				ArchUtil.Fly(npc, near.Center, MathHelper.Lerp(8f, 26f, Utils.GetLerpValue(45f, 110f, behind, true)), 15f);
+			else
+				npc.velocity *= 0.9f;
 			bool low = MoonLow(npc);
 			switch (Move)
 			{
@@ -458,6 +471,15 @@ namespace RPGLeveling.Common.Bosses.Arch
 				// The aim locks (slightly ahead of where you're going).
 				eye.localAI[1] = p.Center.X + p.velocity.X * 6f;
 				eye.localAI[2] = p.Center.Y + p.velocity.Y * 6f;
+			}
+			// Damar (25 Dec): a light telegraph just before each shot, so players he isn't aiming at can see the line coming.
+			// It follows the aim for 0.13 s, then sits brighter on the locked line for the last 0.2 s.
+			int beat = t % 30;
+			if (!Main.dedServ && beat is >= 9 and < 29)
+			{
+				bool locked = beat >= 17;
+				Vector2 at = locked ? new Vector2(eye.localAI[1], eye.localAI[2]) : p.Center + p.velocity * 6f;
+				ArchBeamDraw.Add(eye.Center, (at - eye.Center).ToRotation(), 70f * 16f, 2f, new Color(90, 230, 255) * (locked ? 0.4f : 0.18f));
 			}
 			if (t % 30 == 29)
 			{

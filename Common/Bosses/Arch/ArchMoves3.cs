@@ -867,7 +867,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 				{
 					End(arm);
 					ArchMoves hm = head.GetGlobalNPC<ArchMoves>();
-					hm.armWait = Math.Max(hm.armWait, ArchUtil.Secs(0.5f)); // 0.5 s before the next arm
+					hm.armWait = Math.Max(hm.armWait, ChainLow(head) ? ChainGap(head) / 2 : ArchUtil.Secs(0.5f)); // 0.5 s before the next arm, sooner below 45% life
 				}
 				return;
 			}

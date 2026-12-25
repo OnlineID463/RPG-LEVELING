@@ -48,6 +48,21 @@ namespace RPGLeveling.Common.Abilities
 		public bool ScanPlayerEnemy;
 		public uint ScanPlayerTick;
 		public uint ScanTick;
+		/// <summary>The boss last fought, kept apart so its own Scan bar doesn't take the regular Scan's place.</summary>
+		public int ScanBoss = -1;
+		public uint ScanBossTick;
+
+		private void ScanNPC(int index)
+		{
+			if (Systems.LevelingUISystem.HasBossBar(Main.npc[index]))
+			{
+				ScanBoss = index;
+				ScanBossTick = Main.GameUpdateCount;
+				return;
+			}
+			ScanTarget = index;
+			ScanTick = Main.GameUpdateCount;
+		}
 
 		public LevelPlayer LP => Player.GetModPlayer<LevelPlayer>();
 		public long Count(string key) => Counters.TryGetValue(key, out long v) ? v : 0;
@@ -379,8 +394,7 @@ namespace RPGLeveling.Common.Abilities
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			lastCombatTick = Main.GameUpdateCount;
-			ScanTarget = target.realLife >= 0 ? target.realLife : target.whoAmI;
-			ScanTick = Main.GameUpdateCount;
+			ScanNPC(target.realLife >= 0 ? target.realLife : target.whoAmI);
 			ScanPlayer = -1;
 
 			if (Has(AbilityId.Frostbite) && Main.rand.NextFloat() < 0.06f)
@@ -422,8 +436,7 @@ namespace RPGLeveling.Common.Abilities
 			lastCombatTick = Main.GameUpdateCount;
 			if (info.DamageSource.SourceNPCIndex >= 0)
 			{
-				ScanTarget = info.DamageSource.SourceNPCIndex;
-				ScanTick = Main.GameUpdateCount;
+				ScanNPC(info.DamageSource.SourceNPCIndex);
 				ScanPlayer = -1;
 			}
 			if (info.DamageSource.SourceOtherIndex == 0)
@@ -744,6 +757,8 @@ namespace RPGLeveling.Common.Abilities
 
 			if (ScanTarget >= 0 && (!Main.npc[ScanTarget].active || Main.GameUpdateCount - ScanTick > 600))
 				ScanTarget = -1;
+			if (ScanBoss >= 0 && (!Main.npc[ScanBoss].active || Main.GameUpdateCount - ScanBossTick > 600))
+				ScanBoss = -1;
 			// A PvP enemy drops off 10 s after your last hit; a clicked party member stays until they leave or die.
 			if (ScanPlayer >= 0 && (!Main.player[ScanPlayer].active || Main.player[ScanPlayer].dead
 				|| (ScanPlayerEnemy && Main.GameUpdateCount - ScanPlayerTick > 600)))

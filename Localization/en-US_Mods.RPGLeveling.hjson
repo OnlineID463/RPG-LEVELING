@@ -353,6 +353,11 @@ Configs: {
 			Tooltip: After Plantera, the chance that an elite enemy drops a Tempering Gem.
 		}
 
+		ChainAttacksBelowLifePercent: {
+			Label: Bosses chain attacks below this life (%)
+			Tooltip: Tempered and Arch Tempered bosses follow one special attack with another from this much life: 2 in a row, then 3 in a row from 20% life. 0 turns it off.
+		}
+
 		TemperedAttackGapPercent: {
 			Label: Tempered time between attacks (%)
 			Tooltip: Tempered bosses use the Arch Tempered moves, with this much time between attacks compared with Arch Tempered.

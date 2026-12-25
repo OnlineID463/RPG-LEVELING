@@ -66,6 +66,13 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		private void End(NPC npc)
 		{
+			if (ArchUtil.Server && Move != 0 && Chains(npc))
+			{
+				if (npc.type == NPCID.HallowBoss && Move == EmLastLight)
+					EndChain(npc); // she's stunned at the end of it, nothing follows
+				else
+					Linked(npc);
+			}
 			Move = 0;
 			T = 0;
 			SpotCount = 0;
@@ -100,21 +107,22 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (!arch)
 				return true;
 
+			if (npc.type == NPCID.MoonLordCore && !MoonFighting(npc))
+			{
+				// Appearing, teleporting to you, leaving or dying: his own AI fades a full-screen light in and out then,
+				// and a move starting there paused it halfway, which flashed the screen (Damar, 25 Dec).
+				Move = 0;
+				T = 0;
+				pairMove = 0;
+				chainCount = chainWait = 0;
+				return true;
+			}
 			if (npc.type == NPCID.EyeofCthulhu && ArchUtil.Server)
 				Watchers(npc);
 			if (Move == 0)
 			{
 				if (ArchUtil.Server)
-				{
-					switch (npc.type)
-					{
-						case NPCID.KingSlime: KingSlimeDecide(npc); break;
-						case NPCID.EyeofCthulhu: EyeDecide(npc); break;
-						case NPCID.EaterofWorldsHead: EaterDecide(npc); break;
-						case NPCID.BrainofCthulhu: BrainDecide(npc); break;
-						default: DecideLater(npc); break;
-					}
-				}
+					DecideOrChain(npc);
 				if (Move == 0)
 					return true;
 			}
@@ -129,6 +137,19 @@ namespace RPGLeveling.Common.Bosses.Arch
 				default: return MoveLater(npc);
 			}
 			return false;
+		}
+
+		/// <summary>Server: each boss's own choice of its next move, by its cooldowns.</summary>
+		private void Decide(NPC npc)
+		{
+			switch (npc.type)
+			{
+				case NPCID.KingSlime: KingSlimeDecide(npc); break;
+				case NPCID.EyeofCthulhu: EyeDecide(npc); break;
+				case NPCID.EaterofWorldsHead: EaterDecide(npc); break;
+				case NPCID.BrainofCthulhu: BrainDecide(npc); break;
+				default: DecideLater(npc); break;
+			}
 		}
 
 		public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter w)

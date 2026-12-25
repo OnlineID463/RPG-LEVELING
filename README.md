@@ -2,10 +2,16 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.84)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.85)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.85
+
+- **Bosses chain their attacks from 45% life** (Tempered and Arch Tempered): 2 special attacks in a row, then 3 in a row from 20% life, 0.6 s apart shrinking to 0.3 s (a third longer for Tempered), then a short breather. Waits between attacks also shrink by up to another 20% below 45%. The Eater of Worlds keeps its own rule (more at once the more it splits), and Skeletron Prime's arms follow each other sooner instead. The 45% is a config setting.
+- **Scan shows bosses in a big bar** at the bottom middle of the screen for as long as the boss is alive and in range, or being fought. Plain Scan shows only the boss meanwhile; Scan+ keeps showing other enemies in the usual spot.
+- **Moon Lord:** fixed the screen flashing during his fight. He now keeps up with you during his attacks instead of falling behind and teleporting, and no attack starts while he teleports or dies. His True Eye Triangle shows a faint line just before each shot.
 
 ## What's new in 0.2.84
 

@@ -24,14 +24,15 @@ namespace RPGLeveling.Common.Bosses.Arch
 		// to 60% of their length at 25% life and below, on top of each attack's own speed-up.
 		public static int Cd(NPC npc, float seconds) =>
 			Secs(seconds * (IsTempered(npc) ? Configs.LevelingConfig.Instance.TemperedAttackGapPercent / 100f : 1f)
-				* MathHelper.Lerp(1f, 0.6f, Low(npc, 100f, 25f)) / 1.1f); // Damar (24 Dec): attacks 10% faster
+				* MathHelper.Lerp(1f, 0.6f, Low(npc, 100f, 25f))
+				* (npc.type == NPCID.EaterofWorldsHead ? 1f : MathHelper.Lerp(1f, 0.8f, Low(npc, 45f, 10f))) / 1.1f); // below 45% another 20% shorter (Damar, 25 Dec); // Damar (24 Dec): attacks 10% faster
 
 		/// <summary>The server, or single player: the side that decides moves and spawns things.</summary>
 		public static bool Server => Main.netMode != NetmodeID.MultiplayerClient;
 
 		public static int Secs(float s) => (int)(s * 60f);
 
-		public static float LifeFrac(NPC npc) => npc.lifeMax > 0 ? (float)npc.life / npc.lifeMax : 1f;
+		public static float LifeFrac(NPC npc) => npc.type == NPCID.MoonLordCore ? ArchMoves.MoonLife(npc) : npc.lifeMax > 0 ? (float)npc.life / npc.lifeMax : 1f;
 
 		/// <summary>0 at <paramref name="from"/>% life, 1 at <paramref name="to"/>% life or less.</summary>
 		public static float Low(NPC npc, float from, float to) => MathHelper.Clamp((from - LifeFrac(npc) * 100f) / (from - to), 0f, 1f);

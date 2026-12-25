@@ -256,6 +256,11 @@ namespace RPGLeveling.Common.Configs
 		[Range(100, 300)]
 		public int TemperedAttackGapPercent;
 
+		/// <summary>From this much life, Tempered and Arch bosses chain their moves, 2 then 3 in a row (Damar, 25 Dec).</summary>
+		[DefaultValue(45)]
+		[Range(0, 100)]
+		public int ChainAttacksBelowLifePercent;
+
 		[DefaultValue(15f)]
 		[Range(0f, 100f)]
 		[Increment(0.5f)]
