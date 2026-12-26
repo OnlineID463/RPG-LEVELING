@@ -166,6 +166,7 @@ namespace RPGLeveling.Content.Bosses.Arch
 			NPC.value = 0;
 			NPC.npcSlots = 0f;
 			NPC.color = new Color(255, 205, 40, 150);
+			NPC.knockBackResist = 0.1f; // Damar (26 Dec): they were thrown around far too much; now 10% of a normal slime's
 			NPC.alpha = 60;
 			// Damar (24 Dec): bigger, so they stand out as the thing to kill first.
 			NPC.scale = 1.6f;
