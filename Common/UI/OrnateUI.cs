@@ -579,7 +579,7 @@ namespace RPGLeveling.Common.UI
 		{
 			float r = TreeLines.Radius(field);
 			bool big = ProficiencyData.NodeCount(t) > 40;
-			float main = MathHelper.Clamp(r * (big ? 0.105f : 0.2f), 16f, Size);
+			float main = MathHelper.Clamp(r * (big ? 0.105f : 0.15f), 16f, Size);
 			if (!ProficiencyData.IsSub(t, node) || ProficiencyData.IsJunction(t, node))
 				return main;
 			return Math.Max(10f, main * (ProficiencyData.Trees[(int)t][node].Effect == NodeEffect.StatPoint ? 0.5f : 0.4f));
@@ -657,8 +657,10 @@ namespace RPGLeveling.Common.UI
 			if (max <= 0 || pipsShown <= 0f || junction) // a junction has a single rank, so no pips
 				return;
 			Texture2D on = UIArt.Tex("PipOn"), off = UIArt.Tex("PipOff");
-			float pipScale = MathHelper.Clamp(box.Width / Size, 0.35f, 1f) * 1.4f;
-			float step = Math.Min(10f * pipScale, (box.Width + 4f) / max);
+			// Zoomed out they shrink with the web, so they keep clear of the nodes below just as in the default view.
+			float zoomOut = Math.Min(1f, WebView.Zoom);
+			float pipScale = MathHelper.Clamp(box.Width / zoomOut / Size, 0.35f, 1f) * 1.4f * zoomOut;
+			float step = Math.Min(10f * pipScale, (box.Width + 4f * zoomOut) / max);
 			float x0 = centre.X - step * (max - 1) / 2f - on.Width * pipScale / 2f;
 			for (int k = 0; k < max; k++)
 				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + box.Height / 2f), null, dim * pipsShown, 0f, Vector2.Zero, pipScale, SpriteEffects.None, 0f);

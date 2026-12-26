@@ -1552,6 +1552,15 @@ namespace RPGLeveling.Common.UI
 				Vector2 at = origin + WebView.Map(NodeCenter(t, n, size), size) + dir * 30f * WebView.NodeScale;
 				string text = branches[layout[n].Branch].ToUpperInvariant();
 				Vector2 ts = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * textScale;
+				if (WebView.Zoom <= 1f && WebView.Pan == Vector2.Zero)
+				{
+					// Keep the whole name inside the box in the default view; one with no room beside its capstone goes above it.
+					float x = MathHelper.Clamp(at.X, origin.X + ts.X / 2f + 4f, origin.X + size.X - ts.X / 2f - 4f);
+					if (Math.Abs(x - at.X) > 6f)
+						at.Y -= 26f * WebView.NodeScale;
+					at.X = x;
+					at.Y = MathHelper.Clamp(at.Y, origin.Y + ts.Y / 2f, origin.Y + size.Y - ts.Y / 2f + 6f);
+				}
 				Utils.DrawBorderString(spriteBatch, text, at - ts / 2f, new Color(226, 184, 90) * 0.85f, textScale);
 			}
 		}
