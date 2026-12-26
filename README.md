@@ -8,7 +8,7 @@ Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
 
 ## What's new in 0.2.106
-- **Quest chains also give the NPC's own item.** Twelve NPCs drop something when they're killed; finishing their chain now gives you that item too, on top of the chain's reward. The Nurse gives healing potions, the Wizard mana potions, the Demolitionist explosives, the Dryad Purification Powder, the Arms Dealer bullets and the Truffle something from his garden. See [Quest chains](#quest-chains).
+- **Quest chains also give the NPC's own item.** Twelve NPCs drop something when they're killed; finishing their chain now gives you that item too, on top of the chain's reward. The Nurse gives healing potions, the Wizard mana potions, the Demolitionist explosives, the Dryad Purification Powder, the Arms Dealer bullets, the Goblin Tinkerer gems and the Truffle something from his garden. See [Quest chains](#quest-chains).
 
 ## What's new in 0.2.105
 - **Every quest-giver has a quest chain.** 24 more stories, for 28 in all: every NPC who gives quests, plus the town pets and the town slimes. Each ends in its own reward: accessories, weapons, a sentry, a pet, a dye and a painting. See [Quest chains](#quest-chains).
@@ -963,6 +963,7 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | Truffle | 25 Mushroom Grass Seeds or 50 Glowing Mushrooms, at random. After Plantera, also a 15% chance of 8 Shroomite Bars |
 | Dryad | 50 Purification Powder. While the Steampunker lives in your world, also a 1 in 3 chance of 50 Green Solution |
 | Arms Dealer | 200 bullets of one random kind, from Musket Balls to Luminite Bullets |
+| Goblin Tinkerer | 3 random gems of the tier a hard quest gives at your level |
 | Guide | Green Cap |
 | Dye Trader | Exotic Scimitar |
 | Painter | Paintball Gun |

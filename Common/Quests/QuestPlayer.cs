@@ -474,6 +474,12 @@ namespace RPGLeveling.Common.Quests
 						if (roll == q.Chain.Luck)
 							LuckSaid = q.Chain.LuckLine;
 					}
+					for (int i = 0; i < q.Chain.Gems; i++)
+					{
+						int gem = RandomGem();
+						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), gem);
+						given += $", {QuestChain.Name(gem, 1)}";
+					}
 					if (q.Chain.Counter != null)
 						Player.GetModPlayer<Abilities.AbilityPlayer>().Add(q.Chain.Counter, q.Chain.CounterAmount);
 					reward = reward.Contains(q.Chain.RewardName) ? reward.Replace(q.Chain.RewardName, given) : $"{reward}, {given}";
@@ -511,6 +517,13 @@ namespace RPGLeveling.Common.Quests
 			return parts.Count == 0 ? "nothing" : string.Join(", ", parts);
 		}
 
+		/// <summary>A random gem of the tier that fits the player's level and the bosses beaten so far.</summary>
+		private int RandomGem()
+		{
+			int tier = Math.Clamp(1 + Player.GetModPlayer<LevelPlayer>().Level / 10, 1, Math.Max(1, Progression.MaxImbueTier - 1));
+			return ImbueItem.GetType(NPCs.LevelGlobalNPC.RollGemType(), tier);
+		}
+
 		private string PayReward(QuestDef q, float mult)
 		{
 			var lp = Player.GetModPlayer<LevelPlayer>();
@@ -529,8 +542,7 @@ namespace RPGLeveling.Common.Quests
 			}
 			if (GivesGem(q))
 			{
-				int tier = Math.Clamp(1 + lp.Level / 10, 1, Math.Max(1, Progression.MaxImbueTier - 1));
-				Player.QuickSpawnItem(src, ImbueItem.GetType(NPCs.LevelGlobalNPC.RollGemType(), tier));
+				Player.QuickSpawnItem(src, RandomGem());
 			}
 			if (mult <= 1f)
 				return RewardText(q);

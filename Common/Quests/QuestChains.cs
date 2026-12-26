@@ -33,6 +33,8 @@ namespace RPGLeveling.Common.Quests
 		/// <summary>A small chance of something more (the Truffle's Shroomite Bars). A count of 0 is nothing.</summary>
 		public Func<(int Type, int Count)> Luck;
 
+		/// <summary>Random gems given at the end, of the tier a hard quest gives at the player's level (the Goblin Tinkerer).</summary>
+		public int Gems;
 		/// <summary>What the NPC says when Luck pays out.</summary>
 		public string LuckLine;
 
@@ -265,6 +267,8 @@ namespace RPGLeveling.Common.Quests
 				.Kill(1, QuestData.Types(NPCID.DD2OgreT2, NPCID.DD2OgreT3));
 
 			q = New("reforge", NPCID.GoblinTinkerer, "The Tinkerer's Last Reforge", ModContent.ItemType<Content.Quests.GoblinToolbelt>);
+			q.Gems = 3;
+			q.ExtraText = () => "3 random gems";
 			q.Step(QuestStage.PostGoblins, false, "Bring 20 Iron or Lead Bars",
 				"There is one tool I never got to work. My old warchief broke it over my head. Twenty bars, and I'll try again.",
 				"The tool holds together, but it needs parts that only the army ever made.")
