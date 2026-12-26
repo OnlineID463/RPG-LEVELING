@@ -132,14 +132,16 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 			if (cd2 <= 0)
 			{
-				// Hive Mind: every 14 s, down to 8 s at 25% life. One cloud per player, plus 2.
+				// Hive Mind: every 14 s, down to 8 s at 25% life. Damar (25 Dec): too weak, so 6 clouds
+				// (was 3) and 3 more per extra player, at most 18. Each player's clouds form a ring round them.
 				cd2 = ArchUtil.Cd(npc, MathHelper.Lerp(14f, 8f, low));
 				Start(npc, QbHive, p.whoAmI);
-				int n = all.Count + 2;
+				int players = Math.Max(1, all.Count), n = Math.Min(18, 6 + 3 * (players - 1));
 				for (int i = 0; i < n; i++)
 				{
 					Player f = all.Count > 0 ? all[i % all.Count] : p;
-					ArchUtil.Spawn(npc, npc.Center + Main.rand.NextVector2Circular(120, 80), ModContent.NPCType<ArchBeeCloud>(), f.whoAmI, npc.whoAmI);
+					ArchUtil.Spawn(npc, npc.Center + Main.rand.NextVector2Circular(120, 80), ModContent.NPCType<ArchBeeCloud>(), f.whoAmI, npc.whoAmI,
+						i / players, n / players + (i % players < n % players ? 1 : 0));
 				}
 				return;
 			}
@@ -318,7 +320,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 			if (Hands(npc) > 0)
 				return;
-			// Grudge Skull: once both hands are gone, one slow homing skull per player. The next batch's timer only
+			// Grudge Skull: once both hands are gone, one homing skull per player. The next batch's timer only
 			// starts once every skull is gone.
 			int type = ModContent.NPCType<ArchSkull>();
 			if (grudgeOut)

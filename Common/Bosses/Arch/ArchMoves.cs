@@ -412,38 +412,45 @@ namespace RPGLeveling.Common.Bosses.Arch
 			switch (Move)
 			{
 				case EyeStare:
-					if (T < 84)
+				{
+					// Damar (25 Dec): a thin red aiming line follows each player for 2.5 s, then stops and brightens for 0.4 s
+					// and the Eye fires a 0.25 s laser along it: Confused 2 s if it hits.
+					const int aim = 36, locked = 186, fire = 210;
+					if (T < locked)
 					{
 						ArchUtil.Fly(npc, p.Center + new Vector2(0, -14 * 16f), 10f, 10f);
 						Face(npc, p.Center);
 					}
 					else
-						npc.velocity *= 0.9f;
-					if (T == 36)
-					{
+						npc.velocity *= 0.8f;
+					if (T == aim)
 						SoundEngine.PlaySound(SoundID.Roar, npc.Center);
+					if (T >= aim && T <= locked && (T < locked || ArchUtil.Server))
+					{
+						// Every side follows the players it sees; the server's last look is the one that counts.
 						SpotCount = 0;
 						foreach (Player f in ArchUtil.Fighters(npc.Center, 50f))
 							AddSpot(f.Center);
-						if (ArchUtil.Server)
+						if (T == locked)
 							npc.netUpdate = true;
 					}
-					// Damar (24 Dec): a laser, not a ring of blood. A thin red aiming line locks on each marked spot and
-					// brightens for 0.8 s, then the Eye fires a 0.25 s laser through it: Confused 2 s if it hits.
-					if (T >= 36 && T < 84 && !Main.dedServ)
+					if (T == locked)
+						SoundEngine.PlaySound(SoundID.Item15, npc.Center);
+					if (T >= aim && T < fire && !Main.dedServ)
 						for (int i = 0; i < SpotCount; i++)
 						{
 							Vector2 d = Spots[i] - npc.Center;
-							ArchBeamDraw.Add(npc.Center, d.ToRotation(), d.Length() + 30 * 16f, 2f + 2f * (T - 36) / 48f,
-								new Color(255, 40, 40) * (0.3f + 0.5f * (T - 36) / 48f));
+							float k = T < locked ? 0f : (T - locked) / (float)(fire - locked);
+							ArchBeamDraw.Add(npc.Center, d.ToRotation(), d.Length() + 30 * 16f, 2f + 3f * k,
+								new Color(255, 40, 40) * (T < locked ? 0.35f : 0.6f + 0.3f * k));
 						}
-					if (T >= 84 && T < 99)
+					if (T >= fire && T < fire + 15)
 						for (int i = 0; i < SpotCount; i++)
 						{
 							Vector2 d = Spots[i] - npc.Center;
 							float a = d.ToRotation(), len = d.Length() + 30 * 16f;
 							ArchBeamDraw.Add(npc.Center, a, len, 22f, new Color(255, 50, 50));
-							if (T == 84)
+							if (T == fire)
 								SoundEngine.PlaySound(SoundID.Item33, npc.Center);
 							if (!Main.dedServ)
 							{
@@ -453,9 +460,10 @@ namespace RPGLeveling.Common.Bosses.Arch
 									ArchUtil.HurtLocal(npc, 0.5f, npc.Center, BuffID.Confused, 120);
 							}
 						}
-					if (T >= 108 && ArchUtil.Server)
+					if (T >= fire + 24 && ArchUtil.Server)
 						End(npc);
 					break;
+				}
 
 				case EyeSwarm:
 					ArchUtil.Fly(npc, p.Center + new Vector2(0, -16 * 16f), 9f, 12f);
@@ -669,6 +677,43 @@ namespace RPGLeveling.Common.Bosses.Arch
 		private static readonly Dictionary<int, (int player, int slot, int count)> hunt = new();
 		private int dive;
 
+		/// <summary>
+		/// Damar (25 Dec): a Tempered or Arch Tempered Eater is twice as long (140 in Expert, 130 in Classic) with half the
+		/// health per segment, so it splits into many more worms. The game has 200 NPC slots, so it stays shorter if the
+		/// world is crowded, leaving 25 free for spit, town NPCs and other enemies.
+		/// </summary>
+		public override void Load() => On_NPC.GetEaterOfWorldsSegmentsCount += EaterLength;
+
+		private static int EaterLength(On_NPC.orig_GetEaterOfWorldsSegmentsCount orig)
+		{
+			int normal = orig();
+			if (BossVariantSystem.FightVariant == BossVariant.Normal)
+				return normal;
+			int free = 0;
+			for (int i = 0; i < Main.maxNPCs; i++)
+				if (!Main.npc[i].active)
+					free++;
+			return Math.Clamp(free - 25, normal, normal * 2);
+		}
+
+		/// <summary>Whether another head is already lunging at this player (move = EaterLunge) or diving at them (move = 0).</summary>
+		private static bool HeadBusy(NPC npc, int player, byte move)
+		{
+			for (int i = 0; i < Main.maxNPCs; i++)
+			{
+				NPC n = Main.npc[i];
+				if (i == npc.whoAmI || !n.active || n.type != NPCID.EaterofWorldsHead || !n.TryGetGlobalNPC(out ArchMoves m))
+					continue;
+				if (move == EaterLunge ? m.Move == EaterLunge && m.Tgt == player
+					: m.Move == 0 && m.dive > 0 && hunt.TryGetValue(i, out var job) && job.player == player)
+					return true;
+			}
+			return false;
+		}
+
+		/// <summary>With more than 2 worms (1 more per extra player), each waits longer between spits and trail clouds.</summary>
+		private static float Crowd(Vector2 at) => Math.Max(1f, Worms() / (1f + Math.Max(1, ArchUtil.Fighters(at, 400f).Count)));
+
 		private static bool ArchEaterAlive()
 		{
 			Refresh();
@@ -804,9 +849,11 @@ namespace RPGLeveling.Common.Bosses.Arch
 				dive--;
 			else if (job.count > 1)
 			{
+				// The longer Eater (25 Dec) splits into far more worms, so they circle 22 tiles out while it is long,
+				// closing to 10 as it shrinks, and only one per player dives in at a time.
 				float ang = Main.GameUpdateCount * 0.004f + MathHelper.TwoPi * job.slot / job.count;
-				aim = p.Center + ang.ToRotationVector2() * 10 * 16f;
-				if (Vector2.Distance(npc.Center, aim) < 6 * 16f)
+				aim = p.Center + ang.ToRotationVector2() * MathHelper.Lerp(22f, 10f, Rage()) * 16f;
+				if (Vector2.Distance(npc.Center, aim) < 6 * 16f && !HeadBusy(npc, job.player, 0))
 					dive = 72;
 			}
 			float speed = MathHelper.Lerp(11f, 15f, Rage()) * (ArchUtil.IsTempered(npc) ? 1f : 1.15f);
@@ -831,7 +878,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			// Spit Volley: each head on its own timer, 3-5 s at full length, 1.5-2.5 s at 25% or less (Damar, 24 Dec: more often).
 			if (--cd2 <= 0)
 			{
-				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(MathHelper.Lerp(1.5f, 3f, k), MathHelper.Lerp(2.5f, 5f, k)));
+				cd2 = ArchUtil.Cd(npc, Main.rand.NextFloat(MathHelper.Lerp(1.5f, 3f, k), MathHelper.Lerp(2.5f, 5f, k)) * Crowd(npc.Center));
 				Player p = ArchUtil.Nearest(npc.Center);
 				if (p != null && spitters.Contains(npc.whoAmI) && Vector2.Distance(p.Center, npc.Center) < 60 * 16f)
 				{
@@ -849,7 +896,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			{
 				cd3 = ArchUtil.Cd(npc, Main.rand.NextFloat(MathHelper.Lerp(2.5f, 4f, k), MathHelper.Lerp(4f, 6f, k)));
 				Player p = ArchUtil.Nearest(npc.Center);
-				if (p != null && Vector2.Distance(p.Center, npc.Center) < 50 * 16f)
+				if (p != null && Vector2.Distance(p.Center, npc.Center) < 50 * 16f && !HeadBusy(npc, p.whoAmI, EaterLunge))
 				{
 					Start(npc, EaterLunge, p.whoAmI);
 					A = p.Center;
@@ -859,7 +906,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (worms >= 4 && --cd4 <= 0)
 			{
 				// Bloom Trail: every 5 s a head leaves a Corrupt Bloom cloud behind it (still at most 8 clouds at once).
-				cd4 = ArchUtil.Cd(npc, 5f);
+				cd4 = ArchUtil.Cd(npc, 5f * Crowd(npc.Center));
 				int cloud = ModContent.ProjectileType<ArchCorruptCloud>(), n = 0;
 				for (int i = 0; i < Main.maxProjectiles; i++)
 					if (Main.projectile[i].active && Main.projectile[i].type == cloud)
@@ -1120,7 +1167,10 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 		}
 
-		/// <summary>Psychic Wave: a circle grows from the Brain at 10 tiles a second to 60 tiles, with two turning gaps.</summary>
+		/// <summary>Damar (25 Dec): more gaps in the wave (2 until v0.2.86). The first starts pointing at the ground.</summary>
+		private const int WaveGaps = 4;
+
+		/// <summary>Psychic Wave: a circle grows from the Brain at 10 tiles a second to 60 tiles, with turning gaps.</summary>
 		private void Wave(NPC npc)
 		{
 			float r = (T - 48) * (160f / 60f);
@@ -1128,7 +1178,13 @@ namespace RPGLeveling.Common.Bosses.Arch
 				return;
 			float rot = D + (T - 48) * (0.2f / 60f);
 			float half = 32f / r; // gaps about 4 tiles wide
-			bool InGap(float a) => ArchUtil.AngleDiff(a, rot) < half || ArchUtil.AngleDiff(a, rot + MathHelper.Pi) < half;
+			bool InGap(float a)
+			{
+				for (int g = 0; g < WaveGaps; g++)
+					if (ArchUtil.AngleDiff(a, rot + MathHelper.TwoPi * g / WaveGaps) < half)
+						return true;
+				return false;
+			}
 			if (Main.dedServ)
 				return;
 			if (T % 2 == 0)

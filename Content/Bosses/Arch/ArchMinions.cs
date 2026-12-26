@@ -416,7 +416,8 @@ namespace RPGLeveling.Content.Bosses.Arch
 		}
 	}
 
-	/// <summary>Queen Bee's Hive Mind: a bee cloud that drifts toward player ai[0] for 2 s, then darts. 2 hits pop it.</summary>
+	/// <summary>Queen Bee's Hive Mind: a bee cloud that joins a ring round player ai[0] (place ai[2] of ai[3]),
+	/// then darts. ai[1] = Queen Bee. 3 hits pop it.</summary>
 	public class ArchBeeCloud : ArchMinion
 	{
 		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Bee;
@@ -442,20 +443,30 @@ namespace RPGLeveling.Content.Bosses.Arch
 			NPC.damage = ArchUtil.MinionDamage(qb, 0.4f);
 			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[0]);
 			t++;
-			if (t < 120)
-				NPC.velocity = Vector2.Lerp(NPC.velocity, Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0)) * 2.5f, 0.1f);
-			else if (t == 120)
+			// Damar (25 Dec): the clouds spread into a slowly turning ring 16 tiles round their player for 2 s, then dart
+			// in 3 at a time from three sides, 0.5 s apart. Each draws back for a quarter of a second first.
+			int slot = (int)NPC.ai[2], groups = Math.Max(1, ((int)NPC.ai[3] + 2) / 3), go = 120 + slot / 3 * 30;
+			Vector2 away = (NPC.Center - p.Center).SafeNormalize(Vector2.UnitY);
+			if (t < go - 15)
+			{
+				float a = MathHelper.TwoPi * (slot % 3 + slot / 3 / (float)groups) / 3f - MathHelper.PiOver2 + t * 0.01f;
+				Vector2 to = p.Center + a.ToRotationVector2() * 16 * 16f - NPC.Center;
+				NPC.velocity = Vector2.Lerp(NPC.velocity, to.SafeNormalize(Vector2.Zero) * Math.Min(16f, to.Length() * 0.1f), 0.15f);
+			}
+			else if (t < go)
+				NPC.velocity = Vector2.Lerp(NPC.velocity, away * 3f, 0.2f);
+			else if (t == go)
 			{
 				NPC.velocity = Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0)) * 17f;
 				SoundEngine.PlaySound(SoundID.Item97 with { Volume = 0.5f }, NPC.Center);
 			}
-			else if (t > 171 && ArchUtil.Server)
+			else if (t > go + 51 && ArchUtil.Server)
 				ArchUtil.Remove(NPC);
 		}
 
 		public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
 		{
-			if (++hits >= 2)
+			if (++hits >= 3)
 				modifiers.SetInstantKill();
 			else
 				modifiers.SetMaxDamage(1);
@@ -485,6 +496,8 @@ namespace RPGLeveling.Content.Bosses.Arch
 	{
 		public override string Texture => "Terraria/Images/NPC_" + NPCID.CursedSkull;
 		private int t;
+
+		private const float Blast = 5 * 16f;
 
 		private bool Grudge => NPC.ai[0] == 1f;
 
@@ -542,7 +555,8 @@ namespace RPGLeveling.Content.Bosses.Arch
 			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
 			if (p.dead || !p.active)
 				p = ArchUtil.Nearest(NPC.Center) ?? p;
-			NPC.velocity = Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.01f, 0)) * 1.1f; // 4 tiles a second
+			NPC.velocity = Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.01f, 0)) 
+				* 2.13f; // 8 tiles a second (Damar, 25 Dec: faster; it was 4)
 			NPC.rotation = NPC.velocity.X * 0.1f;
 			if (Main.rand.NextBool(3))
 				ArchUtil.Dust(NPC.Center + Main.rand.NextVector2Circular(16, 16), DustID.Shadowflame, Vector2.Zero, 1.2f);
@@ -570,11 +584,18 @@ namespace RPGLeveling.Content.Bosses.Arch
 		{
 			if (!Grudge || NPC.life > 0)
 				return;
-			// The blast: 5 tiles, a big knockback and Broken Armor for 10 s.
+			// The blast, on touch or when shot down (Damar, 25 Dec): 5 tiles, a big knockback and Broken Armor
+			// for 10 s. The dust ring marks how far it reaches.
 			SoundEngine.PlaySound(SoundID.Item14, NPC.Center);
 			ArchUtil.Poof(NPC.Center, DustID.Shadowflame, 40, 8f);
+			if (!Main.dedServ)
+				for (int i = 0; i < 48; i++)
+				{
+					Vector2 dir = (MathHelper.TwoPi * i / 48f).ToRotationVector2();
+					ArchUtil.Dust(NPC.Center + dir * Blast, DustID.Shadowflame, dir * -1.5f, 1.6f);
+				}
 			NPC head = Head();
-			if (head != null && !Main.dedServ && Vector2.Distance(Main.LocalPlayer.Center, NPC.Center) < 80f + Main.LocalPlayer.width / 2f)
+			if (head != null && !Main.dedServ && Vector2.Distance(Main.LocalPlayer.Center, NPC.Center) < Blast + Main.LocalPlayer.width / 2f)
 				ArchUtil.HurtLocal(head, 1f, NPC.Center, BuffID.BrokenArmor, 600, 14f);
 		}
 

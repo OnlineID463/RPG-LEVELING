@@ -2,10 +2,20 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.86)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.87)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.87
+
+All for Tempered and Arch Tempered bosses:
+
+- **Eye of Cthulhu, Stare Down:** the red aiming line follows you for 2.5 s, locks and brightens for 0.4 s, then the laser fires along it.
+- **Eater of Worlds:** twice as long (up to 140 segments), each with half the health, so it splits into many more worms. Only one worm per player lunges and one dives at a time, and each spits and leaves clouds less often when there are many. It stays a little shorter if the world is already full of NPCs.
+- **Brain of Cthulhu, Psychic Wave:** 4 gaps instead of 2.
+- **Queen Bee, Hive Mind:** 6 bee clouds (was 3) and 3 more per extra player. They ring you, then dart 3 at a time from three sides, and take 3 hits each.
+- **Skeletron, Grudge Skull:** twice as fast. It explodes when shot down as well as on touch, and a ring of dust shows how far the blast reaches (5 tiles).
 
 ## What's new in 0.2.86
 
@@ -151,8 +161,8 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 
 **Arch Tempered bosses, part 2 of 5.** The next four bosses in the boss rush get their own moves.
 
-- **Queen Bee:** *Royal Guard* (4 hornets, +2 per extra player, circle her and dive at you one by one; each takes 3 hits, and while any are alive her stingers come in threes), *Hive Mind* (a bee swarm per player drifts toward you, then darts; 2 hits pop it), *Beehive Barrage* (below 50% life: 3 waves of bees with a gap to slip through).
-- **Skeletron:** *Hand Clap* (a hand pulls back, then both slam together where you stood; for 4 s after, he chases that player), *Skull Storm* (he spins and fires 5 fans of skulls, each turned a little from the last), *Grudge Skull* (a big slow skull follows each player and explodes on touch: heavy damage, knockback and Broken Armor for 10 s; shoot it first).
+- **Queen Bee:** *Royal Guard* (4 hornets, +2 per extra player, circle her and dive at you one by one; each takes 3 hits, and while any are alive her stingers come in threes), *Hive Mind* (6 bee clouds, +3 per extra player, ring you and dart 3 at a time; 3 hits pop one), *Beehive Barrage* (below 50% life: 3 waves of bees with a gap to slip through).
+- **Skeletron:** *Hand Clap* (a hand pulls back, then both slam together where you stood; for 4 s after, he chases that player), *Skull Storm* (he spins and fires 5 fans of skulls, each turned a little from the last), *Grudge Skull* (a big skull follows each player and explodes on touch or when shot down: heavy damage, knockback and Broken Armor for 10 s; shoot it first).
 - **Deerclops:** *Ice Line* (ice runs along the ground and at your height toward you), *Shadow Hands* (shadow dust gathers on you; stand within 4 tiles of a campfire or get hit and webbed), *Blizzard Roar* (from 50% life: 4 s of wind and ice chunks that push you along).
 - **Wall of Flesh:** 20% faster, never slower than vanilla's top speed. *Hungry Tether* (a Hungry latches on: no life regen or life steal, a slow pull toward the wall. Kill it in time or after 8 s it drains 12% of your life every 0.5 s and heals itself; in multiplayer a death to it heals the wall 10%), *Flesh Surge* (from 50% life: 3 s at 1.5x speed with leeches), *Eye Sweep* (an eye swings a beam through an arc and stops short, so you dodge above or below; below 50% both eyes close in and leave a strip).
 - **Tempered bosses** now use these same moves too, with 35% longer gaps between them, as practice before the rush. Config: "Tempered time between attacks (%)".
@@ -162,9 +172,9 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 **Arch Tempered bosses, part 1 of 5.** In the Gauntlet Sigil boss rush, the first four bosses now fight with their own Arch Tempered moves. While one of these moves runs, the boss's normal attacks pause.
 
 - **King Slime:** *Ninja's Escape* (from 75% life): the ninja jumps out, dashes and throws homing shuriken three times. In multiplayer every player gets a ninja, and only one is real: it shares King Slime's life and takes 25% more damage. A shadow clone pops after 6 hits. *Royal Decree*: his crown glows gold, he leaps out of sight, dark patches mark where his court will land, and he slams down on you with 4 gold slimes per player. Each slime still alive after 6 s heals him.
-- **Eye of Cthulhu:** *Stare Down* (get out of the closing blood ring or be Confused for 2 s), *Servant Swarm* (a wall of Servants sweeps across, find the gap), *Feint Charge* (3 Servants, half a charge, a stop, then the real charge at the nearest player). In phase 2: *Bloodshot Barrage* (6 falling blood tears, then 4 dashes, then it is dizzy and takes 10% more damage) and *Watchers* (3 Servants, +1 per extra player, circle it and fire slow lasers; each blocks 15% of damage, up to 45%).
+- **Eye of Cthulhu:** *Stare Down* (a red line follows you, then locks: step out before the laser fires or be Confused for 2 s), *Servant Swarm* (a wall of Servants sweeps across, find the gap), *Feint Charge* (3 Servants, half a charge, a stop, then the real charge at the nearest player). In phase 2: *Bloodshot Barrage* (6 falling blood tears, then 4 dashes, then it is dizzy and takes 10% more damage) and *Watchers* (3 Servants, +1 per extra player, circle it and fire slow lasers; each blocks 15% of damage, up to 45%).
 - **Eater of Worlds:** *Sky Coil* (a head loops around you, leaves an open quarter, then cuts through at 1.6 times its speed), *Spit Volley* (3 globs that bend toward you and pass through blocks, Weak 2 s; at most 6 heads spit, +1 per extra player; it replaces the normal Expert spit), *Corrupt Bloom* (dying segments leave a cloud, at most 8).
-- **Brain of Cthulhu:** *Mind Games* (it splits into copies around you and they charge 3 times; the copies can't be hit until the charges start, then pop in one hit), *Creeper Crush* (Creepers ring you with a gap on one side, then crush inward), *Psychic Wave* (a ring grows from the Brain through blocks, with two turning gaps; one starts pointing at the ground).
+- **Brain of Cthulhu:** *Mind Games* (it splits into copies around you and they charge 3 times; the copies can't be hit until the charges start, then pop in one hit), *Creeper Crush* (Creepers ring you with a gap on one side, then crush inward), *Psychic Wave* (a ring grows from the Brain through blocks, with four turning gaps; one starts pointing at the ground).
 - **Spotting the real one:** with Scan you always see which ninja and which Brain is real. Without Scan the same clue only shows for a moment now and then. This also applies to the normal Brain of Cthulhu's Expert images.
 
 ## What's new in 0.2.55

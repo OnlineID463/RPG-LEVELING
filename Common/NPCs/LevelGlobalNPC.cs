@@ -57,9 +57,9 @@ namespace RPGLeveling.Common.NPCs
 				: global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type) ? EaterSegmentExtra
 				: Cfg.TemperedBossHealthPercent / 100f); // Damar (24 Dec): mechs died too fast for test 3; the Eater has its own
 
-		/// <summary>Damar (24 Dec): Tempered and Arch Tempered Eater segments get 3 times the health, so a maxed
+		/// <summary>Damar (24 Dec): Tempered and Arch Tempered Eater segments get extra health, so a maxed
 		/// character can't cut through one per hit.</summary>
-		private const float EaterSegmentExtra = 5f; // Damar 24 Dec: x3, then x5 (test 3 still won in 40 s)
+		private const float EaterSegmentExtra = 2.5f; // Damar 24 Dec: x3, then x5; 25 Dec: twice the segments, half the health each
 
 		private static float VariantHealthBase(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
 		{
