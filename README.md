@@ -2,10 +2,16 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.112)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.113)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.113
+- **Swords that shoot now shoot faster with attack speed.** Half of your attack speed bonus becomes more shots. Before, it only sped up the swing. It covers Light's Bane, Ice Blade, Enchanted Sword, Starfury, Frostbrand, Beam Sword, Ice Sickle, Death Sickle, Seedler, Chlorophyte Saber, Chlorophyte Claymore, Christmas Tree Sword, Influx Waver, Flying Dragon, Star Wrath and Meowmere (config: Attack speed for sword shots).
+- **Endgame weapons hit harder after Moon Lord** (config: Endgame weapon boost). The Zenith and Star Wrath are not changed.
+  - +50%: Terrarian, Meowmere, Daybreak, Solar Eruption, Terra Blade, S.D.M.G., Eventide, Phantasm, Vortex Beater, Celebration, Celebration Mk2.
+  - +25%: Lunar Flare, Last Prism, Nebula Arcanum, Nebula Blaze.
 
 ## What's new in 0.2.112
 - **Tempered and Arch Tempered Twins turn mechanical at 75% life** (was 40%). Until 40% life each keeps its first-phase attacks, but 50% faster (shots, and shorter waits before and between dashes), with 25% faster dashes, 50% more contact damage and the mechanical form's extra defense. From 40% life the game's own mechanical attacks take over, as before. Crossfire now comes every 12, 10 or 8 s and Pincer Dash every 10, 8 or 6 s: at first, once both are at 75% life, and once both are at 40%. No Crossfire or Pincer Dash starts while a Twin is changing. The normal Twins are unchanged.

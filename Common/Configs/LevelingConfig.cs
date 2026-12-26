@@ -370,6 +370,15 @@ namespace RPGLeveling.Common.Configs
 		[Increment(0.05f)]
 		public float StatPowerMultiplier;
 
+		/// <summary>Swords that shoot (Starfury to Star Wrath) turn this much of your attack speed bonus into more shots. 0 = the game's own rule.</summary>
+		[DefaultValue(50)]
+		[Range(0, 100)]
+		public int SwordShotSpeedPercent;
+
+		/// <summary>After Moon Lord, endgame weapons other than the Zenith and Star Wrath deal more damage: melee and ranged +50%, magic +25%.</summary>
+		[DefaultValue(true)]
+		public bool EndgameWeaponBoost;
+
 		[Header("Progression")]
 		[DefaultValue(true)]
 		public bool ProgressionLevelCap;

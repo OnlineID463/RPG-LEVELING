@@ -903,6 +903,16 @@ Configs: {
 			Tooltip: Scales the effect of every stat point.
 		}
 
+		SwordShotSpeedPercent: {
+			Label: Attack speed for sword shots (%)
+			Tooltip: How much of your attack speed bonus makes swords like the Starfury, Meowmere and Star Wrath shoot more often. 0 = the game's own rule (none).
+		}
+
+		EndgameWeaponBoost: {
+			Label: Endgame weapon boost
+			Tooltip: After Moon Lord, endgame melee and ranged weapons deal 50% more damage and magic ones 25% more. The Zenith and Star Wrath are not changed.
+		}
+
 		ProgressionLevelCap: {
 			Label: Boss-gated level cap
 			Tooltip: Level cap rises as bosses are defeated.
