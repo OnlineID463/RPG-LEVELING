@@ -150,6 +150,7 @@ namespace RPGLeveling.Common.Systems
 			// and put it back just before our window draws.
 			layers.Insert(0, new LegacyGameInterfaceLayer("RPGLeveling: Block Clicks", () =>
 			{
+				UI.HoverBox.Clear();
 				if (hideMouse)
 				{
 					// Park the cursor off-screen (including the unscaled copy the game restores
@@ -202,6 +203,14 @@ namespace RPGLeveling.Common.Systems
 					return true;
 				}, InterfaceScaleType.UI));
 			}
+
+			// Above every window, just under the cursor.
+			int cursor = layers.FindIndex(l => l.Name == "Vanilla: Cursor");
+			layers.Insert(cursor >= 0 ? cursor : layers.Count, new LegacyGameInterfaceLayer("RPGLeveling: Hover Box", () =>
+			{
+				UI.HoverBox.Draw(Main.spriteBatch);
+				return true;
+			}, InterfaceScaleType.UI));
 		}
 
 		/// <summary>Scan ability: portrait, name, level and life bar of the enemy being fought, in the bottom-left corner.</summary>
@@ -407,7 +416,7 @@ namespace RPGLeveling.Common.Systems
 				if (portrait.Contains(Main.MouseScreen.ToPoint()))
 				{
 					me.mouseInterface = true;
-					Main.instance.MouseText($"Click: see {p.name}'s character panel (a snapshot)");
+					UI.HoverBox.Set($"Click: see {p.name}'s character panel (a snapshot)");
 					if (Main.mouseLeft && Main.mouseLeftRelease)
 					{
 						Main.mouseLeftRelease = false;

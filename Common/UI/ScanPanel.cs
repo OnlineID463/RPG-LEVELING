@@ -190,7 +190,7 @@ namespace RPGLeveling.Common.UI
 					string line = Lang.GetBuffName(type) + (Main.buffNoTimeDisplay[type] ? "" : "  " + BuffTime(type, time));
 					text.Append('\n').Append(Main.debuff[type] ? $"[c/FF8A8A:{line}]" : line);
 				}
-				Main.instance.MouseText(text.ToString());
+				HoverBox.Set(text.ToString());
 			}
 		}
 
@@ -390,7 +390,7 @@ namespace RPGLeveling.Common.UI
 
 			if (overIcon)
 			{
-				Main.instance.MouseText(place.Unlocked ? "Scan panel unlocked: drag it anywhere. Click to lock. Right-click: reset position"
+				HoverBox.Set(place.Unlocked ? "Scan panel unlocked: drag it anywhere. Click to lock. Right-click: reset position"
 					: "Click to move the Scan panel. Right-click: reset position");
 				if (Main.mouseLeft && Main.mouseLeftRelease)
 				{

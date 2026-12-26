@@ -479,7 +479,6 @@ namespace RPGLeveling.Common.UI
 						// Damar (24 Dec): only the AP stays on the slot; "click to remove" moved into the hover box.
 						sub.SetText($"{def.Cost} AP");
 						// Damar (24 Dec): hovering an equipped ability shows what it does.
-						// Set through hoverText: Main.hoverItemName set here, during Update, is cleared before the mouse text draws.
 						if (box.IsMouseHovering)
 							hoverText = $"{def.Name} ({def.Cost} AP)\n{def.Effect}" + (ReadOnly ? "" : "\nClick to remove");
 					}
@@ -1344,9 +1343,8 @@ namespace RPGLeveling.Common.UI
 		public override void Draw(SpriteBatch spriteBatch)
 		{
 			base.Draw(spriteBatch);
-			// Mouse text for the hovered skill node, drawn by vanilla's mouse text layer just after this one.
 			if (hoverText != null)
-				Main.hoverItemName = hoverText;
+				HoverBox.Set(hoverText);
 		}
 
 		public override void Update(GameTime gameTime)
@@ -1777,7 +1775,7 @@ namespace RPGLeveling.Common.UI
 			bool earned = kills >= need;
 			bool on = earned && !bp.Disabled.Contains(Banner);
 			if (earned && IsMouseHovering && !LevelingMenu.ReadOnly)
-				Terraria.Main.instance.MouseText(on ? "Click to turn this banner's effects off" : "Click to turn this banner's effects on");
+				HoverBox.Set(on ? "Click to turn this banner's effects off" : "Click to turn this banner's effects on");
 			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
 			sb.Draw(px, r, (on ? new Microsoft.Xna.Framework.Color(70, 52, 20) : earned ? new Microsoft.Xna.Framework.Color(44, 34, 20) : new Microsoft.Xna.Framework.Color(30, 22, 14)) * (IsMouseHovering && earned ? 1f : 0.85f));
 
@@ -1982,7 +1980,7 @@ namespace RPGLeveling.Common.UI
 					tip += $"\nIn your inventory: {detail}";
 				if (open && def.Kind == Quests.QuestKind.Kill && def.Rule != Quests.KillRule.None)
 					tip += "\nOnly kills that meet the quest's condition count.";
-				Terraria.Main.instance.MouseText(tip);
+				HoverBox.Set(tip);
 			}
 		}
 	}
