@@ -494,6 +494,73 @@ namespace RPGLeveling.Content.Bosses.Arch
 		}
 	}
 
+	/// <summary>
+	/// A shot-down Probe (Damar, 25 Dec): it pops up a little, falls through platforms, bounces, beeps, and explodes 1.5 s
+	/// after it was destroyed, hurting players within 5 tiles. ai[0] = the angle it was shot down at.
+	/// </summary>
+	public class ArchProbeBomb : ArchShot
+	{
+		private const float Blast = 5 * 16f;
+
+		public override string Texture => "Terraria/Images/NPC_" + NPCID.Probe;
+
+		public override void SetDefaults()
+		{
+			Base(22, 90);
+			Projectile.tileCollide = true;
+		}
+
+		public override bool CanHitPlayer(Player target) => false;
+
+		public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
+		{
+			fallThrough = true;
+			return true;
+		}
+
+		public override void AI()
+		{
+			if (Projectile.localAI[0]++ == 0f)
+				Projectile.rotation = Projectile.ai[0];
+			Projectile.velocity.Y = Math.Min(Projectile.velocity.Y + 0.3f, 14f);
+			Projectile.rotation += Projectile.velocity.X * 0.05f;
+			if (Main.rand.NextBool(2))
+				Dust.NewDustPerfect(Projectile.Center, DustID.Smoke, new Vector2(0f, -1f), 100, default, 1.2f);
+			if (Projectile.timeLeft <= 30 && Projectile.timeLeft % 10 == 0)
+				SoundEngine.PlaySound(SoundID.MenuTick with { Pitch = 0.6f, Volume = 1.2f }, Projectile.Center);
+		}
+
+		public override bool OnTileCollide(Vector2 oldVelocity)
+		{
+			if (Projectile.velocity.Y != oldVelocity.Y)
+				Projectile.velocity.Y = oldVelocity.Y > 2f ? oldVelocity.Y * -0.35f : 0f;
+			if (Projectile.velocity.X != oldVelocity.X)
+				Projectile.velocity.X = oldVelocity.X * -0.5f;
+			Projectile.velocity.X *= 0.85f;
+			return false;
+		}
+
+		public override void OnKill(int timeLeft)
+		{
+			SoundEngine.PlaySound(SoundID.Item14, Projectile.Center);
+			Common.Bosses.Arch.ArchUtil.Poof(Projectile.Center, DustID.Smoke, 24, 5f);
+			Common.Bosses.Arch.ArchUtil.Poof(Projectile.Center, DustID.Torch, 30, 7f);
+			NPC boss = Common.Bosses.Arch.ArchProbe.Boss();
+			if (boss != null && !Main.dedServ && Vector2.Distance(Main.LocalPlayer.Center, Projectile.Center) < Blast + Main.LocalPlayer.width / 2f)
+				Common.Bosses.Arch.ArchUtil.HurtLocal(boss, 0.3f, Projectile.Center, 0, 0, 8f);
+		}
+
+		public override bool PreDraw(ref Color lightColor)
+		{
+			Main.instance.LoadNPC(NPCID.Probe);
+			Texture2D tex = TextureAssets.Npc[NPCID.Probe].Value;
+			// It blinks red in the last half second.
+			Color c = Projectile.timeLeft <= 30 && Projectile.timeLeft / 5 % 2 == 0 ? new Color(255, 90, 80) : lightColor;
+			Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, null, c, Projectile.rotation, tex.Size() / 2f, 1f, SpriteEffects.None);
+			return false;
+		}
+	}
+
 	/// <summary>A drone's laser. It fades 30 tiles out, so it only reaches just past the circle it was fired in.</summary>
 	public class ArchDroneBolt : ArchBolt
 	{

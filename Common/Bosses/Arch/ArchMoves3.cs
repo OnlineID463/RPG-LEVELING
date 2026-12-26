@@ -38,8 +38,14 @@ namespace RPGLeveling.Common.Bosses.Arch
 				NPC head = DestroyerHead(npc);
 				if (head != null && Holding(head))
 					npc.dontTakeDamage = true;
-				if (head != null && head.GetGlobalNPC<ArchMoves>().Move == DsRing)
-					npc.localAI[0] = 0f; // its own lasers wait while the Drone Ring fires
+				if (head != null && DronesOut(head))
+					npc.localAI[0] = 0f; // its own lasers wait while the drones fire
+				// It is 65% longer (Damar, 25 Dec), so 2 in 5 segments carry no laser and no Probe: the total stays the same.
+				if (npc.type == NPCID.TheDestroyerBody && npc.whoAmI % 5 < 2 && head != null && ArchUtil.IsArch(head))
+				{
+					npc.localAI[0] = 0f;
+					npc.ai[2] = 1f;
+				}
 				return true;
 			}
 			if (IsTwin(npc.type))
@@ -446,16 +452,18 @@ namespace RPGLeveling.Common.Bosses.Arch
 				Start(npc, DsRail, p.whoAmI);
 				return;
 			}
-			if (cd1 <= 0)
+			if (cd1 <= 0 && life <= LatticeBelow)
 			{
-				// Laser Lattice: every 9 s, down to 5 s at 25% life.
+				// Laser Lattice: from 75% life (Damar, 26 Dec), every 9 s, down to 5 s at 25% life.
 				cd1 = ArchUtil.Cd(npc, MathHelper.Lerp(9f, 5f, low));
-				Start(npc, DsLattice, ArchUtil.TargetOf(npc).whoAmI);
+				Player aim = RandomFighter(npc);
+				Start(npc, DsLattice, aim.whoAmI);
+				A = aim.Center;
+				D = Main.rand.Next(16); // whose turn it is first
+				E = life <= 0.35f ? 12 : 8;
+				SpotCount = 0;
 			}
 		}
-
-		/// <summary>Every 4th body segment (by slot) carries a gun for Laser Lattice.</summary>
-		private static bool GunSegment(NPC s, NPC head) => s.type == NPCID.TheDestroyerBody && s.realLife == head.whoAmI && s.whoAmI % 4 == 0;
 
 		private bool DestroyerMove(NPC npc)
 		{
@@ -463,40 +471,14 @@ namespace RPGLeveling.Common.Bosses.Arch
 			switch (Move)
 			{
 				case DsLattice:
-					if (T == 1)
-						SoundEngine.PlaySound(SoundID.Item15, npc.Center);
-					if (T < 48 && !Main.dedServ && T % 3 == 0)
-						foreach (NPC s in Main.ActiveNPCs)
-							if (GunSegment(s, npc))
-								ArchUtil.Dust(s.Center, DustID.RedTorch, Main.rand.NextVector2Circular(2f, 2f), 1.3f);
-					if (T is 48 or 90 or 132)
-					{
-						SoundEngine.PlaySound(SoundID.Item12, npc.Center);
-						if (ArchUtil.Server)
-						{
-							int type = ModContent.ProjectileType<ArchBolt>();
-							foreach (NPC s in Main.ActiveNPCs)
-								if (GunSegment(s, npc))
-								{
-									Vector2 side = s.rotation.ToRotationVector2();
-									ArchUtil.Shoot(npc, s.Center, side * 12f, type, 0.3f);
-									ArchUtil.Shoot(npc, s.Center, -side * 12f, type, 0.3f);
-								}
-						}
-					}
-					if (T >= 174 && ArchUtil.Server)
-						End(npc);
-					return true; // it keeps moving
+					LatticeStep(npc, p);
+					return false;
 
 				case DsRing:
 				{
-					// The worm keeps its distance, circling 45 tiles out, while the drones do the work.
 					if (T == 1)
 						SoundEngine.PlaySound(SoundID.Item15 with { Pitch = 0.4f }, p.Center);
-					Vector2 out_ = npc.Center - p.Center;
-					Vector2 to = p.Center + (out_.ToRotation() + 0.5f).ToRotationVector2() * 45f * 16f;
-					npc.velocity = Vector2.Lerp(npc.velocity, Vector2.Normalize(to - npc.Center + new Vector2(0.1f, 0f)) * 18f, 0.05f);
-					npc.rotation = npc.velocity.ToRotation() + MathHelper.PiOver2;
+					CircleAway(npc, p);
 					if ((T >= E || !p.active || p.dead) && ArchUtil.Server)
 						End(npc);
 					return false;

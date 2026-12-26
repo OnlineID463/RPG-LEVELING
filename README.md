@@ -2,10 +2,18 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.87)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.88)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.88
+
+The Destroyer, Tempered and Arch Tempered:
+
+- **Laser Lattice rebuilt.** Drones line up in a grid over every player's whole screen and fire in waves, alternating vertical and horizontal. Lines are 8 tiles apart, and each wave's aiming lines show while the one before is still firing. 8 waves; 12 from 35% life, every third one diagonal. It only starts using it at 75% life.
+- **Longer body:** about 65% more segments, sharing the same life. Some of the new ones carry no laser or Probe, so there is about as much fire as before.
+- **Probes drop as bombs:** a Probe you shoot down falls through platforms, bounces, beeps, and explodes after 1.5 s (5 tiles).
 
 ## What's new in 0.2.87
 

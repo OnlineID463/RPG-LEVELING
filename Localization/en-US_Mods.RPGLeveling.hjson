@@ -2039,4 +2039,5 @@ Projectiles: {
 	ArchEyeBolt.DisplayName: Arch Eye Bolt
 	ArchDrone.DisplayName: Arch Drone
 	ArchDroneBolt.DisplayName: Arch Drone Bolt
+	ArchProbeBomb.DisplayName: Arch Probe Bomb
 }

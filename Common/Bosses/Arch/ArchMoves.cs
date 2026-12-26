@@ -682,7 +682,11 @@ namespace RPGLeveling.Common.Bosses.Arch
 		/// health per segment, so it splits into many more worms. The game has 200 NPC slots, so it stays shorter if the
 		/// world is crowded, leaving 25 free for spit, town NPCs and other enemies.
 		/// </summary>
-		public override void Load() => On_NPC.GetEaterOfWorldsSegmentsCount += EaterLength;
+		public override void Load()
+		{
+			On_NPC.GetEaterOfWorldsSegmentsCount += EaterLength;
+			On_NPC.GetDestroyerSegmentsCount += DestroyerLength;
+		}
 
 		private static int EaterLength(On_NPC.orig_GetEaterOfWorldsSegmentsCount orig)
 		{

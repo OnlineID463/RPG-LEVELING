@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace RPGLeveling.Common.Bosses.Arch
@@ -37,10 +38,44 @@ namespace RPGLeveling.Common.Bosses.Arch
 			beams.Add(new Beam { From = from, Angle = angle, Length = length, Width = width, Color = color });
 		}
 
-		public override void OnWorldUnload() => beams.Clear();
+		private static readonly List<(Vector2 at, float turn, float alpha)> drones = new();
+		private static ulong droneStamp;
+
+		/// <summary>Adds one Laser Lattice drone (the game's Probe) for this update, facing the way it fires.</summary>
+		public static void AddDrone(Vector2 at, float turn, float alpha)
+		{
+			if (Main.dedServ)
+				return;
+			if (droneStamp != Main.GameUpdateCount)
+			{
+				drones.Clear();
+				droneStamp = Main.GameUpdateCount;
+			}
+			drones.Add((at, turn, alpha));
+		}
+
+		public override void OnWorldUnload()
+		{
+			beams.Clear();
+			drones.Clear();
+		}
+
+		private static void DrawDrones()
+		{
+			if (drones.Count == 0 || droneStamp + 1 < Main.GameUpdateCount)
+				return;
+			Main.instance.LoadNPC(NPCID.Probe);
+			Texture2D tex = TextureAssets.Npc[NPCID.Probe].Value;
+			Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None,
+				RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+			foreach (var (at, turn, alpha) in drones) // the Probe art faces left
+				Main.spriteBatch.Draw(tex, at - Main.screenPosition, null, Color.White * alpha, turn + MathHelper.Pi, tex.Size() / 2f, 1f, SpriteEffects.FlipVertically, 0f);
+			Main.spriteBatch.End();
+		}
 
 		public override void PostDrawTiles()
 		{
+			DrawDrones();
 			if (beams.Count == 0 || stamp + 1 < Main.GameUpdateCount)
 				return;
 			Texture2D px = TextureAssets.MagicPixel.Value;
