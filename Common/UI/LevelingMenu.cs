@@ -1140,10 +1140,12 @@ namespace RPGLeveling.Common.UI
 			if (ProficiencyData.IsSub(t, node))
 				return level + "Needs " + string.Join(" or ", Array.ConvertAll(w.Parents,
 					p => $"{ProficiencyData.ParentNeed(t, p)} ranks in {ProficiencyData.Trees[(int)t][p].Name}"));
-			string names = string.Join(w.RequireAll ? " and " : " or ", System.Linq.Enumerable.Distinct(
-				System.Linq.Enumerable.SelectMany(w.Parents, p => ProficiencyData.LayoutOf(t)[p].Parents)
-					.Select(m => ProficiencyData.Trees[(int)t][m].Name)));
-			return level + $"Needs the link from {(w.RequireAll && w.Parents.Length > 1 ? "both " : "")}{names}";
+			// Each link names the main nodes that open it (not this node itself, on a link that works both ways).
+			string[] links = w.Parents.Select(p => string.Join(" or ", ProficiencyData.LayoutOf(t)[p].Parents.Where(m => m != node)
+				.Select(m => ProficiencyData.Trees[(int)t][m].Name))).Distinct().ToArray();
+			return level + (w.RequireAll && links.Length > 1
+				? "Needs both links: from " + string.Join(", and from ", links)
+				: "Needs the link from " + string.Join(" or ", links.SelectMany(l => l.Split(" or ")).Distinct()));
 		}
 
 		private UIElement BuildProficiencyTab()

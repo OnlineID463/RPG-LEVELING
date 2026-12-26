@@ -151,7 +151,14 @@ namespace RPGLeveling.Common.Proficiency
 
 		/// <summary>A junction: the node where two links cross, reached from two main nodes and leading to two. It costs and
 		/// gives what a sub node does, but is drawn as a main node so links never cross without one (Damar, 26 Dec).</summary>
-		public static bool IsJunction(WeaponType t, int node) => LayoutOf(t)[node] is { Kind: 3, Parents.Length: > 1 };
+		/// The dot on the link across the outer part of a weapon branch works both ways, so it has two parents that it also
+		/// opens; that is a plain sub node, not a junction.
+		public static bool IsJunction(WeaponType t, int node)
+		{
+			WebNode[] layout = LayoutOf(t);
+			int[] parents = layout[node].Parents;
+			return layout[node].Kind == 3 && parents.Length > 1 && System.Array.IndexOf(layout[parents[0]].Parents, node) < 0;
+		}
 
 		/// <summary>Ranks a linked node needs before it opens the next: 1 for a sub node, 3 for a main node.</summary>
 		public static int ParentNeed(WeaponType t, int parent) => IsSub(t, parent) ? 1 : Math.Min(UnlockRanks, ProficiencyPlayer.MaxRanks);

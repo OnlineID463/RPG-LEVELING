@@ -2,10 +2,13 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.99)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.100)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.100
+- **Proficiency webs are symmetrical.** Every web is now an exact mirror image. In the weapon webs, each outer junction leads to the two keystones beside it, one per branch, and three bonus dots moved to a new link across the outer part of each branch. In Mining and Fishing, the three side links are now junctions shared by two branches. Effects, node costs and spent points are unchanged. The cheapest way to one keystone per branch, and so to the capstone, takes 1 point more (24 and 28), the same as its twin always did.
 
 ## What's new in 0.2.99
 - **Proficiency webs, spacing:** nodes, bonus dots and rank pips no longer touch each other in any web, zoomed in or out. Nodes in the Mining and Fishing webs are about a quarter smaller to make room, and branch names no longer run off the edge of the box.
