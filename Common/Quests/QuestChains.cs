@@ -266,6 +266,8 @@ namespace RPGLeveling.Common.Quests
 
 			q = New("round", NPCID.Golfer, "The Perfect Round", ModContent.ItemType<Content.Quests.NineIron>);
 			q.Extra = () => (ItemID.LuckPotion, 5);
+			q.ExtraText = () => QuestChain.Name(ItemID.LuckPotion, 5) + ", maybe Golf Cart Keys";
+			q.Luck = () => Main.rand.NextFloat() < 0.1f ? (ItemID.GolfCart, 1) : (0, 0);
 			q.Step(QuestStage.Start, false, "Defeat 15 enemies in the Snow biome",
 				"I'm designing the perfect course. The front nine goes through the snow, and it's full of hazards. Fifteen, if you please.",
 				"The front nine is open. The greens are white, which is confusing, but the Golfer likes it.")
