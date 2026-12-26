@@ -37,6 +37,8 @@ namespace RPGLeveling.Common.Abilities
 		Slipstream,
 		// 26 Dec (Damar)
 		ManaFlow,
+		// 26 Dec, playstyles (Damar)
+		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -78,6 +80,14 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.BountyHunter] = AbilityTag.Offense | AbilityTag.Utility,
 			[AbilityId.GiantSlayer] = AbilityTag.Offense,
 			[AbilityId.OpeningStrike] = AbilityTag.Offense,
+			[AbilityId.QuickChange] = AbilityTag.Offense,
+			[AbilityId.Ambush] = AbilityTag.Offense,
+			[AbilityId.Cavalier] = AbilityTag.Offense | AbilityTag.Defense | AbilityTag.Mobility,
+			[AbilityId.SoloAct] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.MixedBattery] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.Hookshot] = AbilityTag.Mobility | AbilityTag.Offense,
+			[AbilityId.HomeTurf] = AbilityTag.Defense | AbilityTag.Events | AbilityTag.Building,
+			[AbilityId.Unburdened] = AbilityTag.Offense | AbilityTag.Mobility,
 			[AbilityId.HeavyBlows] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.Momentum] = AbilityTag.Offense | AbilityTag.Class | AbilityTag.Mobility,
 			[AbilityId.SteadyAim] = AbilityTag.Offense | AbilityTag.Class,
@@ -201,6 +211,22 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.BountyHunter, "Bounty Hunter", C, 2, ItemID.GoldChest, "+25% XP from Elite enemies and +15% XP from bosses", N("elites", 30, "Kill 30 Elite enemies"));
 			Add(AbilityId.GiantSlayer, "Giant Slayer", C, 3, ItemID.Ruler, "+6% damage to enemies 5 or more levels above you", N("underBossKills", 5, "Beat 5 bosses while 5+ levels below them"));
 			Add(AbilityId.OpeningStrike, "Opening Strike", C, 4, ItemID.FeralClaws, "+12% damage on your first hit against an enemy at full life", N("kills", 2500, "Kill 2,500 enemies"));
+			Add(AbilityId.QuickChange, "Quick Change", C, 3, ItemID.AvengerEmblem, "Hitting with a different damage type than your last weapon gives +8% damage for 3 s. Each type can do this once every 6 s. Whips count as summon; minions and sentries don't count",
+				new Requirement { Text = "Kill 200 enemies with each of 3 damage types", Target = 3 * PlaystyleAbilitiesPlayer.SwitchKills, Current = PlaystyleAbilitiesPlayer.SwitchProgress });
+			Add(AbilityId.Ambush, "Ambush", C, 3, ItemID.InvisibilityPotion, "Once every 18 s, your next weapon hit deals +40% damage. Getting hit makes it ready again at once. After 4 s without attacking or being hit, enemies are less likely to target you",
+				Requirement.Stat(StatType.Agility, 10), N("backKills", 150, "Kill 150 enemies from behind"));
+			Add(AbilityId.Cavalier, "Cavalier", C, 3, ItemID.HardySaddle, "+5% damage and +4 defense while riding a mount. Half of that on mounts that can fly forever, and nothing in minecarts",
+				N("mountKills", 400, "Kill 400 enemies while riding a mount"));
+			Add(AbilityId.Unburdened, "Unburdened", C, 4, ItemID.FamiliarShirt, "Each empty armor slot gives +4% damage and +7% movement speed. Vanity slots don't matter",
+				N("bareKills", 500, "Kill 500 enemies with an armor slot empty"));
+			Add(AbilityId.SoloAct, "Solo Act", C, 3, ItemID.BlandWhip, "Whips deal +20% damage while you have no minions or sentries out",
+				Requirement.Stat(StatType.Command, 15), N("whipWeaponKills", 500, "Kill 500 enemies with a whip"));
+			Add(AbilityId.MixedBattery, "Mixed Battery", C, 2, ItemID.HoundiusShootius, "Sentries deal +3% damage for each different kind of sentry you have out, up to +12%",
+				Requirement.Stat(StatType.Command, 12), N("sentryKills", 300, "Kill 300 enemies with sentries"));
+			Add(AbilityId.Hookshot, "Hookshot", M, 2, ItemID.GrapplingHook, "Letting go of a grappling hook gives +20% movement speed for 2 s, and your first weapon hit in that time deals +6% damage",
+				Requirement.Stat(StatType.Agility, 10), N("grapples", 1000, "Grapple 1,000 times"));
+			Add(AbilityId.HomeTurf, "Home Turf", D, 2, ItemID.Bed, "During invasions and events, being within 60 tiles of your bed gives +6 defense and +2 life per second. Not while another boss is around",
+				N("placed", 10000, "Place 10,000 blocks"), Requirement.Sum(3, "Defeat 3 invasions", EventKey(Systems.GameEvent.GoblinArmy), EventKey(Systems.GameEvent.FrostLegion), EventKey(Systems.GameEvent.Pirates), EventKey(Systems.GameEvent.Martians), EventKey(Systems.GameEvent.OldOnesArmy)));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.

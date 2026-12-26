@@ -362,6 +362,8 @@ namespace RPGLeveling.Common.Abilities
 				if (!Main.dayTime) Add("nightKills");
 				if (Player.ZoneUnderworldHeight) Add("hellKills");
 				if (Player.velocity.Y != 0f && !Player.mount.Active) Add("airKills");
+				if (PlaystyleAbilitiesPlayer.Riding(Player)) Add("mountKills");
+				if (PlaystyleAbilitiesPlayer.EmptyArmorSlots(Player) > 0) Add("bareKills");
 				if (elite) Add("elites");
 				if ((c & 4) != 0) Add("evilBossDefeats");
 				if (a == NPCID.Shark) Add("sharks");

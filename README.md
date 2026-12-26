@@ -2,10 +2,22 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.117)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.118)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.118
+- **Eight playstyle abilities** (98 abilities in all):
+  - **Quick Change** (3 AP): hitting with a different damage type than your last weapon gives +8% damage for 3 s. Each type can do this once every 6 s.
+  - **Ambush** (3 AP): once every 18 s, your next weapon hit deals +40% damage. Getting hit makes it ready again at once. After 4 s without attacking or being hit, enemies are less likely to target you.
+  - **Cavalier** (3 AP): +5% damage and +4 defense while riding, or half that on mounts that fly forever.
+  - **Unburdened** (4 AP): each empty armor slot gives +4% damage and +7% movement speed.
+  - **Solo Act** (3 AP): whips deal +20% damage while you have no minions or sentries out.
+  - **Mixed Battery** (2 AP): sentries deal +3% damage for each different kind you have out, up to +12%.
+  - **Hookshot** (2 AP): letting go of a grappling hook gives +20% movement speed for 2 s, and your first hit in that time deals +6% damage.
+  - **Home Turf** (2 AP): within 60 tiles of your bed during invasions and events, +6 defense and +2 life per second.
+- Their unlock counters start at zero for existing characters, except blocks placed and invasions defeated.
 
 ## What's new in 0.2.117
 - **The normal Twins fight exactly as in vanilla again.** The 0.2.116 change is gone: they turn mechanical at 40% life, with the game's own attacks and speed. Only the Tempered and Arch Tempered Twins turn at 75%.
@@ -695,7 +707,7 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 90 in all, including a Class ability for each class stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 98 in all, including a Class ability for each class stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 30 at level 80, about one more every 2.8 levels. The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityMaxAPFromLevels, AbilityFullAPLevel.
 * **Slots open one by one (9 max):** level 5, King Slime, level 30, your first mechanical boss, all three mechanical bosses, Plantera, Golem, level 80, Moon Lord.
@@ -728,6 +740,14 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Bounty Hunter | Combat | 2 | +25% XP from Elite enemies and +15% XP from bosses | Kill 25 Elite enemies |
 | Giant Slayer | Combat | 3 | +6% damage to enemies 5 or more levels above you | Beat 5 bosses while 5+ levels below them |
 | Opening Strike | Combat | 4 | +12% damage on your first hit against an enemy at full life | Kill 2,000 enemies |
+| Quick Change | Combat | 3 | Hitting with a different damage type than your last weapon gives +8% damage for 3 s. Each type can do this once every 6 s. Whips count as summon; minions and sentries don't count | Kill 200 enemies with each of 3 damage types |
+| Ambush | Combat | 3 | Once every 18 s, your next weapon hit deals +40% damage. Getting hit makes it ready again at once. After 4 s without attacking or being hit, enemies are less likely to target you | Agility 10 + kill 150 enemies from behind |
+| Cavalier | Combat | 3 | +5% damage and +4 defense while riding a mount. Half of that on mounts that can fly forever, and nothing in minecarts | Kill 400 enemies while riding a mount |
+| Unburdened | Combat | 4 | Each empty armor slot gives +4% damage and +7% movement speed. Vanity slots don't matter | Kill 500 enemies with an armor slot empty |
+| Solo Act | Combat | 3 | Whips deal +20% damage while you have no minions or sentries out | Command 15 + kill 500 enemies with a whip |
+| Mixed Battery | Combat | 2 | Sentries deal +3% damage for each different kind of sentry you have out, up to +12% | Command 12 + kill 300 enemies with sentries |
+| Hookshot | Movement | 2 | Letting go of a grappling hook gives +20% movement speed for 2 s, and your first weapon hit in that time deals +6% damage | Agility 10 + grapple 1,000 times |
+| Home Turf | Defense | 2 | During invasions and events, being within 60 tiles of your bed gives +6 defense and +2 life per second. Not while another boss is around | Place 10,000 blocks + defeat 3 invasions |
 | Scan+ | Combat | 2 | Scan also shows the enemy's defense and contact damage | Defeat Martian Madness |
 | Heavy Blows | Class | 2 | +15% melee knockback and +3% true melee damage | Strength 20 |
 | Momentum | Class | 2 | +5% melee speed while moving | Finesse 20 |
