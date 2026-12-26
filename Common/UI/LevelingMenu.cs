@@ -1193,7 +1193,7 @@ namespace RPGLeveling.Common.UI
 			note.Top.Set(20f, 0f);
 			note.Width.Set(-webLeft, 1f);
 			area.Append(note);
-			const string noteText = "Click a node to rank it up. Small dots on the links are 1-point bonuses for one kind of weapon; take one to reach the next node. Hexagon keystones need both links; only one diamond capstone per web. Hover for details.";
+			const string noteText = "Click a node to rank it up. Small dots on the links are 1-point bonuses for one kind of weapon; take one to reach the next node. Hexagon keystones need both links; only one diamond capstone per web. Zoom in to see every dot.";
 			updaters.Add(() => note.SetText(ReadOnly ? "A snapshot of this web. Drag to look around and hover a node for details." : noteText));
 
 			// The web: a starry field with the links drawn first and the nodes on top.
@@ -1414,6 +1414,13 @@ namespace RPGLeveling.Common.UI
 		/// </summary>
 		public static float NodeScale => Zoom <= 1f ? Zoom : (float)Math.Sqrt(Zoom);
 
+		/// <summary>
+		/// Damar (26 Dec): the big webs looked cluttered zoomed out. 0 in the default view and further out, where only the
+		/// main nodes, the path taken and what can be taken next are drawn in full; 1 from about 1.45x, where everything is.
+		/// The small webs always show everything.
+		/// </summary>
+		public static float Detail(WeaponType t) => ProficiencyData.NodeCount(t) <= 40 ? 1f : MathHelper.Clamp((Zoom - 1.15f) / 0.3f, 0f, 1f);
+
 		public static void Reset()
 		{
 			Zoom = 1f;
@@ -1513,20 +1520,29 @@ namespace RPGLeveling.Common.UI
 			int[] ranks = pp.Ranks[(int)t];
 			// Thinner links for the big weapon webs, so 112 nodes stay readable when zoomed out.
 			float z = WebView.NodeScale * (layout.Length > 40 ? 0.5f : 0.75f);
-			for (int n = 0; n < layout.Length; n++)
-			{
-				Vector2 to = origin + WebView.Map(NodeCenter(t, n, size), size);
-				foreach (int p in layout[n].Parents)
+			float detail = WebView.Detail(t);
+			// Closed links first, so the path taken is never crossed by them. They are thin and faint while zoomed out.
+			foreach (bool open in new[] { false, true })
+				for (int n = 0; n < layout.Length; n++)
 				{
-					Vector2 from = origin + WebView.Map(NodeCenter(t, p, size), size);
-					bool linkOpen = p < ranks.Length && ranks[p] >= ProficiencyData.ParentNeed(t, p);
-					UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5), 8f * z);
-					UIArt.Line(spriteBatch, from, to, linkOpen ? new Color(226, 184, 90) : new Color(90, 96, 130), 4f * z);
+					Vector2 to = origin + WebView.Map(NodeCenter(t, n, size), size);
+					foreach (int p in layout[n].Parents)
+					{
+						if (open != (p < ranks.Length && ranks[p] >= ProficiencyData.ParentNeed(t, p)))
+							continue;
+						Vector2 from = origin + WebView.Map(NodeCenter(t, p, size), size);
+						if (detail > 0f)
+							UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5) * detail, 8f * z);
+						if (open)
+							UIArt.Line(spriteBatch, from, to, new Color(226, 184, 90), 4f * z);
+						else
+							UIArt.Line(spriteBatch, from, to, new Color(90, 96, 130) * MathHelper.Lerp(0.5f, 1f, detail), Math.Max(1f, MathHelper.Lerp(2.2f, 4f, detail) * z));
+					}
 				}
-			}
 
 			// Branch names just outside each branch's capstone.
 			string[] branches = ProficiencyData.BranchNames[(int)t];
+			float textScale = 0.8f * MathHelper.Clamp(WebView.Zoom, 0.75f, 1f);
 			for (int n = 0; n < layout.Length; n++)
 			{
 				if (layout[n].Kind != 2 || layout[n].Branch < 0)
@@ -1534,8 +1550,8 @@ namespace RPGLeveling.Common.UI
 				Vector2 dir = Vector2.Normalize(new Vector2(layout[n].X, layout[n].Y));
 				Vector2 at = origin + WebView.Map(NodeCenter(t, n, size), size) + dir * 30f * WebView.NodeScale;
 				string text = branches[layout[n].Branch].ToUpperInvariant();
-				Vector2 ts = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * 0.8f;
-				Utils.DrawBorderString(spriteBatch, text, at - ts / 2f, new Color(226, 184, 90) * 0.85f, 0.8f);
+				Vector2 ts = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * textScale;
+				Utils.DrawBorderString(spriteBatch, text, at - ts / 2f, new Color(226, 184, 90) * 0.85f, textScale);
 			}
 		}
 	}

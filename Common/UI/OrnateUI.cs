@@ -587,7 +587,19 @@ namespace RPGLeveling.Common.UI
 
 		// Nodes panned outside the web box can't be hovered or clicked.
 		public override bool ContainsPoint(Vector2 point) => node < ProficiencyData.NodeCount(tree()) && base.ContainsPoint(point)
-			&& (Parent == null || Parent.ContainsPoint(point));
+			&& (Parent == null || Parent.ContainsPoint(point)) && Shown(tree()) > 0.5f;
+
+		/// <summary>How visible this node is, 0 to 1. Zoomed out, a big web hides its sub nodes except those that can be
+		/// taken right now; a taken one shows as the gold link running through it.</summary>
+		private float Shown(WeaponType t)
+		{
+			float detail = WebView.Detail(t);
+			if (detail >= 1f || !ProficiencyData.IsSub(t, node))
+				return 1f;
+			var pp = LevelingMenu.Viewed.GetModPlayer<ProficiencyPlayer>();
+			int[] ranks = pp.Ranks[(int)t];
+			return node < ranks.Length && ranks[node] == 0 && pp.IsUnlocked(t, node) && pp.LevelMet(t, node) ? 1f : detail;
+		}
 
 		protected override void DrawSelf(SpriteBatch sb)
 		{
@@ -608,14 +620,26 @@ namespace RPGLeveling.Common.UI
 			bool levelLocked = !pp.LevelMet(t, node);
 			Color dim = levelLocked ? new Color(78, 74, 84) : Color.White;
 			float scale = box.Width / (float)Math.Max(tex.Width, 1) * hover;
+			float detail = WebView.Detail(t);
 			if (sub)
 			{
+				float shown = Shown(t);
+				if (shown <= 0f)
+					return;
+				dim *= shown;
 				// Stat sub nodes get a green rim so the two "+1 stat" dots stand out.
 				if (ProficiencyData.Trees[(int)t][node].Effect == NodeEffect.StatPoint)
-					sb.Draw(tex, centre, null, new Color(120, 230, 140) * (levelLocked ? 0.4f : 0.9f), 0f, tex.Size() / 2f, scale * 1.3f, SpriteEffects.None, 0f);
+					sb.Draw(tex, centre, null, new Color(120, 230, 140) * ((levelLocked ? 0.4f : 0.9f) * shown), 0f, tex.Size() / 2f, scale * 1.3f, SpriteEffects.None, 0f);
 				sb.Draw(tex, centre, null, dim, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
 				return;
 			}
+			// Zoomed out, locked ordinary nodes are small plain dots; keystones and capstones stay as landmarks.
+			bool landmark = shape != "Node";
+			float iconShown = state == "Locked" && !landmark ? detail : 1f;
+			if (state == "Locked" && !landmark && !IsMouseHovering)
+				scale *= MathHelper.Lerp(0.65f, 1f, detail);
+			if (levelLocked)
+				dim = Color.Lerp(new Color(150, 145, 160), dim, detail);
 			sb.Draw(tex, centre, null, dim, 0f, tex.Size() / 2f, scale, SpriteEffects.None, 0f);
 
 			// The node's own item icon on top (dimmed until it can be learned).
@@ -626,17 +650,18 @@ namespace RPGLeveling.Common.UI
 			float fit = tex.Width * 0.6f * scale / Math.Max(frame.Width, frame.Height);
 			fit = fit >= 1f ? Math.Min(MathF.Floor(fit * 2f) / 2f, 2f) : fit;
 			Color tintIcon = levelLocked ? new Color(48, 45, 54) : state == "Locked" ? new Color(110, 110, 125) * 0.85f : Color.White;
-			sb.Draw(itemTex, centre, frame, tintIcon, 0f, frame.Size() / 2f, fit, SpriteEffects.None, 0f);
+			sb.Draw(itemTex, centre, frame, tintIcon * iconShown, 0f, frame.Size() / 2f, fit, SpriteEffects.None, 0f);
 
 			int max = ProficiencyPlayer.MaxRanks;
-			if (max <= 0)
+			float pipsShown = rank > 0 ? 1f : detail;
+			if (max <= 0 || pipsShown <= 0f)
 				return;
 			Texture2D on = UIArt.Tex("PipOn"), off = UIArt.Tex("PipOff");
 			float pipScale = MathHelper.Clamp(box.Width / Size, 0.35f, 1f) * 1.4f;
 			float step = Math.Min(10f * pipScale, (box.Width + 4f) / max);
 			float x0 = centre.X - step * (max - 1) / 2f - on.Width * pipScale / 2f;
 			for (int k = 0; k < max; k++)
-				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + box.Height / 2f), null, dim, 0f, Vector2.Zero, pipScale, SpriteEffects.None, 0f);
+				sb.Draw(k < rank ? on : off, new Vector2(x0 + k * step, centre.Y + box.Height / 2f), null, dim * pipsShown, 0f, Vector2.Zero, pipScale, SpriteEffects.None, 0f);
 		}
 	}
 

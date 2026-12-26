@@ -2,10 +2,13 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.96)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.97)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.97
+- **Proficiency webs are cleaner when zoomed out.** In the default view and further out, the weapon webs show your path in gold, what you can take next, and keystones and capstones as landmarks. Locked nodes are small dots, locked links are thin and faint, and bonus dots you can't take yet are hidden. Zoom in a couple of steps to see everything.
 
 ## What's new in 0.2.96
 - **Character panel:** the tabs are now in the order Stats, Proficiency, Abilities, Overview, Ascension, Banners, Journal. Ascension still appears with your first Ascension point.
