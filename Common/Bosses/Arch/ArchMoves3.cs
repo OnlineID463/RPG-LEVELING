@@ -55,7 +55,11 @@ namespace RPGLeveling.Common.Bosses.Arch
 					return false; // the controller takes the normal boss path
 				ArchMoves m = ctrl.GetGlobalNPC<ArchMoves>();
 				if (m.Move is not (TwCross or TwPincer))
+				{
+					if (ArchUtil.IsArch(npc))
+						TwinMechPre(npc);
 					return true;
+				}
 				TwinAct(npc, m);
 				result = false;
 				return true;
@@ -568,7 +572,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			return spaz;
 		}
 
-		private static bool BothPhase2(NPC a, NPC b) => ArchUtil.LifeFrac(a) <= 0.4f && ArchUtil.LifeFrac(b) <= 0.4f;
+		private static bool BothUnder(NPC a, NPC b, float frac) => ArchUtil.LifeFrac(a) <= frac && ArchUtil.LifeFrac(b) <= frac;
 
 		private void TwinsDecide(NPC npc)
 		{
@@ -583,12 +587,12 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 			cd1--;
 			cd2--;
-			bool late = BothPhase2(npc, other);
+			bool late = BothUnder(npc, other, MechFinalAt), mech = BothUnder(npc, other, MechAt);
 			var all = ArchUtil.Fighters(npc.Center);
 			if (cd1 <= 0)
 			{
-				// Crossfire: every 12 s, 8 s once both are in phase 2.
-				cd1 = ArchUtil.Cd(npc, late ? 8f : 12f);
+				// Crossfire: every 12 s, 10 s once both are mechanical, 8 s once both are at 40% life.
+				cd1 = ArchUtil.Cd(npc, late ? 8f : mech ? 10f : 12f);
 				Player p = all.Count > 0 ? all[Main.rand.Next(all.Count)] : ArchUtil.TargetOf(npc);
 				Start(npc, TwCross, p.whoAmI);
 				NPC ret = npc.type == NPCID.Retinazer ? npc : other;
@@ -599,8 +603,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 			if (cd2 <= 0)
 			{
-				// Pincer Dash: every 10 s, 6 s once both are in phase 2.
-				cd2 = ArchUtil.Cd(npc, late ? 6f : 10f);
+				// Pincer Dash: every 10 s, 8 s once both are mechanical, 6 s once both are at 40% life.
+				cd2 = ArchUtil.Cd(npc, late ? 6f : mech ? 8f : 10f);
 				int n = Main.rand.Next(Math.Max(1, all.Count));
 				Player a = all.Count > 0 ? all[n % all.Count] : ArchUtil.TargetOf(npc);
 				Player b = all.Count > 0 ? all[(n + 1) % all.Count] : a;
@@ -709,6 +713,83 @@ namespace RPGLeveling.Common.Bosses.Arch
 			Vector2 to = Main.LocalPlayer.Center - npc.Center;
 			if (to.Length() < reach && ArchUtil.AngleDiff(to.ToRotation(), angle) < MathHelper.ToRadians(15f))
 				ArchUtil.HurtLocal(npc, 0.5f, npc.Center, BuffID.CursedInferno, 180);
+		}
+
+		// Damar (26 Dec): the Twins turn mechanical at 75% life. They keep their first-phase attacks, but more aggressively,
+		// until 40% life, where the game's own mechanical attacks take over as before.
+		public const float MechAt = 0.75f, MechFinalAt = 0.4f;
+		private const float MechPace = 1.5f, MechDash = 1.25f;
+
+		/// <summary>This Twin has reached its last stage. It stays there even if it heals.</summary>
+		private bool mechFinal;
+		private bool mechActive;
+		private float mechHover, mechShot, mechState;
+
+		/// <summary>One of the Twins is spinning into its mechanical form: no shared move starts meanwhile.</summary>
+		private static bool TwinsChanging(NPC npc)
+		{
+			if (!IsTwin(npc.type))
+				return false;
+			NPC other = OtherTwin(npc);
+			return npc.ai[0] is 1f or 2f || other != null && other.ai[0] is 1f or 2f;
+		}
+
+		/// <summary>
+		/// Before the game's own AI: starts the change at 75% life, and between 75% and 40% has the mechanical Twin
+		/// run its first-phase pattern. ai[0] is put back right after, so it looks and counts as mechanical everywhere else.
+		/// </summary>
+		private void TwinMechPre(NPC npc)
+		{
+			mechActive = false;
+			if (!IsTwin(npc.type) || NPC.IsMechQueenUp)
+				return;
+			if (npc.ai[0] == 0f)
+			{
+				if (ArchUtil.Server && npc.life < npc.lifeMax * (double)MechAt)
+				{
+					npc.ai[0] = 1f;
+					npc.ai[1] = npc.ai[2] = npc.ai[3] = 0f;
+					npc.netUpdate = true;
+				}
+				return;
+			}
+			if (npc.ai[0] != 3f || mechFinal)
+				return;
+			if (npc.life < npc.lifeMax * (double)MechFinalAt)
+			{
+				if (ArchUtil.Server)
+				{
+					mechFinal = true;
+					npc.ai[1] = npc.ai[2] = npc.ai[3] = 0f;
+					npc.netUpdate = true;
+				}
+				return;
+			}
+			mechActive = true;
+			mechState = npc.ai[1];
+			mechHover = npc.ai[2];
+			mechShot = npc.ai[3];
+			npc.ai[0] = 0f;
+		}
+
+		/// <summary>After the game's AI: back to mechanical, with attacks 50% faster and dashes 25% faster.</summary>
+		private void TwinMechPost(NPC npc)
+		{
+			if (!mechActive)
+				return;
+			mechActive = false;
+			npc.ai[0] = 3f;
+			npc.damage = (int)(npc.defDamage * 1.5);
+			npc.defense = npc.defDefense + (npc.type == NPCID.Retinazer ? 10 : 18);
+			npc.HitSound = SoundID.NPCHit4;
+			if (mechState == 1f && npc.ai[1] == 2f)
+				npc.velocity *= MechDash; // a dash just started
+			if (npc.ai[1] != mechState)
+				return;
+			if (npc.ai[2] > mechHover)
+				npc.ai[2] += (npc.ai[2] - mechHover) * (MechPace - 1f);
+			if (npc.ai[1] == 0f && npc.ai[3] > mechShot)
+				npc.ai[3] += (npc.ai[3] - mechShot) * (MechPace - 1f);
 		}
 
 		private void VengeMove(NPC npc)

@@ -123,10 +123,13 @@ namespace RPGLeveling.Common.Bosses.Arch
 				ReleaseProbes(npc);
 			if (Move == 0)
 			{
-				if (ArchUtil.Server)
+				if (ArchUtil.Server && !TwinsChanging(npc))
 					DecideOrChain(npc);
 				if (Move == 0)
+				{
+					TwinMechPre(npc);
 					return true;
+				}
 			}
 
 			T++;
@@ -157,6 +160,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 		public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter w)
 		{
 			bitWriter.WriteBit(lastLightUsed);
+			bitWriter.WriteBit(mechFinal);
 			w.Write(Move);
 			w.Write((short)T);
 			w.Write((short)Tgt);
@@ -172,6 +176,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 		public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader r)
 		{
 			lastLightUsed = bitReader.ReadBit();
+			mechFinal = bitReader.ReadBit();
 			Move = r.ReadByte();
 			T = r.ReadInt16();
 			Tgt = r.ReadInt16();
