@@ -150,9 +150,28 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 1000)]
 		public int EventMinKillsToQualify;
 
-		[DefaultValue(5)]
+		[DefaultValue(true)]
+		public bool DeathXPLoss;
+
+		[DefaultValue(7)]
 		[Range(0, 100)]
-		public int DeathXPLossPercent;
+		public int DeathXPLossClassic;
+
+		[DefaultValue(10)]
+		[Range(0, 100)]
+		public int DeathXPLossExpert;
+
+		[DefaultValue(12)]
+		[Range(0, 100)]
+		public int DeathXPLossMaster;
+
+		[DefaultValue(50)]
+		[Range(0, 100)]
+		public int DeathXPReturnPercent;
+
+		[DefaultValue(50)]
+		[Range(0, 1000)]
+		public int DeathXPTeammateRangeTiles;
 
 		[DefaultValue(2f)]
 		[Range(0f, 50f)]

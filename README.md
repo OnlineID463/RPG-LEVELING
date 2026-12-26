@@ -2,10 +2,13 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.100)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.101)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.101
+- **Dying costs XP, and your killer holds half of it.** You lose 7% of your progress toward the next level in Classic, 10% in Expert and 12% in Master. Kill the enemy that killed you and you get exactly half of the loss back; XP bonuses don't change it. Scan shows "Holding X XP" on that enemy. See [Dying](#dying). This replaces the old flat 5% loss, and Ascension progress is no longer touched.
 
 ## What's new in 0.2.100
 - **Proficiency webs are symmetrical.** Every web is now an exact mirror image. In the weapon webs, each outer junction leads to the two keystones beside it, one per branch, and three bonus dots moved to a new link across the outer part of each branch. In Mining and Fishing, the three side links are now junctions shared by two branches. Effects, node costs and spent points are unchanged. The cheapest way to one keystone per branch, and so to the capstone, takes 1 point more (24 and 28), the same as its twin always did.
@@ -885,7 +888,18 @@ Enemy levels are not shown over enemies. Use the Scan ability (unlocked at level
 
 **Elite enemies:** 2% of normal enemies spawn as Elites (gold glow, 15% bigger, +3 levels, 2.5x health, +25% damage, "Elite" in their name). They give 3x XP and always drop a gem one tier better than usual (config: Elite chance, extra levels, health, damage and XP multipliers).
 
-**Dying** costs 5% of the XP your current level needs, never taking you below the start of the level (at level 80 it comes from Ascension progress). Config: XP lost on death %.
+### Dying
+Dying costs part of your **progress toward the next level**: 7% in Classic, 10% in Expert, 12% in Master. You never lose a level.
+
+- **Winning it back:** the enemy that killed you holds half of what you lost, and killing it gives you exactly that amount. No XP bonus applies to it.
+- **Finding it:** Scan shows "Holding X XP" on it. A shot counts for the enemy that fired it, and a boss's part or worm segment for the boss (for the Eater of Worlds, the segment that killed you).
+- **No time limit,** but if that enemy or boss leaves without being killed, the XP is gone.
+- **Lava, falls, traps, drowning and debuffs:** the XP is simply lost.
+- **Dying again** replaces the old loss with the new one.
+- **At level 80** nothing is lost, Ascension progress included.
+- **Multiplayer:** a teammate can win it back for you if you are alive and within 50 tiles of them.
+
+Config: on/off, the loss for each difficulty, the share returned and the teammate range.
 
 **Underleveled?** An enemy (or boss) 1 to 5 levels above you deals 2% more damage per level, so +10% at a 5-level gap. Every level past 5 adds another 5% (up to +200%). You also deal 3% less damage per level of gap (up to -75%). A boss 10 levels above you hits 35% harder (10% + 25%) and takes 30% less damage.
 

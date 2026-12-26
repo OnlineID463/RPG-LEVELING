@@ -63,7 +63,7 @@ namespace RPGLeveling.Common.UI
 				if (blush)
 					Utils.DrawBorderString(sb, "...", new Vector2(r.Right - 14f * sc, r.Y), Color.White, 0.8f * sc);
 			}
-			DrawCore(sb, s, null, shownName, null, default, lifeNow >= 0 ? lifeNow : npc.life, lifeMax > 0 ? lifeMax : npc.lifeMax, level, playerLevel,
+			DrawCore(sb, s, null, shownName, Systems.DeathXP.ScanTag(npc), UIArt.Gold, lifeNow >= 0 ? lifeNow : npc.life, lifeMax > 0 ? lifeMax : npc.lifeMax, level, playerLevel,
 				plus ? $"Defense {(int)(npc.defense * MobLevels.DefenseFor(npc, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.LevelOf(npc)))}   Contact damage {npc.damage}" : null, Portrait, bossBottom == null,
 				buffs: plus ? ShownBuffs(npc) : null, buffName: npc.GivenOrTypeName, buffMax: bossBottom == null ? 33 : 14, buffPerRow: bossBottom == null ? 11 : 14,
 				centreBottom: bossBottom);

@@ -29,6 +29,8 @@ namespace RPGLeveling
 			TemperedSummon,
 			MoonRoar,
 			BubblePop,
+			DeathXPLost,
+			DeathXPNote,
 		}
 
 		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
@@ -84,6 +86,25 @@ namespace RPGLeveling
 					// Server -> clients: the boss rush phase, for the build-up effect.
 					Common.Bosses.BossRushSystem.ReceiveState(reader);
 					break;
+				case MessageType.DeathXPLost:
+				{
+					// Client -> server: I died, and this much of the lost XP can be won back from that enemy.
+					long amount = reader.ReadInt64();
+					int npc = reader.ReadInt16(), id = reader.ReadInt32();
+					if (Main.netMode == NetmodeID.Server)
+						Common.Systems.DeathXP.Died(whoAmI, amount, npc, id);
+					break;
+				}
+				case MessageType.DeathXPNote:
+				{
+					// Server -> client: an enemy holds your XP, you won it back, or it is gone.
+					var note = (Common.Systems.DeathXP.Note)reader.ReadByte();
+					long amount = reader.ReadInt64();
+					string name = Lang.GetNPCNameValue(reader.ReadInt16());
+					if (Main.netMode == NetmodeID.MultiplayerClient)
+						Common.Systems.DeathXP.Hear(note, amount, name);
+					break;
+				}
 				case MessageType.GainXP:
 				{
 					// Server -> client: XP earned from a kill.

@@ -633,9 +633,34 @@ Configs: {
 			Tooltip: Event enemies a player must help kill to get the reward.
 		}
 
-		DeathXPLossPercent: {
-			Label: XP lost on death %
-			Tooltip: Share of the XP your current level needs that you lose when you die. You never drop below 0 XP in the level, so you can't lose a level. At max level it comes from Ascension progress. 0 = off.
+		DeathXPLoss: {
+			Label: Lose XP on death
+			Tooltip: Dying costs part of your progress toward the next level. The enemy that killed you holds a share of it until it is killed. You never lose a level, and nothing is lost at max level.
+		}
+
+		DeathXPLossClassic: {
+			Label: XP lost on death % (Classic)
+			Tooltip: Share of your progress toward the next level lost on death in Classic worlds.
+		}
+
+		DeathXPLossExpert: {
+			Label: XP lost on death % (Expert)
+			Tooltip: Share of your progress toward the next level lost on death in Expert worlds.
+		}
+
+		DeathXPLossMaster: {
+			Label: XP lost on death % (Master)
+			Tooltip: Share of your progress toward the next level lost on death in Master worlds.
+		}
+
+		DeathXPReturnPercent: {
+			Label: Lost XP held by your killer %
+			Tooltip: How much of the lost XP you win back when the enemy that killed you is killed. XP bonuses never change it.
+		}
+
+		DeathXPTeammateRangeTiles: {
+			Label: Lost XP teammate range (tiles)
+			Tooltip: A teammate can win your XP back for you if you are alive and this close to them.
 		}
 
 		EliteChancePercent: {

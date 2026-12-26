@@ -731,27 +731,41 @@ namespace RPGLeveling.Common.Players
 
 		public override void Kill(double damage, int hitDirection, bool pvp, PlayerDeathReason damageSource)
 		{
-			// Dying costs a share of what the current level needs, but never takes you below 0 XP in the level,
-			// so you can't lose a level. At max level it comes out of Ascension progress instead.
-			int loss = Cfg.DeathXPLossPercent;
-			if (loss <= 0 || Player.whoAmI != Main.myPlayer || pvp)
+			// Damar (26 Dec): dying costs a share of your progress toward the next level (7/10/12% in Classic, Expert and
+			// Master), so never a level. The enemy that killed you holds half of it (see DeathXP). Nothing is lost at max
+			// level, or while a world's level cap has you playing below your real level.
+			if (Player.whoAmI != Main.myPlayer || pvp || !Cfg.DeathXPLoss)
 				return;
-			long lost;
-			if (AtMaxLevel)
-			{
-				lost = Math.Min(ResonanceXP, ResonanceXPNeeded * loss / 100);
-				ResonanceXP -= lost;
-			}
-			else
-			{
-				lost = Math.Min(XP, XPNeeded * loss / 100);
-				XP -= lost;
-			}
+			long lost = AtMaxLevel || Synced ? 0 : XP * Systems.DeathXP.LossPercent / 100;
+			XP -= lost;
 			if (lost > 0)
 			{
 				CombatText.NewText(Player.getRect(), Color.OrangeRed, $"-{lost:N0} XP");
 				Main.NewText($"You lost {lost:N0} XP.", Color.OrangeRed);
 			}
+			Systems.DeathXP.FindKiller(damageSource, out int npc, out int id);
+			Systems.DeathXP.ReportDeath(Player.whoAmI, lost * Cfg.DeathXPReturnPercent / 100, npc, id);
+		}
+
+		/// <summary>
+		/// XP won back from the enemy that killed you: exactly the amount it held. It skips GainXP on purpose, so no gem,
+		/// banner, ability, quest or config bonus touches it, and a Stasis gem doesn't stop it.
+		/// </summary>
+		public void RecoverXP(long amount)
+		{
+			if (amount <= 0)
+				return;
+			CombatText.NewText(Player.getRect(), Color.Gold, $"+{amount:N0} XP");
+			Main.NewText($"You won back {amount:N0} XP.", Color.Gold);
+			if (AtMaxLevel)
+			{
+				GainResonanceXP(amount); // reached max level since dying
+				return;
+			}
+			XP += amount;
+			TryLevelUp();
+			if (Level >= CurrentLevelCap && XP > XPNeeded)
+				XP = XPNeeded;
 		}
 
 		// ---------- Saving ----------
