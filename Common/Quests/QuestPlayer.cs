@@ -76,6 +76,38 @@ namespace RPGLeveling.Common.Quests
 
 		public static bool Enabled => Cfg.EnableQuests;
 
+		// ---------- Quest chains ----------
+
+		/// <summary>Finished steps per chain, saved per character.</summary>
+		private readonly Dictionary<string, int> chainSteps = new();
+
+		public int StepsDone(QuestChain c) => chainSteps.TryGetValue(c.Id, out int n) ? Math.Min(n, c.Steps.Count) : 0;
+
+		/// <summary>The chain's next step, or null when it's finished.</summary>
+		public QuestDef NextStep(QuestChain c) => StepsDone(c) < c.Steps.Count ? c.Steps[StepsDone(c)] : null;
+
+		/// <summary>One roll per chain and day, so reloading doesn't reroll it.</summary>
+		private bool OpensToday(QuestChain c)
+		{
+			int seed = Day * 7919 + Main.worldID;
+			foreach (char ch in c.Id)
+				seed = unchecked(seed * 31 + ch);
+			return new Terraria.Utilities.UnifiedRandom(seed).NextFloat() < QuestChains.OpenChance;
+		}
+
+		/// <summary>What the next step is waiting for, in words. Empty when the chain is finished.</summary>
+		public string Waiting(QuestChain c)
+		{
+			var next = NextStep(c);
+			if (next == null)
+				return "";
+			if (!next.StageMet)
+				return $"The story goes on once {QuestChains.StageText(next.Stage)}.";
+			if (Player.GetModPlayer<LevelPlayer>().Level < next.LevelNeeded)
+				return $"The story goes on at level {next.LevelNeeded}.";
+			return $"The story goes on at dawn: ask {RequesterName(next)}.";
+		}
+
 		// ---------- Slots and requesters ----------
 
 		public static bool MovedIn(NPC n) => n.active && n.townNPC && (n.type == NPCID.Guide || !n.homeless);
@@ -164,6 +196,16 @@ namespace RPGLeveling.Common.Quests
 				if (InWorld(Main.npc[i]))
 					present.Add(Main.npc[i].type);
 			var busy = Board.Select(a => a.Def.Asker).ToHashSet();
+			// Quest chains first: a story that has begun goes on as soon as it can, a new one begins on some days.
+			foreach (var c in QuestChains.All)
+			{
+				var next = NextStep(c);
+				if (next == null || busy.Contains(c.Asker) || !present.Contains(c.Asker) || !Available(next) || next.Step == 0 && !OpensToday(c))
+					continue;
+				Board.Add(new ActiveQuest { Def = next });
+				busy.Add(c.Asker);
+				changed = true;
+			}
 			foreach (var asker in QuestData.All.Where(q => !busy.Contains(q.Asker) && q.Requesters.Any(present.Contains) && Available(q)).GroupBy(q => q.Asker))
 			{
 				var pool = asker.ToList();
@@ -409,7 +451,20 @@ namespace RPGLeveling.Common.Quests
 			int streak = StreakIfDoneToday(q);
 			streaks[StreakKey(q)] = (Day, streak);
 			Player.GetModPlayer<Secrets.SecretPlayer>().OnQuestStreak(RequesterType(q), streak);
-			return PayReward(q, 1f + StreakBonus(streak));
+			string reward = PayReward(q, 1f + StreakBonus(streak));
+			if (q.Chain != null && q.Step >= StepsDone(q.Chain))
+			{
+				chainSteps[q.Chain.Id] = q.Step + 1;
+				if (q.LastStep)
+				{
+					Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward());
+					if (q.Chain.Counter != null)
+						Player.GetModPlayer<Abilities.AbilityPlayer>().Add(q.Chain.Counter, q.Chain.CounterAmount);
+					if (!reward.Contains(q.Chain.RewardName))
+						reward += $", {q.Chain.RewardName}";
+				}
+			}
+			return reward;
 		}
 
 		private void Take(int[] types, int count)
@@ -437,6 +492,7 @@ namespace RPGLeveling.Common.Quests
 			if (XPPercent(q) > 0) parts.Add($"{XPPercent(q)}% of a level");
 			if (Coins(q) > 0) parts.Add(CoinText(Coins(q)));
 			if (GivesGem(q)) parts.Add("a gem");
+			if (q.LastStep) parts.Add(q.Chain.RewardName);
 			return parts.Count == 0 ? "nothing" : string.Join(", ", parts);
 		}
 
@@ -501,6 +557,8 @@ namespace RPGLeveling.Common.Quests
 			tag["questStreakNpc"] = streaks.Keys.ToList();
 			tag["questStreakDay"] = streaks.Values.Select(v => v.lastDay).ToList();
 			tag["questStreakLen"] = streaks.Values.Select(v => v.streak).ToList();
+			tag["questChainId"] = chainSteps.Keys.ToList();
+			tag["questChainStep"] = chainSteps.Values.ToList();
 			tag["questBoard"] = Board.Where(a => a.Def != null).Select(a => new TagCompound
 			{
 				["id"] = a.Def.Id,
@@ -524,6 +582,11 @@ namespace RPGLeveling.Common.Quests
 			var sl = tag.GetList<int>("questStreakLen").ToList();
 			for (int i = 0; i < sn.Count && i < sd.Count && i < sl.Count; i++)
 				streaks[sn[i]] = (sd[i], sl[i]);
+			chainSteps.Clear();
+			var ci = tag.GetList<string>("questChainId").ToList();
+			var cs = tag.GetList<int>("questChainStep").ToList();
+			for (int i = 0; i < ci.Count && i < cs.Count; i++)
+				chainSteps[ci[i]] = cs[i];
 			Board.Clear();
 			foreach (var t in tag.GetList<TagCompound>("questBoard"))
 			{
@@ -557,7 +620,7 @@ namespace RPGLeveling.Common.Quests
 	{
 		public override void OnModLoad() => QuestData.Load();
 
-		public override void PostSetupContent() => Mod.Logger.Info($"Guide quests loaded: {QuestData.All.Count}, ids unique: {QuestData.ById.Count}");
+		public override void PostSetupContent() => Mod.Logger.Info($"Guide quests loaded: {QuestData.All.Count}, chains: {QuestChains.All.Count}, ids unique: {QuestData.ById.Count}");
 		public override void Unload() => QuestData.Unload();
 	}
 }

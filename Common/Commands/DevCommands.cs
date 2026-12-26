@@ -61,7 +61,7 @@ namespace RPGLeveling.Common.Commands
 			("ammo", "", "toggle unlimited ammo"),
 			("world", "", "same as /rpgtest world: every boss beaten"),
 			("secret", "<number|list|reset|rumour>", "test one secret by its number in the doc, see which are found, forget them all, or hear a rumour"),
-			("quests", "<new|ready|list|clear>", "Guide quests: new day (fresh offers), accept every offer and make it ready, list the board, or empty it"),
+			("quests", "<new|ready|story|list|clear>", "Guide quests: new day (fresh offers), offer the next step of every quest chain now, accept every offer and make it ready, list the board, or empty it"),
 		};
 
 		private static readonly Dictionary<string, int> Bosses = new()
@@ -297,6 +297,13 @@ namespace RPGLeveling.Common.Commands
 									else
 										q.Progress = q.Def.Kind == Quests.QuestKind.Explore ? (1 << q.Def.Count) - 1 : q.Def.Count;
 								}
+								qp.Version++;
+								break;
+							case "story":
+								qp.Board.Clear();
+								foreach (var c in Quests.QuestChains.All)
+									if (qp.NextStep(c) is { } step)
+										qp.Board.Add(new Quests.ActiveQuest { Def = step, AtGuide = true });
 								qp.Version++;
 								break;
 							case "clear":

@@ -81,7 +81,7 @@ namespace RPGLeveling.Common.Quests
 				bool mine = QuestPlayer.RequesterType(ready.Def) == NPCID.Guide;
 				string reward = qp.HandIn(ready);
 				string thanks = mine ? "Wonderful, thank you! Here's something for your trouble." : $"Wonderful! I'll pass this on to {who}. They asked me to give you this.";
-				Main.npcChatText = $"{thanks}\n\n[c/96FF78:Quest complete:] {ready.Def.Objective}\nReward: {reward}";
+				Main.npcChatText = $"{thanks}\n\n[c/96FF78:Quest complete:] {ready.Def.Objective}\nReward: {reward}{StoryText(qp, ready.Def)}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
 			}
@@ -137,7 +137,16 @@ namespace RPGLeveling.Common.Quests
 
 		private const string SlotsFull = "You've taken on as many quests as you can for now. A slot frees up at the dawn after you finish or abandon one.";
 
-		private static string Difficulty(ActiveQuest q) => q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]";
+		/// <summary>After a chain step: what happened, and when the story goes on. Empty for ordinary quests.</summary>
+		private static string StoryText(QuestPlayer qp, QuestDef q)
+		{
+			if (q.Chain == null)
+				return "";
+			string next = q.LastStep ? $"[c/96FF78:Story finished:] {q.Chain.Title}" : qp.Waiting(q.Chain);
+			return $"\n\n{q.Chain.Story[q.Step]}\n{next}";
+		}
+
+		private static string Difficulty(ActiveQuest q) => (q.Def.Chain == null ? "" : $"[c/7FD6FF:{q.Def.Chain.Title}, {q.Def.Step + 1}/{q.Def.Chain.Steps.Count}]\n") + (q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]");
 
 		private static string ProgressText(QuestPlayer qp, ActiveQuest q)
 		{
@@ -186,7 +195,7 @@ namespace RPGLeveling.Common.Quests
 			if (qp.IsReady(q))
 			{
 				string reward = qp.HandIn(q);
-				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} is delighted." : "You did it! Thank you. Here, you've earned this.")}\n\n[c/96FF78:Quest complete:] {q.Def.Objective}\nReward: {reward}";
+				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} is delighted." : "You did it! Thank you. Here, you've earned this.")}\n\n[c/96FF78:Quest complete:] {q.Def.Objective}\nReward: {reward}{StoryText(qp, q.Def)}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return;
 			}

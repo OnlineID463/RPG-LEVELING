@@ -40,6 +40,11 @@ namespace RPGLeveling.Common.Quests
 		// Damar (23 Dec): progression quests (beat a boss, offered only until it's beaten) and level gates.
 		public bool BossQuest, EvilBoss;
 		public Func<bool> Until, Extra;
+		/// <summary>The chain this belongs to (and which step, from 0), or null for an ordinary quest.</summary>
+		public QuestChain Chain;
+		public int Step;
+		public bool LastStep => Chain != null && Step == Chain.Steps.Count - 1;
+
 		public int MinLevel = -1; // -1: worked out from the stage (Hard and boss quests only)
 
 		public QuestDef Need(int count, string name, params int[] items) { Options[^1].Add((items, count, name)); return this; }
@@ -560,8 +565,9 @@ namespace RPGLeveling.Common.Quests
 				q.Id = $"{q.Requesters[0]}:{q.Objective}";
 				ById[q.Id] = q;
 			}
+			QuestChains.Load();
 		}
 
-		public static void Unload() { All.Clear(); ById.Clear(); }
+		public static void Unload() { All.Clear(); ById.Clear(); QuestChains.Unload(); }
 	}
 }

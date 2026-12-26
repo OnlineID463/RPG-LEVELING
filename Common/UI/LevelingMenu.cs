@@ -1029,6 +1029,9 @@ namespace RPGLeveling.Common.UI
 					none.Height.Set(30f, 0f);
 					list.Add(none);
 				}
+				// Quest chains this character has begun: how far, and the story so far.
+				foreach (var c in Quests.QuestChains.All.Where(c => qp.StepsDone(c) > 0).OrderBy(c => qp.NextStep(c) == null))
+					list.Add(new ChainCard(c));
 			});
 			return area;
 		}
@@ -1891,6 +1894,46 @@ namespace RPGLeveling.Common.UI
 
 namespace RPGLeveling.Common.UI
 {
+	/// <summary>A quest chain in the Journal: its title, the step reached and the story so far.</summary>
+	public class ChainCard : Terraria.UI.UIElement
+	{
+		private readonly Quests.QuestChain chain;
+		private const float TextScale = 0.66f, LineHeight = 17f;
+
+		public ChainCard(Quests.QuestChain chain)
+		{
+			this.chain = chain;
+			Width.Set(0f, 1f);
+			Height.Set(34f + (chain.Steps.Count + 1) * LineHeight, 0f);
+		}
+
+		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
+		{
+			var r = GetDimensions().ToRectangle();
+			var qp = Terraria.Main.LocalPlayer.GetModPlayer<Quests.QuestPlayer>();
+			var font = Terraria.GameContent.FontAssets.MouseText.Value;
+			int done = qp.StepsDone(chain);
+			bool finished = done >= chain.Steps.Count;
+			sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value, r, (finished ? new Microsoft.Xna.Framework.Color(26, 20, 14) : new Microsoft.Xna.Framework.Color(24, 34, 44)) * 0.9f);
+			var green = new Microsoft.Xna.Framework.Color(150, 255, 120);
+			void Line(string text, float y, Microsoft.Xna.Framework.Color c, float scale)
+			{
+				scale = System.Math.Min(scale, (r.Width - 24) / System.Math.Max(1f, font.MeasureString(text).X)); // shrinks to fit
+				Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.X + 12, r.Y + y), c, scale);
+			}
+			string count = $"{done}/{chain.Steps.Count}";
+			Line(chain.Title, 6f, UIArt.Gold, 0.8f);
+			Terraria.Utils.DrawBorderString(sb, count, new Microsoft.Xna.Framework.Vector2(r.Right - 12 - font.MeasureString(count).X * 0.8f, r.Y + 6), finished ? green : UIArt.Gold, 0.8f);
+			float at = 29f;
+			for (int i = 0; i < done; i++, at += LineHeight)
+				Line($"{i + 1}. {chain.Story[i]}", at, UIArt.Muted, TextScale);
+			var active = qp.Board.FirstOrDefault(a => a.Active && a.Def.Chain == chain);
+			var offer = qp.Board.FirstOrDefault(a => a.Offered && a.Def.Chain == chain);
+			Line(finished ? $"Finished. You were given: {chain.RewardName}" : active != null ? $"Now: {active.Def.Objective}"
+				: offer != null ? $"{Quests.QuestPlayer.RequesterName(offer.Def)} has the next step for you." : qp.Waiting(chain), at, finished ? green : new Microsoft.Xna.Framework.Color(127, 214, 255), TextScale);
+		}
+	}
+
 	/// <summary>One quest in the Journal: who asked, what for, a progress bar, and Track / Abandon buttons.</summary>
 	public class QuestCard : Terraria.UI.UIElement
 	{
@@ -1975,7 +2018,7 @@ namespace RPGLeveling.Common.UI
 
 			string diff = def.Hard ? "Hard" : "Easy";
 			string kind = def.Kind switch { Quests.QuestKind.Fetch => "Fetch", Quests.QuestKind.Kill => "Kill", _ => "Explore" };
-			string line2 = $"From {Quests.QuestPlayer.RequesterName(def)} · {diff} · {kind} · Reward: {Quests.QuestPlayer.RewardText(def)}";
+			string line2 = (def.Chain != null ? $"Story {def.Step + 1}/{def.Chain.Steps.Count} · " : "") + $"From {Quests.QuestPlayer.RequesterName(def)} · {diff} · {kind} · Reward: {Quests.QuestPlayer.RewardText(def)}";
 			float l2w = font.MeasureString(line2).X;
 			float l2s = System.Math.Min(0.62f, (r.Right - 8 - left) / System.Math.Max(1f, l2w));
 			Terraria.Utils.DrawBorderString(sb, line2, new Microsoft.Xna.Framework.Vector2(left, r.Y + 30), def.Hard ? new Microsoft.Xna.Framework.Color(255, 150, 100) : UIArt.Muted, l2s);
@@ -2020,6 +2063,8 @@ namespace RPGLeveling.Common.UI
 			if (IsMouseHovering && !trackRect.Contains(Terraria.Main.MouseScreen.ToPoint()) && !abandonRect.Contains(Terraria.Main.MouseScreen.ToPoint()))
 			{
 				string tip = $"\"{def.Voice}\"";
+				if (def.Chain != null)
+					tip = $"{def.Chain.Title}\n{tip}";
 				if (def.Kind == Quests.QuestKind.Fetch && !string.IsNullOrEmpty(detail) && def.CoinCost == 0)
 					tip += $"\nIn your inventory: {detail}";
 				if (open && def.Kind == Quests.QuestKind.Kill && def.Rule != Quests.KillRule.None)

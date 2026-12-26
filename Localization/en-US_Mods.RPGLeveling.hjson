@@ -14,6 +14,30 @@ Items: {
 		Tooltip: ""
 	}
 
+	MerchantsPurse: {
+		DisplayName: The Merchant's Purse
+		Tooltip: Enemies drop 10% more coins
+	}
+
+	DryadsCharm: {
+		DisplayName: The Dryad's Charm
+		Tooltip: +2 life per second in the Hallow, in forests and in plain caves
+	}
+
+	PowderKegHat: {
+		DisplayName: Powder Keg Hat
+		Tooltip: Perfectly safe, says the Demolitionist
+	}
+
+	LostTome: {
+		DisplayName: The Lost Tome
+		Tooltip:
+			'''
+			Throws three pages that hang in the air, then dive at the nearest enemy
+			Each page can strike twice
+			'''
+	}
+
 	TemperingGem: {
 		DisplayName: Tempering Gem
 		Tooltip:
@@ -2048,6 +2072,7 @@ NPCs: {
 }
 
 Projectiles: {
+	LostPage.DisplayName: Lost Page
 	ArchPsychicWave.DisplayName: Psychic Wave
 	ArchShuriken.DisplayName: Shuriken
 	ArchDustShot.DisplayName: Blood Tear

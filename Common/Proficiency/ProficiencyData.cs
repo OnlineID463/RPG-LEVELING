@@ -252,6 +252,7 @@ namespace RPGLeveling.Common.Proficiency
 					return 0;
 				case WeaponType.Magic:
 					// staves 0, tomes 1, magic guns 2, relics 3
+					if (item.ModItem is Content.Quests.LostTome) return 1;
 					if (id is ItemID.SpaceGun or ItemID.BeeGun or ItemID.ZapinatorGray or ItemID.LaserRifle or ItemID.ZapinatorOrange
 						or ItemID.WaspGun or ItemID.LeafBlower or ItemID.RainbowGun or ItemID.HeatRay or ItemID.BubbleGun
 						or ItemID.LaserMachinegun or ItemID.ChargedBlasterCannon) return 2;
