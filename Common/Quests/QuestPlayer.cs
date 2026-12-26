@@ -458,6 +458,8 @@ namespace RPGLeveling.Common.Quests
 				if (q.LastStep)
 				{
 					Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward(), q.Chain.RewardCount);
+					if (q.Chain.Extra != null)
+						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Extra().Type, q.Chain.Extra().Count);
 					if (q.Chain.Counter != null)
 						Player.GetModPlayer<Abilities.AbilityPlayer>().Add(q.Chain.Counter, q.Chain.CounterAmount);
 					if (!reward.Contains(q.Chain.RewardName))

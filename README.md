@@ -2,10 +2,13 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.105)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.106)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.106
+- **Quest chains also give the NPC's own item.** Twelve NPCs drop something when they're killed; finishing their chain now gives you that item too, on top of the chain's reward. The Nurse gives healing potions, the Wizard mana potions and the Demolitionist explosives. See [Quest chains](#quest-chains).
 
 ## What's new in 0.2.105
 - **Every quest-giver has a quest chain.** 24 more stories, for 28 in all: every NPC who gives quests, plus the town pets and the town slimes. Each ends in its own reward: accessories, weapons, a sentry, a pet, a dye and a painting. See [Quest chains](#quest-chains).
@@ -949,6 +952,26 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | **The Long Road Home** (Travelling Merchant) | Bring 5 Leather and 50 Rope; Reach a Floating Island; Bring a Compass and a Depth Meter (after Skeletron) | *The Traveller's Walking Stick*: +8% movement speed and no fall damage |
 | **The Buried Treasure** (Town pets) | Bring 5 fish of any kind; Reach the Cavern layer; Bring 25 Bones (after Skeletron) | *Well-Loved Collar*: Hearts heal 10 more life |
 | **The Slime Who Would Be King** (Town slimes) | Bring 99 Gel; Defeat King Slime (after Eye of Cthulhu); Defeat Queen Slime (Hardmode) | *The Royal Gel Cushion*: Softens a hit by 25%, once every 20 seconds |
+
+**On top of the reward**, finishing a chain gives:
+
+| NPC | Also gives |
+|---|---|
+| Nurse | 15 Healing Potions, or 15 Greater Healing Potions in Hardmode |
+| Wizard | 15 Greater Mana Potions |
+| Demolitionist | 30 Sticky Bombs, or 15 Sticky Dynamite in Hardmode |
+| Guide | Green Cap |
+| Dye Trader | Exotic Scimitar |
+| Painter | Paintball Gun |
+| Tavernkeep | Ale Tosser |
+| Mechanic | Combat Wrench |
+| Clothier | Red Hat |
+| Stylist | Stylish Scissors |
+| Party Girl | 40 Happy Grenades |
+| Tax Collector | Classy Cane |
+| Steampunker | Ivy |
+| Princess | Resonance Scepter |
+| Travelling Merchant | Peddler's Hat |
 
 - **Starting one:** on about half of all days, an NPC with a chain offers its first step instead of an ordinary quest.
 - **Going on:** the next step comes at the dawn after a hand-in, once you've reached its boss and level. Hard steps need a level, like other Hard quests.
