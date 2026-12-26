@@ -229,6 +229,7 @@ namespace RPGLeveling.Common.Proficiency
 				case WeaponType.Guns:
 					// precision 0, shotguns 1, automatics 2, launchers 3, specialty 4
 					if (item.useAmmo == AmmoID.Rocket || item.useAmmo == AmmoID.StyngerBolt || item.useAmmo == AmmoID.JackOLantern) return 3;
+					if (item.ModItem is Content.Quests.ConfettiCannon) return 1;
 					if (item.useAmmo != AmmoID.Bullet || id is ItemID.PewMaticHorn) return 4;
 					if (id is ItemID.Boomstick or ItemID.QuadBarrelShotgun or ItemID.Shotgun or ItemID.OnyxBlaster
 						or ItemID.TacticalShotgun or ItemID.Xenopopper) return 1;

@@ -142,13 +142,13 @@ namespace RPGLeveling.Common.Quests
 			return q;
 		}
 
-		private static Func<int, Player, bool> Types(params int[] t) { var set = new HashSet<int>(t); return (n, _) => set.Contains(n); }
+		internal static Func<int, Player, bool> Types(params int[] t) { var set = new HashSet<int>(t); return (n, _) => set.Contains(n); }
 		private static Func<int, Player, bool> Any => (_, _) => true;
-		private static bool InSet(bool[] set, int n) => n >= 0 && n < set.Length && set[n];
+		internal static bool InSet(bool[] set, int n) => n >= 0 && n < set.Length && set[n];
 		private static int TX(Player p) => (int)(p.Center.X / 16f);
 		private static int TY(Player p) => (int)(p.Center.Y / 16f);
 
-		private static bool NearTile(Player p, int tileType, int radius)
+		internal static bool NearTile(Player p, int tileType, int radius)
 		{
 			int cx = TX(p), cy = TY(p);
 			for (int x = cx - radius; x <= cx + radius; x++)
@@ -170,7 +170,7 @@ namespace RPGLeveling.Common.Quests
 			return t.HasTile && t.TileType == TileID.Containers ? t.TileFrameX / 36 : -1;
 		}
 
-		private static readonly int[] Fish = N(ItemID.Bass, ItemID.AtlanticCod, ItemID.Trout, ItemID.Salmon, ItemID.Tuna, ItemID.RedSnapper, ItemID.Flounder,
+		internal static readonly int[] Fish = N(ItemID.Bass, ItemID.AtlanticCod, ItemID.Trout, ItemID.Salmon, ItemID.Tuna, ItemID.RedSnapper, ItemID.Flounder,
 			ItemID.NeonTetra, ItemID.ArmoredCavefish, ItemID.SpecularFish, ItemID.Damselfish, ItemID.CrimsonTigerfish, ItemID.Ebonkoi, ItemID.Hemopiranha,
 			ItemID.PrincessFish, ItemID.Prismite, ItemID.Stinkfish, ItemID.FrostMinnow, ItemID.Shrimp, ItemID.VariegatedLardfish, ItemID.DoubleCod, ItemID.ChaosFish);
 		private static readonly int[] Herbs = N(ItemID.Daybloom, ItemID.Moonglow, ItemID.Blinkroot, ItemID.Waterleaf, ItemID.Deathweed, ItemID.Fireblossom, ItemID.Shiverthorn, ItemID.Sunflower);
@@ -406,7 +406,7 @@ namespace RPGLeveling.Common.Quests
 			// ---------- Stylist ----------
 			Q(Stylist, S, false, "Bring 10 Silk", "Ten Silk for my salon chairs, sweetie.")
 				.Need(10, "Silk", ItemID.Silk);
-			Q(Stylist, S, false, "Bring 5 Spider Fangs", "Spider Fangs make the best hair pins. Five, please. Don't ask how I know.")
+			Q(Stylist, HM, false, "Bring 5 Spider Fangs", "Spider Fangs make the best hair pins. Five, please. Don't ask how I know.")
 				.Need(5, "Spider Fangs", ItemID.SpiderFang);
 			Q(Stylist, S, true, "Defeat 15 Black Recluses or Wall Creepers", "Those spiders that caught me in their web? Fifteen of them. Payback.")
 				.Kill(15, Types(NPCID.BlackRecluse, NPCID.BlackRecluseWall, NPCID.WallCreeper, NPCID.WallCreeperWall));

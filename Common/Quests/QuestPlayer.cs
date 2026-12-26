@@ -200,9 +200,9 @@ namespace RPGLeveling.Common.Quests
 			foreach (var c in QuestChains.All)
 			{
 				var next = NextStep(c);
-				if (next == null || busy.Contains(c.Asker) || !present.Contains(c.Asker) || !Available(next) || next.Step == 0 && !OpensToday(c))
+				if (next == null || busy.Contains(c.Asker) || !c.Requesters.Any(present.Contains) || !Available(next) || next.Step == 0 && !OpensToday(c))
 					continue;
-				Board.Add(new ActiveQuest { Def = next });
+				Board.Add(new ActiveQuest { Def = next, AtGuide = c.Asker == NPCID.Guide });
 				busy.Add(c.Asker);
 				changed = true;
 			}
@@ -457,7 +457,7 @@ namespace RPGLeveling.Common.Quests
 				chainSteps[q.Chain.Id] = q.Step + 1;
 				if (q.LastStep)
 				{
-					Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward());
+					Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward(), q.Chain.RewardCount);
 					if (q.Chain.Counter != null)
 						Player.GetModPlayer<Abilities.AbilityPlayer>().Add(q.Chain.Counter, q.Chain.CounterAmount);
 					if (!reward.Contains(q.Chain.RewardName))

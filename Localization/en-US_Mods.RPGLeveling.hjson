@@ -29,6 +29,142 @@ Items: {
 		Tooltip: Perfectly safe, says the Demolitionist
 	}
 
+	GuidesNotes: {
+		DisplayName: The Guide's Notes
+		Tooltip: Enemies give 4% more XP
+	}
+
+	NursesKit: {
+		DisplayName: The Nurse's Kit
+		Tooltip: Healing potions restore 15% more life
+	}
+
+	PerfectDye: {
+		DisplayName: The Perfect Dye
+		Tooltip: ""
+	}
+
+	DealersSpecial: {
+		DisplayName: The Dealer's Special
+		Tooltip: Every sixth shot deals double damage and goes through two enemies
+	}
+
+	MissingMasterpiece: {
+		DisplayName: The Missing Masterpiece
+		Tooltip:
+			'''
+			'Still a little mouldy'
+			+1 life per second for anyone standing near it
+			'''
+	}
+
+	NineIron: {
+		DisplayName: The Nine Iron
+		Tooltip: Fore!
+	}
+
+	OwletWhistle: {
+		DisplayName: Owlet Whistle
+		Tooltip: Calls an owlet that has decided you are its tree
+	}
+
+	EtherianStein: {
+		DisplayName: Etherian Stein
+		Tooltip: While Tipsy, you lose no defense and your minions and sentries deal 6% more damage
+	}
+
+	GoblinToolbelt: {
+		DisplayName: Goblin Toolbelt
+		Tooltip: Reforging costs 15% less
+	}
+
+	SilentTotem: {
+		DisplayName: The Silent Totem
+		Tooltip: Your minions and sentries envenom what they hit
+	}
+
+	MechanicsTurret: {
+		DisplayName: The Mechanic's Turret
+		Tooltip: Builds a turret that shoots at enemies it can see
+	}
+
+	ClothiersScarf: {
+		DisplayName: The Clothier's Scarf
+		Tooltip: You take 10% less damage in the Dungeon
+	}
+
+	StylistsScissors: {
+		DisplayName: The Stylist's Scissors
+		Tooltip: Critical hits deal 8% more damage
+	}
+
+	ConfettiCannon: {
+		DisplayName: Confetti Cannon
+		Tooltip:
+			'''
+			Fires a burst of confetti that bounces once
+			Needs no ammo
+			'''
+	}
+
+	TaxLedger: {
+		DisplayName: The Tax Collector's Ledger
+		Tooltip: You keep all your coins when you die
+	}
+
+	CaptainsMedallion: {
+		DisplayName: The Captain's Medallion
+		Tooltip: Swim freely, and deal 8% more damage in water and at the Ocean
+	}
+
+	ClockworkBooster: {
+		DisplayName: Clockwork Booster
+		Tooltip: Wings fly 20% longer
+	}
+
+	GlowcapCharm: {
+		DisplayName: Glowcap Charm
+		Tooltip: Being hurt releases a ring of spores that damage enemies
+	}
+
+	TargetingUplink: {
+		DisplayName: Targeting Uplink
+		Tooltip: Every eighth ranged hit calls down a bolt for the same damage
+	}
+
+	SackOfCoal: {
+		DisplayName: Sack of Coal
+		Tooltip:
+			'''
+			Throws coal that bursts and sets enemies on fire
+			Never runs out
+			'''
+	}
+
+	RoyalBlessing: {
+		DisplayName: The Royal Blessing
+		Tooltip:
+			'''
+			You and teammates within 50 tiles get +4 defense and +1 life per second
+			More than one doesn't add up
+			'''
+	}
+
+	TravellersStick: {
+		DisplayName: The Traveller's Walking Stick
+		Tooltip: +8% movement speed and no fall damage
+	}
+
+	OldCollar: {
+		DisplayName: Well-Loved Collar
+		Tooltip: Hearts heal 10 more life
+	}
+
+	GelCushion: {
+		DisplayName: The Royal Gel Cushion
+		Tooltip: Softens a hit by 25%, once every 20 seconds
+	}
+
 	LostTome: {
 		DisplayName: The Lost Tome
 		Tooltip:
@@ -2042,6 +2178,11 @@ Configs: {
 }
 
 Buffs: {
+	OwletBuff: {
+		DisplayName: Owlet
+		Description: It has decided you are its tree
+	}
+
 	ArchHooked: {
 		DisplayName: Arch Hooked
 		Description: Mods.RPGLeveling.Buffs.ArchHooked.Description
@@ -2073,6 +2214,13 @@ NPCs: {
 
 Projectiles: {
 	LostPage.DisplayName: Lost Page
+	OwletPet.DisplayName: Owlet
+	ConfettiShot.DisplayName: Confetti
+	CoalLump.DisplayName: Lump of Coal
+	MechanicsTurretSentry.DisplayName: Mechanic's Turret
+	TurretBolt.DisplayName: Turret Bolt
+	UplinkBolt.DisplayName: Uplink Bolt
+	GlowcapSpore.DisplayName: Glowcap Spore
 	ArchPsychicWave.DisplayName: Psychic Wave
 	ArchShuriken.DisplayName: Shuriken
 	ArchDustShot.DisplayName: Blood Tear
@@ -2105,3 +2253,5 @@ Projectiles: {
 	ArchDroneBolt.DisplayName: Arch Drone Bolt
 	ArchProbeBomb.DisplayName: Arch Probe Bomb
 }
+
+Tiles.MissingMasterpieceTile.MapEntry: The Missing Masterpiece

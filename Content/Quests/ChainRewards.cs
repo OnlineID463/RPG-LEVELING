@@ -10,14 +10,137 @@ namespace RPGLeveling.Content.Quests
 	/// <summary>What the quest chain accessories do. Worn accessories are known to the server too, which drops the coins.</summary>
 	public class ChainRewardsPlayer : ModPlayer
 	{
-		public bool Purse, Charm;
+		public bool Purse, Charm, Notes, Kit, Stein, Toolbelt, Totem, Scarf, Scissors, Ledger, Medallion, Booster, Glowcap, Uplink, Blessing, Stick, Collar, Cushion;
+		/// <summary>Ticks left of standing near a Missing Masterpiece.</summary>
+		public int NearPainting;
+		public int DealerShots;
+		private int uplinkHits, cushionCooldown, glowcapCooldown;
 
-		public override void ResetEffects() => Purse = Charm = false;
+		public const int CushionSeconds = 20, BlessingTiles = 50;
+
+		public override void ResetEffects() => Purse = Charm = Notes = Kit = Stein = Toolbelt = Totem = Scarf = Scissors = Ledger = Medallion = Booster
+			= Glowcap = Uplink = Blessing = Stick = Collar = Cushion = false;
+
+		/// <summary>The dead lose what they wore, so nothing here lingers on them.</summary>
+		public override void UpdateDead() => ResetEffects();
+
+		public override void PostUpdateMiscEffects()
+		{
+			if (NearPainting > 0) NearPainting--;
+			if (glowcapCooldown > 0) glowcapCooldown--;
+			if (cushionCooldown > 0 && --cushionCooldown == 0 && Cushion && Player.whoAmI == Main.myPlayer)
+			{
+				SoundEngine.PlaySound(SoundID.Item154 with { Volume = 0.5f }, Player.Center);
+				for (int i = 0; i < 12; i++)
+					Dust.NewDustDirect(Player.position, Player.width, Player.height, DustID.t_Slime, 0f, -1f, 150, new Color(80, 140, 255), 1.1f).noGravity = true;
+			}
+		}
+
+		public override void PostUpdateEquips()
+		{
+			if (Stein && Player.HasBuff(BuffID.Tipsy))
+			{
+				Player.statDefense += 4; // what ale takes away
+				Player.GetDamage(DamageClass.Summon) += 0.06f;
+			}
+			if (Medallion && (Player.wet || Player.ZoneBeach))
+				Player.GetDamage(DamageClass.Generic) += 0.08f;
+			if (Booster && Player.wingTimeMax > 0)
+				Player.wingTimeMax = (int)(Player.wingTimeMax * 1.2f);
+			if (Stick)
+				Player.moveSpeed += 0.08f;
+			if (Blessed)
+				Player.statDefense += 4;
+		}
+
+		/// <summary>Wearing the Royal Blessing, or near a teammate who does. Two of them don't add up.</summary>
+		private bool Blessed
+		{
+			get
+			{
+				if (Blessing) return true;
+				if (Player.team == 0) return false;
+				foreach (Player p in Main.ActivePlayers)
+					if (p.whoAmI != Player.whoAmI && p.team == Player.team && !p.dead && p.Distance(Player.Center) < BlessingTiles * 16f
+						&& p.GetModPlayer<ChainRewardsPlayer>().Blessing)
+						return true;
+				return false;
+			}
+		}
+
+		public override void GetHealLife(Item item, bool quickHeal, ref int healValue)
+		{
+			if (Kit && item.potion)
+				healValue = (int)(healValue * 1.15f);
+		}
+
+		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+		{
+			if (Scissors)
+				modifiers.CritDamage += 0.08f;
+		}
+
+		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
+		{
+			if (Totem && (proj.minion || proj.sentry || ProjectileID.Sets.MinionShot[proj.type] || ProjectileID.Sets.SentryShot[proj.type]))
+				target.AddBuff(BuffID.Venom, 180);
+			if (Uplink && proj.DamageType.CountsAsClass(DamageClass.Ranged) && proj.type != ModContent.ProjectileType<UplinkBolt>() && ++uplinkHits >= 8)
+			{
+				uplinkHits = 0;
+				Vector2 from = target.Center + new Vector2(Main.rand.NextFloat(-120f, 120f), -640f);
+				Projectile.NewProjectile(Player.GetSource_OnHit(target), from, (target.Center - from).SafeNormalize(Vector2.UnitY) * 26f,
+					ModContent.ProjectileType<UplinkBolt>(), hit.SourceDamage, 2f, Player.whoAmI);
+			}
+		}
+
+		private void SoftenDungeon(ref Player.HurtModifiers modifiers)
+		{
+			if (Scarf && Player.ZoneDungeon)
+				modifiers.FinalDamage *= 0.9f;
+		}
+
+		public override void ModifyHitByNPC(NPC npc, ref Player.HurtModifiers modifiers) => SoftenDungeon(ref modifiers);
+		public override void ModifyHitByProjectile(Projectile proj, ref Player.HurtModifiers modifiers) => SoftenDungeon(ref modifiers);
+
+		public override void ModifyHurt(ref Player.HurtModifiers modifiers)
+		{
+			if (Cushion && cushionCooldown <= 0)
+				modifiers.FinalDamage *= 0.75f;
+		}
+
+		public override void OnHurt(Player.HurtInfo info)
+		{
+			if (Cushion && cushionCooldown <= 0)
+				cushionCooldown = CushionSeconds * 60;
+			if (Glowcap && glowcapCooldown <= 0 && Player.whoAmI == Main.myPlayer)
+			{
+				glowcapCooldown = 60;
+				for (int i = 0; i < 6; i++)
+					Projectile.NewProjectile(Player.GetSource_OnHurt(info.DamageSource), Player.Center, (MathHelper.TwoPi * i / 6f).ToRotationVector2() * 5f,
+						ModContent.ProjectileType<GlowcapSpore>(), 60, 3f, Player.whoAmI);
+			}
+		}
+
+		public override void Load() => On_Player.DropCoins += KeepCoins;
+		public override void Unload() => On_Player.DropCoins -= KeepCoins;
+
+		private static long KeepCoins(On_Player.orig_DropCoins orig, Player self)
+		{
+			if (!self.GetModPlayer<ChainRewardsPlayer>().Ledger)
+				return orig(self);
+			self.lostCoins = 0;
+			self.lostCoinString = "";
+			return 0;
+		}
 
 		public override void UpdateLifeRegen()
 		{
 			if (Charm && (Player.ZoneHallow || Player.ZonePurity))
 				Player.lifeRegen += 4; // 2 life per second
+			if (NearPainting > 0)
+				Player.lifeRegen += 2;
+			if (Blessed)
+				Player.lifeRegen += 2;
 		}
 	}
 
@@ -28,6 +151,23 @@ namespace RPGLeveling.Content.Quests
 		{
 			if (npc.value > 0f && Main.player[Player.FindClosest(npc.position, npc.width, npc.height)].GetModPlayer<ChainRewardsPlayer>().Purse)
 				npc.value *= 1.1f;
+			return true;
+		}
+	}
+
+	public class ChainRewardsItem : GlobalItem
+	{
+		public override bool ReforgePrice(Item item, ref int reforgePrice, ref bool canApplyDiscount)
+		{
+			if (Main.LocalPlayer.GetModPlayer<ChainRewardsPlayer>().Toolbelt)
+				reforgePrice = (int)(reforgePrice * 0.85f);
+			return true;
+		}
+
+		public override bool OnPickup(Item item, Player player)
+		{
+			if (item.type is ItemID.Heart or ItemID.CandyApple or ItemID.CandyCane && player.GetModPlayer<ChainRewardsPlayer>().Collar)
+				player.Heal(10);
 			return true;
 		}
 	}
