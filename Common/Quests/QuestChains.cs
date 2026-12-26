@@ -186,8 +186,7 @@ namespace RPGLeveling.Common.Quests
 			QuestChain q;
 			// ---------- The other 24 (Damar, 26 Dec: "all of them") ----------
 
-			q = New("dream", NPCID.Guide, "The Guide's Bad Dream", ModContent.ItemType<Content.Quests.GuidesNotes>);
-			q.Extra = () => (ItemID.GreenCap, 1);
+			q = New("dream", NPCID.Guide, "The Guide's Bad Dream", () => ItemID.GreenCap);
 			q.Step(QuestStage.PostEvil, false, "Bring 5 Fallen Stars and 5 Moonglow",
 				"I keep having the same dream: heat, a wall, and a great many teeth. Stars and Moonglow under the pillow might let me sleep.",
 				"The Guide slept, and dreamed further. In the dream, somebody was holding a doll.")
@@ -198,7 +197,7 @@ namespace RPGLeveling.Common.Quests
 				.Need(1, "Guide Voodoo Doll", ItemID.GuideVoodooDoll);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat the Wall of Flesh",
 				"Now I know what the wall is, and what I am to it. End it. I'll be... fine. Somebody always moves in.",
-				"The Guide doesn't dream any more, and has written down everything the dreams taught.")
+				"The Guide doesn't dream any more, and gave you an old green cap to say thanks.")
 				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
 
 			q = New("nightshift", NPCID.Nurse, "The Nurse's Night Shift", ModContent.ItemType<Content.Quests.NursesKit>);
@@ -216,9 +215,7 @@ namespace RPGLeveling.Common.Quests
 				"The shift is over. The Nurse says you'd make a decent medic, and packed you a kit to prove it.")
 				.Kill(25, (_, _) => true, KillRule.NoPotion);
 
-			q = New("colour", NPCID.DyeTrader, "The Perfect Colour", ModContent.ItemType<Content.Quests.PerfectDye>);
-			q.RewardCount = 3;
-			q.Extra = () => (ItemID.DyeTradersScimitar, 1);
+			q = New("colour", NPCID.DyeTrader, "The Perfect Colour", () => ItemID.DyeTradersScimitar);
 			q.Step(QuestStage.Start, false, "Bring 3 Red Husks or 3 Cyan Husks",
 				"I have searched forty years for the perfect colour. It begins with a beetle! Three Red Husks, or Cyan if the beetles are cold.",
 				"The husks gave a fine shine, but the Dye Trader says a shine is only half a colour.")
@@ -229,7 +226,7 @@ namespace RPGLeveling.Common.Quests
 				.Need(3, "Violet Husks", ItemID.VioletHusk).Or().Need(3, "Purple Mucus", ItemID.PurpleMucos);
 			q.Step(QuestStage.Hardmode, true, "Defeat 20 Pixies",
 				"The Hallow's little lights! That glow is what I have been missing. Twenty Pixies, and I'll catch the glow as it falls.",
-				"The perfect colour exists. It turned out to be two colours, and the Dye Trader will not discuss it.")
+				"The perfect colour exists. The Dye Trader won't show it to anybody, but the scimitar is yours.")
 				.Kill(20, QuestData.Types(NPCID.Pixie));
 
 			q = New("masterpiece", NPCID.ArmsDealer, "The Arms Dealer's Special", ModContent.ItemType<Content.Quests.DealersSpecial>);
@@ -249,8 +246,7 @@ namespace RPGLeveling.Common.Quests
 				"Six chambers, and the sixth one kicks. The Arms Dealer calls it the Special and says it was always yours.")
 				.Need(1, "Illegal Gun Parts", ItemID.IllegalGunParts).Need(5, "Hellstone Bars", ItemID.HellstoneBar);
 
-			q = New("painting", NPCID.Painter, "The Missing Masterpiece", ModContent.ItemType<Content.Quests.MissingMasterpiece>);
-			q.Extra = () => (ItemID.PainterPaintballGun, 1);
+			q = New("painting", NPCID.Painter, "The Missing Masterpiece", () => ItemID.PainterPaintballGun);
 			q.Step(QuestStage.Start, false, "Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom",
 				"My best painting was stolen, so I'll start it again. I need my pigments: Blinkroot, Waterleaf and Daybloom, five of each.",
 				"The pigments are ground, but the Painter can't remember the view it was painted from.")
@@ -261,7 +257,7 @@ namespace RPGLeveling.Common.Quests
 				.ReachBits(3, p => (p.ZoneMarble ? 1 : 0) | (p.ZoneGranite ? 2 : 0) | (p.ZoneGlowshroom ? 4 : 0));
 			q.Step(QuestStage.PostSkeletron, true, "Defeat 30 enemies in the Dungeon",
 				"It's in the Dungeon! Hanging there, in the damp! Clear thirty of them out and take it off that wall.",
-				"The masterpiece is found, a little mouldy. The Painter prefers the new one and wants you to hang the old one.")
+				"The masterpiece is found, a little mouldy. The Painter is keeping it, and gave you a Paintball Gun to make your own.")
 				.Kill(30, (_, p) => p.ZoneDungeon);
 
 			q = New("round", NPCID.Golfer, "The Perfect Round", ModContent.ItemType<Content.Quests.NineIron>);
@@ -297,8 +293,7 @@ namespace RPGLeveling.Common.Quests
 				"The nest was perfect. The owlet looked at it, looked at you, and made up its mind.")
 				.Need(10, "Feathers", ItemID.Feather).Need(20, "Hay", ItemID.Hay);
 
-			q = New("cask", NPCID.DD2Bartender, "The Last Cask of Etheria", ModContent.ItemType<Content.Quests.EtherianStein>);
-			q.Extra = () => (ItemID.AleThrowingGlove, 1);
+			q = New("cask", NPCID.DD2Bartender, "The Last Cask of Etheria", () => ItemID.AleThrowingGlove);
 			q.Step(QuestStage.PostEvil, false, "Bring 5 Ale",
 				"I brought one cask from home. One. Before I open it I need to remember how the good stuff tastes next to this. Five Ale.",
 				"The Tavernkeep tasted all five, sighed, and put the last cask back under the counter.")
@@ -309,7 +304,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (n, _) => n != NPCID.DD2EterniaCrystal && QuestData.InSet(NPCID.Sets.BelongsToInvasionOldOnesArmy, n));
 			q.Step(QuestStage.PostMech, true, "Defeat an Ogre of the Old One's Army",
 				"An Ogre drank my brother's whole cellar. I want it to know who sent you.",
-				"The last cask is open. One stein for the Tavernkeep, one for the brother, and one for you to keep.")
+				"The last cask is empty, and it was worth it. The Tavernkeep gave you the Ale Tosser. Not indoors.")
 				.Kill(1, QuestData.Types(NPCID.DD2OgreT2, NPCID.DD2OgreT3));
 
 			q = New("reforge", NPCID.GoblinTinkerer, "The Tinkerer's Last Reforge", ModContent.ItemType<Content.Quests.GoblinToolbelt>);
@@ -344,8 +339,7 @@ namespace RPGLeveling.Common.Quests
 				"The totem spoke all night. In the morning it asked to go with you, and the Witch Doctor did not argue.")
 				.Kill(25, QuestData.Types(NPCID.Lihzahrd, NPCID.LihzahrdCrawler, NPCID.FlyingSnake));
 
-			q = New("machine", NPCID.Mechanic, "The Unfinished Machine", ModContent.ItemType<Content.Quests.MechanicsTurret>);
-			q.Extra = () => (ItemID.CombatWrench, 1);
+			q = New("machine", NPCID.Mechanic, "The Unfinished Machine", () => ItemID.CombatWrench);
 			q.Step(QuestStage.PostSkeletron, false, "Bring 50 Wire and 3 Switches or Levers",
 				"I drew one machine down there that was just for me. Fifty Wire and three Switches or Levers, and I can start on it.",
 				"The first half of the machine beeps when you walk past. The other half of the plans is missing.")
@@ -356,26 +350,24 @@ namespace RPGLeveling.Common.Quests
 				.Kill(30, (_, p) => p.ZoneDungeon);
 			q.Step(QuestStage.PostMech, true, "Bring 15 Souls of Might, Sight or Fright",
 				"They used my drawings for those monsters. Fine. I'll use their souls for mine. Fifteen, of any of the three.",
-				"The machine is finished. It is small, it is stubborn, and it only shoots at things you don't like.")
+				"The machine is finished, and the Mechanic is keeping it. You get the wrench that built it.")
 				.Need(15, "Souls of Might, Sight or Fright", ItemID.SoulofMight, ItemID.SoulofSight, ItemID.SoulofFright);
 
-			q = New("suit", NPCID.Clothier, "The Old Man's Curse", ModContent.ItemType<Content.Quests.ClothiersScarf>);
-			q.Extra = () => (ItemID.RedHat, 1);
+			q = New("suit", NPCID.Clothier, "The Old Man's Curse", () => ItemID.RedHat);
 			q.Step(QuestStage.PostSkeletron, false, "Bring 10 Silk and 30 Cobwebs",
 				"The curse is gone, but I still wake up cold. Ten Silk and thirty Cobwebs. My hands remember a pattern I never learned.",
-				"The Clothier's hands knitted all night without being asked. It's going to be a scarf.")
+				"The Clothier's hands knitted all night without being asked. It's going to be a hat.")
 				.Need(10, "Silk", ItemID.Silk).Need(30, "Cobwebs", ItemID.Cobweb);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat 5 Dark Casters",
-				"It's their pattern. The Dark Casters wove it into me with the curse. Five of them, before I start on a hat.",
-				"The hands are quiet now. The scarf is half done, and it no longer whispers.")
+				"It's their pattern. The Dark Casters wove it into me with the curse. Five of them, before I finish this hat.",
+				"The hands are quiet now. The hat is half done, and it no longer whispers.")
 				.Kill(5, QuestData.Types(NPCID.DarkCaster));
 			q.Step(QuestStage.PostSkeletron, true, "Bring 50 Bones and 1 Golden Key",
 				"I'd like to finish it myself, awake. Bone for the needles, and a Golden Key, to lock the pattern away for good.",
-				"The scarf is finished, and it belongs to nobody but you. The Dungeon doesn't seem to like it.")
+				"The hat is finished, and it's yours. It came out red.")
 				.Need(50, "Bones", ItemID.Bone).Need(1, "Golden Key", ItemID.GoldenKey);
 
-			q = New("cut", NPCID.Stylist, "A Cut Above", ModContent.ItemType<Content.Quests.StylistsScissors>);
-			q.Extra = () => (ItemID.StylistKilLaKillScissorsIWish, 1);
+			q = New("cut", NPCID.Stylist, "A Cut Above", () => ItemID.StylistKilLaKillScissorsIWish);
 			q.Step(QuestStage.Start, false, "Bring 20 Cobwebs",
 				"That spider cave ruined my hair and my best scissors. Let's start with the hair. Twenty Cobwebs for extensions, sweetie.",
 				"The extensions look fabulous. The scissors are still down there, somewhere sticky.")
@@ -386,11 +378,11 @@ namespace RPGLeveling.Common.Quests
 				.Kill(15, QuestData.Types(NPCID.WallCreeper, NPCID.WallCreeperWall, NPCID.BlackRecluse, NPCID.BlackRecluseWall));
 			q.Step(QuestStage.Hardmode, true, "Bring 10 Spider Fangs",
 				"The spiders got bigger, and so did their teeth. Ten Spider Fangs, and I'll have an edge that splits hairs.",
-				"They cut like nothing else now. The Stylist kept the old pair for sentiment, and gave you the sharp one.")
+				"They cut like nothing else now. The Stylist already bought a new pair, so these are yours.")
 				.Need(10, "Spider Fangs", ItemID.SpiderFang);
 
-			q = New("party", NPCID.PartyGirl, "The Party of the Century", ModContent.ItemType<Content.Quests.ConfettiCannon>);
-			q.Extra = () => (ItemID.PartyGirlGrenade, 40);
+			q = New("party", NPCID.PartyGirl, "The Party of the Century", () => ItemID.PartyGirlGrenade);
+			q.RewardCount = 40;
 			q.Step(QuestStage.Start, false, "Bring 10 Fallen Stars and 20 Gel",
 				"I'm throwing the party of the century! We need lights! Ten Fallen Stars, and twenty Gel to stick them up!",
 				"The lights are up. Some of them are on fire, which the Party Girl says is even better.")
@@ -401,11 +393,10 @@ namespace RPGLeveling.Common.Quests
 				.Kill(30, (_, _) => true, KillRule.Night);
 			q.Step(QuestStage.PostEvil, true, "Defeat 15 enemies during a Party",
 				"It's happening! Wait for the balloons, then keep the crashers out. Fifteen! And have some cake!",
-				"It really was the party of the century. The Party Girl is already planning the next one, and you're in charge of confetti.")
+				"It really was the party of the century. There were forty Happy Grenades left over, and now they're yours.")
 				.Kill(15, (_, _) => true, KillRule.Party);
 
-			q = New("bill", NPCID.TaxCollector, "The Unpaid Bill", ModContent.ItemType<Content.Quests.TaxLedger>);
-			q.Extra = () => (ItemID.TaxCollectorsStickOfDoom, 1);
+			q = New("bill", NPCID.TaxCollector, "The Unpaid Bill", () => ItemID.TaxCollectorsStickOfDoom);
 			q.Step(QuestStage.Hardmode, false, "Bring 5 Gold Coins",
 				"One bill in my book was never paid, and it is mine. Lend me five gold. I shall write it down. I write everything down.",
 				"Five gold, written down twice. The debt is older than the Tax Collector, and it is owed below.")
@@ -416,7 +407,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, p) => p.ZoneUnderworldHeight);
 			q.Step(QuestStage.PostMech, true, "Bring 30 Gold Coins",
 				"The last payment. Thirty gold, and I am a free man. You'll have something better than a receipt.",
-				"Paid in full. The Tax Collector closed the book, smiled for the first time, and handed it to you.")
+				"Paid in full. The Tax Collector closed the book, smiled for the first time, and gave you the cane.")
 				.Coins(300000);
 
 			q = New("captain", NPCID.Pirate, "The Captain's Lost Medal", ModContent.ItemType<Content.Quests.CaptainsMedallion>);
@@ -436,8 +427,7 @@ namespace RPGLeveling.Common.Quests
 				"The medal is back. The Pirate looked at it for a long time, and said the sea picks its captains, not him.")
 				.Kill(1, QuestData.Types(NPCID.PirateShip));
 
-			q = New("flight", NPCID.Steampunker, "The First Clockwork Flight", ModContent.ItemType<Content.Quests.ClockworkBooster>);
-			q.Extra = () => (ItemID.IvyGuitar, 1);
+			q = New("flight", NPCID.Steampunker, "The First Clockwork Flight", () => ItemID.IvyGuitar);
 			q.Step(QuestStage.PostMech, false, "Bring 20 Cogs",
 				"I'm going to fly, and not with feathers like some bird. Twenty Cogs for the drive. Yes, from my own shop. It's called economy.",
 				"The drive turns. It also turned the workbench over.")
@@ -448,7 +438,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(15, QuestData.Types(NPCID.Harpy, NPCID.WyvernHead));
 			q.Step(QuestStage.PostPlantera, true, "Bring 20 Souls of Flight and 5 Hallowed Bars",
 				"It needs a soul that wants to be up there, and a casing that lets it. Twenty Souls of Flight and five Hallowed Bars.",
-				"Test flight three hasn't come down yet. The Steampunker had built a spare, and this one is yours.")
+				"Test flight three hasn't come down yet. You can have Ivy, the guitar, to play while you wait.")
 				.Need(20, "Souls of Flight", ItemID.SoulofFlight).Need(5, "Hallowed Bars", ItemID.HallowedBar);
 
 			q = New("garden", NPCID.Truffle, "The Truffle's Secret Garden", ModContent.ItemType<Content.Quests.GlowcapCharm>);
@@ -499,8 +489,7 @@ namespace RPGLeveling.Common.Quests
 				"The list is finished. There was a lot of coal left over, and Santa thinks you will know who deserves it.")
 				.Kill(1, QuestData.Types(NPCID.Everscream, NPCID.SantaNK1, NPCID.IceQueen));
 
-			q = New("royal", NPCID.Princess, "The Royal Garden Party", ModContent.ItemType<Content.Quests.RoyalBlessing>);
-			q.Extra = () => (ItemID.PrincessWeapon, 1);
+			q = New("royal", NPCID.Princess, "The Royal Garden Party", () => ItemID.PrincessWeapon);
 			q.Step(QuestStage.PostPlantera, false, "Bring 10 Sunflowers and 1 Jungle Rose",
 				"I'm having a garden party, and I haven't got a garden! Ten Sunflowers and one Jungle Rose, for the middle.",
 				"The garden is lovely. Every guest has said so, and there is only one guest left to invite.")
@@ -511,11 +500,10 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, p) => p.ZoneHallow);
 			q.Step(QuestStage.PostPlantera, true, "Defeat the Empress of Light",
 				"She called my garden small! An Empress may not speak to a Princess like that. Would you tell her, please?",
-				"The Empress sent no flowers, so the Princess took some of her light and made it into something for you and your friends.")
+				"The Empress sent no flowers. The Princess gave you her scepter for going.")
 				.Kill(1, QuestData.Types(NPCID.HallowBoss));
 
-			q = New("road", NPCID.TravellingMerchant, "The Long Road Home", ModContent.ItemType<Content.Quests.TravellersStick>);
-			q.Extra = () => (ItemID.PeddlersHat, 1);
+			q = New("road", NPCID.TravellingMerchant, "The Long Road Home", () => ItemID.PeddlersHat);
 			q.Step(QuestStage.Start, false, "Bring 5 Leather and 50 Rope",
 				"I've been on the road so long I've forgotten which one leads home. New boots first. Five Leather, and fifty Rope for laces. Big boots.",
 				"The boots are made. The Travelling Merchant set out for home, and was back within a week.")
@@ -526,7 +514,7 @@ namespace RPGLeveling.Common.Quests
 				.Reach(p => p.ZoneSkyHeight && QuestData.NearTile(p, TileID.Sunplate, 10));
 			q.Step(QuestStage.PostSkeletron, true, "Bring a Compass and a Depth Meter",
 				"So it's still standing. Then I only need to know which way, and how far down the hill. A Compass and a Depth Meter.",
-				"The Travelling Merchant got home, had supper, and left again. The old stick stays with you: the road is yours too.")
+				"The Travelling Merchant got home, had supper, and left again. The hat stays with you this time.")
 				.Need(1, "Compass", ItemID.Compass).Need(1, "Depth Meter", ItemID.DepthMeter);
 
 			q = New("bone", new int[] { NPCID.TownCat, NPCID.TownDog, NPCID.TownBunny }, "The Buried Treasure", ModContent.ItemType<Content.Quests.OldCollar>);

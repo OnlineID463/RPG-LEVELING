@@ -2,10 +2,13 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.109)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.110)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.110
+- **The twelve NPCs who drop an item when killed now give that item as their quest chain's reward**, instead of the one made for the mod. Rewards you already earned stay in your inventory and keep working. Their story lines changed to match.
 
 ## What's new in 0.2.109
 - The Golfer's quest chain now also has a 10% chance of Golf Cart Keys.
@@ -937,32 +940,32 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | **The Dryad's Corruption** (Hardmode) | 30 Purification Powder; 100 kills in the Corruption or Crimson; a mechanical boss | *The Dryad's Charm* (accessory): +2 life per second in the Hallow, in forests and in plain caves |
 | **The Demolitionist's Big Bang** | 50 Bombs; reach the Underworld (after the Eater of Worlds or Brain of Cthulhu); 50 kills with explosives | *Powder Keg Hat* (vanity) |
 | **The Wizard's Lost Tome** (after Plantera) | 10 Ectoplasm; 3 Necromancers; the Lunatic Cultist (after Golem) | *The Lost Tome* (magic, 48 damage): throws three pages that hang in the air, then dive at the nearest enemy, up to twice each |
-| **The Guide's Bad Dream** (Guide) | Bring 5 Fallen Stars and 5 Moonglow (after evil boss); Bring a Guide Voodoo Doll (after evil boss); Defeat the Wall of Flesh (after Skeletron) | *The Guide's Notes*: Enemies give 4% more XP |
+| **The Guide's Bad Dream** (Guide) | Bring 5 Fallen Stars and 5 Moonglow (after evil boss); Bring a Guide Voodoo Doll (after evil boss); Defeat the Wall of Flesh (after Skeletron) | Green Cap (what they drop when killed) |
 | **The Nurse's Night Shift** (Nurse) | Bring 10 Bottled Water and 5 Daybloom; Defeat 20 enemies during a Blood Moon (after Eye of Cthulhu); Defeat 25 enemies without drinking a healing potion (after evil boss) | *The Nurse's Kit*: Healing potions restore 15% more life |
-| **The Perfect Colour** (Dye Trader) | Bring 3 Red Husks or 3 Cyan Husks; Bring 3 Violet Husks or 3 Purple Mucus (after Eye of Cthulhu); Defeat 20 Pixies (Hardmode) | *The Perfect Dye*: 3 dyes in teal and gold |
+| **The Perfect Colour** (Dye Trader) | Bring 3 Red Husks or 3 Cyan Husks; Bring 3 Violet Husks or 3 Purple Mucus (after Eye of Cthulhu); Defeat 20 Pixies (Hardmode) | Exotic Scimitar (what they drop when killed) |
 | **The Arms Dealer's Special** (Arms Dealer) | Bring 10 Iron or Lead Bars and 100 Musket Balls (after Eye of Cthulhu); Defeat 40 enemies with a gun (after evil boss); Bring Illegal Gun Parts and 5 Hellstone Bars (after Skeletron) | *The Dealer's Special*: gun, 27 damage: every sixth shot deals double damage and goes through two enemies |
-| **The Missing Masterpiece** (Painter) | Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom; Visit a Marble Cave, a Granite Cave and a Glowing Mushroom biome; Defeat 30 enemies in the Dungeon (after Skeletron) | *The Missing Masterpiece*: painting: +1 life per second for anyone standing near it |
+| **The Missing Masterpiece** (Painter) | Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom; Visit a Marble Cave, a Granite Cave and a Glowing Mushroom biome; Defeat 30 enemies in the Dungeon (after Skeletron) | Paintball Gun (what they drop when killed) |
 | **The Perfect Round** (Golfer) | Defeat 15 enemies in the Snow biome; Defeat 25 enemies in the Jungle; Reach Space and the Underworld (after evil boss) | *The Nine Iron*: melee, 34 damage, huge knockback |
 | **The Fallen Owlet** (Zoologist) | Bring 5 worms or grubs; Defeat 25 enemies on the surface at night; Bring 10 Feathers and 20 Hay (after Eye of Cthulhu) | *Owlet Whistle*: a pet owlet |
-| **The Last Cask of Etheria** (Tavernkeep) | Bring 5 Ale (after evil boss); Defeat 40 of the Old One's Army (after evil boss); Defeat an Ogre of the Old One's Army (after a mechanical boss) | *Etherian Stein*: While Tipsy, you lose no defense and your minions and sentries deal 6% more damage |
+| **The Last Cask of Etheria** (Tavernkeep) | Bring 5 Ale (after evil boss); Defeat 40 of the Old One's Army (after evil boss); Defeat an Ogre of the Old One's Army (after a mechanical boss) | Ale Tosser (what they drop when killed) |
 | **The Tinkerer's Last Reforge** (Goblin Tinkerer) | Bring 20 Iron or Lead Bars (after Goblin Army); Defeat 60 goblins (after Goblin Army); Defeat a Goblin Warlock (Hardmode) | *Goblin Toolbelt*: Reforging costs 15% less |
 | **The Silent Totem** (Witch Doctor) | Bring 10 Jungle Spores and 5 Vines (after Queen Bee); Defeat 40 enemies in the Underground Jungle (after Queen Bee); Defeat 25 enemies in the Jungle Temple (after Plantera) | *The Silent Totem*: Your minions and sentries envenom what they hit |
-| **The Unfinished Machine** (Mechanic) | Bring 50 Wire and 3 Switches or Levers (after Skeletron); Defeat 30 enemies in the Dungeon (after Skeletron); Bring 15 Souls of Might, Sight or Fright (after a mechanical boss) | *The Mechanic's Turret*: sentry, 46 damage |
-| **The Old Man's Curse** (Clothier) | Bring 10 Silk and 30 Cobwebs (after Skeletron); Defeat 5 Dark Casters (after Skeletron); Bring 50 Bones and 1 Golden Key (after Skeletron) | *The Clothier's Scarf*: You take 10% less damage in the Dungeon |
-| **A Cut Above** (Stylist) | Bring 20 Cobwebs; Defeat 15 spiders in their caves (after Eye of Cthulhu); Bring 10 Spider Fangs (Hardmode) | *The Stylist's Scissors*: Critical hits deal 8% more damage |
-| **The Party of the Century** (Party Girl) | Bring 10 Fallen Stars and 20 Gel; Defeat 30 enemies at night (after Eye of Cthulhu); Defeat 15 enemies during a Party (after evil boss) | *Confetti Cannon*: gun, 16 damage: 5 pieces of bouncing confetti, needs no ammo |
-| **The Unpaid Bill** (Tax Collector) | Bring 5 Gold Coins (Hardmode); Defeat 40 enemies in the Underworld (Hardmode); Bring 30 Gold Coins (after a mechanical boss) | *The Tax Collector's Ledger*: You keep all your coins when you die |
+| **The Unfinished Machine** (Mechanic) | Bring 50 Wire and 3 Switches or Levers (after Skeletron); Defeat 30 enemies in the Dungeon (after Skeletron); Bring 15 Souls of Might, Sight or Fright (after a mechanical boss) | Combat Wrench (what they drop when killed) |
+| **The Old Man's Curse** (Clothier) | Bring 10 Silk and 30 Cobwebs (after Skeletron); Defeat 5 Dark Casters (after Skeletron); Bring 50 Bones and 1 Golden Key (after Skeletron) | Red Hat (what they drop when killed) |
+| **A Cut Above** (Stylist) | Bring 20 Cobwebs; Defeat 15 spiders in their caves (after Eye of Cthulhu); Bring 10 Spider Fangs (Hardmode) | Stylish Scissors (what they drop when killed) |
+| **The Party of the Century** (Party Girl) | Bring 10 Fallen Stars and 20 Gel; Defeat 30 enemies at night (after Eye of Cthulhu); Defeat 15 enemies during a Party (after evil boss) | 40 Happy Grenades (what they drop when killed) |
+| **The Unpaid Bill** (Tax Collector) | Bring 5 Gold Coins (Hardmode); Defeat 40 enemies in the Underworld (Hardmode); Bring 30 Gold Coins (after a mechanical boss) | Classy Cane (what they drop when killed) |
 | **The Captain's Lost Medal** (Pirate) | Bring 10 Coral and 50 Rope (after Pirates); Defeat 40 Pirate Invasion enemies (after Pirates); Defeat the Flying Dutchman (after Pirates) | *The Captain's Medallion*: Swim freely, and deal 8% more damage in water and at the Ocean |
-| **The First Clockwork Flight** (Steampunker) | Bring 20 Cogs (after a mechanical boss); Defeat 15 Harpies or Wyverns (after a mechanical boss); Bring 20 Souls of Flight and 5 Hallowed Bars (after Plantera) | *Clockwork Booster*: Wings fly 20% longer |
+| **The First Clockwork Flight** (Steampunker) | Bring 20 Cogs (after a mechanical boss); Defeat 15 Harpies or Wyverns (after a mechanical boss); Bring 20 Souls of Flight and 5 Hallowed Bars (after Plantera) | Ivy (what they drop when killed) |
 | **The Truffle's Secret Garden** (Truffle) | Bring 50 Glowing Mushrooms (Hardmode); Defeat 40 enemies in a Glowing Mushroom biome (Hardmode); Bring 10 Mushroom Grass Seeds and 1 Glowing Snail (after a mechanical boss) | *Glowcap Charm*: Being hurt releases a ring of spores that damage enemies |
 | **Signal Lost** (Cyborg) | Bring 10 Chlorophyte Bars (after Plantera); Defeat 30 Martian enemies (after Golem); Defeat the Martian Saucer (after Golem) | *Targeting Uplink*: Every eighth ranged hit calls down a bolt for the same damage |
 | **The Naughty List** (Santa Claus) | Bring 10 Silk and 50 Wood (after Frost Legion); Defeat 40 enemies in the Snow biome (after Frost Legion); Defeat Everscream, Santa-NK1 or the Ice Queen (after Plantera) | *Sack of Coal*: throwing, 105 damage: bursts, burns, and never runs out |
-| **The Royal Garden Party** (Princess) | Bring 10 Sunflowers and 1 Jungle Rose (after Plantera); Defeat 40 enemies in the Hallow (after Plantera); Defeat the Empress of Light (after Plantera) | *The Royal Blessing*: You and teammates within 50 tiles get +4 defense and +1 life per second. More than one doesn't add up |
-| **The Long Road Home** (Travelling Merchant) | Bring 5 Leather and 50 Rope; Reach a Floating Island; Bring a Compass and a Depth Meter (after Skeletron) | *The Traveller's Walking Stick*: +8% movement speed and no fall damage |
+| **The Royal Garden Party** (Princess) | Bring 10 Sunflowers and 1 Jungle Rose (after Plantera); Defeat 40 enemies in the Hallow (after Plantera); Defeat the Empress of Light (after Plantera) | Resonance Scepter (what they drop when killed) |
+| **The Long Road Home** (Travelling Merchant) | Bring 5 Leather and 50 Rope; Reach a Floating Island; Bring a Compass and a Depth Meter (after Skeletron) | Peddler's Hat (what they drop when killed) |
 | **The Buried Treasure** (Town pets) | Bring 5 fish of any kind; Reach the Cavern layer; Bring 25 Bones (after Skeletron) | *Well-Loved Collar*: Hearts heal 10 more life |
 | **The Slime Who Would Be King** (Town slimes) | Bring 99 Gel; Defeat King Slime (after Eye of Cthulhu); Defeat Queen Slime (Hardmode) | *The Royal Gel Cushion*: Softens a hit by 25%, once every 20 seconds |
 
-**On top of the reward**, finishing a chain gives:
+**On top of the reward**, these chains also give:
 
 | NPC | Also gives |
 |---|---|
@@ -982,18 +985,6 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | Santa Claus | 10 Presents |
 | Town pets | 8 of a random gem or 30 of a random ore. Hardmode ores join as your world gets there |
 | Town slimes | 100 Gel and 25 Pink Gel |
-| Guide | Green Cap |
-| Dye Trader | Exotic Scimitar |
-| Painter | Paintball Gun |
-| Tavernkeep | Ale Tosser |
-| Mechanic | Combat Wrench |
-| Clothier | Red Hat |
-| Stylist | Stylish Scissors |
-| Party Girl | 40 Happy Grenades |
-| Tax Collector | Classy Cane |
-| Steampunker | Ivy |
-| Princess | Resonance Scepter |
-| Travelling Merchant | Peddler's Hat |
 
 - **Starting one:** on about half of all days, an NPC with a chain offers its first step instead of an ordinary quest.
 - **Going on:** the next step comes at the dawn after a hand-in, once you've reached its boss and level. Hard steps need a level, like other Hard quests.
