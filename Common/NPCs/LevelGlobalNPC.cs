@@ -31,6 +31,7 @@ namespace RPGLeveling.Common.NPCs
 		/// </summary>
 		public override void PostAI(NPC npc)
 		{
+			KeepSize(npc);
 			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Normal || !npc.boss || npc.velocity == Vector2.Zero
 				|| npc.type is NPCID.WallofFlesh or NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail
 				or NPCID.Golem or NPCID.BrainofCthulhu or NPCID.MoonLordCore)
@@ -39,8 +40,45 @@ namespace RPGLeveling.Common.NPCs
 			if (npc.TryGetGlobalNPC(out global::RPGLeveling.Common.Bosses.Arch.ArchMoves m) && m.Move != 0)
 				return;
 			float pct = Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch ? Cfg.ArchBossSpeedPercent : Cfg.TemperedBossSpeedPercent;
-			if (pct > 100)
-				npc.position += npc.velocity * ((pct - 100) / 100f);
+			if (pct <= 100)
+				return;
+			Vector2 extra = npc.velocity * ((pct - 100) / 100f);
+			// Bosses that walk or hop stop at the ground like any other step. Without this a falling King Slime was pushed
+			// into it, and the game never stops something that is already inside a block (Damar, 26 Dec: he kept sinking).
+			if (!npc.noTileCollide)
+			{
+				bool drop = npc.HasValidTarget && Main.player[npc.target].Top.Y > npc.Bottom.Y;
+				extra = Collision.TileCollision(npc.position, extra, npc.width, npc.height, drop, drop);
+			}
+			npc.position += extra;
+		}
+
+		private float keptScale;
+
+		/// <summary>
+		/// King Slime and Queen Slime set their own size every tick, which wiped out the bigger Tempered size. This puts
+		/// it back after their AI, growing up from the ground.
+		/// </summary>
+		private void KeepSize(NPC npc)
+		{
+			if (!variantScaled || npc.type is not (NPCID.KingSlime or NPCID.QueenSlimeBoss) || npc.scale == keptScale)
+				return;
+			Grow(npc, Cfg.TemperedBossSizePercent / 100f, true);
+			keptScale = npc.scale;
+		}
+
+		private static void Grow(NPC npc, float f, bool fromFeet)
+		{
+			if (f <= 1f)
+				return;
+			Vector2 c = npc.Center, feet = npc.Bottom;
+			npc.scale *= f;
+			npc.width = (int)(npc.width * f);
+			npc.height = (int)(npc.height * f);
+			if (!fromFeet)
+				npc.Center = c;
+			else
+				npc.Bottom = feet; // from the feet up, or it starts out stuck in the ground
 		}
 
 		/// <summary>Damar (23 Dec): Tempered or Arch Tempered boss (and its parts). Set on the server.</summary>
@@ -570,14 +608,8 @@ namespace RPGLeveling.Common.NPCs
 			if (npc.type is NPCID.WallofFlesh or NPCID.WallofFleshEye or NPCID.MoonLordCore or NPCID.MoonLordHand
 				or NPCID.MoonLordHead or NPCID.MoonLordFreeEye or NPCID.MoonLordLeechBlob)
 				return;
-			float f = Cfg.TemperedBossSizePercent / 100f;
-			if (f <= 1f)
-				return;
-			Vector2 c = npc.Center;
-			npc.scale *= f;
-			npc.width = (int)(npc.width * f);
-			npc.height = (int)(npc.height * f);
-			npc.Center = c;
+			Grow(npc, Cfg.TemperedBossSizePercent / 100f, !npc.noTileCollide);
+			keptScale = npc.scale;
 		}
 
 		private void ApplyEliteScale(NPC npc)

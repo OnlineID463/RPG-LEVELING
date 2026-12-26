@@ -2,10 +2,18 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.90)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.91)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.91
+Tempered and Arch Tempered bosses:
+
+- **Fixed: King Slime and Queen Slime sank underground.** Their speed boost pushed them into the ground, and they started slightly inside it.
+- **Fixed: King Slime and Queen Slime weren't 15% bigger** like the other bosses. Now they are.
+- **The Destroyer, Laser Lattice:** the first beam comes 1.5 s later or more. 3 waves from 75% life, 4 from 50% and 5 from 25% (the third one diagonal), closer together each time.
+- **The Destroyer, Probes:** all fight long it releases 2 Probes per player every 4 s, 3 from 35% life. It waits while 8 per player are already out (12 from 35% life, 30 in total).
 
 ## What's new in 0.2.90
 - **Eye of Cthulhu, Stare Down:** one player at a time. The line follows them for about a second and fires almost as soon as it stops.

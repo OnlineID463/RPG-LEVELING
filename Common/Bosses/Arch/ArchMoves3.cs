@@ -467,7 +467,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 				Start(npc, DsLattice, aim.whoAmI);
 				A = aim.Center;
 				D = Main.rand.Next(16); // whose turn it is first
-				E = life <= 0.35f ? 12 : 8;
+				E = LatticeWaves(life);
 				SpotCount = 0;
 			}
 		}

@@ -119,6 +119,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 			if (npc.type == NPCID.EyeofCthulhu && ArchUtil.Server)
 				Watchers(npc);
+			if (npc.type == NPCID.TheDestroyer && ArchUtil.Server)
+				ReleaseProbes(npc);
 			if (Move == 0)
 			{
 				if (ArchUtil.Server)

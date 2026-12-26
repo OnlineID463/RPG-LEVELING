@@ -17,15 +17,31 @@ namespace RPGLeveling.Common.Bosses.Arch
 	public partial class ArchMoves
 	{
 		private const float LatticeCell = 8 * 16f, LatticeBelow = 0.75f;
-		private const int LatticeForm = 42, LatticeBeam = 12;
+		// Damar (26 Dec): a longer wait before the first beam. The drones are in place after 0.7 s, then hold for 1.5 s.
+		private const int LatticeArrive = 42, LatticeForm = LatticeArrive + 90, LatticeBeam = 12;
 
 		/// <summary>Whether the Destroyer has its drones out, so its own lasers and Probes hold fire.</summary>
 		public static bool DronesOut(NPC head) => head.GetGlobalNPC<ArchMoves>().Move is DsRing or DsLattice;
 
-		/// <summary>Ticks between waves, and how long each wave shows its lines.</summary>
-		public static (int gap, int tell) LatticePace(NPC npc) => ArchUtil.IsTempered(npc) ? (39, 54) : (30, 42);
+		/// <summary>Damar (26 Dec): 3 waves when it starts using the lattice, up to 5 as its health drops.</summary>
+		private static int LatticeWaves(float life) => life <= 0.25f ? 5 : life <= 0.5f ? 4 : 3;
 
-		/// <summary>The way wave <paramref name="n"/>'s beams run: vertical, horizontal and, in the 12-wave version, every third diagonal.</summary>
+		/// <summary>
+		/// Ticks between waves, and how long each wave shows its lines: faster the more waves there are. A squad has to be
+		/// done firing before its next turn, so lines plus beam must fit in two gaps.
+		/// </summary>
+		public static (int gap, int tell) LatticePace(NPC npc, int waves)
+		{
+			bool tempered = ArchUtil.IsTempered(npc);
+			return waves switch
+			{
+				<= 3 => tempered ? (45, 62) : (36, 50),
+				4 => tempered ? (38, 53) : (31, 43),
+				_ => tempered ? (32, 45) : (26, 36),
+			};
+		}
+
+		/// <summary>The way wave <paramref name="n"/>'s beams run: vertical, horizontal and, in the 5-wave version, the third diagonal.</summary>
 		public static float LatticeAngle(int n, bool diagonals)
 		{
 			if (!diagonals)
@@ -56,8 +72,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 		{
 			CircleAway(npc, p);
 			int waves = (int)E;
-			bool diagonals = waves > 8;
-			(int gap, int tell) = LatticePace(npc);
+			bool diagonals = waves >= 5;
+			(int gap, int tell) = LatticePace(npc, waves);
 			if (T == 1)
 				SoundEngine.PlaySound(SoundID.Item15, p.Center);
 
@@ -125,7 +141,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 		private void DrawDrones(int gap, int tell, int waves, bool diagonals, int end)
 		{
 			const float Period = LatticeCell * 2f;
-			float arrive = MathHelper.SmoothStep(0f, 1f, Math.Min(1f, T / (float)LatticeForm));
+			float arrive = MathHelper.SmoothStep(0f, 1f, Math.Min(1f, T / (float)LatticeArrive));
 			float alpha = arrive * MathHelper.Clamp((end + 20 - T) / 20f, 0f, 1f);
 			for (int squad = 0; squad < 2; squad++)
 			{
@@ -150,6 +166,59 @@ namespace RPGLeveling.Common.Bosses.Arch
 		}
 
 		// ───────────────────────────── Length and Probes ─────────────────────────────
+
+		private int probeTimer;
+
+		/// <summary>
+		/// Damar (26 Dec): all fight long, 2 Probes for every player each 4 s, 3 from 35% life. They leave the worm near
+		/// the player they're meant for. It waits while 8 Probes per player are already out (12 from 35% life, 30 in all).
+		/// </summary>
+		private void ReleaseProbes(NPC npc)
+		{
+			if (++probeTimer < 240)
+				return;
+			probeTimer = 0;
+			bool low = ArchUtil.LifeFrac(npc) <= 0.35f;
+			var all = ArchUtil.Fighters(npc.Center);
+			int alive = 0, free = 0, cap = Math.Min(30, all.Count * (low ? 12 : 8));
+			for (int i = 0; i < Main.maxNPCs; i++)
+				if (!Main.npc[i].active)
+					free++;
+				else if (Main.npc[i].type == NPCID.Probe)
+					alive++;
+			for (int k = 0; k < (low ? 3 : 2); k++)
+				foreach (Player f in all)
+				{
+					if (alive >= cap || free <= 10)
+						return;
+					NPC from = ReleasePoint(npc, f);
+					int id = ArchUtil.Spawn(npc, from.Center, NPCID.Probe);
+					if (id < 0)
+						return;
+					Main.npc[id].target = f.whoAmI;
+					Main.npc[id].velocity = Main.rand.NextVector2CircularEdge(5f, 5f);
+					Main.npc[id].netUpdate = true;
+					alive++;
+					free--;
+				}
+		}
+
+		/// <summary>A random part of the worm 15 to 60 tiles from this player, or its head if there is none.</summary>
+		private static NPC ReleasePoint(NPC head, Player p)
+		{
+			NPC pick = head;
+			int seen = 0;
+			foreach (NPC n in Main.ActiveNPCs)
+			{
+				if (n.type != NPCID.TheDestroyerBody || n.realLife != head.whoAmI)
+					continue;
+				float d = n.Distance(p.Center) / 16f;
+				if (d is > 15f and < 60f && Main.rand.NextBool(++seen))
+					pick = n;
+			}
+			return pick;
+		}
+
 
 		/// <summary>
 		/// Damar (25 Dec): a longer Destroyer, 132 body segments instead of 80. They share one life bar, so its health is
