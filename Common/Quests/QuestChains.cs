@@ -152,10 +152,10 @@ namespace RPGLeveling.Common.Quests
 				"I have searched forty years for the perfect colour. It begins with a beetle! Three Red Husks, or Cyan if the beetles are cold.",
 				"The husks gave a fine shine, but the Dye Trader says a shine is only half a colour.")
 				.Need(3, "Red Husks", ItemID.RedHusk).Or().Need(3, "Cyan Husks", ItemID.CyanHusk);
-			q.Step(QuestStage.PostEye, true, "Bring 3 Violet Husks or 3 Purple Mucos",
+			q.Step(QuestStage.PostEye, true, "Bring 3 Violet Husks or 3 Purple Mucus",
 				"Now depth! Violet from the jungle's beetles, or purple from the snails of the sea. Three. Do not wash them!",
 				"Depth and shine, stirred for a day and a night. Only the light itself is still missing.")
-				.Need(3, "Violet Husks", ItemID.VioletHusk).Or().Need(3, "Purple Mucos", ItemID.PurpleMucos);
+				.Need(3, "Violet Husks", ItemID.VioletHusk).Or().Need(3, "Purple Mucus", ItemID.PurpleMucos);
 			q.Step(QuestStage.Hardmode, true, "Defeat 20 Pixies",
 				"The Hallow's little lights! That glow is what I have been missing. Twenty Pixies, and I'll catch the glow as it falls.",
 				"The perfect colour exists. It turned out to be two colours, and the Dye Trader will not discuss it.")
@@ -240,8 +240,8 @@ namespace RPGLeveling.Common.Quests
 				"The army carries the parts in its pockets and doesn't know what they are. Sixty goblins should do. Take a Battle Standard.",
 				"The pockets were full of springs, screws and one very old sandwich. Only the heat is missing.")
 				.Kill(60, (n, _) => QuestData.InSet(NPCID.Sets.BelongsToInvasionGoblinArmy, n));
-			q.Step(QuestStage.Hardmode, true, "Defeat a Goblin Summoner",
-				"Shadowflame. That's the heat it needs. A Goblin Summoner has it, and she won't lend it.",
+			q.Step(QuestStage.Hardmode, true, "Defeat a Goblin Warlock",
+				"Shadowflame. That's the heat it needs. A Goblin Warlock has it, and she won't lend it.",
 				"The tool works. The Goblin Tinkerer hung it on a belt and swore never to overcharge you quite as much again.")
 				.Kill(1, QuestData.Types(NPCID.GoblinSummoner));
 
