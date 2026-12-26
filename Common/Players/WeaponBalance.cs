@@ -10,9 +10,9 @@ namespace RPGLeveling.Common.Players
 	{
 		private static LevelingConfig Cfg => ModContent.GetInstance<LevelingConfig>();
 
-		/// <summary>A sword that swings faster with attack speed but, by the game's own rule, doesn't shoot faster.</summary>
+		/// <summary>A sword that swings faster with attack speed but, by the game's own rule, doesn't shoot faster. Star Wrath keeps that rule (Damar's call).</summary>
 		public static bool ShotsIgnoreAttackSpeed(Item item) =>
-			item.attackSpeedOnlyAffectsWeaponAnimation && item.shoot > ProjectileID.None && item.pick + item.axe + item.hammer == 0;
+			item.type != ItemID.StarWrath && item.attackSpeedOnlyAffectsWeaponAnimation && item.shoot > ProjectileID.None && item.pick + item.axe + item.hammer == 0;
 
 		public override float UseTimeMultiplier(Item item)
 		{

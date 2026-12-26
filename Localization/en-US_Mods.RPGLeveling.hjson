@@ -905,7 +905,7 @@ Configs: {
 
 		SwordShotSpeedPercent: {
 			Label: Attack speed for sword shots (%)
-			Tooltip: How much of your attack speed bonus makes swords like the Starfury, Meowmere and Star Wrath shoot more often. 0 = the game's own rule (none).
+			Tooltip: How much of your attack speed bonus makes swords like the Starfury and Meowmere shoot more often. Star Wrath is not included. 0 = the game's own rule (none).
 		}
 
 		ProgressionLevelCap: {
