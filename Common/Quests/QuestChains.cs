@@ -39,7 +39,7 @@ namespace RPGLeveling.Common.Quests
 		public static string Name(int type, int count) => (count > 1 ? $"{count}x " : "") + Lang.GetItemNameValue(type);
 		/// <summary>The chain's own reward, without the extras, which can differ by world state or luck.</summary>
 		public string MainReward => Name(Reward(), RewardCount);
-		public string RewardName => MainReward + (Extra == null ? "" : $", {ExtraText?.Invoke() ?? Name(Extra().Type, Extra().Count)}");
+		public string RewardName => MainReward + (ExtraText != null ? $", {ExtraText()}" : Extra != null ? $", {Name(Extra().Type, Extra().Count)}" : "");
 	}
 
 	public static class QuestChains
@@ -48,6 +48,11 @@ namespace RPGLeveling.Common.Quests
 
 		/// <summary>Chance a day that an NPC opens their story instead of asking for something ordinary.</summary>
 		public const float OpenChance = 0.5f;
+
+		/// <summary>Every bullet in the game, early or late: the Arms Dealer hands over one kind at random.</summary>
+		public static readonly int[] Bullets = { ItemID.MusketBall, ItemID.SilverBullet, ItemID.TungstenBullet, ItemID.MeteorShot, ItemID.PartyBullet, ItemID.CrystalBullet,
+			ItemID.CursedBullet, ItemID.IchorBullet, ItemID.HighVelocityBullet, ItemID.ExplodingBullet, ItemID.GoldenBullet, ItemID.NanoBullet, ItemID.VenomBullet,
+			ItemID.ChlorophyteBullet, ItemID.MoonlordBullet };
 
 		private static QuestChain New(string id, int asker, string title, Func<int> reward) => New(id, new[] { asker }, title, reward);
 
@@ -86,6 +91,10 @@ namespace RPGLeveling.Common.Quests
 				.Need(1, "Water Chest treasure", ItemID.WaterWalkingBoots, ItemID.BreathingReed, ItemID.Trident, ItemID.Flipper, ItemID.FloatingTube);
 
 			var d = New("corruption", NPCID.Dryad, "The Dryad's Corruption", ModContent.ItemType<Content.Quests.DryadsCharm>);
+			d.Extra = () => (ItemID.PurificationPowder, 50);
+			d.LuckLine = "\"Take this Green Solution too. The Steampunker visited, and I had extra.\"";
+			d.Luck = () => NPC.AnyNPCs(NPCID.Steampunker) && Main.rand.NextFloat() < 1f / 3f ? (ItemID.GreenSolution, 50) : (0, 0);
+			d.ExtraText = () => QuestChain.Name(ItemID.PurificationPowder, 50) + (NPC.AnyNPCs(NPCID.Steampunker) ? ", maybe Green Solution" : "");
 			d.Step(QuestStage.Hardmode, false, "Bring 30 Purification Powder",
 				"Since that wall fell I feel the rot under my own skin. Thirty Purification Powder will hold it back while I look for the cause.",
 				"The powder slowed the rot in the Dryad, but it comes back every night, a little stronger.")
@@ -181,6 +190,9 @@ namespace RPGLeveling.Common.Quests
 				.Kill(20, QuestData.Types(NPCID.Pixie));
 
 			q = New("masterpiece", NPCID.ArmsDealer, "The Arms Dealer's Special", ModContent.ItemType<Content.Quests.DealersSpecial>);
+			q.Luck = () => (Main.rand.Next(Bullets), 200);
+			q.ExtraText = () => "200 bullets of a random kind";
+			q.LuckLine = "\"Top shelf stuff, this. You didn't get it from me, and if anyone in a uniform asks, we never met.\"";
 			q.Step(QuestStage.PostEye, false, "Bring 10 Iron or Lead Bars and 100 Musket Balls",
 				"I've had a gun in my head for years. Time to get it out. Ten bars for the frame, a hundred rounds for testing.",
 				"The frame is cast. The first test took the shop's window with it.")
