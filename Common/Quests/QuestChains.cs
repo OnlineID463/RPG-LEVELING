@@ -235,7 +235,7 @@ namespace RPGLeveling.Common.Quests
 			q = New("masterpiece", NPCID.ArmsDealer, "The Arms Dealer's Special", ModContent.ItemType<Content.Quests.DealersSpecial>);
 			q.Luck = () => (Main.rand.Next(Bullets), 200);
 			q.ExtraText = () => "200 bullets of a random kind";
-			q.LuckLine = "\"That's the top shelf stuff. Anyone asks, you found it.\"";
+			q.LuckLine = "\"That's the top shelf stuff. Anyone asks, say you found it.\"";
 			q.Step(QuestStage.PostEye, false, "Bring 10 Iron or Lead Bars and 100 Musket Balls",
 				"I've had a gun in my head for years. Time to get it out. Ten bars for the frame, a hundred rounds for testing.",
 				"The frame is cast. The first test took the shop's window with it.")
