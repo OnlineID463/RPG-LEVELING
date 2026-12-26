@@ -135,7 +135,7 @@ namespace RPGLeveling.Common.Quests
 
 			var d = New("corruption", NPCID.Dryad, "The Dryad's Corruption", ModContent.ItemType<Content.Quests.DryadsCharm>);
 			d.Extra = () => (ItemID.PurificationPowder, 50);
-			d.LuckLine = "\"Take this Green Solution too. The Steampunker visited, and I had extra.\"";
+			d.LuckLine = "\"Oh, and have some Green Solution. The Steampunker came by and I've got extra.\"";
 			d.Luck = () => NPC.AnyNPCs(NPCID.Steampunker) && Main.rand.NextFloat() < 1f / 3f ? (ItemID.GreenSolution, 50) : (0, 0);
 			d.ExtraText = () => QuestChain.Name(ItemID.PurificationPowder, 50) + (NPC.AnyNPCs(NPCID.Steampunker) ? ", maybe Green Solution" : "");
 			d.Step(QuestStage.Hardmode, false, "Bring 30 Purification Powder",
@@ -235,7 +235,7 @@ namespace RPGLeveling.Common.Quests
 			q = New("masterpiece", NPCID.ArmsDealer, "The Arms Dealer's Special", ModContent.ItemType<Content.Quests.DealersSpecial>);
 			q.Luck = () => (Main.rand.Next(Bullets), 200);
 			q.ExtraText = () => "200 bullets of a random kind";
-			q.LuckLine = "\"Top shelf stuff, this. You didn't get it from me, and if anyone in a uniform asks, we never met.\"";
+			q.LuckLine = "\"Top shelf. Don't ask where it's from. Don't tell anyone either.\"";
 			q.Step(QuestStage.PostEye, false, "Bring 10 Iron or Lead Bars and 100 Musket Balls",
 				"I've had a gun in my head for years. Time to get it out. Ten bars for the frame, a hundred rounds for testing.",
 				"The frame is cast. The first test took the shop's window with it.")
