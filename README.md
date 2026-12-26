@@ -2,10 +2,13 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.115)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.116)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.116
+- **The normal Twins turn mechanical at 75% life too**, like the Tempered ones. From 75% to 40% life they keep their first-phase attacks, but 50% faster, with 25% faster dashes, 50% more contact damage and the mechanical form's extra defense. From 40% life the game's own mechanical attacks take over. Crossfire and Pincer Dash stay with the Tempered and Arch Tempered Twins.
 
 ## What's new in 0.2.115
 - **Star Wrath no longer shoots faster with attack speed.** The other 15 swords still do.

@@ -105,7 +105,10 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 			bool arch = npc.type == NPCID.EaterofWorldsHead ? IsArchEater(npc) : ArchUtil.IsArch(npc);
 			if (!arch)
+			{
+				TwinMechPre(npc); // normal Twins turn mechanical at 75% life too (Damar, 26 Dec)
 				return true;
+			}
 
 			if (npc.type == NPCID.MoonLordCore && !MoonFighting(npc))
 			{
