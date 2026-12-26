@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -35,6 +36,8 @@ namespace RPGLeveling.Common.Quests
 
 		/// <summary>Random gems given at the end, of the tier a hard quest gives at the player's level (the Goblin Tinkerer).</summary>
 		public int Gems;
+		/// <summary>Several extra items at once (the Zoologist's critters, the town slimes' gel).</summary>
+		public Func<(int Type, int Count)[]> Bundle;
 		/// <summary>What the NPC says when Luck pays out.</summary>
 		public string LuckLine;
 
@@ -55,6 +58,42 @@ namespace RPGLeveling.Common.Quests
 		public static readonly int[] Bullets = { ItemID.MusketBall, ItemID.SilverBullet, ItemID.TungstenBullet, ItemID.MeteorShot, ItemID.PartyBullet, ItemID.CrystalBullet,
 			ItemID.CursedBullet, ItemID.IchorBullet, ItemID.HighVelocityBullet, ItemID.ExplodingBullet, ItemID.GoldenBullet, ItemID.NanoBullet, ItemID.VenomBullet,
 			ItemID.ChlorophyteBullet, ItemID.MoonlordBullet };
+
+		/// <summary>The Witch Doctor's flasks: the harder ones once their ingredients exist in the world.</summary>
+		public static int[] Flasks()
+		{
+			var f = new List<int> { ItemID.FlaskofPoison, ItemID.FlaskofFire, ItemID.FlaskofParty };
+			if (Main.hardMode)
+				f.AddRange(new int[] { ItemID.FlaskofGold, ItemID.FlaskofCursedFlames, ItemID.FlaskofIchor });
+			if (NPC.downedPlantBoss)
+				f.AddRange(new int[] { ItemID.FlaskofNanites, ItemID.FlaskofVenom });
+			return f.ToArray();
+		}
+
+		private static readonly int[] PlainCritters = { ItemID.Bunny, ItemID.Squirrel, ItemID.Bird, ItemID.Frog, ItemID.Mouse, ItemID.Penguin, ItemID.Duck, ItemID.Turtle, ItemID.Owl, ItemID.Seagull, ItemID.Grasshopper, ItemID.Snail };
+		private static readonly int[] GoldCritters = { ItemID.GoldBird, ItemID.GoldBunny, ItemID.GoldButterfly, ItemID.GoldFrog, ItemID.GoldGrasshopper, ItemID.GoldMouse, ItemID.GoldWorm };
+
+		/// <summary>Two each of three different critters, and a gold one 1 time in 4.</summary>
+		private static (int, int)[] Critters()
+		{
+			var give = PlainCritters.OrderBy(_ => Main.rand.Next()).Take(3).Select(t => (t, 2)).ToList();
+			if (Main.rand.NextBool(4))
+				give.Add((Main.rand.Next(GoldCritters), 1));
+			return give.ToArray();
+		}
+
+		/// <summary>What the town pets dug up: 8 of a gem or 30 of an ore that the world is ready for.</summary>
+		private static (int, int) DugUp()
+		{
+			if (Main.rand.NextBool())
+				return (Main.rand.Next(new int[] { ItemID.Amethyst, ItemID.Topaz, ItemID.Sapphire, ItemID.Emerald, ItemID.Ruby, ItemID.Diamond, ItemID.Amber }), 8);
+			var ore = new List<int> { ItemID.IronOre, ItemID.LeadOre, ItemID.SilverOre, ItemID.TungstenOre, ItemID.GoldOre, ItemID.PlatinumOre };
+			if (Main.hardMode)
+				ore.AddRange(new int[] { ItemID.CobaltOre, ItemID.PalladiumOre });
+			if (NPC.downedMechBossAny)
+				ore.AddRange(new int[] { ItemID.MythrilOre, ItemID.OrichalcumOre, ItemID.AdamantiteOre, ItemID.TitaniumOre });
+			return (Main.rand.Next(ore), 30);
+		}
 
 		private static QuestChain New(string id, int asker, string title, Func<int> reward) => New(id, new[] { asker }, title, reward);
 
@@ -79,6 +118,8 @@ namespace RPGLeveling.Common.Quests
 			All.Clear();
 
 			var m = New("shipment", NPCID.Merchant, "The Merchant's Lost Shipment", ModContent.ItemType<Content.Quests.MerchantsPurse>);
+			m.Extra = () => (ItemID.GoldCoin, Main.hardMode ? 20 : 5);
+			m.ExtraText = () => $"{(Main.hardMode ? 20 : 5)} more gold";
 			m.Step(QuestStage.Start, false, "Bring 20 Silk",
 				"A whole shipment of mine never arrived. Before I send anyone after it I need new sacks. Twenty Silk, and I'll tell you the rest.",
 				"The new sacks are sewn. The shipment was last seen crossing the desert.")
@@ -224,6 +265,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(30, (_, p) => p.ZoneDungeon);
 
 			q = New("round", NPCID.Golfer, "The Perfect Round", ModContent.ItemType<Content.Quests.NineIron>);
+			q.Extra = () => (ItemID.LuckPotion, 5);
 			q.Step(QuestStage.Start, false, "Defeat 15 enemies in the Snow biome",
 				"I'm designing the perfect course. The front nine goes through the snow, and it's full of hazards. Fifteen, if you please.",
 				"The front nine is open. The greens are white, which is confusing, but the Golfer likes it.")
@@ -238,6 +280,8 @@ namespace RPGLeveling.Common.Quests
 				.ReachBits(2, p => (p.ZoneSkyHeight ? 1 : 0) | (p.ZoneUnderworldHeight ? 2 : 0));
 
 			q = New("owlet", NPCID.BestiaryGirl, "The Fallen Owlet", ModContent.ItemType<Content.Quests.OwletWhistle>);
+			q.Bundle = Critters;
+			q.ExtraText = () => "a few critters, maybe a gold one";
 			q.Step(QuestStage.Start, false, "Bring 5 worms or grubs",
 				"Look what fell out of a tree! It's so tiny, and so angry! Five worms or grubs, quick, before it eats my notebook.",
 				"The owlet ate all five and then slept on the Zoologist's head.")
@@ -283,6 +327,8 @@ namespace RPGLeveling.Common.Quests
 				.Kill(1, QuestData.Types(NPCID.GoblinSummoner));
 
 			q = New("totem", NPCID.WitchDoctor, "The Silent Totem", ModContent.ItemType<Content.Quests.SilentTotem>);
+			q.Extra = () => (Main.rand.Next(Flasks()), 20);
+			q.ExtraText = () => "20 flasks of a random kind";
 			q.Step(QuestStage.PostQueenBee, false, "Bring 10 Jungle Spores and 5 Vines",
 				"A totem of my tribe has stopped speaking. First it must be bound and fed. Ten Jungle Spores, five Vines.",
 				"The totem is bound and fed, and it hums at night. It does not yet speak.")
@@ -372,6 +418,9 @@ namespace RPGLeveling.Common.Quests
 				.Coins(300000);
 
 			q = New("captain", NPCID.Pirate, "The Captain's Lost Medal", ModContent.ItemType<Content.Quests.CaptainsMedallion>);
+			q.Extra = () => (ItemID.Cannonball, 100);
+			q.ExtraText = () => QuestChain.Name(ItemID.Cannonball, 100) + ", maybe a Pirate Map";
+			q.Luck = () => Main.rand.NextFloat() < 0.15f ? (ItemID.PirateMap, 1) : (0, 0);
 			q.Step(QuestStage.PostPirates, false, "Bring 10 Coral and 50 Rope",
 				"Me medal went down with me ship, matey! To dive for her I'll need Rope, fifty of it, and ten Coral for luck.",
 				"The dive found the ship and no medal. Somebody had been there first, and left a flag.")
@@ -419,6 +468,7 @@ namespace RPGLeveling.Common.Quests
 				.Need(10, "Mushroom Grass Seeds", ItemID.MushroomGrassSeeds).Need(1, "Glowing Snail", ItemID.GlowingSnail);
 
 			q = New("signal", NPCID.Cyborg, "Signal Lost", ModContent.ItemType<Content.Quests.TargetingUplink>);
+			q.Extra = () => (ItemID.RocketIII, 100);
 			q.Step(QuestStage.PostPlantera, false, "Bring 10 Chlorophyte Bars",
 				"I had an uplink once. Signal lost, 4,012 days. Ten Chlorophyte Bars to grow a new antenna.",
 				"Antenna online. It receives one signal, and the signal is not from home.")
@@ -433,6 +483,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(1, QuestData.Types(NPCID.MartianSaucerCore));
 
 			q = New("naughty", NPCID.SantaClaus, "The Naughty List", ModContent.ItemType<Content.Quests.SackOfCoal>);
+			q.Extra = () => (ItemID.Present, 10);
 			q.Step(QuestStage.PostFrost, false, "Bring 10 Silk and 50 Wood",
 				"Ho ho... no. The sack is torn and the toys are late. Ten Silk and fifty Wood, and we may still make it.",
 				"The sack is patched. At the bottom lay a list, and it was the wrong list.")
@@ -477,6 +528,8 @@ namespace RPGLeveling.Common.Quests
 				.Need(1, "Compass", ItemID.Compass).Need(1, "Depth Meter", ItemID.DepthMeter);
 
 			q = New("bone", new int[] { NPCID.TownCat, NPCID.TownDog, NPCID.TownBunny }, "The Buried Treasure", ModContent.ItemType<Content.Quests.OldCollar>);
+			q.Extra = DugUp;
+			q.ExtraText = () => "something they dug up";
 			q.Step(QuestStage.Start, false, "Bring 5 fish of any kind",
 				"The pet has something in its mouth and won't let go. It looks at you, then at the river. Five fish, any kind, might be a fair trade.",
 				"The pet let go: half of an old collar, with a muddy paw print pointing down.")
@@ -491,6 +544,8 @@ namespace RPGLeveling.Common.Quests
 				.Need(25, "Bones", ItemID.Bone);
 
 			q = New("crown", new int[] { NPCID.TownSlimeBlue, NPCID.TownSlimeGreen, NPCID.TownSlimeOld, NPCID.TownSlimePurple, NPCID.TownSlimeRainbow, NPCID.TownSlimeRed, NPCID.TownSlimeYellow, NPCID.TownSlimeCopper }, "The Slime Who Would Be King", ModContent.ItemType<Content.Quests.GelCushion>);
+			q.Bundle = () => new[] { ((int)ItemID.Gel, 100), ((int)ItemID.PinkGel, 25) };
+			q.ExtraText = () => $"{QuestChain.Name(ItemID.Gel, 100)}, {QuestChain.Name(ItemID.PinkGel, 25)}";
 			q.Step(QuestStage.Start, false, "Bring 99 Gel",
 				"The town slime has stacked three buckets on its head and looks at you proudly. Ninety-nine Gel would make it feel much bigger.",
 				"The town slime is twice as tall now, and wobbles when it turns around.")

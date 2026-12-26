@@ -474,6 +474,11 @@ namespace RPGLeveling.Common.Quests
 						if (roll == q.Chain.Luck)
 							LuckSaid = q.Chain.LuckLine;
 					}
+					foreach (var (type, count) in q.Chain.Bundle?.Invoke() ?? Array.Empty<(int, int)>())
+					{
+						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), type, count);
+						given += $", {QuestChain.Name(type, count)}";
+					}
 					for (int i = 0; i < q.Chain.Gems; i++)
 					{
 						int gem = RandomGem();
