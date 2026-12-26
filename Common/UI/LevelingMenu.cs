@@ -1929,7 +1929,7 @@ namespace RPGLeveling.Common.UI
 				Line($"{i + 1}. {chain.Story[i]}", at, UIArt.Muted, TextScale);
 			var active = qp.Board.FirstOrDefault(a => a.Active && a.Def.Chain == chain);
 			var offer = qp.Board.FirstOrDefault(a => a.Offered && a.Def.Chain == chain);
-			Line(finished ? $"Finished. You were given: {chain.RewardName}" : active != null ? $"Now: {active.Def.Objective}"
+			Line(finished ? $"Finished. You were given: {chain.MainReward}" : active != null ? $"Now: {active.Def.Objective}"
 				: offer != null ? $"{Quests.QuestPlayer.RequesterName(offer.Def)} has the next step for you." : qp.Waiting(chain), at, finished ? green : new Microsoft.Xna.Framework.Color(127, 214, 255), TextScale);
 		}
 	}

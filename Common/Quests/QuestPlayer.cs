@@ -428,6 +428,9 @@ namespace RPGLeveling.Common.Quests
 
 		// ---------- Handing in ----------
 
+		/// <summary>The line for a lucky extra in the last finished chain, or null.</summary>
+		public string LuckSaid;
+
 		/// <summary>Takes the items, pays the reward and marks the quest done. Returns the reward text.</summary>
 		public string HandIn(ActiveQuest a)
 		{
@@ -458,12 +461,22 @@ namespace RPGLeveling.Common.Quests
 				if (q.LastStep)
 				{
 					Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward(), q.Chain.RewardCount);
-					if (q.Chain.Extra != null)
-						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Extra().Type, q.Chain.Extra().Count);
+					// Rolled once here, so the message names what was really given.
+					string given = q.Chain.MainReward;
+					LuckSaid = null;
+					foreach (var roll in new[] { q.Chain.Extra, q.Chain.Luck })
+					{
+						var (type, count) = roll?.Invoke() ?? (0, 0);
+						if (count <= 0)
+							continue;
+						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), type, count);
+						given += $", {QuestChain.Name(type, count)}";
+						if (roll == q.Chain.Luck)
+							LuckSaid = q.Chain.LuckLine;
+					}
 					if (q.Chain.Counter != null)
 						Player.GetModPlayer<Abilities.AbilityPlayer>().Add(q.Chain.Counter, q.Chain.CounterAmount);
-					if (!reward.Contains(q.Chain.RewardName))
-						reward += $", {q.Chain.RewardName}";
+					reward = reward.Contains(q.Chain.RewardName) ? reward.Replace(q.Chain.RewardName, given) : $"{reward}, {given}";
 				}
 			}
 			return reward;

@@ -28,8 +28,18 @@ namespace RPGLeveling.Common.Quests
 		/// <summary>Given on top of the reward: what the NPC would drop when killed, or the Nurse's potions (Damar, 26 Dec).</summary>
 		public Func<(int Type, int Count)> Extra;
 
-		private static string Name(int type, int count) => (count > 1 ? $"{count}x " : "") + Lang.GetItemNameValue(type);
-		public string RewardName => Name(Reward(), RewardCount) + (Extra == null ? "" : $", {Name(Extra().Type, Extra().Count)}");
+		/// <summary>What the reward line says instead of the item's name, when Extra is random (the Truffle).</summary>
+		public Func<string> ExtraText;
+		/// <summary>A small chance of something more (the Truffle's Shroomite Bars). A count of 0 is nothing.</summary>
+		public Func<(int Type, int Count)> Luck;
+
+		/// <summary>What the NPC says when Luck pays out.</summary>
+		public string LuckLine;
+
+		public static string Name(int type, int count) => (count > 1 ? $"{count}x " : "") + Lang.GetItemNameValue(type);
+		/// <summary>The chain's own reward, without the extras, which can differ by world state or luck.</summary>
+		public string MainReward => Name(Reward(), RewardCount);
+		public string RewardName => MainReward + (Extra == null ? "" : $", {ExtraText?.Invoke() ?? Name(Extra().Type, Extra().Count)}");
 	}
 
 	public static class QuestChains
@@ -375,6 +385,10 @@ namespace RPGLeveling.Common.Quests
 				.Need(20, "Souls of Flight", ItemID.SoulofFlight).Need(5, "Hallowed Bars", ItemID.HallowedBar);
 
 			q = New("garden", NPCID.Truffle, "The Truffle's Secret Garden", ModContent.ItemType<Content.Quests.GlowcapCharm>);
+			q.Extra = () => Main.rand.NextBool() ? (ItemID.MushroomGrassSeeds, 25) : (ItemID.GlowingMushroom, 50);
+			q.ExtraText = () => "mushroom seeds or glowing mushrooms" + (NPC.downedPlantBoss ? ", maybe Shroomite Bars" : "");
+			q.LuckLine = "\"Oh, and take these Shroomite Bars. I had a few just lying around.\"";
+			q.Luck = () => NPC.downedPlantBoss && Main.rand.NextFloat() < 0.15f ? (ItemID.ShroomiteBar, 8) : (0, 0);
 			q.Step(QuestStage.Hardmode, false, "Bring 50 Glowing Mushrooms",
 				"Can you keep a secret? I'm growing a garden. Bring fifty Glowing Mushrooms. Gently! Some of them can hear you.",
 				"The garden is planted. It glows at night, and everything that eats mushrooms can see it.")

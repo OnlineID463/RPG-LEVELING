@@ -143,7 +143,8 @@ namespace RPGLeveling.Common.Quests
 			if (q.Chain == null)
 				return "";
 			string next = q.LastStep ? $"[c/96FF78:Story finished:] {q.Chain.Title}" : qp.Waiting(q.Chain);
-			return $"\n\n{q.Chain.Story[q.Step]}\n{next}";
+			string luck = q.LastStep && qp.LuckSaid != null ? $"\n{qp.LuckSaid}" : "";
+			return $"\n\n{q.Chain.Story[q.Step]}{luck}\n{next}";
 		}
 
 		private static string Difficulty(ActiveQuest q) => (q.Def.Chain == null ? "" : $"[c/7FD6FF:{q.Def.Chain.Title}, {q.Def.Step + 1}/{q.Def.Chain.Steps.Count}]\n") + (q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]");
