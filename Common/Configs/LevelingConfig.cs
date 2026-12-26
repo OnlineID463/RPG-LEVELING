@@ -314,7 +314,7 @@ namespace RPGLeveling.Common.Configs
 		public int BossRushBreakSeconds;
 
 		[Header("Mana")]
-		// Damar 23 Dec: Mana Flow, for every player (casual mages run dry the most).
+		// The Mana Flow ability (Damar: for every player until 26 Dec).
 		[DefaultValue(100)]
 		[Range(0, 400)]
 		public int ManaFlowExtraRegenPercent;

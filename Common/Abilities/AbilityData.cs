@@ -35,6 +35,8 @@ namespace RPGLeveling.Common.Abilities
 		PeoplePerson,
 		// 24 Dec (Damar)
 		Slipstream,
+		// 26 Dec (Damar)
+		ManaFlow,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -81,6 +83,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.SteadyAim] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.QuickHands] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.ArcaneFocus] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.ManaFlow] = AbilityTag.Class | AbilityTag.Utility,
 			[AbilityId.Meditation] = AbilityTag.Class | AbilityTag.Utility,
 			[AbilityId.PackLeader] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.DrillSergeant] = AbilityTag.Offense | AbilityTag.Class,
@@ -208,6 +211,9 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.QuickHands, "Quick Hands", K, 2, ItemID.ThrowingKnife, "+6% throwing speed", Requirement.Stat(StatType.Throwing, 20));
 			Add(AbilityId.ArcaneFocus, "Arcane Focus", K, 2, ItemID.CelestialEmblem, "+4% magic damage while above 50% mana", Requirement.Stat(StatType.Intelligence, 20));
 			Add(AbilityId.Meditation, "Meditation", K, 2, ItemID.ManaRegenerationPotion, "+20% mana regeneration while not attacking", Requirement.Stat(StatType.Wisdom, 15));
+			// Damar (26 Dec): Mana Flow used to be for everyone; now a cheap ability a mage unlocks early.
+			Add(AbilityId.ManaFlow, "Mana Flow", K, 1, ItemID.NaturesGift, "Once you stop casting and your mana starts coming back, it comes back twice as fast for 2 s. Mana Sickness is 25% shorter",
+				Requirement.Stat(StatType.Wisdom, 5), N("magicUses", 500, "Use magic weapons 500 times"));
 			Add(AbilityId.PackLeader, "Pack Leader", K, 2, ItemID.PygmyNecklace, "+4% minion damage", Requirement.Stat(StatType.Spirit, 20));
 			Add(AbilityId.DrillSergeant, "Drill Sergeant", K, 2, ItemID.FireWhip, "+10% whip range", Requirement.Stat(StatType.Command, 20));
 			Add(AbilityId.GuardianAura, "Guardian Aura", K, 3, ItemID.PaladinsShield, "You and allies within 30 tiles get +2 defense", Requirement.Stat(StatType.Devotion, 20));

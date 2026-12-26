@@ -419,7 +419,7 @@ Configs: {
 
 		ManaFlowExtraRegenPercent: {
 			Label: Mana Flow: extra mana regen (%)
-			Tooltip: Once you stop casting and your mana starts coming back, it comes back this much faster for a short time (100 = twice as fast). For every player. 0 turns it off.
+			Tooltip: Once you stop casting and your mana starts coming back, it comes back this much faster for a short time (100 = twice as fast). Needs the Mana Flow ability. 0 turns this part off.
 		}
 
 		ManaFlowSeconds: {
@@ -433,8 +433,8 @@ Configs: {
 		}
 
 		ManaSicknessShorterPercent: {
-			Label: Mana Sickness shorter by (%)
-			Tooltip: Mana Sickness from mana potions lasts this much less. 0 = vanilla.
+			Label: Mana Flow: Mana Sickness shorter by (%)
+			Tooltip: Mana Sickness from mana potions lasts this much less with the Mana Flow ability. 0 = vanilla.
 		}
 
 		BossRushBreakSeconds: {
