@@ -38,7 +38,7 @@ namespace RPGLeveling.Common.Abilities
 		// 26 Dec (Damar)
 		ManaFlow,
 		// 26 Dec, playstyles (Damar)
-		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf,
+		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf, Rescuer,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -86,6 +86,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.SoloAct] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.MixedBattery] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.Hookshot] = AbilityTag.Mobility | AbilityTag.Offense,
+			[AbilityId.Rescuer] = AbilityTag.Support,
 			[AbilityId.HomeTurf] = AbilityTag.Defense | AbilityTag.Events | AbilityTag.Building,
 			[AbilityId.Unburdened] = AbilityTag.Offense | AbilityTag.Mobility,
 			[AbilityId.HeavyBlows] = AbilityTag.Offense | AbilityTag.Class,
@@ -170,7 +171,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Sunspot] = AbilityTag.Events | AbilityTag.Offense,
 		};
 		/// <summary>Only exists in multiplayer: hidden and unusable in single player (Damar).</summary>
-		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand or AbilityId.FieldMedic;
+		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand or AbilityId.FieldMedic or AbilityId.Rescuer;
 
 		private static readonly System.Collections.Generic.HashSet<AbilityId> HardmodeOnly = new()
 		{
@@ -227,6 +228,8 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Stat(StatType.Agility, 10), N("grapples", 1000, "Grapple 1,000 times"));
 			Add(AbilityId.HomeTurf, "Home Turf", D, 2, ItemID.Bed, "During invasions and events, being within 60 tiles of your bed gives +6 defense and +2 life per second. Not while another boss is around",
 				N("placed", 10000, "Place 10,000 blocks"), Requirement.Sum(3, "Defeat 3 invasions", EventKey(Systems.GameEvent.GoblinArmy), EventKey(Systems.GameEvent.FrostLegion), EventKey(Systems.GameEvent.Pirates), EventKey(Systems.GameEvent.Martians), EventKey(Systems.GameEvent.OldOnesArmy)));
+			Add(AbilityId.Rescuer, "Rescuer", U, 4, ItemID.CrossNecklace, "When a teammate dies, a ring marks the spot. Stand in it for 3 s to bring them back there with 30% life. Once per player per boss fight, and not for Hardcore characters. Multiplayer only",
+				Requirement.Stat(StatType.Devotion, 15), N("allyBossKills", 50, "Defeat 50 bosses with an ally nearby"));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.

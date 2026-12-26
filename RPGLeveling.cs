@@ -31,6 +31,7 @@ namespace RPGLeveling
 			BubblePop,
 			DeathXPLost,
 			DeathXPNote,
+			Rescue,
 		}
 
 		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
@@ -207,6 +208,10 @@ namespace RPGLeveling
 						Common.Abilities.DotAbilitiesNPC.SetOwner(Main.npc[index], buff, whoAmI);
 					break;
 				}
+				case MessageType.Rescue:
+					// Rescuer: server -> clients (ring, progress, and the respawn itself).
+					Common.Abilities.RescuerSystem.Receive(reader);
+					break;
 				case MessageType.PotionShare:
 				{
 					// Field Medic: client -> server -> other clients. Each client heals its own player if in range.

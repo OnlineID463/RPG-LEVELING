@@ -378,6 +378,7 @@ namespace RPGLeveling.Common.Abilities
 					if (boss)
 						Player.GetModPlayer<Secrets.SecretPlayer>().OnBossCredit(a, b);
 					if (Player.statLife < Player.statLifeMax2 * 0.2f) Add("lowLifeBossKills");
+					if (boss && Player.GetModPlayer<TradeoffAbilitiesPlayer>().AlliesNear() > 0) Add("allyBossKills");
 					if (boss && b - LP.EffectiveLevel >= 5) Add("underBossKills");
 				}
 			}
