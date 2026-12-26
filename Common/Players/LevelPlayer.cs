@@ -810,7 +810,7 @@ namespace RPGLeveling.Common.Players
 			if (freeResetPending)
 			{
 				freeResetPending = false;
-				Main.NewText($"RPG Leveling: you now get {Cfg.PointsPerLevel} stat points per level, so your stats were reset for free. You have {UnspentPoints} points to spend (press K).", 255, 214, 64);
+				Main.NewText($"Vanilla RPG Experience: you now get {Cfg.PointsPerLevel} stat points per level, so your stats were reset for free. You have {UnspentPoints} points to spend (press K).", 255, 214, 64);
 			}
 		}
 

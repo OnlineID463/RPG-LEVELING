@@ -22,7 +22,7 @@ namespace RPGLeveling.Common.Commands
 		public override CommandType Type => CommandType.Chat;
 		public override string Command => "rpg";
 		public override string Usage => "/rpg help";
-		public override string Description => "RPG Leveling developer commands (single player). /rpg help lists them.";
+		public override string Description => "Vanilla RPG Experience developer commands (single player). /rpg help lists them.";
 
 		private static readonly Color Ok = Color.LightGreen, Bad = Color.Orange, Info = new(255, 220, 120);
 
@@ -341,7 +341,7 @@ namespace RPGLeveling.Common.Commands
 				caller.Reply(h.Cmd == null ? $"No command \"{a[0]}\"." : $"/rpg {h.Cmd} {h.Args}: {h.Text}", h.Cmd == null ? Bad : Info);
 				return;
 			}
-			caller.Reply("RPG Leveling developer commands (single player). /rpg help <command> for details:", Info);
+			caller.Reply("Vanilla RPG Experience developer commands (single player). /rpg help <command> for details:", Info);
 			foreach (var h in Help)
 				caller.Reply($"/rpg {h.Cmd} {h.Args}", Color.White);
 			caller.Reply("Also: /rpgtest build <name> (a level 80 deck build), /rpgtest list.", Info);
@@ -520,7 +520,7 @@ namespace RPGLeveling.Common.Commands
 	{
 		public override CommandType Type => CommandType.Chat;
 		public override string Command => "rpghelp";
-		public override string Description => "Lists the RPG Leveling developer commands";
+		public override string Description => "Lists the Vanilla RPG Experience developer commands";
 		public override void Action(CommandCaller caller, string input, string[] args) =>
 			ModContent.GetInstance<DevCommand>().Action(caller, "/rpg help", new[] { "help" }.Concat(args).ToArray());
 	}

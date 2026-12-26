@@ -1,4 +1,4 @@
-RPG Leveling adds RPG progression to Terraria.
+Vanilla RPG Experience adds RPG progression to Terraria.
 
 - Earn XP from kills (bosses give extra) and fishing, and level up.
 - Spend stat points on Vitality, Strength, Dexterity, Intelligence, Spirit, Endurance and Agility.

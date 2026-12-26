@@ -1,4 +1,4 @@
-displayName = RPG Leveling
+displayName = Vanilla RPG Experience
 author = Damar
-version = 0.2.110
+version = 0.2.111
 side = Both

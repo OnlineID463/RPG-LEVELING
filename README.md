@@ -1,11 +1,14 @@
-# RPG Leveling (tModLoader 1.4.4 mod)
+# Vanilla RPG Experience (tModLoader 1.4.4 mod)
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.110)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.111)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.111
+- **The mod is now called Vanilla RPG Experience** (a working name). Its internal name is still `RPGLeveling`, so your characters, worlds, settings and the `/rpg` commands carry on as before, and the file is still `RPGLeveling.tmod`.
 
 ## What's new in 0.2.110
 - **The twelve NPCs who drop an item when killed now give that item as their quest chain's reward**, instead of the one made for the mod. Rewards you already earned stay in your inventory and keep working. Their story lines changed to match.
@@ -581,14 +584,14 @@ The easiest way on any system: start tModLoader, open **Workshop > Manage Mods**
 **Quick way (the ready-built file), same on every system**
 1. Close tModLoader.
 2. Copy `RPGLeveling.tmod` into your Mods folder (table above).
-3. Start tModLoader, open **Workshop > Manage Mods**, enable **RPG Leveling**, and click **Reload Mods**.
+3. Start tModLoader, open **Workshop > Manage Mods**, enable **Vanilla RPG Experience**, and click **Reload Mods**.
 
 **From source (if the quick way says the mod was built for a different tModLoader version)**
 1. Put this repo's files in a folder called `RPGLeveling` inside the `ModSources` folder, which sits next to `Mods`, so you get `ModSources/RPGLeveling/build.txt`. You can download the repo as a zip from GitHub (**Code > Download ZIP**) and rename the unzipped folder, or clone it:
    * Windows: `git clone https://github.com/OnlineID463/RPG-LEVELING "%USERPROFILE%\Documents\My Games\Terraria\tModLoader\ModSources\RPGLeveling"`
    * Linux: `git clone https://github.com/OnlineID463/RPG-LEVELING ~/.local/share/Terraria/tModLoader/ModSources/RPGLeveling`
    * macOS: `git clone https://github.com/OnlineID463/RPG-LEVELING ~/Library/Application\ Support/Terraria/tModLoader/ModSources/RPGLeveling`
-2. In tModLoader open **Workshop > Develop Mods**, find RPG Leveling and click **Build + Reload**. Building needs the .NET 8 SDK, which tModLoader offers to install the first time if it's missing.
+2. In tModLoader open **Workshop > Develop Mods**, find Vanilla RPG Experience and click **Build + Reload**. Building needs the .NET 8 SDK, which tModLoader offers to install the first time if it's missing.
 
 Press **K** (rebindable in Controls) to open the leveling menu, with Stats and Proficiency tabs. A Ascension tab appears once you earn your first Ascension point after level 80. To socket gems, right-click a **Tinkerer's Workshop**. Gems drop from the start, but socketing only unlocks once the Goblin Army is defeated (config), so early gear stays modest; Treasure Bag gear still arrives pre-socketed and its gem works. The menu uses a dark wood and gold style, with Terraria's own item sprites as icons (Life Crystal for Vitality, Hermes Boots for Agility, an Uzi for Guns...). Reset costs show in coin colours. Descriptions too long for their card pan to the end, pause, and start again.
 
