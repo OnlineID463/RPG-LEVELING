@@ -375,10 +375,6 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 100)]
 		public int SwordShotSpeedPercent;
 
-		/// <summary>After Moon Lord, endgame weapons other than the Zenith and Star Wrath deal more damage: melee and ranged +50%, magic +25%.</summary>
-		[DefaultValue(true)]
-		public bool EndgameWeaponBoost;
-
 		[Header("Progression")]
 		[DefaultValue(true)]
 		public bool ProgressionLevelCap;
