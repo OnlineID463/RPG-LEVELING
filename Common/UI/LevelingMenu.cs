@@ -190,24 +190,40 @@ namespace RPGLeveling.Common.UI
 			close.OnLeftClick += (_, _) => Systems.LevelingUISystemAccess.Close();
 			panel.Append(close);
 
-			// Seven tabs share the panel's inner width (panel minus 20 px padding each side), 4 px apart.
+			// Seven tabs share the panel's inner width (panel minus 20 px padding each side), 4 px apart. Order agreed with
+			// Damar (26 Dec): what you spend or equip, then the summary, Ascension, and the things you track.
 			const int TabCount = 7;
 			const float TabGap = 4f;
 			float tabStep = (PanelWidth - 40f + TabGap) / TabCount, tabX = 0f;
+			bool afterAscension = false;
 			foreach ((string name, Func<UIElement> tab) in new (string, Func<UIElement>)[]
 			{
-				("Stats", () => statsTab), ("Proficiency", () => proficiencyTab), ("Abilities", () => abilitiesTab), ("Overview", () => characterTab), ("Banners", () => bannersTab), ("Journal", () => journalTab), ("Ascension", () => resonanceTab),
+				("Stats", () => statsTab), ("Proficiency", () => proficiencyTab), ("Abilities", () => abilitiesTab), ("Overview", () => characterTab), ("Ascension", () => resonanceTab), ("Banners", () => bannersTab), ("Journal", () => journalTab),
 			})
 			{
 				Func<UIElement> getTab = tab;
 				var btn = new OrnateButton(name, tabStep - TabGap, 30f, 0.72f, "Tab", "TabOn") { Highlight = () => currentTab == getTab() };
-				btn.Left.Set(tabX, 0f);
+				float left = tabX;
+				btn.Left.Set(left, 0f);
 				btn.Top.Set(74f, 0f);
+				if (afterAscension)
+					updaters.Add(() =>
+					{
+						// While Ascension is hidden, the tabs after it close the gap.
+						float x = resonanceButton.Parent == null ? left - tabStep : left;
+						if (btn.Left.Pixels == x)
+							return;
+						btn.Left.Set(x, 0f);
+						btn.Recalculate();
+					});
 				btn.OnLeftClick += (_, _) => ShowTab(getTab());
 				updaters.Add(() => btn.TextColor = currentTab == getTab() ? UIArt.Gold : UIArt.Muted);
 				tabX += tabStep;
 				if (name == "Ascension")
+				{
 					resonanceButton = btn; // only shown once the first Resonance point is earned
+					afterAscension = true;
+				}
 				else
 					panel.Append(btn);
 			}
