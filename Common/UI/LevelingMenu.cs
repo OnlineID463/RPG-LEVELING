@@ -676,7 +676,7 @@ namespace RPGLeveling.Common.UI
 			// Build title (cosmetic): what the character is building into, from every progression system.
 			var title = new UIText("", 0.85f) { TextColor = UIArt.Gold };
 			area.Append(title);
-			var note = new UIText("Totals with your current gear, held weapon and buffs", 0.7f) { TextColor = UIArt.Muted, HAlign = 1f };
+			var note = new UIText("With your current gear, weapon and buffs", 0.7f) { TextColor = UIArt.Muted, HAlign = 1f };
 			note.Top.Set(3f, 0f);
 			area.Append(note);
 			// Viewing a party member's snapshot: their name and the time it was taken, plus a button back to your own.
@@ -684,20 +684,32 @@ namespace RPGLeveling.Common.UI
 			backToMine.Top.Set(-2f, 0f);
 			backToMine.OnLeftClick += (_, _) => { Players.OverviewSnapshot.Current = null; SoundEngine.PlaySound(SoundID.MenuTick); };
 			area.Append(backToMine);
+			// Damar (26 Dec): earned titles are kept, and this opens the list to pick one.
+			UIElement picker = BuildTitlePicker(area);
+			var change = new OrnateButton("Change", 64f, 22f, 0.6f);
+			change.Top.Set(-3f, 0f);
+			change.OnLeftClick += (_, _) => { area.Append(picker); area.Recalculate(); SoundEngine.PlaySound(SoundID.MenuTick); };
+			area.Append(change);
 			updaters.Add(() =>
 			{
 				var snap = Players.OverviewSnapshot.Current;
+				float changeLeft = snap != null ? -10000f : Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(title.Text).X * 0.85f + 10f;
+				if (Math.Abs(change.Left.Pixels - changeLeft) > 0.5f)
+				{
+					change.Left.Set(changeLeft, 0f);
+					change.Recalculate();
+				}
 				if (snap == null)
 				{
-					title.SetText($"Build: {Players.BuildTitle.For(Main.LocalPlayer)}");
+					title.SetText($"Title: {Players.BuildTitle.For(Main.LocalPlayer)}");
 					title.TextColor = UIArt.Gold;
-					note.SetText("Totals with your current gear, held weapon and buffs");
+					note.SetText("With your current gear, weapon and buffs");
 					note.Left.Set(0f, 0f);
 					backToMine.Left.Set(-10000f, 0f);
 				}
 				else
 				{
-					title.SetText($"{Truncate(snap.Name, 16)}'s build: {snap.Title}");
+					title.SetText($"{Truncate(snap.Name, 16)}'s title: {snap.Title}");
 					title.TextColor = new Color(140, 220, 255);
 					note.SetText($"Snapshot from {snap.At:HH:mm}, read-only");
 					note.Left.Set(0f, 0f);
@@ -849,6 +861,91 @@ namespace RPGLeveling.Common.UI
 			chartBox.Append(chart);
 			area.Append(chartBox);
 			return area;
+		}
+
+		/// <summary>The list of earned titles that opens over the Overview. It only ever shows earned ones: no locked
+		/// entries, count or hint that there are more.</summary>
+		private UIElement BuildTitlePicker(UIElement area)
+		{
+			var box = new OrnateBox("Card");
+			box.Top.Set(24f, 0f);
+			box.Width.Set(0f, 1f);
+			box.Height.Set(-24f, 1f);
+			box.Append(new UIText("Your titles", 0.85f) { TextColor = UIArt.Gold, Left = { Pixels = 10f }, Top = { Pixels = 8f } });
+			var close = new OrnateButton("Close", 70f, 24f, 0.65f);
+			close.Left.Set(-78f, 1f);
+			close.Top.Set(5f, 0f);
+			close.OnLeftClick += (_, _) => { box.Remove(); SoundEngine.PlaySound(SoundID.MenuTick); };
+			box.Append(close);
+
+			var list = new UIList();
+			list.Left.Set(10f, 0f);
+			list.Top.Set(38f, 0f);
+			list.Width.Set(-44f, 1f);
+			list.Height.Set(-48f, 1f);
+			list.ListPadding = 4f;
+			list.ManualSortMethod = _ => { };
+			box.Append(list);
+			var bar = new OrnateScrollbar();
+			bar.Top.Set(42f, 0f);
+			bar.Height.Set(-56f, 1f);
+			bar.Left.Set(-26f, 1f);
+			box.Append(bar);
+			list.SetScrollbar(bar);
+
+			OrnateButton Entry(string label, string earned)
+			{
+				bool Worn() => Main.LocalPlayer.GetModPlayer<TitlePlayer>().Chosen == earned;
+				var b = new OrnateButton(label, 0f, 28f, 0.7f) { Highlight = Worn };
+				b.TextColor = Worn() ? UIArt.Gold : UIArt.Muted;
+				b.OnLeftClick += (_, _) =>
+				{
+					Main.LocalPlayer.GetModPlayer<TitlePlayer>().Choose(earned);
+					box.Remove();
+					SoundEngine.PlaySound(SoundID.MenuTick);
+				};
+				return b;
+			}
+
+			TitlePlayer shownFor = null;
+			int shownCount = -1;
+			string shownWorn = null;
+			updaters.Add(() =>
+			{
+				if (box.Parent == null)
+					return;
+				if (ReadOnly)
+				{
+					box.Remove();
+					return;
+				}
+				var tp = Main.LocalPlayer.GetModPlayer<TitlePlayer>();
+				if (tp == shownFor && tp.Earned.Count == shownCount && tp.Chosen == shownWorn)
+					return;
+				(shownFor, shownCount, shownWorn) = (tp, tp.Earned.Count, tp.Chosen);
+				list.Clear();
+				var auto = Entry("Automatic", null);
+				auto.Width.Set(0f, 1f);
+				list.Add(auto);
+				// Newest first, two to a row.
+				var titles = tp.Earned.Reverse().ToList();
+				for (int i = 0; i < titles.Count; i += 2)
+				{
+					var row = new UIElement();
+					row.Width.Set(0f, 1f);
+					row.Height.Set(28f, 0f);
+					for (int c = 0; c < 2 && i + c < titles.Count; c++)
+					{
+						var b = Entry(titles[i + c], titles[i + c]);
+						b.Width.Set(-2f, 0.5f);
+						b.Left.Set(c * 2f, c * 0.5f);
+						row.Append(b);
+					}
+					list.Add(row);
+				}
+				box.Recalculate();
+			});
+			return box;
 		}
 
 		/// <summary>Right edges of the value columns in the Overview boxes (last one is the normal value column).</summary>

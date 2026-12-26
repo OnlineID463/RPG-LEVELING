@@ -64,6 +64,26 @@ namespace RPGLeveling.Common.Secrets
 		private string earnedTitle;
 		private bool atOwnGrave;
 
+		/// <summary>The title a secret gives, or null. Kept for good in <see cref="TitlePlayer"/>.</summary>
+		public static string TitleOf(SecretId id, string playerName) => id switch
+		{
+			SecretId.NotToday => "Too Stubborn to Die",
+			SecretId.SwanSong => "Final Note",
+			SecretId.BagOfTricks => "Yo",
+			SecretId.OldCode => "Player One",
+			SecretId.StraightDown => "Straight Down",
+			SecretId.Geologist => "Rock Star",
+			SecretId.KnowsTooMuch => "Knows Too Much",
+			SecretId.LateHero => "The Late " + playerName,
+			_ => null,
+		};
+
+		private void EarnTitle(SecretId id)
+		{
+			earnedTitle = TitleOf(id, Player.name);
+			Player.GetModPlayer<TitlePlayer>().Earn(earnedTitle);
+		}
+
 		/// <summary>A secret title that replaces the build title, or null.</summary>
 		public string Title
 		{
@@ -116,7 +136,7 @@ namespace RPGLeveling.Common.Secrets
 					SecretNet.Show(SecretShow.GelSplat, at: npc?.Center ?? at);
 					Say(Main.rand.Next(new[] { "It was only a slime.", "That may have been excessive.", "There is slime in my shoes." }), Soft);
 					break;
-				case SecretId.NotToday: earnedTitle = "Too Stubborn to Die"; Chat($"{Player.name} looked death in the eye and said: not today.", Gold); break;
+				case SecretId.NotToday: EarnTitle(id); Chat($"{Player.name} looked death in the eye and said: not today.", Gold); break;
 				case SecretId.Owl: SpawnOnce<SecretOwl>(); break;
 				case SecretId.SlowReflection: Spawn<SecretReflection>(Player.direction); break;
 				case SecretId.LivingStatue: SpawnOnce<SecretBird>(); break;
@@ -127,10 +147,10 @@ namespace RPGLeveling.Common.Secrets
 				case SecretId.GroupHug: SecretNet.Show(SecretShow.Hearts, at: Player.Top); break;
 				case SecretId.GemsTalk: Chat(Main.rand.Next(new[] { "\"We like this one.\"", "\"This one is warm.\"", "\"Don't tell them we can talk.\"" }), Grey); break;
 				case SecretId.ReallyThat: Chat("...with a Copper Shortsword?!", new Color(175, 75, 255)); break;
-				case SecretId.SwanSong: earnedTitle = "Final Note"; SecretNet.Show(SecretShow.Notes, at: at, value: 10 * Sec); break;
-				case SecretId.BagOfTricks: earnedTitle = "Yo"; break;
+				case SecretId.SwanSong: EarnTitle(id); SecretNet.Show(SecretShow.Notes, at: at, value: 10 * Sec); break;
+				case SecretId.BagOfTricks: EarnTitle(id); break;
 				case SecretId.OldCode:
-					earnedTitle = "Player One";
+					EarnTitle(id);
 					for (int i = 0; i < 4; i++)
 						SoundEngine.PlaySound(SoundID.Item26 with { Pitch = -0.4f + i * 0.35f, Volume = 0.6f, MaxInstances = 4 }, at);
 					Say("+30 lives", Gold);
@@ -138,7 +158,7 @@ namespace RPGLeveling.Common.Secrets
 				case SecretId.LevelNotFound: levelGoneUntil = Now + 4 * Sec; break;
 				case SecretId.YouLvYou: selfScanUntil = Now + 10 * Sec; break;
 				case SecretId.HeadInTheStars: SecretNet.Show(SecretShow.ShootingStars, at: at, value: 6 * Sec); break;
-				case SecretId.StraightDown: earnedTitle = "Straight Down"; Chat($"{Player.name} dug straight down. They told you never to do that.", Gold); break;
+				case SecretId.StraightDown: EarnTitle(id); Chat($"{Player.name} dug straight down. They told you never to do that.", Gold); break;
 				case SecretId.RemembersYou: Chat($"{npc?.TypeName ?? "It"} remembers you, {Player.name}.", new Color(175, 75, 255)); break;
 				case SecretId.LooksBack: Chat("It looks back.", new Color(230, 60, 60)); SoundEngine.PlaySound(SoundID.Zombie1 with { Pitch = -0.7f }, at); break;
 				case SecretId.Starving: Chat($"Deerclops looks hungry. {Player.name} does not.", new Color(175, 75, 255)); break;
@@ -154,9 +174,9 @@ namespace RPGLeveling.Common.Secrets
 					SecretNet.Show(SecretShow.Confetti, at: at);
 					TownSays(3, "This is all for you!", "We planned this for weeks.", "Surprise! It was you all along!");
 					break;
-				case SecretId.Geologist: earnedTitle = "Rock Star"; break;
+				case SecretId.Geologist: EarnTitle(id); break;
 				case SecretId.ThisBig: Say($"It was THIS big! ({fishTale:0.#} metres)", Soft); break;
-				case SecretId.KnowsTooMuch: earnedTitle = "Knows Too Much"; break;
+				case SecretId.KnowsTooMuch: EarnTitle(id); break;
 			}
 			Find(id);
 		}
@@ -709,7 +729,10 @@ namespace RPGLeveling.Common.Secrets
 			graveTicks = stillTicks > 0 && BesideOwnGrave() ? graveTicks + 10 : 0;
 			atOwnGrave = graveTicks >= 30 * Sec;
 			if (atOwnGrave)
+			{
 				Find(SecretId.LateHero);
+				Player.GetModPlayer<TitlePlayer>().Earn(TitleOf(SecretId.LateHero, Player.name));
+			}
 
 			bool shimmer = Player.shimmerWet || Player.shimmering;
 			if (shimmer && !wasInShimmer && Has(AbilityId.Scan))
