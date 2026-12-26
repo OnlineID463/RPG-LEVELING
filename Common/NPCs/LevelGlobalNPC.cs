@@ -239,7 +239,8 @@ namespace RPGLeveling.Common.NPCs
 				npc.value *= 3f;
 				ApplyEliteScale(npc);
 			}
-			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * VariantHealth(npc, Variant) * UnderCapHealth(npc)));
+			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * VariantHealth(npc, Variant) * UnderCapHealth(npc)
+				* global::RPGLeveling.Common.Bosses.Arch.ArchProbe.ExtraLife(npc)));
 			npc.life = Math.Max(1, (int)(npc.lifeMax * lifeFraction));
 			npc.netUpdate = true;
 		}

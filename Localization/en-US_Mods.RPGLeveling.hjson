@@ -1997,6 +1997,11 @@ Buffs: {
 		DisplayName: Arch Hooked
 		Description: Mods.RPGLeveling.Buffs.ArchHooked.Description
 	}
+
+	ArchParalysis: {
+		DisplayName: Arch Paralysis
+		Description: Mods.RPGLeveling.Buffs.ArchParalysis.Description
+	}
 }
 
 NPCs: {
@@ -2018,6 +2023,7 @@ NPCs: {
 }
 
 Projectiles: {
+	ArchPsychicWave.DisplayName: Psychic Wave
 	ArchShuriken.DisplayName: Shuriken
 	ArchDustShot.DisplayName: Blood Tear
 	ArchWatcherLaser.DisplayName: Eye Laser

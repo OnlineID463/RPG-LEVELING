@@ -184,6 +184,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 			return null;
 		}
 
+		/// <summary>Damar (26 Dec): a Tempered or Arch Tempered Destroyer's Probes have 3 times the health.</summary>
+		public static float ExtraLife(NPC npc) => npc.type == NPCID.Probe && Boss() != null ? 3f : 1f;
+
 		// The usual puff of smoke and fire waits for the bomb.
 		public override void Load() => On_NPC.VanillaHitEffect += (orig, npc, dir, dmg, instant) =>
 		{

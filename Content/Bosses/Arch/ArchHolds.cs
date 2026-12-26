@@ -317,4 +317,60 @@ namespace RPGLeveling.Content.Bosses.Arch
 			}
 		}
 	}
+
+	/// <summary>
+	/// The Cultist's lightning (Damar, 26 Dec): every half second there is a 1 in 4 chance you can't do anything at all
+	/// for 0.2 s. You still fall.
+	/// </summary>
+	public class ArchParalysis : ModBuff
+	{
+		public override void SetStaticDefaults()
+		{
+			Main.debuff[Type] = true;
+			Main.buffNoSave[Type] = true;
+		}
+	}
+
+	public class ArchParalysisPlayer : ModPlayer
+	{
+		private const int Stop = 12, Every = 30;
+		private int stopped, roll;
+
+		public override void UpdateDead() => stopped = roll = 0;
+
+		public override void SetControls()
+		{
+			// Rolled on the player's own side; the others see it through their movement.
+			if (Player.whoAmI != Main.myPlayer)
+				return;
+			if (stopped > 0)
+				stopped--;
+			if (!Player.HasBuff(ModContent.BuffType<ArchParalysis>()))
+				roll = 0;
+			else if (++roll % Every == 0 && Main.rand.NextBool(4))
+			{
+				stopped = Stop;
+				Player.itemAnimation = Player.itemTime = 0; // a swing already going stops too
+				Player.channel = false;
+				Player.RemoveAllGrapplingHooks();
+				SoundEngine.PlaySound(SoundID.Item93 with { Volume = 0.5f }, Player.Center);
+				ArchUtil.Poof(Player.Center, DustID.Electric, 14, 3f);
+			}
+			if (stopped <= 0)
+				return;
+			Player.controlLeft = Player.controlRight = Player.controlUp = Player.controlDown = Player.controlJump = false;
+			Player.controlHook = Player.controlMount = Player.controlUseItem = Player.controlUseTile = Player.controlThrow = false;
+			Player.controlQuickHeal = Player.controlQuickMana = false;
+			Player.dashTime = 0;
+		}
+
+		// Also stops quick heal, quick buff and the like.
+		public override bool CanUseItem(Item item) => stopped <= 0;
+
+		public override void PreUpdateMovement()
+		{
+			if (stopped > 0)
+				Player.velocity = new Vector2(0f, Math.Max(0f, Player.velocity.Y));
+		}
+	}
 }

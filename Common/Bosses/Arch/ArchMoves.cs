@@ -389,7 +389,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (cd1 <= 0)
 			{
 				cd1 = ArchUtil.Cd(npc, every);
-				Start(npc, EyeStare, p.whoAmI);
+				// One player at a time (Damar, 26 Dec), at random.
+				var near = ArchUtil.Fighters(npc.Center, 50f);
+				Start(npc, EyeStare, near.Count > 0 ? near[Main.rand.Next(near.Count)].whoAmI : p.whoAmI);
 			}
 			else if (cd2 <= 0)
 			{
@@ -415,9 +417,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 			{
 				case EyeStare:
 				{
-					// Damar (25 Dec): a thin red aiming line follows each player for 2.5 s, then stops and brightens for 0.4 s
-					// and the Eye fires a 0.25 s laser along it: Confused 2 s if it hits.
-					const int aim = 36, locked = 186, fire = 210;
+					// A thin red aiming line follows one player for 1.1 s, stops for just 0.15 s (Damar, 26 Dec: the line
+					// that follows you is the warning) and the Eye fires a 0.25 s laser along it: Confused 2 s if it hits.
+					const int aim = 36, locked = 102, fire = 111;
 					if (T < locked)
 					{
 						ArchUtil.Fly(npc, p.Center + new Vector2(0, -14 * 16f), 10f, 10f);
@@ -429,10 +431,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 						SoundEngine.PlaySound(SoundID.Roar, npc.Center);
 					if (T >= aim && T <= locked && (T < locked || ArchUtil.Server))
 					{
-						// Every side follows the players it sees; the server's last look is the one that counts.
+						// Every side follows the player as it sees them; the server's last look is the one that counts.
 						SpotCount = 0;
-						foreach (Player f in ArchUtil.Fighters(npc.Center, 50f))
-							AddSpot(f.Center);
+						AddSpot(p.Center);
 						if (T == locked)
 							npc.netUpdate = true;
 					}
@@ -611,10 +612,10 @@ namespace RPGLeveling.Common.Bosses.Arch
 				}
 				return;
 			}
-			// Dizzy: it drifts and takes 10% more damage.
+			// Dizzy: it drifts and takes 10% more damage for 1.2 s; Arch Tempered only 5% for 0.7 s (Damar, 26 Dec).
 			npc.velocity *= 0.95f;
 			npc.rotation += 0.12f;
-			if (T >= 438 && ArchUtil.Server)
+			if (T >= 366 + (ArchUtil.IsTempered(npc) ? 72 : 42) && ArchUtil.Server)
 				End(npc);
 		}
 
@@ -666,7 +667,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (w > 0)
 				modifiers.FinalDamage *= 1f - Math.Min(0.45f, 0.15f * w);
 			if (Move == EyeBarrage && T >= 366)
-				modifiers.FinalDamage *= 1.1f;
+				modifiers.FinalDamage *= ArchUtil.IsTempered(npc) ? 1.1f : 1.05f;
 		}
 
 		// ───────────────────────────── Eater of Worlds ─────────────────────────────
@@ -974,9 +975,12 @@ namespace RPGLeveling.Common.Bosses.Arch
 				End(npc);
 		}
 
+		private int coilHold;
+
 		private void EaterMove(NPC npc)
 		{
-			const float R = 320f; // about 40 tiles across
+			const float R = 13 * 16f; // Damar (26 Dec): tight around the player, with room to dodge the charge
+			const int Ring = 54, Cut = Ring + 54; // the loop takes 0.9 s
 			Player p = ArchUtil.TargetOf(npc, Tgt);
 			if (Move == EaterLunge)
 			{
@@ -985,37 +989,61 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 			if (T == 1)
 				SoundEngine.PlaySound(SoundID.Roar, npc.Center);
-			if (T < 54)
+			if (T == 1)
+				coilHold = 0;
+			if (T < Ring)
 			{
-				A = p.Center;
-				Vector2 start = A + D.ToRotationVector2() * R;
-				Vector2 d = start - npc.Center;
-				float left = 54 - T;
-				npc.velocity = d.Length() / left > 24f ? Vector2.Normalize(d) * 24f : d / left;
+				// It starts the loop half a second ahead of where you're going, and only once it has got there.
+				A = p.Center + p.velocity * 30f;
+				Vector2 d = A + D.ToRotationVector2() * R - npc.Center;
+				float left = Ring - T, top = 24f + p.velocity.Length();
+				npc.velocity = d.Length() / left > top ? Vector2.Normalize(d) * top : d / left;
+				if (T == Ring - 1)
+				{
+					if (d.Length() > 60f && ++coilHold < 90)
+						T--;
+					else
+						npc.netUpdate = true;
+				}
 			}
-			else if (T < 174)
+			else if (T < Cut)
 			{
-				float f = (T - 54) / 120f, ang = D + E * 0.75f * MathHelper.TwoPi * f;
+				// The loop moves along with you while it is drawn (Damar: it has to form around the player), up to 90% of
+				// your own speed, and stands still for the last tenth.
+				float f = (T - Ring + 1) / (float)(Cut - Ring), ang = D + E * 0.75f * MathHelper.TwoPi * f;
+				if (f <= 0.9f)
+				{
+					Vector2 to = p.Center + p.velocity * 30f * (1f - f) - A;
+					float step = 0.9f * Math.Max(ArchUtil.RunSpeed(p), p.velocity.Length());
+					A += to.Length() > step ? Vector2.Normalize(to) * step : to;
+				}
 				npc.velocity = A + ang.ToRotationVector2() * R - npc.Center;
 			}
-			else if (T < 186)
+			else if (T < Cut + 72)
 			{
-				Vector2 want = (p.Center - npc.Center).SafeNormalize(Vector2.UnitX) * 19f;
-				npc.velocity = Vector2.Lerp(npc.velocity, want, 0.25f);
-			}
-			else if (T < 246)
-			{
-				// The cut: 1.6 times its top speed, turning toward you for the first half.
-				if (npc.velocity.Length() < 19f)
-					npc.velocity = Vector2.Normalize(npc.velocity + new Vector2(0.01f, 0)) * 19f;
-				if (T < 216)
-					npc.velocity = ArchShuriken.Turn(npc.velocity, p.Center - npc.Center, MathHelper.ToRadians(2.5f));
+				// The cut: it checks itself for a moment, facing you, picks its line, then runs dead straight along it at 1.6
+				// times its top speed. The ring is tight, so that pause is what lets you dodge from inside.
+				int t = T - Cut;
+				if (t == 0)
+					SoundEngine.PlaySound(SoundID.DD2_WyvernDiveDown, npc.Center);
+				if (t < 22)
+				{
+					npc.velocity *= 0.75f;
+					if (t < 12)
+						A = p.Center;
+				}
+				else if (t == 22)
+				{
+					npc.velocity = (A - npc.Center).SafeNormalize(Vector2.UnitX) * 19f;
+					npc.netUpdate = true;
+				}
 			}
 			else
 				npc.velocity *= 0.98f;
-			if (npc.velocity != Vector2.Zero)
-				npc.rotation = npc.velocity.ToRotation() + MathHelper.PiOver2;
-			if (T >= 294 && ArchUtil.Server)
+			Vector2 face = T >= Cut && T < Cut + 22 ? A - npc.Center : npc.velocity;
+			if (face != Vector2.Zero)
+				npc.rotation = face.ToRotation() + MathHelper.PiOver2;
+			if (T >= Cut + 72 + 48 && ArchUtil.Server)
 				End(npc);
 		}
 
@@ -1167,49 +1195,12 @@ namespace RPGLeveling.Common.Bosses.Arch
 					npc.Center = A;
 					if (T == 1)
 						SoundEngine.PlaySound(SoundID.Roar, npc.Center);
-					if (T >= 48)
-						Wave(npc);
+					if (T == 48 && ArchUtil.Server)
+						ArchUtil.Shoot(npc, A, Vector2.Zero, ModContent.ProjectileType<ArchPsychicWave>(), 0.6f, ArchPsychicWave.PickAngle(A), npc.whoAmI);
 					if (T >= 408 && ArchUtil.Server)
 						End(npc);
 					break;
 			}
-		}
-
-		/// <summary>Damar (25 Dec): more gaps in the wave (2 until v0.2.86). The first starts pointing at the ground.</summary>
-		private const int WaveGaps = 4;
-
-		/// <summary>Psychic Wave: a circle grows from the Brain at 10 tiles a second to 60 tiles, with turning gaps.</summary>
-		private void Wave(NPC npc)
-		{
-			float r = (T - 48) * (160f / 60f);
-			if (r < 8f)
-				return;
-			float rot = D + (T - 48) * (0.2f / 60f);
-			float half = 32f / r; // gaps about 4 tiles wide
-			bool InGap(float a)
-			{
-				for (int g = 0; g < WaveGaps; g++)
-					if (ArchUtil.AngleDiff(a, rot + MathHelper.TwoPi * g / WaveGaps) < half)
-						return true;
-				return false;
-			}
-			if (Main.dedServ)
-				return;
-			if (T % 2 == 0)
-			{
-				int n = Math.Max(16, (int)(MathHelper.TwoPi * r / 40f));
-				for (int i = 0; i < n; i++)
-				{
-					float a = MathHelper.TwoPi * i / n + Main.rand.NextFloat(0.02f);
-					if (InGap(a))
-						continue;
-					ArchUtil.Dust(A + a.ToRotationVector2() * r, DustID.Blood, a.ToRotationVector2() * 0.5f, 1.2f);
-				}
-			}
-			Player me = Main.LocalPlayer;
-			Vector2 d = me.Center - A;
-			if (Math.Abs(d.Length() - r) < 30f && !InGap(d.ToRotation()))
-				ArchUtil.HurtLocal(npc, 0.6f, A, BuffID.Confused, 60, 9f);
 		}
 
 		private static bool CreeperAI(NPC creeper)

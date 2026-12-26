@@ -321,6 +321,13 @@ namespace RPGLeveling.Content.Bosses.Arch
 			if (Main.rand.NextBool(6))
 				Dust.NewDustPerfect(Projectile.Center, DustID.BlueCrystalShard, Vector2.Zero, 0, default, 0.8f).noGravity = true;
 		}
+
+		// ai[1] = 1: from the Cultist's Ice Mist.
+		public override void OnHitPlayer(Player target, Player.HurtInfo info)
+		{
+			if (Projectile.ai[1] == 1f)
+				ArchCultistShot.Afflict(target, BuffID.Chilled);
+		}
 	}
 
 	/// <summary>A red laser bolt (Destroyer, Twins, Prime). Passes through blocks.</summary>
@@ -340,6 +347,13 @@ namespace RPGLeveling.Content.Bosses.Arch
 		}
 
 		public override void AI() => Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+
+		// ai[0] = 1: from the Cultist's lightning orb.
+		public override void OnHitPlayer(Player target, Player.HurtInfo info)
+		{
+			if (Projectile.ai[0] == 1f)
+				ArchCultistShot.Afflict(target, ModContent.BuffType<ArchParalysis>());
+		}
 
 		public override Color? GetAlpha(Color lightColor) => Color.White;
 	}
@@ -1130,7 +1144,7 @@ namespace RPGLeveling.Content.Bosses.Arch
 						if (Main.netMode != NetmodeID.MultiplayerClient)
 							for (int i = 0; i < 8; i++)
 								Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, (i * MathHelper.TwoPi / 8f).ToRotationVector2() * 8f,
-									ModContent.ProjectileType<ArchShard>(), Projectile.damage, 0f, Main.myPlayer, 90f);
+									ModContent.ProjectileType<ArchShard>(), Projectile.damage, 0f, Main.myPlayer, 90f, 1f);
 						Projectile.Kill();
 					}
 					break;
@@ -1143,7 +1157,7 @@ namespace RPGLeveling.Content.Bosses.Arch
 						SoundEngine.PlaySound(SoundID.Item122 with { Volume = 0.6f }, Projectile.Center);
 						if (Main.netMode != NetmodeID.MultiplayerClient)
 							Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Normalize(p.Center - Projectile.Center + new Vector2(0.1f, 0f)) * 14f,
-								ModContent.ProjectileType<ArchBolt>(), Projectile.damage, 0f, Main.myPlayer);
+								ModContent.ProjectileType<ArchBolt>(), Projectile.damage, 0f, Main.myPlayer, 1f);
 					}
 					if (t >= 90)
 						Projectile.Kill();
@@ -1152,6 +1166,18 @@ namespace RPGLeveling.Content.Bosses.Arch
 		}
 
 		public override bool CanHitPlayer(Player target) => Projectile.ai[0] != 2f;
+
+		// Damar (26 Dec): fire burns, ice chills, lightning paralyses (ArchBolt).
+		public override void OnHitPlayer(Player target, Player.HurtInfo info) => Afflict(target, Projectile.ai[0] == 1f ? BuffID.Chilled : BuffID.OnFire);
+
+		/// <summary>5 s whatever the difficulty (Expert and Master would stretch some of these).</summary>
+		public static void Afflict(Player p, int buff)
+		{
+			p.AddBuff(buff, 300);
+			int i = p.FindBuffIndex(buff);
+			if (i >= 0)
+				p.buffTime[i] = 300;
+		}
 
 		public override bool PreDraw(ref Color lightColor)
 		{
@@ -1298,5 +1324,98 @@ namespace RPGLeveling.Content.Bosses.Arch
 		}
 
 		public override Color? GetAlpha(Color lightColor) => Color.White * 0.9f;
+	}
+
+	/// <summary>
+	/// The Brain's Psychic Wave: a circle that grows at 10 tiles a second until it has left everyone's screen. Its 4 gaps
+	/// fly straight out and stay 5.25 tiles wide, about 1.75 players (Damar, 26 Dec). ai[0] = angle of the first gap,
+	/// ai[1] = the Brain. It carries on by itself while he goes on to his next move.
+	/// </summary>
+	public class ArchPsychicWave : ArchShot
+	{
+		private const int Gaps = 4;
+		private const float Speed = 160f / 60f, HalfGap = 42f, Screen = 1250f;
+		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.WoodenArrowFriendly;
+
+		public override void SetDefaults()
+		{
+			Base(16, 1500);
+			Projectile.hide = true;
+		}
+
+		public override bool ShouldUpdatePosition() => false;
+
+		public override bool CanHitPlayer(Player target) => false; // it works its hits out itself
+
+		private float Radius => Projectile.localAI[0] * Speed;
+
+		private bool InGap(float angle)
+		{
+			for (int g = 0; g < Gaps; g++)
+				if (ArchUtil.AngleDiff(angle, Projectile.ai[0] + MathHelper.TwoPi * g / Gaps) < Math.Asin(Math.Min(1f, HalfGap / Math.Max(1f, Radius))))
+					return true;
+			return false;
+		}
+
+		/// <summary>A random angle, but one where each player's nearest gap isn't inside the ground if that can be helped.</summary>
+		public static float PickAngle(Vector2 from)
+		{
+			var all = ArchUtil.Fighters(from);
+			float best = 0f;
+			int most = -1;
+			for (int tries = 0; tries < 20 && most < all.Count; tries++)
+			{
+				float a = Main.rand.NextFloat(MathHelper.TwoPi / Gaps);
+				int open = 0;
+				foreach (Player p in all)
+				{
+					Vector2 d = p.Center - from;
+					float step = MathHelper.TwoPi / Gaps, near = a + step * (float)Math.Round((d.ToRotation() - a) / step);
+					if (!Collision.SolidCollision(from + near.ToRotationVector2() * d.Length() - new Vector2(10f, 21f), 20, 42))
+						open++;
+				}
+				if (open > most)
+				{
+					most = open;
+					best = a;
+				}
+			}
+			return best;
+		}
+
+		public override void AI()
+		{
+			Projectile.localAI[0]++;
+			float r = Radius;
+			NPC brain = ArchUtil.BossAt((int)Projectile.ai[1], NPCID.BrainofCthulhu);
+			if (ArchUtil.Server)
+			{
+				float far = 0f;
+				foreach (Player f in ArchUtil.Fighters(Projectile.Center))
+					far = Math.Max(far, f.Distance(Projectile.Center));
+				if (brain == null || r > Math.Min(far, 2400f) + Screen)
+				{
+					Projectile.Kill();
+					return;
+				}
+			}
+			if (Main.dedServ || brain == null || r < 8f)
+				return;
+			if (Projectile.localAI[0] % 2f == 0f)
+			{
+				int n = Math.Max(16, (int)(MathHelper.TwoPi * r / 40f));
+				Rectangle view = new((int)Main.screenPosition.X - 60, (int)Main.screenPosition.Y - 60, Main.screenWidth + 120, Main.screenHeight + 120);
+				for (int i = 0; i < n; i++)
+				{
+					float a = MathHelper.TwoPi * i / n + Main.rand.NextFloat(0.02f);
+					Vector2 at = Projectile.Center + a.ToRotationVector2() * r;
+					if (view.Contains(at.ToPoint()) && !InGap(a))
+						ArchUtil.Dust(at, DustID.Blood, a.ToRotationVector2() * 0.5f, 1.2f);
+				}
+			}
+			Vector2 d = Main.LocalPlayer.Center - Projectile.Center;
+			if (Math.Abs(d.Length() - r) < 30f && !InGap(d.ToRotation()))
+				ArchUtil.HurtLocal(brain, 0.6f, Projectile.Center, BuffID.Confused, 60, 9f);
+		}
 	}
 }

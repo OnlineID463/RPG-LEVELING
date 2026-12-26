@@ -548,7 +548,7 @@ namespace RPGLeveling.Content.Bosses.Arch
 			NPC.scale = 1.5f;
 			if (t == 1 && ArchUtil.Server)
 			{
-				NPC.lifeMax = Math.Max(50, (int)(head.lifeMax * 0.02f));
+				NPC.lifeMax = Math.Max(50, (int)(head.lifeMax * (NPC.ai[0] == 1f ? 0.06f : 0.02f)));
 				NPC.life = NPC.lifeMax;
 				NPC.netUpdate = true;
 			}
