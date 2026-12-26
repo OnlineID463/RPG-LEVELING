@@ -146,6 +146,13 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		public override bool CheckDead(NPC npc)
 		{
+			// The Empress can't die before Last Light is over, whatever hurt her (damage over time included).
+			if (EmpressHolds(npc))
+			{
+				npc.life = 1;
+				npc.netUpdate = true;
+				return false;
+			}
 			// The Destroyer can't die while a small worm is left: it holds on with 1 life and can't be hurt.
 			if (npc.type is NPCID.TheDestroyer or NPCID.TheDestroyerBody or NPCID.TheDestroyerTail)
 			{

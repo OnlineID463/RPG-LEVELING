@@ -1053,10 +1053,25 @@ namespace RPGLeveling.Content.Bosses.Arch
 				return;
 			}
 			int t = (int)++NPC.ai[3];
-			if (t == 1 && ArchUtil.Server)
+			if (t == 1 && !Latched && ArchUtil.Server)
 			{
 				NPC.lifeMax = NPC.life = Math.Max(100, (int)(pl.lifeMax * 0.015f));
 				NPC.netUpdate = true;
+			}
+			if (Latched)
+			{
+				Player on = Main.player[(int)NPC.ai[1]];
+				NPC.damage = 0;
+				NPC.dontTakeDamage = false;
+				if (!on.active || on.dead)
+				{
+					if (ArchUtil.Server)
+						ArchUtil.Remove(NPC);
+					return;
+				}
+				NPC.velocity = Vector2.Zero;
+				NPC.Center = on.Center + new Vector2(on.direction * -10f, -4f);
+				return;
 			}
 			NPC.damage = ArchUtil.MinionDamage(pl, 0.35f);
 			Player p = ArchUtil.TargetOf(NPC, (int)NPC.ai[1]);
@@ -1076,18 +1091,39 @@ namespace RPGLeveling.Content.Bosses.Arch
 				NPC.velocity = Vector2.Zero;
 			else if (NPC.ai[2] == 2f)
 			{
-				// 70% of a fast run, keeping about 10 tiles away.
-				Vector2 want = p.Center + Vector2.Normalize(NPC.Center - p.Center + new Vector2(0.1f, 0f)) * 10f * 16f;
-				ArchUtil.Fly(NPC, want, 4.1f, 12f);
+				// Damar (26 Dec): with no ground to root in it backs off, then flies at you, 70% of your running speed at
+				// first and a little faster than you after 6 s, until it reaches you. One at a time: the others wait.
+				bool wait = t < 270 || TakenBy(p.whoAmI);
+				Vector2 want = wait ? p.Center + Vector2.Normalize(NPC.Center - p.Center + new Vector2(0.1f, 0f)) * 10f * 16f : p.Center;
+				ArchUtil.Fly(NPC, want, ArchUtil.RunSpeed(p) * MathHelper.Lerp(0.7f, 1.1f, MathHelper.Clamp((t - 270) / 360f, 0f, 1f)), 12f);
+				if (!wait && ArchUtil.Server && !p.dead && NPC.Hitbox.Intersects(p.Hitbox))
+				{
+					NPC.ai[1] = p.whoAmI;
+					NPC.ai[2] = 3f;
+					NPC.ai[3] = 0f;
+					NPC.lifeMax = NPC.life = (int)(ArchUtil.Dps(p) * 2f); // about 2 s of the player's own damage
+					NPC.netUpdate = true;
+					return;
+				}
 			}
 			int every = NPC.ai[2] == 1f ? 60 : 72;
 			if ((t - 180) % every == every - 1 && ArchUtil.Server)
-			{
-				int kind = NPC.ai[2] == 1f ? 1 : Main.rand.NextBool() ? 0 : 2;
-				ArchUtil.Shoot(pl, NPC.Center, Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0f)) * 9f, ModContent.ProjectileType<ArchSeed>(), 0.3f, kind);
-			}
-			if (t >= 480 && ArchUtil.Server)
+				ArchUtil.Shoot(pl, NPC.Center, Vector2.Normalize(p.Center - NPC.Center + new Vector2(0.1f, 0f)) * 9f, ModContent.ProjectileType<ArchSeed>(), 0.3f, NPC.ai[2] == 1f ? 1 : 2);
+			if (t >= 480 && NPC.ai[2] == 1f && ArchUtil.Server)
 				ArchUtil.Remove(NPC);
+		}
+
+		public const int Bite = 30;
+		public bool Latched => NPC.ai[2] == 3f;
+
+		/// <summary>Whether a tentacle is already latched on to this player.</summary>
+		public static bool TakenBy(int player)
+		{
+			int type = ModContent.NPCType<ArchTentacle>();
+			foreach (NPC n in Main.ActiveNPCs)
+				if (n.type == type && n.ai[2] == 3f && (int)n.ai[1] == player)
+					return true;
+			return false;
 		}
 
 		private static bool GroundNear(Vector2 at, int tiles)

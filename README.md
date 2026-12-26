@@ -2,10 +2,22 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.88)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.89)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.89
+
+All for Tempered and Arch Tempered bosses:
+
+- **Plantera, Hook Lunge:** a hook that hits you latches on and you can't move (you can still attack). She charges straight at you 0.6 s later, 40% faster than a normal lunge, and you can move again the moment she does, so a dash gets you out. One hook now always flies right through where you were standing.
+- **Plantera, Overgrowth:** a tentacle with no ground to root in backs off, then flies at you firing petals, faster and faster. When it reaches you it latches on: poison, no life regen, and 5% of your life every 0.5 s until someone shoots it off (about 2 s of your own damage). Only one can be on you at a time.
+- **Golem, Sun Pillars wave:** pillars run outward from him side by side, one every 0.3 s, each firing just after the last one is gone. The ground cracks and glows first. Step toward him into the spot that just went out. From half life a second wave follows 4 pillars behind. He never uses the wave twice in a row.
+- **Duke Fishron, Bubble Prison:** the ring takes half a second to form and does little damage, but it throws you back inside; a bubble you touch pops.
+  - **Still inside when it closes:** you're trapped in a bubble that shrinks around you. Your breath runs out 5 times faster than under water (4.7 s) and at zero you die. Breath gear works as usual. Break the bubble (about 3.5 s of your damage, half as much again per extra player, anyone can help), or if you can breathe it pops on you after 5.5 s. Other attacks do half damage to you in there.
+  - **Got out:** the bubbles left merge into one that chases you for 8 s. It's slower than you, hits hard, stays out during his other attacks, and can be shot down. A second ring joins the same bubble.
+- **Empress of Light, Last Light:** she can't die until it is over. Her life stops at 1, and if you'd kill her before she has used it, it is her next move.
 
 ## What's new in 0.2.88
 

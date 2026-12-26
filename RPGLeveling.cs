@@ -28,6 +28,7 @@ namespace RPGLeveling
 			RushChampion,
 			TemperedSummon,
 			MoonRoar,
+			BubblePop,
 		}
 
 		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
@@ -53,6 +54,14 @@ namespace RPGLeveling
 				case MessageType.Secret:
 					Common.Secrets.SecretNet.Receive(reader, whoAmI);
 					break;
+				case MessageType.BubblePop:
+				{
+					// Client -> server: a Bubble Prison bubble hit someone and popped.
+					int identity = reader.ReadInt16();
+					if (Main.netMode == NetmodeID.Server)
+						Content.Bosses.Arch.ArchPrisonBubble.PopFrom(identity);
+					break;
+				}
 				case MessageType.MoonRoar:
 				{
 					// Server -> clients: Moon Lord's second Barrage starts, so play its roar.

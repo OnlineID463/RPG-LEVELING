@@ -1992,6 +1992,13 @@ Configs: {
 	}
 }
 
+Buffs: {
+	ArchHooked: {
+		DisplayName: Arch Hooked
+		Description: Mods.RPGLeveling.Buffs.ArchHooked.Description
+	}
+}
+
 NPCs: {
 	ArchNinja.DisplayName: Ninja
 	ArchCourtSlime.DisplayName: Royal Court Slime
@@ -2007,6 +2014,7 @@ NPCs: {
 	ArchRift.DisplayName: Lunar Rift
 	ArchSkull.DisplayName: Cursed Skull
 	ArchHungry.DisplayName: The Hungry
+	ArchBigBubble.DisplayName: Arch Big Bubble
 }
 
 Projectiles: {

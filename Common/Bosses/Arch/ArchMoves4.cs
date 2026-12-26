@@ -16,8 +16,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 		public const byte DuCharge = 1, DuRiptide = 2, DuPrison = 3;
 		public const byte EmLance = 1, EmDance = 2, EmMirror = 3, EmDawn = 4, EmLastLight = 5;
 
-		// Server only.
-		private bool lastLightUsed;
+		private bool lastLightUsed; // synced, so nobody's own hit kills her too early on their screen
 		private int cd5 = -1;
 
 		private static bool AppliesBatch4(int type) => type is NPCID.Plantera or NPCID.PlanterasHook or NPCID.Golem
@@ -156,8 +155,9 @@ namespace RPGLeveling.Common.Bosses.Arch
 				cd1 = ArchUtil.Cd(npc, p2 ? 6f : 10f);
 				Player p = all.Count > 0 ? all[Main.rand.Next(all.Count)] : ArchUtil.TargetOf(npc);
 				Start(npc, PlHook, p.whoAmI);
-				// One hook always lands straight behind you, the other two 120 degrees either side (the demo fix).
-				float back = p.direction >= 0 ? MathHelper.Pi : 0f;
+				E = 0f; // the tick she charges at once a hook has latched on to someone
+				// One hook always flies through you to land straight behind, the other two 120 degrees either side.
+				float back = (p.Center - npc.Center).ToRotation();
 				for (int i = 0; i < 3; i++)
 					Spots[i] = p.Center + (back + i * MathHelper.TwoPi / 3f).ToRotationVector2() * 8f * 16f;
 				SpotCount = 3;
@@ -171,6 +171,24 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 		}
 
+		private const int HookGrip = 36;
+
+		/// <summary>The tick of Hook Lunge at which she charges: sooner once a hook holds someone.</summary>
+		private int HookCharge => E > 0f ? (int)E : PlHookHold;
+
+		/// <summary>Whether Plantera is still holding the players her hooks caught.</summary>
+		public bool HookHolding => Move == PlHook && T < HookCharge;
+
+		private static Player HeldPlayer(NPC npc, Player first)
+		{
+			if (ArchHookPlayer.Caught(first))
+				return first;
+			foreach (Player f in ArchUtil.Fighters(npc.Center))
+				if (ArchHookPlayer.Caught(f))
+					return f;
+			return null;
+		}
+
 		private void PlanteraMove(NPC npc)
 		{
 			Player p = ArchUtil.TargetOf(npc, Tgt);
@@ -179,7 +197,17 @@ namespace RPGLeveling.Common.Bosses.Arch
 				case PlHook:
 					if (T == 1)
 						SoundEngine.PlaySound(SoundID.Roar, npc.Center);
-					if (T < PlHookHold)
+					if (ArchUtil.Server && E == 0f && T < PlHookHold)
+						foreach (Player f in ArchUtil.Fighters(npc.Center))
+							if (ArchHookPlayer.Caught(f))
+							{
+								// Damar (26 Dec): a hook that hits holds the player, and 0.6 s later she charges them.
+								E = T + HookGrip;
+								npc.netUpdate = true;
+								break;
+							}
+					int charge = HookCharge;
+					if (T < charge)
 					{
 						npc.velocity *= 0.85f;
 						npc.rotation = (p.Center - npc.Center).ToRotation() + MathHelper.PiOver2;
@@ -191,24 +219,27 @@ namespace RPGLeveling.Common.Bosses.Arch
 						ArchUtil.Shoot(npc, npc.Center, Vector2.Normalize(to + new Vector2(0.1f, 0f)) * Math.Max(12f, to.Length() / 20f),
 							ModContent.ProjectileType<ArchHook>(), 0.35f, Spots[i].X, Spots[i].Y, PlHookHold - T + 30);
 					}
-					if (T == PlHookHold && ArchUtil.Server)
+					if (T == charge && ArchUtil.Server)
 					{
+						// Whoever is held: her own target if she has them, otherwise another. 40% faster than a lunge that
+						// caught nobody (Damar), and they can move again from this very tick.
+						Player held = E > 0f ? HeldPlayer(npc, p) : null;
 						// She zooms along the hook closest to the player at this moment, 2.5x her speed.
 						int best = 0;
 						for (int i = 1; i < 3; i++)
 							if (p.Distance(Spots[i]) < p.Distance(Spots[best]))
 								best = i;
-						A = Spots[best];
+						A = held?.Center ?? Spots[best];
 						D = npc.Distance(A) + 15f * 16f; // carry on 15 tiles past the anchor
-						npc.velocity = Vector2.Normalize(A - npc.Center + new Vector2(0.1f, 0f)) * 20f;
+						npc.velocity = Vector2.Normalize(A - npc.Center + new Vector2(0.1f, 0f)) * (held != null ? 28f : 20f);
 						Spots[3] = npc.Center;
 						SpotCount = 4;
 						npc.netUpdate = true;
 					}
-					if (T > PlHookHold)
+					if (T > charge)
 					{
 						npc.rotation = npc.velocity.ToRotation() + MathHelper.PiOver2;
-						if ((npc.Distance(Spots[3]) >= D || T > PlHookHold + 90) && ArchUtil.Server)
+						if ((npc.Distance(Spots[3]) >= D || T > charge + 90) && ArchUtil.Server)
 						{
 							npc.velocity *= 0.2f;
 							End(npc);
@@ -268,7 +299,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			{
 				// Sun Pillars: columns under you, or the wave outward from him, at random (Damar).
 				cd2 = ArchUtil.Cd(npc, half ? 8f : 12f);
-				Start(npc, Main.rand.NextBool() ? GoPillars : GoWave, ArchUtil.TargetOf(npc).whoAmI);
+				lastWave = !lastWave && Main.rand.NextBool(); // never the wave twice in a row
+				Start(npc, lastWave ? GoWave : GoPillars, ArchUtil.TargetOf(npc).whoAmI);
 				return;
 			}
 			if (cd1 <= 0)
@@ -279,6 +311,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			}
 		}
 
+		private bool lastWave; // server only
+		private const int WaveSide = 14, WaveFirst = 45, WaveBurn = 10, WaveStep = 18;
 		private const int FistStart = 30, FistGap = 24, FistOut = 20;
 
 		private void GolemMove(NPC npc)
@@ -314,25 +348,22 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 				case GoWave:
 				{
-					// The demo's version: rows of 3-wide columns with 3-tile gaps, 10 a side, 0.12 s apart outward; every
-					// 0.7 s the next row erupts in the last row's gaps. 2 rows, 4 below half life.
-					int rows = ArchUtil.LifeFrac(npc) <= 0.5f ? 4 : 2;
+					// Damar (26 Dec): pillars run outward from him, side by side, each firing just after the last one
+					// is gone, so a well timed step toward him gets you through. From half life a second wave
+					// follows 4 pillars behind.
+					int waves = ArchUtil.LifeFrac(npc) <= 0.5f ? 2 : 1;
 					if (T == 1)
 					{
+						D = waves;
 						SoundEngine.PlaySound(SoundID.Item14, npc.Bottom);
 						if (ArchUtil.Server)
-						{
-							for (int r = 0; r < rows; r++)
+							for (int w = 0; w < waves; w++)
 								for (int side = -1; side <= 1; side += 2)
-									for (int i = 0; i < 10; i++)
-									{
-										float x = npc.Center.X + side * (1.5f + (r % 2) * 3f + i * 6f) * 16f;
-										int delay = 30 + r * 42 + i * 7 + (r > 0 ? 4 : 0);
-										ArchUtil.Shoot(npc, new Vector2(x, npc.Center.Y), Vector2.Zero, ModContent.ProjectileType<ArchSunPillar>(), 0.45f, delay, 3f, 24f);
-									}
-						}
+									for (int i = 0; i < WaveSide; i++)
+										ArchUtil.Shoot(npc, new Vector2(npc.Center.X + side * (3f + i * 6f) * 16f, npc.Center.Y), Vector2.Zero,
+											ModContent.ProjectileType<ArchSunPillar>(), 0.45f, WaveFirst + (i + w * 4) * WaveStep, 6f, WaveBurn);
 					}
-					if (T >= 30 + (rows - 1) * 42 + 4 + 9 * 7 + 24 && ArchUtil.Server)
+					if (T >= WaveFirst + (WaveSide + (D > 1f ? 4 : 0)) * WaveStep && ArchUtil.Server)
 						End(npc);
 					break;
 				}
@@ -410,6 +441,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			{
 				// Bubble Prison: a shrinking ring around each player with one gap.
 				cd3 = ArchUtil.Cd(npc, 14f);
+				rings = new();
 				Start(npc, DuPrison, ArchUtil.TargetOf(npc).whoAmI);
 				return;
 			}
@@ -505,26 +537,47 @@ namespace RPGLeveling.Common.Bosses.Arch
 					{
 						SoundEngine.PlaySound(SoundID.Item85, p.Center);
 						if (ArchUtil.Server)
+						{
+							D = phase; // how many rings this use has doesn't change halfway
+							npc.netUpdate = true;
 							foreach (Player f in ArchUtil.Fighters(npc.Center))
-								PrisonRing(npc, f.Center, Main.rand.NextFloat(MathHelper.TwoPi), 1f, phase == 3);
+								PrisonRing(npc, f, Main.rand.NextFloat(MathHelper.TwoPi), 1f, phase == 3);
+						}
 					}
-					if (T == 31 && phase >= 2)
+					if (T == 1 + SecondRing && D >= 2f)
 					{
 						SoundEngine.PlaySound(SoundID.Item85, p.Center);
 						// The second ring forms around where you are now, spinning the other way, gap a quarter turn round.
 						if (ArchUtil.Server)
 							foreach (Player f in ArchUtil.Fighters(npc.Center))
-								PrisonRing(npc, f.Center, MathHelper.PiOver2 + Main.rand.NextFloat(MathHelper.TwoPi), -1f, phase == 3);
+								if (!ArchBubblePlayer.Trapped(f))
+									PrisonRing(npc, f, MathHelper.PiOver2 + Main.rand.NextFloat(MathHelper.TwoPi), -1f, phase == 3);
 					}
-					if (T >= 160 && ArchUtil.Server)
+					if (!ArchUtil.Server)
+						break;
+					RunRings(npc);
+					if (T >= 1 + (D >= 2f ? SecondRing : 0) + ArchPrisonBubble.Life + 5)
 						End(npc);
 					break;
 			}
 		}
 
-		/// <summary>16 bubbles in a ring 12 tiles out, with a 2-bubble gap at <paramref name="gap"/>.</summary>
-		private static void PrisonRing(NPC npc, Vector2 center, float gap, float spin, bool gapCloses)
+		private const int SecondRing = 60;
+
+		private struct PrisonRingState
 		{
+			public Vector2 Center;
+			public int Player, Start;
+			public float Spin;
+		}
+
+		private System.Collections.Generic.List<PrisonRingState> rings = new(); // server only
+
+		/// <summary>16 bubbles in a ring 12 tiles out, with a 2-bubble gap at <paramref name="gap"/>.</summary>
+		private void PrisonRing(NPC npc, Player f, float gap, float spin, bool gapCloses)
+		{
+			Vector2 center = f.Center;
+			rings.Add(new PrisonRingState { Center = center, Player = f.whoAmI, Start = T, Spin = spin });
 			for (int i = 0; i < 16; i++)
 			{
 				bool inGap = i < 2;
@@ -532,8 +585,63 @@ namespace RPGLeveling.Common.Bosses.Arch
 					continue;
 				float angle = gap + i * MathHelper.TwoPi / 16f;
 				// The velocity carries the angle and spin; ai[2] is when it appears (phase 3: the gap closes halfway).
-				ArchUtil.Shoot(npc, center, new Vector2(angle, spin), ModContent.ProjectileType<ArchPrisonBubble>(), 0.35f, center.X, center.Y, inGap ? 60f : 0f);
+				ArchUtil.Shoot(npc, center, new Vector2(angle, spin), ModContent.ProjectileType<ArchPrisonBubble>(), 0.15f, center.X, center.Y,
+					inGap ? ArchPrisonBubble.Form + 60f : 0f);
 			}
+		}
+
+		/// <summary>
+		/// Server: what becomes of each ring (Damar, 26 Dec). Down to 5 tiles it closes around anyone still inside: a
+		/// bubble that shrinks and takes their breath. If nobody is, the bubbles left merge into one that chases.
+		/// </summary>
+		private void RunRings(NPC npc)
+		{
+			for (int r = rings.Count - 1; r >= 0; r--)
+			{
+				PrisonRingState ring = rings[r];
+				int t = T - ring.Start;
+				if (t < ArchPrisonBubble.TrapAt)
+					continue;
+				var left = PrisonBubbles(ring);
+				bool caught = false;
+				if (t == ArchPrisonBubble.TrapAt && left.Count > 0)
+					foreach (Player f in ArchUtil.Fighters(ring.Center, ArchBigBubble.TrapFrom / 16f + 0.5f))
+					{
+						if (ArchBubblePlayer.Trapped(f))
+							continue;
+						ArchBigBubble.Of(f.whoAmI, false)?.Pop();
+						ArchUtil.Spawn(npc, f.Center, ModContent.NPCType<ArchBigBubble>(), npc.whoAmI, f.whoAmI, 100f + left.Count);
+						caught = true;
+					}
+				if (caught)
+				{
+					foreach (Projectile b in left)
+						b.Kill();
+					rings.RemoveAt(r);
+				}
+				else if (t >= ArchPrisonBubble.Life - 2)
+				{
+					rings.RemoveAt(r);
+					Player f = Main.player[ring.Player];
+					if (left.Count == 0 || !f.active || f.dead || ArchBubblePlayer.Trapped(f))
+						continue;
+					ArchBigBubble big = ArchBigBubble.Of(ring.Player, false);
+					if (big != null)
+						big.Join(left.Count);
+					else
+						ArchUtil.Spawn(npc, ring.Center, ModContent.NPCType<ArchBigBubble>(), npc.whoAmI, ring.Player, left.Count);
+				}
+			}
+		}
+
+		private static System.Collections.Generic.List<Projectile> PrisonBubbles(PrisonRingState ring)
+		{
+			var list = new System.Collections.Generic.List<Projectile>();
+			int type = ModContent.ProjectileType<ArchPrisonBubble>();
+			foreach (Projectile b in Main.ActiveProjectiles)
+				if (b.type == type && b.ai[0] == ring.Center.X && b.ai[1] == ring.Center.Y && b.localAI[2] == ring.Spin)
+					list.Add(b);
+			return list;
 		}
 
 		// ───────────────────────────── Empress of Light ─────────────────────────────
@@ -754,6 +862,13 @@ namespace RPGLeveling.Common.Bosses.Arch
 					break;
 			}
 		}
+
+		/// <summary>
+		/// Damar (26 Dec): she can't die before Last Light is over. Her life stops at 1 however much damage she takes,
+		/// also when a hit would kill her before she has used it; then it is her very next move.
+		/// </summary>
+		public bool EmpressHolds(NPC npc) => npc.type == NPCID.HallowBoss && ArchUtil.IsArch(npc)
+			&& (!lastLightUsed || Move == EmLastLight && T < 444);
 
 		/// <summary>Last Light: half damage while she makes her stand, 25% extra while she's stunned after.</summary>
 		public float EmpressDamageTaken() => Move != EmLastLight ? 1f : T < 444 ? 0.5f : 1.25f;

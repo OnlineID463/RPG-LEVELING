@@ -585,6 +585,27 @@ namespace RPGLeveling.Content.Bosses.Arch
 				Projectile.localAI[0] = 1f;
 				Projectile.timeLeft = Math.Max(30, (int)Projectile.ai[2]);
 			}
+			// It hit someone: it stays on them, harmless, until she charges.
+			if (Projectile.localAI[1] > 0f)
+			{
+				Player held = Main.player[(int)Projectile.localAI[1] - 1];
+				if (ArchHookPlayer.Held(held))
+					Projectile.Center = held.Center;
+				else
+					Projectile.Kill();
+				return;
+			}
+			if (Projectile.velocity != Vector2.Zero)
+				foreach (Player f in Main.ActivePlayers)
+					if (ArchHookPlayer.Held(f) && f.Distance(Projectile.Center) < 160f && !Taken(f))
+					{
+						Projectile.localAI[1] = f.whoAmI + 1;
+						Projectile.velocity = Vector2.Zero;
+						Projectile.damage = 0;
+						Projectile.Center = f.Center;
+						SoundEngine.PlaySound(SoundID.Dig, f.Center);
+						return;
+					}
 			Vector2 anchor = new Vector2(Projectile.ai[0], Projectile.ai[1]);
 			if (Projectile.velocity != Vector2.Zero && Vector2.Dot(anchor - Projectile.Center, Projectile.velocity) <= 0f)
 			{
@@ -600,7 +621,18 @@ namespace RPGLeveling.Content.Bosses.Arch
 				Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
 		}
 
-		public override bool CanHitPlayer(Player target) => Projectile.velocity != Vector2.Zero;
+		/// <summary>Whether another hook already holds this player.</summary>
+		private bool Taken(Player f)
+		{
+			foreach (Projectile h in Main.ActiveProjectiles)
+				if (h.type == Type && h.whoAmI != Projectile.whoAmI && h.localAI[1] == f.whoAmI + 1)
+					return true;
+			return false;
+		}
+
+		public override bool CanHitPlayer(Player target) => Projectile.velocity != Vector2.Zero && !ArchHookPlayer.Held(target);
+
+		public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<ArchHooked>(), 90);
 	}
 
 	/// <summary>
@@ -629,6 +661,11 @@ namespace RPGLeveling.Content.Bosses.Arch
 			}
 			if (Main.dedServ)
 				return;
+			if (Projectile.ai[2] <= 15f)
+			{
+				WaveLook(t);
+				return;
+			}
 			if (t >= Delay - 30 && t < Delay && t % 3 == 0)
 			{
 				// The tell: stone dust along the ground where it will rise.
@@ -644,6 +681,51 @@ namespace RPGLeveling.Content.Bosses.Arch
 					Dust d = Dust.NewDustPerfect(at, DustID.Torch, new Vector2(0f, -6f), 0, default, 2f);
 					d.noGravity = true;
 				}
+		}
+
+		private const int Cracks = 43;
+
+		/// <summary>
+		/// A pillar of the outward wave: the ground under it cracks and glows, brighter and brighter, for 0.72 s, then it
+		/// burns at its full width for as long as it hurts, so what you see is what hits.
+		/// </summary>
+		private void WaveLook(int t)
+		{
+			if (t < Delay - Cracks)
+				return;
+			if (Projectile.localAI[0] == 0f)
+				Projectile.localAI[0] = FloorUnder(Projectile.Center);
+			float floor = Projectile.localAI[0], left = Projectile.Center.X - Width / 2f;
+			if (t < Delay)
+			{
+				float k = (t - Delay + Cracks) / (float)Cracks;
+				for (int i = 0; i < 2; i++)
+				{
+					Vector2 at = new(left + Main.rand.NextFloat(Width), floor - 2f);
+					if (Main.rand.NextFloat() < 0.35f + 0.65f * k)
+						ArchUtil.Dust(at, DustID.Torch, new Vector2(0f, -0.5f - 1.5f * k), 0.8f + 1.2f * k);
+					if (Main.rand.NextBool(5))
+						ArchUtil.Dust(at, DustID.Stone, new Vector2(Main.rand.NextFloat(-1f, 1f), -2f), 1f, default, false);
+				}
+				for (float x = left + 16f; x < left + Width; x += 32f)
+					Lighting.AddLight(new Vector2(x, floor - 8f), new Vector3(1f, 0.55f, 0.15f) * k);
+				return;
+			}
+			if (t == Delay)
+				SoundEngine.PlaySound(SoundID.Item74 with { Volume = 0.5f }, new Vector2(Projectile.Center.X, floor));
+			ArchBeamDraw.Add(new Vector2(Projectile.Center.X, Projectile.Center.Y + Half), -MathHelper.PiOver2, Half * 2f, Width, new Color(255, 150, 40) * 0.8f);
+			for (int i = 0; i < 6; i++)
+				ArchUtil.Dust(new Vector2(left + Main.rand.NextFloat(Width), floor - Main.rand.NextFloat(500f)), DustID.Torch, new Vector2(0f, -6f), 2f);
+		}
+
+		/// <summary>The top of the ground at or below a point, up to 60 tiles down.</summary>
+		private static float FloorUnder(Vector2 from)
+		{
+			Point c = from.ToTileCoordinates();
+			for (int y = c.Y; y < c.Y + 60; y++)
+				if (WorldGen.InWorld(c.X, y, 2) && WorldGen.SolidTile(c.X, y) && !WorldGen.SolidTile(c.X, y - 1))
+					return y * 16f;
+			return from.Y + 48f;
 		}
 
 		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) =>
@@ -684,7 +766,16 @@ namespace RPGLeveling.Content.Bosses.Arch
 	public class ArchPrisonBubble : ArchShot
 	{
 		public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Bubble;
-		private const int Shrink = 120;
+		/// <summary>Ticks it takes to form (harmless) and to close, its life, and when it is down to 5 tiles.</summary>
+		public const int Form = 30, Shrink = 120, Life = Form + Shrink, TrapAt = Form + Shrink * 7 / 12;
+		private const float Places = 16f;
+
+		private Vector2 Middle => new(Projectile.ai[0], Projectile.ai[1]);
+		private float Ring => 12f * 16f * (1f - MathHelper.Clamp((Life + 1 - Projectile.timeLeft - Form) / (float)Shrink, 0f, 1f));
+		private float Turn => Projectile.localAI[1] + Projectile.localAI[2] * 0.01f * (Life + 1 - Projectile.timeLeft);
+		/// <summary>How wide each bubble is, so the ring reads as a wall: its share of the circle.</summary>
+		private float Wide => Math.Max(22f, Ring * MathHelper.TwoPi / Places);
+		private bool Solid => Projectile.localAI[0] == 1f && Projectile.alpha < 100;
 
 		public override void SetDefaults() => Base(22, 200);
 
@@ -695,21 +786,85 @@ namespace RPGLeveling.Content.Bosses.Arch
 				Projectile.localAI[0] = 1f;
 				Projectile.localAI[1] = Projectile.velocity.X; // angle
 				Projectile.localAI[2] = Projectile.velocity.Y; // spin
-				Projectile.timeLeft = Shrink + 1;
-				Projectile.alpha = Projectile.ai[2] > 0f ? 255 : 0;
+				Projectile.timeLeft = Life + 1;
+				Projectile.alpha = 255;
 			}
 			Projectile.velocity = Vector2.Zero;
-			int t = Shrink + 1 - Projectile.timeLeft;
+			int t = Life + 1 - Projectile.timeLeft;
 			if (t >= Projectile.ai[2] && Projectile.alpha > 0)
-				Projectile.alpha = Math.Max(0, Projectile.alpha - 40);
-			float r = 12f * 16f * (1f - t / (float)Shrink);
-			float a = Projectile.localAI[1] + Projectile.localAI[2] * 0.01f * t;
-			Projectile.Center = new Vector2(Projectile.ai[0], Projectile.ai[1]) + a.ToRotationVector2() * r;
+				Projectile.alpha = Math.Max(0, Projectile.alpha - (Projectile.ai[2] > 0f ? 40 : 7));
+			Projectile.Center = Middle + Turn.ToRotationVector2() * Ring;
+			if (!Main.dedServ && Touches(Main.LocalPlayer.Hitbox) && !Main.LocalPlayer.dead)
+				Throw(Main.LocalPlayer); // also while you're immune, so nobody slips through the wall
 		}
 
-		public override bool CanHitPlayer(Player target) => Projectile.alpha < 100;
+		/// <summary>Whether a hitbox is on this bubble's stretch of the ring.</summary>
+		private bool Touches(Rectangle box)
+		{
+			if (!Solid || Life + 1 - Projectile.timeLeft < Form)
+				return false;
+			Vector2 d = box.Center.ToVector2() - Middle;
+			return Math.Abs(d.Length() - Ring) < Math.Min(30f, Wide * 0.45f) + 8f
+				&& Math.Abs(MathHelper.WrapAngle(d.ToRotation() - Turn)) <= MathHelper.Pi / Places;
+		}
 
-		public override void OnHitPlayer(Player target, Player.HurtInfo info) => Projectile.Kill();
+		/// <summary>From inside it throws you back to the middle, from outside away (Damar: it keeps you in).</summary>
+		private void Throw(Player p)
+		{
+			if (ArchBubblePlayer.Trapped(p))
+				return;
+			Vector2 d = p.Center - Middle;
+			bool inside = d.Length() < Ring + 14f;
+			p.velocity = d.SafeNormalize(-Vector2.UnitY) * (inside ? -8.7f : 7.7f);
+			p.RemoveAllGrapplingHooks();
+			p.fallStart = (int)(p.position.Y / 16f);
+		}
+
+		public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => Touches(targetHitbox);
+
+		public override bool CanHitPlayer(Player target) => Solid && !ArchBubblePlayer.Trapped(target);
+
+		public override void OnHitPlayer(Player target, Player.HurtInfo info)
+		{
+			Throw(target);
+			if (Main.netMode == NetmodeID.MultiplayerClient)
+			{
+				// The server owns it and has to know: the bubbles left decide the big one.
+				ModPacket pk = Mod.GetPacket();
+				pk.Write((byte)RPGLeveling.MessageType.BubblePop);
+				pk.Write((short)Projectile.identity);
+				pk.Send();
+			}
+			Projectile.Kill();
+		}
+
+		/// <summary>Server: a player popped one of the bubbles.</summary>
+		public static void PopFrom(int identity)
+		{
+			int type = ModContent.ProjectileType<ArchPrisonBubble>();
+			foreach (Projectile b in Main.ActiveProjectiles)
+				if (b.type == type && b.identity == identity && b.owner == Main.myPlayer)
+				{
+					b.Kill();
+					return;
+				}
+		}
+
+		public override void OnKill(int timeLeft)
+		{
+			if (timeLeft <= 0)
+				return;
+			SoundEngine.PlaySound(SoundID.Item54, Projectile.Center);
+			ArchUtil.Poof(Projectile.Center, DustID.BubbleBurst_White, 10, 3f);
+		}
+
+		public override bool PreDraw(ref Color lightColor)
+		{
+			Texture2D tex = TextureAssets.Projectile[Type].Value;
+			Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, null, Color.White * (Projectile.Opacity * 0.85f), 0f,
+				tex.Size() / 2f, Wide / tex.Width, SpriteEffects.None);
+			return false;
+		}
 	}
 
 	/// <summary>

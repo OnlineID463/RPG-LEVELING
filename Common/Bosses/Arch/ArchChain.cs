@@ -79,6 +79,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 				Decide(npc);
 				return;
 			}
+			if (npc.life <= 1 && EmpressHolds(npc))
+				chainRest = chainWait = chainCount = 0; // Last Light comes next, straight away
 			if (chainRest > 0)
 			{
 				chainRest--;

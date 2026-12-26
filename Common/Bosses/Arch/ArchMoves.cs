@@ -154,6 +154,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter w)
 		{
+			bitWriter.WriteBit(lastLightUsed);
 			w.Write(Move);
 			w.Write((short)T);
 			w.Write((short)Tgt);
@@ -168,6 +169,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 
 		public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader r)
 		{
+			lastLightUsed = bitReader.ReadBit();
 			Move = r.ReadByte();
 			T = r.ReadInt16();
 			Tgt = r.ReadInt16();
@@ -654,6 +656,8 @@ namespace RPGLeveling.Common.Bosses.Arch
 			if (npc.type == NPCID.HallowBoss)
 			{
 				modifiers.FinalDamage *= EmpressDamageTaken();
+				if (EmpressHolds(npc))
+					modifiers.ModifyHitInfo += (ref NPC.HitInfo info) => info.Damage = Math.Min(info.Damage, Math.Max(0, npc.life - 1));
 				return;
 			}
 			if (npc.type != NPCID.EyeofCthulhu || !ArchUtil.IsArch(npc))

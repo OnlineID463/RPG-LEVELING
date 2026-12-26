@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using RPGLeveling.Common.NPCs;
+using RPGLeveling.Content.Bosses.Arch;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -101,6 +102,24 @@ namespace RPGLeveling.Common.Bosses.Arch
 			return id < Main.maxNPCs ? id : -1;
 		}
 
+		/// <summary>
+		/// A player's rough damage per second, for things meant to last a number of seconds: the held weapon, or the
+		/// best one in the hotbar if they're holding something else.
+		/// </summary>
+		public static float Dps(Player p)
+		{
+			static float Of(Player p, Item i) => i != null && !i.IsAir && i.damage > 0 && i.ammo == AmmoID.None
+				? p.GetWeaponDamage(i) * 60f / Math.Max(1, i.useTime) : 0f;
+			float dps = Of(p, p.HeldItem);
+			if (dps <= 0f)
+				for (int i = 0; i < 10; i++)
+					dps = Math.Max(dps, Of(p, p.inventory[i]));
+			return Math.Max(60f, dps);
+		}
+
+		/// <summary>How fast a player runs with their gear, in pixels a tick.</summary>
+		public static float RunSpeed(Player p) => MathHelper.Clamp(Math.Max(p.maxRunSpeed, p.accRunSpeed), 5f, 12f);
+
 		/// <summary>Contact damage for a minion, from its boss's damage, Arch scaling included.</summary>
 		public static int MinionDamage(NPC boss, float share) => Math.Max(1, (int)(boss.defDamage * share * LevelGlobalNPC.VariantDamage(boss)));
 
@@ -127,7 +146,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 			p.Hurt(PlayerDeathReason.ByNPC(npc.whoAmI), dmg, dir);
 			if (buff > 0)
 				p.AddBuff(buff, buffTime);
-			if (knock > 0f && p.Center != from)
+			if (knock > 0f && p.Center != from && !ArchBubblePlayer.Trapped(p))
 				p.velocity = Vector2.Normalize(p.Center - from) * knock;
 		}
 
