@@ -580,7 +580,7 @@ namespace RPGLeveling.Common.UI
 			float r = TreeLines.Radius(field);
 			bool big = ProficiencyData.NodeCount(t) > 40;
 			float main = MathHelper.Clamp(r * (big ? 0.105f : 0.2f), 16f, Size);
-			if (!ProficiencyData.IsSub(t, node))
+			if (!ProficiencyData.IsSub(t, node) || ProficiencyData.IsJunction(t, node))
 				return main;
 			return Math.Max(10f, main * (ProficiencyData.Trees[(int)t][node].Effect == NodeEffect.StatPoint ? 0.5f : 0.4f));
 		}
@@ -594,7 +594,7 @@ namespace RPGLeveling.Common.UI
 		private float Shown(WeaponType t)
 		{
 			float detail = WebView.Detail(t);
-			if (detail >= 1f || !ProficiencyData.IsSub(t, node))
+			if (detail >= 1f || !ProficiencyData.IsSub(t, node) || ProficiencyData.IsJunction(t, node))
 				return 1f;
 			var pp = LevelingMenu.Viewed.GetModPlayer<ProficiencyPlayer>();
 			int[] ranks = pp.Ranks[(int)t];
@@ -608,7 +608,7 @@ namespace RPGLeveling.Common.UI
 			if (node >= ProficiencyData.NodeCount(t) || node >= pp.Ranks[(int)t].Length)
 				return; // not part of this (smaller) web
 			int rank = pp.Ranks[(int)t][node];
-			bool sub = ProficiencyData.IsSub(t, node);
+			bool junction = ProficiencyData.IsJunction(t, node), sub = ProficiencyData.IsSub(t, node) && !junction;
 			string shape = ProficiencyData.IsCapstone(t, node) ? "Capstone" : ProficiencyData.IsKeystone(t, node) ? "Keystone" : "Node";
 			string state = rank > 0 ? "Learned" : pp.IsUnlocked(t, node) ? "Open" : "Locked";
 			Texture2D tex = UIArt.Tex(shape + state);
@@ -654,7 +654,7 @@ namespace RPGLeveling.Common.UI
 
 			int max = ProficiencyPlayer.MaxRanks;
 			float pipsShown = rank > 0 ? 1f : detail;
-			if (max <= 0 || pipsShown <= 0f)
+			if (max <= 0 || pipsShown <= 0f || junction) // a junction has a single rank, so no pips
 				return;
 			Texture2D on = UIArt.Tex("PipOn"), off = UIArt.Tex("PipOff");
 			float pipScale = MathHelper.Clamp(box.Width / Size, 0.35f, 1f) * 1.4f;

@@ -149,6 +149,10 @@ namespace RPGLeveling.Common.Proficiency
 		/// <summary>Sub nodes: 1 rank, a tiny bonus with one weapon bucket (or +1 to a stat).</summary>
 		public static bool IsSub(WeaponType t, int node) => LayoutOf(t)[node].Kind == 3;
 
+		/// <summary>A junction: the node where two links cross, reached from two main nodes and leading to two. It costs and
+		/// gives what a sub node does, but is drawn as a main node so links never cross without one (Damar, 26 Dec).</summary>
+		public static bool IsJunction(WeaponType t, int node) => LayoutOf(t)[node] is { Kind: 3, Parents.Length: > 1 };
+
 		/// <summary>Ranks a linked node needs before it opens the next: 1 for a sub node, 3 for a main node.</summary>
 		public static int ParentNeed(WeaponType t, int parent) => IsSub(t, parent) ? 1 : Math.Min(UnlockRanks, ProficiencyPlayer.MaxRanks);
 

@@ -1270,6 +1270,7 @@ namespace RPGLeveling.Common.UI
 					float power = def.Effect == NodeEffect.StatPoint ? 1f : LevelingConfig.Instance.ProficiencyPower;
 					bool unlocked = pp.IsUnlocked(selectedTree, node);
 					string kind = ProficiencyData.IsCapstone(selectedTree, node) ? " (capstone)" : ProficiencyData.IsKeystone(selectedTree, node) ? " (keystone)"
+						: ProficiencyData.IsJunction(selectedTree, node) ? " (junction)"
 						: ProficiencyData.IsSub(selectedTree, node) ? (def.Effect == NodeEffect.StatPoint ? " (stat bonus)" : " (weapon bonus)") : "";
 					string now = rank > 0 ? "Now: " + string.Format(def.Text, def.PerRank * rank * power) : "Per rank: " + string.Format(def.Text, def.PerRank * power);
 					string next = rank >= max ? "Maxed" : unlocked ? "Next: " + string.Format(def.Text, def.PerRank * (rank + 1) * power) : NeedsText(selectedTree, node);

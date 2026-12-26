@@ -9,6 +9,8 @@ namespace RPGLeveling.Common.Proficiency
 
 	public static partial class ProficiencyData
 	{
+		// Placed by hand on 26 Dec (the generator is behind this file): the junctions 100-105 here, and 28-30 in SmallLayout,
+		// so that every crossing sits on a node with room around it and no link runs through a node that isn't its own.
 		public static readonly WebNode[] BigLayout =
 		{
 			new(0.0000f, 0.0000f, 0, 0, -1, new int[] {  }, false),
@@ -111,12 +113,12 @@ namespace RPGLeveling.Common.Proficiency
 			new(-0.5146f, 0.7061f, 5, 3, 2, new int[] { 36 }, false),
 			new(0.1852f, 0.9131f, 5, 3, 2, new int[] { 37 }, false),
 			new(-0.1852f, 0.9131f, 5, 3, 2, new int[] { 38 }, false),
-			new(-0.2373f, -0.6693f, 4, 3, 0, new int[] { 8, 19 }, false),
-			new(0.6983f, 0.1292f, 4, 3, 1, new int[] { 21, 32 }, false),
-			new(-0.4610f, 0.5401f, 4, 3, 2, new int[] { 34, 6 }, false),
-			new(0.0000f, -0.4469f, 3, 3, 1, new int[] { 5, 16 }, false),
-			new(0.3871f, 0.2235f, 3, 3, 2, new int[] { 18, 29 }, false),
-			new(-0.3871f, 0.2235f, 3, 3, 0, new int[] { 31, 3 }, false),
+			new(-0.1893f, -0.7581f, 4, 3, 0, new int[] { 8, 19 }, false),
+			new(0.7405f, 0.2405f, 4, 3, 1, new int[] { 21, 32 }, false),
+			new(-0.5366f, 0.5374f, 4, 3, 2, new int[] { 34, 6 }, false),
+			new(0.0000f, -0.5600f, 3, 3, 1, new int[] { 5, 16 }, false),
+			new(0.4580f, 0.2601f, 3, 3, 2, new int[] { 18, 29 }, false),
+			new(-0.4580f, 0.2601f, 3, 3, 0, new int[] { 31, 3 }, false),
 		};
 		public static readonly WebNode[] SmallLayout =
 		{
@@ -148,9 +150,9 @@ namespace RPGLeveling.Common.Proficiency
 			new(0.0658f, 0.4448f, 2, 3, 2, new int[] { 9 }, false),
 			new(-0.0658f, 0.4448f, 2, 3, 2, new int[] { 10 }, false),
 			new(0.0000f, 0.8100f, 3, 3, 2, new int[] { 11 }, false),
-			new(0.0437f, -0.2671f, 2, 3, 1, new int[] { 2 }, false),
-			new(0.2095f, 0.1714f, 2, 3, 2, new int[] { 6 }, false),
-			new(-0.2531f, 0.0957f, 2, 3, 0, new int[] { 10 }, false),
+			new(0.2372f, -0.4340f, 2, 3, 1, new int[] { 2 }, false),
+			new(0.2615f, 0.4213f, 2, 3, 2, new int[] { 6 }, false),
+			new(-0.4987f, -0.0169f, 2, 3, 0, new int[] { 10 }, false),
 		};
 		public static readonly WebNode[] PairLayout =
 		{
