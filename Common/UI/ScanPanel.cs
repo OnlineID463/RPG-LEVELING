@@ -241,6 +241,14 @@ namespace RPGLeveling.Common.UI
 			int nameRoom = (int)(26 * s); // the name and level sit above the bar, level with the portrait's top
 			float panelW = portraitSize + 10 * s + (left.Width * 2 + segments * mid.Width) * s;
 			float panelH = Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)) + portraitSize + (plus ? 26 * s : 8 * s) + buffRows * BuffRowHeight * s;
+			if (centreBottom != null)
+			{
+				// Damar (26 Dec): the hearts hung below the space counted above and covered the "points to spend" line, so
+				// a boss bar is measured to the bottom of what it really draws (all offsets are from the bar's top).
+				float drawn = buffRows > 0 ? (plus ? 72 : 50) + buffRows * BuffRowHeight : plus ? 70 : bars > 1 ? 62 : 28;
+				float barTop = Math.Max(0, nameRoom - portraitSize / 2 + (int)(6 * s)) + portraitSize / 2f - 6 * s;
+				panelH = Math.Max(panelH, barTop + drawn * s);
+			}
 			lastHeight = panelH;
 			if (centreBottom != null)
 				fixedAnchor = new Vector2((Main.screenWidth - panelW) / 2f, centreBottom.Value - panelH);
@@ -360,9 +368,13 @@ namespace RPGLeveling.Common.UI
 				}
 			}
 
-			// Exact numbers to the right of the hearts (or under the bar), small.
-			float textX = bars > 1 ? heartsEnd + 6 : 6;
-			Utils.DrawBorderString(sb, $"{(int)lifeNow:N0} / {lifeMaxNow:N0}", P(textX, 32), UIArt.Muted, 0.66f * s);
+			// Exact numbers to the right of the hearts (or under the bar), small. A boss bar leaves them out and shows them
+			// when hovered instead (Damar, 26 Dec).
+			string numbers = $"{(int)lifeNow:N0} / {lifeMaxNow:N0}";
+			if (centreBottom == null)
+				Utils.DrawBorderString(sb, numbers, P(bars > 1 ? heartsEnd + 6 : 6, 32), UIArt.Muted, 0.66f * s);
+			else if (bounds.Contains(Main.MouseScreen.ToPoint()))
+				HoverBox.Set($"{name}\n{numbers} life ({life / lifeMaxNow:P0})");
 			if (plus)
 				Utils.DrawBorderString(sb, extraLine, P(6, 52), new Color(160, 210, 255), 0.66f * s);
 			if (buffs != null)
