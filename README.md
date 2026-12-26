@@ -2,10 +2,13 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.101)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.102)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.102
+- **The enemy holding your XP waits for you.** A normal enemy no longer disappears when you respawn far away. It stays where it is until someone comes near, and leaves only when it's killed or you die again. Bosses still leave as usual.
 
 ## What's new in 0.2.101
 - **Dying costs XP, and your killer holds half of it.** You lose 7% of your progress toward the next level in Classic, 10% in Expert and 12% in Master. Kill the enemy that killed you and you get exactly half of the loss back; XP bonuses don't change it. Scan shows "Holding X XP" on that enemy. See [Dying](#dying). This replaces the old flat 5% loss, and Ascension progress is no longer touched.
@@ -893,7 +896,7 @@ Dying costs part of your **progress toward the next level**: 7% in Classic, 10% 
 
 - **Winning it back:** the enemy that killed you holds half of what you lost, and killing it gives you exactly that amount. No XP bonus applies to it.
 - **Finding it:** Scan shows "Holding X XP" on it. A shot counts for the enemy that fired it, and a boss's part or worm segment for the boss (for the Eater of Worlds, the segment that killed you).
-- **No time limit,** but if that enemy or boss leaves without being killed, the XP is gone.
+- **No time limit:** a normal enemy waits where it is until you come back, for as long as you stay in the world. A boss still leaves as usual and takes the XP with it.
 - **Lava, falls, traps, drowning and debuffs:** the XP is simply lost.
 - **Dying again** replaces the old loss with the new one.
 - **At level 80** nothing is lost, Ascension progress included.

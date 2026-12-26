@@ -169,6 +169,23 @@ namespace RPGLeveling.Common.Systems
 			return owner.DistanceSQ(at) <= range * range;
 		}
 
+		/// <summary>
+		/// Damar (26 Dec): an ordinary enemy holding XP waits for its owner. The game removes enemies as soon as no player is
+		/// near, so after a far respawn there was nothing left to win back. Bosses and their parts still leave as usual.
+		/// </summary>
+		public static bool Waits(NPC npc)
+		{
+			if (held.Count == 0 || NPCs.LevelGlobalNPC.IsBossPart(npc))
+				return false;
+			int at = npc.realLife >= 0 && npc.realLife < Main.maxNPCs ? npc.realLife : npc.whoAmI; // all of a worm stays
+			if (npc.boss || Main.npc[at].boss)
+				return false;
+			foreach (Entry e in held)
+				if (e.Npc == at)
+					return true;
+			return false;
+		}
+
 		/// <summary>An enemy that left without being killed takes the XP with it.</summary>
 		public override void PostUpdateNPCs()
 		{
@@ -308,6 +325,26 @@ namespace RPGLeveling.Common.Systems
 	public class DeathXPNPC : GlobalNPC
 	{
 		public override void OnSpawn(NPC npc, IEntitySource source) => DeathXP.Spawned(npc, source);
+
+		public override bool CheckActive(NPC npc) => !DeathXP.Waits(npc);
+
+		/// <summary>
+		/// While nobody alive is near, a waiting enemy stays where it is. Otherwise it wanders off, and worms dig themselves
+		/// out of the world as soon as the player they hunted is dead.
+		/// </summary>
+		public override bool PreAI(NPC npc)
+		{
+			if (!DeathXP.Waits(npc))
+				return true;
+			const float wake = 120 * 16f;
+			foreach (Player p in Main.ActivePlayers)
+				if (!p.dead && p.DistanceSQ(npc.Center) < wake * wake)
+					return true;
+			npc.velocity.X = 0f;
+			if (npc.noGravity)
+				npc.velocity.Y = 0f;
+			return false;
+		}
 
 		public override void OnKill(NPC npc) => DeathXP.Killed(npc);
 	}
