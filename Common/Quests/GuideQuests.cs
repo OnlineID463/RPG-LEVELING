@@ -66,7 +66,7 @@ namespace RPGLeveling.Common.Quests
 					return false;
 				}
 				qp.Accept(offer);
-				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? "Thank you! I'll be waiting." : $"Thank you! I'll let {QuestPlayer.RequesterName(offer.Def)} know you're on it.";
+				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? "Thanks! I'll be here." : $"All right, I'll tell {QuestPlayer.RequesterName(offer.Def)} you're on it.";
 				Main.npcChatText = $"{from}\n\n[c/E2B85A:Quest accepted:] {offer.Def.Objective}\nIt's in your Journal (character panel, K).";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
@@ -80,8 +80,11 @@ namespace RPGLeveling.Common.Quests
 				string who = QuestPlayer.RequesterName(ready.Def);
 				bool mine = QuestPlayer.RequesterType(ready.Def) == NPCID.Guide;
 				string reward = qp.HandIn(ready);
-				string thanks = mine ? "Wonderful, thank you! Here's something for your trouble." : $"Wonderful! I'll pass this on to {who}. They asked me to give you this.";
-				Main.npcChatText = $"{thanks}\n\n[c/96FF78:Quest complete:] {ready.Def.Objective}\nReward: {reward}{StoryText(qp, ready.Def)}";
+				string thanks = mine ? ready.Def.Chain != null ? StoryLine(qp, ready.Def, false) : "That's a big help, thanks. Here, this is for you."
+					: ready.Def.Chain == null ? $"Nice work! {Capital(who)} left this for you."
+					: ready.Def.Chain.Narrated ? StoryLine(qp, ready.Def, false)
+					: $"Nice work! {Capital(who)} left you this, and a message:\n{StoryLine(qp, ready.Def, true)}";
+				Main.npcChatText = $"{thanks}{(ready.Def.Chain != null && !mine ? "\n" : "\n\n")}[c/96FF78:Quest complete:] {ready.Def.Objective}\nReward: {reward}{StoryNext(qp, ready.Def)}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
 			}
@@ -94,9 +97,9 @@ namespace RPGLeveling.Common.Quests
 			{
 				int done = qp.Board.Count(a => a.Done);
 				Main.npcChatText = full && done > 0
-					? "You've done all you can for one day. Come back after dawn and I'll have new requests."
-					: done > 0 ? "I've nothing more for today. Come back after dawn and I'll have new requests."
-					: "Nobody in town needs anything right now. Requests come in at dawn, and more of them as more people move in.";
+					? "You've done plenty for one day. Come and see me after dawn, I'll have more by then."
+					: done > 0 ? "That's everything for today. Come and see me after dawn, I'll have more by then."
+					: "Nobody needs anything right now. Ask me again after dawn. You'll get more requests once more people live here.";
 				return false;
 			}
 
@@ -109,7 +112,7 @@ namespace RPGLeveling.Common.Quests
 				if (help != null)
 					help.Invoke(help.IsStatic ? null : Main.instance, null);
 				else
-					Main.npcChatText = "That's every request for now. Press Quests again to hear them from the start.";
+					Main.npcChatText = "That's all of them. Press Quests again if you want to hear them from the start.";
 				return false;
 			}
 			var q = open[qp.GuideIndex++];
@@ -118,34 +121,36 @@ namespace RPGLeveling.Common.Quests
 			// slimes can't talk, so the Guide describes them instead of quoting them.
 			int asker = QuestPlayer.RequesterType(q.Def);
 			bool critter = NPCID.Sets.IsTownPet[asker] || NPCID.Sets.IsTownSlime[asker];
-			string intro = asker == NPCID.Guide ? $"I could use your help with something.\n\"{q.Def.Voice}\""
+			string intro = asker == NPCID.Guide ? q.Def.Voice
 				: critter ? q.Def.Voice
-				: $"{Capital(QuestPlayer.RequesterName(q.Def))} asked me to pass this on:\n\"{q.Def.Voice}\"";
+				: $"{Capital(QuestPlayer.RequesterName(q.Def))} asked me to tell you this:\n\"{q.Def.Voice}\"";
 			string footer;
 			if (q.Offered)
 			{
 				qp.PendingOffer = q;
 				qp.PendingNpc = Main.LocalPlayer.talkNPC;
-				footer = $"{diff} {q.Def.Objective}\nReward: {QuestPlayer.RewardText(q.Def)}\n[c/E2B85A:Press Accept to take it on], or Quests for the next request. ({qp.GuideIndex} of {open.Count})";
+				footer = $"{diff} {q.Def.Objective}\nReward: {QuestPlayer.RewardText(q.Def)}\n[c/E2B85A:Press Accept], or Quests for the next. ({qp.GuideIndex} of {open.Count})";
 			}
 			else
 				footer = $"{diff} {q.Def.Objective} [c/96FF78:(accepted)]\nProgress: {progress}\nReward: {QuestPlayer.RewardText(q.Def)}\n({qp.GuideIndex} of {open.Count}. Press Quests again for the next.)";
-			Main.npcChatText = $"{intro}\n\n{footer}";
+			// The chat window holds ten lines, so a story step passed on by the Guide goes without the empty one.
+			Main.npcChatText = $"{intro}{(q.Def.Chain != null && asker != NPCID.Guide ? "\n" : "\n\n")}{footer}";
 			SoundEngine.PlaySound(SoundID.MenuTick);
 			return false;
 		}
 
-		private const string SlotsFull = "You've taken on as many quests as you can for now. A slot frees up at the dawn after you finish or abandon one.";
+		private const string SlotsFull = "You've got enough to do already. Finish or abandon a quest, and you can take another one after the next dawn.";
 
-		/// <summary>After a chain step: what happened, and when the story goes on. Empty for ordinary quests.</summary>
-		private static string StoryText(QuestPlayer qp, QuestDef q)
+		/// <summary>What the asker says about a finished chain step, with the line for a lucky extra. Quoted when the Guide passes it on.</summary>
+		private static string StoryLine(QuestPlayer qp, QuestDef q, bool quoted)
 		{
-			if (q.Chain == null)
-				return "";
-			string next = q.LastStep ? $"[c/96FF78:Story finished:] {q.Chain.Title}" : qp.Waiting(q.Chain);
-			string luck = q.LastStep && qp.LuckSaid != null ? $"\n{qp.LuckSaid}" : "";
-			return $"\n\n{q.Chain.Story[q.Step]}{luck}\n{next}";
+			string luck = q.LastStep ? qp.LuckSaid : null;
+			return quoted ? q.Chain.Quoted(q.Step, luck) : luck == null ? q.Chain.Story[q.Step] : $"{q.Chain.Story[q.Step]} {luck}";
 		}
+
+		/// <summary>When the story goes on, or that it's finished. Empty for ordinary quests.</summary>
+		private static string StoryNext(QuestPlayer qp, QuestDef q) => q.Chain == null ? ""
+			: "\n" + (q.LastStep ? $"[c/96FF78:Story finished:] {q.Chain.Title}" : qp.Waiting(q.Chain));
 
 		private static string Difficulty(ActiveQuest q) => (q.Def.Chain == null ? "" : $"[c/7FD6FF:{q.Def.Chain.Title}, {q.Def.Step + 1}/{q.Def.Chain.Steps.Count}]\n") + (q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]");
 
@@ -196,7 +201,7 @@ namespace RPGLeveling.Common.Quests
 			if (qp.IsReady(q))
 			{
 				string reward = qp.HandIn(q);
-				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} is delighted." : "You did it! Thank you. Here, you've earned this.")}\n\n[c/96FF78:Quest complete:] {q.Def.Objective}\nReward: {reward}{StoryText(qp, q.Def)}";
+				Main.npcChatText = $"{(q.Def.Chain != null ? StoryLine(qp, q.Def, false) : critter ? $"{npc.GivenOrTypeName} looks very happy with you." : NpcQuestLines.Thanks(npc.type))}\n\n[c/96FF78:Quest complete:] {q.Def.Objective}\nReward: {reward}{StoryNext(qp, q.Def)}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return;
 			}
@@ -209,7 +214,7 @@ namespace RPGLeveling.Common.Quests
 					return;
 				}
 				qp.Accept(q);
-				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} looks at you hopefully." : "Thank you! Bring it to me or the Guide when it's done.")}\n\n[c/E2B85A:Quest accepted:] {q.Def.Objective}\nIt's in your Journal (character panel, K).";
+				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} watches you go." : NpcQuestLines.Accept(npc.type))}\n\n[c/E2B85A:Quest accepted:] {q.Def.Objective}\nHand it in here or to the Guide. It's in your Journal (character panel, K).";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return;
 			}

@@ -19,8 +19,16 @@ namespace RPGLeveling.Common.Quests
 		/// <summary>Who asks, as one type (all town pets count as one asker, and so do all town slimes).</summary>
 		public int Asker => Requesters[0];
 		public readonly List<QuestDef> Steps = new();
-		/// <summary>What happened, one line per finished step: said at the hand-in and kept in the Journal.</summary>
+		/// <summary>What the NPC says when a step is handed in (told by a narrator for pets and slimes). Kept in the Journal.</summary>
 		public readonly List<string> Story = new();
+		/// <summary>Town pets and town slimes can't talk, so their story is told instead of quoted.</summary>
+		public bool Narrated => NPCID.Sets.IsTownPet[Asker] || NPCID.Sets.IsTownSlime[Asker];
+		/// <summary>A step's line as somebody else shows it: in quotes, unless a narrator tells it.</summary>
+		public string Quoted(int step, string more = null)
+		{
+			string line = more == null ? Story[step] : $"{Story[step]} {more}";
+			return Narrated ? line : $"\"{line}\"";
+		}
 		/// <summary>The NPC's own drop (or the Merchant's gold). Null when the reward is all in Extra, Luck, Gems or Bundle.</summary>
 		public Func<int> Reward;
 		public int RewardCount = 1;
@@ -129,35 +137,35 @@ namespace RPGLeveling.Common.Quests
 			m.CountNow = () => Main.hardMode ? 40 : 10;
 			m.JournalReward = "a big bag of gold";
 			m.Step(QuestStage.Start, false, "Bring 20 Silk",
-				"A whole shipment of mine never arrived. Before I send anyone after it I need new sacks. Twenty Silk, and I'll tell you the rest.",
-				"The new sacks are sewn. The shipment was last seen crossing the desert.")
+				"I had a shipment coming in and it never showed up. I'll need new sacks if I ever find it. Can you bring me some silk?",
+				"Good, that's the sacks done. The driver was last seen going into the desert, so that's where I'd look.")
 				.Need(20, "Silk", ItemID.Silk);
 			m.Step(QuestStage.Start, true, "Defeat 30 enemies in the Underground Desert",
-				"The caravan's tracks end at a hole in the sand, and something down there has been chewing on my crates. Clear out thirty of them.",
-				"The crates in the hive were empty, but a soggy delivery note in one of them pointed out to sea.")
+				"They found the wagon next to a big hole in the desert. Go down there and kill whatever's eating my stock!",
+				"Empty, every crate! There was a note in one, though. Half of it went by boat, and the boat sank. Of course it did.")
 				.Kill(30, (_, p) => p.ZoneUndergroundDesert);
 			m.Step(QuestStage.Start, true, "Bring a treasure from a Water Chest",
-				"The rest went down with the ship. Bring me what's in a sunken chest: Water Walking Boots, a Breathing Reed, a Trident, Flippers or an Inner Tube.",
-				"The last of the shipment is home from the sea floor. The Merchant paid you in gold, and only counted it twice.")
+				"Have a look in the chests on the sea floor. Boots, flippers, a trident, anything out of there is probably mine.",
+				"That's the last of it! I'd given up on that lot. Here's some gold, and don't tell anyone I paid this much.")
 				.Need(1, "Water Chest treasure", ItemID.WaterWalkingBoots, ItemID.BreathingReed, ItemID.Trident, ItemID.Flipper, ItemID.FloatingTube);
 
 			var d = New("corruption", NPCID.Dryad, "The Dryad's Corruption", null);
 			d.JournalReward = "Purification Powder";
 			d.Extra = () => (ItemID.PurificationPowder, 50);
-			d.LuckLine = "\"Oh, and have some Green Solution. The Steampunker came by and I've got extra.\"";
+			d.LuckLine = "Oh, and have some Green Solution. The Steampunker came by and I've got extra.";
 			d.Luck = () => NPC.AnyNPCs(NPCID.Steampunker) && Main.rand.NextFloat() < 1f / 3f ? (ItemID.GreenSolution, 50) : (0, 0);
 			d.ExtraText = () => QuestChain.Name(ItemID.PurificationPowder, 50) + (NPC.AnyNPCs(NPCID.Steampunker) ? ", maybe Green Solution" : "");
 			d.Step(QuestStage.Hardmode, false, "Bring 30 Purification Powder",
-				"Since that wall fell I feel the rot under my own skin. Thirty Purification Powder will hold it back while I look for the cause.",
-				"The powder slowed the rot in the Dryad, but it comes back every night, a little stronger.")
+				"I haven't felt right since the Wall fell. I think the evil is getting into me. Purification Powder helps, can you bring me some?",
+				"Thank you, that's a bit better. It'll come back tonight, though. It always does.")
 				.Need(30, "Purification Powder", ItemID.PurificationPowder);
 			d.Step(QuestStage.Hardmode, true, "Defeat 100 enemies in the Corruption or Crimson",
-				"It feeds on everything the evil breeds. Cull a hundred of them inside it, and I may hear what calls to me.",
-				"With the evil quiet, the Dryad heard it at last: not a voice, but the hum of a machine.")
+				"I can't hear anything over all the monsters in there. Kill as many as you can and I'll try to find out what's doing this.",
+				"I can hear it now. It sounds like an engine. Who would put an engine in the ground?")
 				.Kill(100, (_, p) => p.ZoneCorrupt || p.ZoneCrimson);
 			d.Step(QuestStage.Hardmode, true, "Defeat a mechanical boss",
-				"Steel that thinks it is alive. That is what poisons the land, and me with it. Break one of the great machines.",
-				"The hum stopped, and the Dryad is well again. She gave you the powder she won't be needing.")
+				"It's one of those big machines. The evil has been getting stronger ever since they turned up. Please break one for me.",
+				"It's stopped. I feel like myself again! Take this powder, I won't need it now.")
 				.Kill(1, MechBoss);
 
 			var b = New("bigbang", NPCID.Demolitionist, "The Demolitionist's Big Bang", null);
@@ -166,32 +174,32 @@ namespace RPGLeveling.Common.Quests
 			b.CounterAmount = 50;
 			b.Extra = () => Main.hardMode ? (ItemID.StickyDynamite, 15) : (ItemID.StickyBomb, 30);
 			b.Step(QuestStage.Start, false, "Bring 50 Bombs",
-				"I'm planning the biggest bang this world has ever heard. Step one: bombs. Fifty of them. Don't smoke on the way.",
-				"The bombs are packed and labelled. Mostly. Now the big bang needs a place.")
+				"I'm gonna make the biggest explosion ever! I need fifty bombs to start with. Don't run with them!",
+				"That's plenty! Well, no, but it's a start. Now where can I set it off without getting yelled at?")
 				.Need(50, "Bombs", ItemID.Bomb);
 			b.Step(QuestStage.PostEvil, true, "Reach the Underworld",
-				"A big bang wants a big room with a strong floor. Go all the way down and tell me if the Underworld will do.",
-				"The Underworld will do nicely: a high ceiling, and nobody to complain about the noise.")
+				"What's the Underworld like? If the ceiling's high enough I'll do it there. Go and have a look for me!",
+				"Nobody lives there and it's already on fire? That's perfect! Why didn't I think of that?")
 				.Reach(p => p.ZoneUnderworldHeight);
 			b.Step(QuestStage.PostEvil, true, "Defeat 50 enemies with explosives",
-				"Last step: practice. Fifty of them, with bombs, grenades, dynamite or rockets. I want to hear it from here.",
-				"The big bang was heard on the other side of the world. The Demolitionist gave you everything that didn't go off.")
+				"You're helping me light it, so you'd better practice. Blow up fifty monsters and try to keep your eyebrows!",
+				"Did you hear it?! I can't hear anything now! Here, these are the ones that didn't go off!")
 				.Kill(50, (_, _) => true, KillRule.WithExplosive);
 
 			var w = New("tome", NPCID.Wizard, "The Wizard's Lost Tome", null);
 			w.JournalReward = "mana potions";
 			w.Extra = () => (Main.hardMode ? ItemID.GreaterManaPotion : ItemID.ManaPotion, 15);
 			w.Step(QuestStage.PostPlantera, false, "Bring 10 Ectoplasm",
-				"I wrote a tome once, a very good one, and then I lost it. Ectoplasm remembers things. Bring me ten and I'll ask it.",
-				"The Ectoplasm remembered: robed figures carried the tome into the Dungeon long ago.")
+				"I wrote a spell book once and I've no idea where I put it. Ghosts are good at finding things. Get me some Ectoplasm and I'll ask one.",
+				"It says a man in a robe took it into the Dungeon. I thought that was me, but no, I checked.")
 				.Need(10, "Ectoplasm", ItemID.Ectoplasm);
 			w.Step(QuestStage.PostPlantera, true, "Defeat 3 Necromancers",
-				"Necromancers! They've been reading my book, and badly. Three of them, before they lose my place.",
-				"The Necromancers had only torn pages. The tome itself went to their master, outside the Dungeon.")
+				"The Necromancers have got it! I bet they're folding the corners down. Go and get it back off them.",
+				"They only had a few pages. The rest went to that fellow in the hood, the one who's always chanting outside.")
 				.Kill(3, (n, _) => n is NPCID.Necromancer or NPCID.NecromancerArmored);
 			w.Step(QuestStage.PostGolem, true, "Defeat the Lunatic Cultist",
-				"He's chanting from it. My own tome! Stop him before he reaches the last chapter. I never tested the last chapter.",
-				"The tome is found. The Wizard has already forgotten writing it, and paid you in mana potions for such a good book.")
+				"That's my book he's chanting from! You'd better stop him. I never did find out what the last spell does.",
+				"Ooh, what a nice book. Who wrote it? Me? Well, there you go. Have some mana potions.")
 				.Kill(1, (n, _) => n == NPCID.CultistBoss);
 
 			QuestChain q;
@@ -199,78 +207,78 @@ namespace RPGLeveling.Common.Quests
 
 			q = New("dream", NPCID.Guide, "The Guide's Bad Dream", () => ItemID.GreenCap);
 			q.Step(QuestStage.PostEvil, false, "Bring 5 Fallen Stars and 5 Moonglow",
-				"I keep having the same dream: heat, a wall, and a great many teeth. Stars and Moonglow under the pillow might let me sleep.",
-				"The Guide slept, and dreamed further. In the dream, somebody was holding a doll.")
+				"I keep having the same nightmare. It's hot and there's a wall with a mouth. Could you get me some stars and Moonglow to help me sleep?",
+				"I slept, but it was the same dream. This time somebody was holding a doll, and I think it was me.")
 				.Need(5, "Fallen Stars", ItemID.FallenStar).Need(5, "Moonglow", ItemID.Moonglow);
 			q.Step(QuestStage.PostEvil, true, "Bring a Guide Voodoo Doll",
-				"The doll is real. A demon in the Underworld carries it. Bring it to me, and please, whatever you do, don't drop it.",
-				"The doll wears the Guide's face, and it is warm. Whatever is in the dream is waiting for it.")
+				"There are demons in the Underworld carrying a doll that looks like me. Can you bring me one? And don't drop it in the lava. I mean it.",
+				"That's my face, all right. It's warm, too. I think I know what the wall is now.")
 				.Need(1, "Guide Voodoo Doll", ItemID.GuideVoodooDoll);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat the Wall of Flesh",
-				"Now I know what the wall is, and what I am to it. End it. I'll be... fine. Somebody always moves in.",
-				"The Guide doesn't dream any more, and gave you an old green cap to say thanks.")
+				"The wall is real, and it won't show up unless I die. So go and do it. Another guide will move in, they always do.",
+				"I had a normal dream last night. I was late for something. Here, have my hat, I've got another one.")
 				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
 
 			q = New("nightshift", NPCID.Nurse, "The Nurse's Night Shift", null);
 			q.JournalReward = "healing potions";
 			q.Extra = () => (Main.hardMode ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, 15);
 			q.Step(QuestStage.Start, false, "Bring 10 Bottled Water and 5 Daybloom",
-				"The night shift starts and the shelves are empty. Ten Bottled Water and five Daybloom, before somebody walks in bleeding.",
-				"The shelves are full again, and the first quiet night went by. The Nurse doesn't trust quiet nights.")
+				"I'm on nights this week and there's nothing in the cupboard. Get me some bottled water and Daybloom before someone comes in bleeding.",
+				"Okay, that'll do. Nobody's come in yet, so it's probably going to be a bad one.")
 				.Need(10, "Bottled Water", ItemID.BottledWater).Need(5, "Daybloom", ItemID.Daybloom);
 			q.Step(QuestStage.PostEye, true, "Defeat 20 enemies during a Blood Moon",
-				"Every Blood Moon my waiting room fills up. Stop twenty of them out there, so I don't have to stitch twenty in here.",
-				"The waiting room stayed empty under a red moon. That has never happened before.")
+				"It's always packed in here on a Blood Moon. Go out and kill some of them before they send me more patients.",
+				"I had nobody in all night. I actually sat down! I don't think I've ever done that on a Blood Moon.")
 				.Kill(20, (_, _) => true, KillRule.BloodMoon);
 			q.Step(QuestStage.PostEvil, true, "Defeat 25 enemies without drinking a healing potion",
-				"Last lesson: the best wound is the one you don't get. Twenty-five fights, no healing potions. Drinking one starts the count again.",
-				"The shift is over. The Nurse says you'd make a decent medic, and gave you a bag of potions just in case.")
+				"Here's a tip: try not getting hit. Kill twenty-five things without drinking a healing potion. If you drink one you start again.",
+				"See? You didn't need me at all. Take some potions anyway, I know what you're like.")
 				.Kill(25, (_, _) => true, KillRule.NoPotion);
 
 			q = New("colour", NPCID.DyeTrader, "The Perfect Colour", () => ItemID.DyeTradersScimitar);
 			q.Step(QuestStage.Start, false, "Bring 3 Red Husks or 3 Cyan Husks",
-				"I have searched forty years for the perfect colour. It begins with a beetle! Three Red Husks, or Cyan if the beetles are cold.",
-				"The husks gave a fine shine, but the Dye Trader says a shine is only half a colour.")
+				"Forty years I have looked for the perfect colour! I think it starts with beetles. Bring me red husks, or cyan if you are up north.",
+				"Yes, yes, very shiny! But I look at it and I feel nothing. It needs something darker.")
 				.Need(3, "Red Husks", ItemID.RedHusk).Or().Need(3, "Cyan Husks", ItemID.CyanHusk);
 			q.Step(QuestStage.PostEye, true, "Bring 3 Violet Husks or 3 Purple Mucus",
-				"Now depth! Violet from the jungle's beetles, or purple from the snails of the sea. Three. Do not wash them!",
-				"Depth and shine, stirred for a day and a night. Only the light itself is still missing.")
+				"Now I need purple. The jungle beetles have it, and the sea snails too. Do not wash them, you will ruin it!",
+				"Oh, this is close. I did not sleep, I only looked at it. But it does not glow, and it must glow!")
 				.Need(3, "Violet Husks", ItemID.VioletHusk).Or().Need(3, "Purple Mucus", ItemID.PurpleMucos);
 			q.Step(QuestStage.Hardmode, true, "Defeat 20 Pixies",
-				"The Hallow's little lights! That glow is what I have been missing. Twenty Pixies, and I'll catch the glow as it falls.",
-				"The perfect colour exists. The Dye Trader won't show it to anybody, but the scimitar is yours.")
+				"Pixies! They glow, so I will use Pixies. Go and catch me what falls off them.",
+				"I have it! No, you may not see it. But you were a great help, my friend, so take my scimitar.")
 				.Kill(20, QuestData.Types(NPCID.Pixie));
 
 			q = New("masterpiece", NPCID.ArmsDealer, "The Arms Dealer's Special", null);
 			q.JournalReward = "top shelf bullets";
 			q.Luck = () => (Main.rand.Next(Bullets), 200);
 			q.ExtraText = () => "200 bullets of a random kind";
-			q.LuckLine = "\"That's the top shelf stuff. Anyone asks, say you found it.\"";
+			q.LuckLine = "That's the top shelf stuff. Anyone asks, say you found it.";
 			q.Step(QuestStage.PostEye, false, "Bring 10 Iron or Lead Bars and 100 Musket Balls",
-				"I've had a gun in my head for years. Time to get it out. Ten bars for the frame, a hundred rounds for testing.",
-				"The frame is cast. The first test took the shop's window with it.")
+				"I've been wanting to build my own gun for years. Get me some iron and a hundred rounds. I'll need to test it.",
+				"It shoots. It also took out my window, so it's not done yet.")
 				.Need(10, "Iron or Lead Bars", ItemID.IronBar, ItemID.LeadBar).Need(100, "Musket Balls", ItemID.MusketBall);
 			q.Step(QuestStage.PostEvil, true, "Defeat 40 enemies with a gun",
-				"A gun like this wants a hand that knows guns. Show me forty kills with whatever you're carrying.",
-				"Forty shots that counted. The Arms Dealer measured your grip and went back to the bench.")
+				"I need to know how it should sit in your hand. Go use a gun on forty of them and I'll look at your grip after.",
+				"You hold it too tight, but I can work with that. Give me a day.")
 				.Kill(40, (_, _) => true, KillRule.WithGun);
 			q.Step(QuestStage.PostSkeletron, true, "Bring Illegal Gun Parts and 5 Hellstone Bars",
-				"Last parts. The spring isn't legal and the barrel has to come out of the Underworld. Don't tell anyone which is which.",
-				"Six chambers, and the sixth one kicks. The Arms Dealer is keeping it, and paid you in bullets.")
+				"I need two more things. One's illegal and the other's in the Underworld. You didn't hear about either of them from me.",
+				"She's done, and she kicks like a mule. I'm keeping her, so I'll pay you in bullets.")
 				.Need(1, "Illegal Gun Parts", ItemID.IllegalGunParts).Need(5, "Hellstone Bars", ItemID.HellstoneBar);
 
 			q = New("painting", NPCID.Painter, "The Missing Masterpiece", () => ItemID.PainterPaintballGun);
 			q.Step(QuestStage.Start, false, "Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom",
-				"My best painting was stolen, so I'll start it again. I need my pigments: Blinkroot, Waterleaf and Daybloom, five of each.",
-				"The pigments are ground, but the Painter can't remember the view it was painted from.")
+				"Somebody stole my best painting! I'll just have to do it again. Can you get me Blinkroot, Waterleaf and Daybloom for the paint?",
+				"The paint's perfect. Now I just have to remember what it was a painting of.")
 				.Need(5, "Blinkroot", ItemID.Blinkroot).Need(5, "Waterleaf", ItemID.Waterleaf).Need(5, "Daybloom", ItemID.Daybloom);
 			q.Step(QuestStage.Start, true, "Visit a Marble Cave, a Granite Cave and a Glowing Mushroom biome",
-				"White stone, black stone and a blue glow. I know I saw all three. Find them, and describe the light to me!",
-				"White, black and blue: it came back. So did a memory of who bought the frame, a tailor with a curse.")
+				"There was white rock in it, and black rock, and something blue that glowed. Can you go and find those places and tell me how they look?",
+				"Yes, that's it! And I remember the man who bought the frame. A tailor, and he looked cursed. I should've asked for his name.")
 				.ReachBits(3, p => (p.ZoneMarble ? 1 : 0) | (p.ZoneGranite ? 2 : 0) | (p.ZoneGlowshroom ? 4 : 0));
 			q.Step(QuestStage.PostSkeletron, true, "Defeat 30 enemies in the Dungeon",
-				"It's in the Dungeon! Hanging there, in the damp! Clear thirty of them out and take it off that wall.",
-				"The masterpiece is found, a little mouldy. The Painter is keeping it, and gave you a Paintball Gun to make your own.")
+				"It's in the Dungeon! It'll be getting all damp down there. Clear out some skeletons and get it back for me, please!",
+				"There it is! It's gone a bit mouldy, but I sort of like it. Take my paintball gun and go make your own.")
 				.Kill(30, (_, p) => p.ZoneDungeon);
 
 			q = New("round", NPCID.Golfer, "The Perfect Round", null);
@@ -279,16 +287,16 @@ namespace RPGLeveling.Common.Quests
 			q.ExtraText = () => QuestChain.Name(ItemID.LuckPotion, 5) + ", maybe Golf Cart Keys";
 			q.Luck = () => Main.rand.NextFloat() < 0.1f ? (ItemID.GolfCart, 1) : (0, 0);
 			q.Step(QuestStage.Start, false, "Defeat 15 enemies in the Snow biome",
-				"I'm designing the perfect course. The front nine goes through the snow, and it's full of hazards. Fifteen, if you please.",
-				"The front nine is open. The greens are white, which is confusing, but the Golfer likes it.")
+				"I'm building a golf course. The first nine holes are in the snow, but something growls at me when I putt. Could you sort that out?",
+				"Lovely, nine holes done. I should've thought about white balls in the snow, but it's too late now.")
 				.Kill(15, (_, p) => p.ZoneSnow);
 			q.Step(QuestStage.Start, true, "Defeat 25 enemies in the Jungle",
-				"The back nine is all jungle. Beautiful rough, terrible wildlife. Twenty-five of them, off my fairway.",
-				"The back nine is open too. Only one hole is left to place, and it has to be special.")
+				"The other nine are in the jungle. I went to measure it and a plant tried to eat my tape. Clear some of it out, please.",
+				"That's seventeen holes you can play and one I haven't built. I've got an idea for that one.")
 				.Kill(25, (_, p) => p.ZoneJungle);
 			q.Step(QuestStage.PostEvil, true, "Reach Space and the Underworld",
-				"The last hole: tee off in the sky, sink it in the Underworld. Walk it for me and tell me the par.",
-				"The course is finished. Nobody can play it. The Golfer says you'd need luck to try, and gave you some.")
+				"You tee off in space and the hole's in the Underworld. Could you walk it for me? I need to know what par is.",
+				"You walked all that? Then it's par nine hundred. Take these Luck Potions, you'd need them to play it.")
 				.ReachBits(2, p => (p.ZoneSkyHeight ? 1 : 0) | (p.ZoneUnderworldHeight ? 2 : 0));
 
 			q = New("owlet", NPCID.BestiaryGirl, "The Fallen Owlet", null);
@@ -296,30 +304,30 @@ namespace RPGLeveling.Common.Quests
 			q.Bundle = Critters;
 			q.ExtraText = () => "a few critters, maybe a gold one";
 			q.Step(QuestStage.Start, false, "Bring 5 worms or grubs",
-				"Look what fell out of a tree! It's so tiny, and so angry! Five worms or grubs, quick, before it eats my notebook.",
-				"The owlet ate all five and then slept on the Zoologist's head.")
+				"Oh my gosh, look! A baby owl fell out of a tree and it's so mad! Quick, it needs worms!",
+				"It ate every single one and fell asleep on my head! I can't move! I don't want to move!")
 				.Need(5, "worms or grubs", ItemID.Worm, ItemID.Grubby, ItemID.Sluggy, ItemID.EnchantedNightcrawler);
 			q.Step(QuestStage.Start, true, "Defeat 25 enemies on the surface at night",
-				"It has to learn to fly at night, and the night is full of teeth. Twenty-five fewer would help a lot.",
-				"The owlet flew one whole lap around the house, and landed in a flower pot.")
+				"It has to learn to fly, but it's not safe out there at night! Can you get rid of some of the monsters first?",
+				"It flew! It went right around the house and crashed into my flower pot. I'm so proud!")
 				.Kill(25, (_, p) => p.ZoneOverworldHeight, KillRule.Night);
 			q.Step(QuestStage.PostEye, true, "Bring 10 Feathers and 20 Hay",
-				"It's nearly ready to leave! I want to build it a proper nest first. Ten Feathers and twenty Hay.",
-				"The nest was perfect. The owlet moved straight in, and the Zoologist gave you a few animals that need a home too.")
+				"It's almost big enough to leave! I'm going to make it a really good nest first. Can you get me feathers and hay?",
+				"It moved right in! I cried a bit. Hey, can you take some of these guys? I'm kind of out of room.")
 				.Need(10, "Feathers", ItemID.Feather).Need(20, "Hay", ItemID.Hay);
 
 			q = New("cask", NPCID.DD2Bartender, "The Last Cask of Etheria", () => ItemID.AleThrowingGlove);
 			q.Step(QuestStage.PostEvil, false, "Bring 5 Ale",
-				"I brought one cask from home. One. Before I open it I need to remember how the good stuff tastes next to this. Five Ale.",
-				"The Tavernkeep tasted all five, sighed, and put the last cask back under the counter.")
+				"I've got one cask left from back home. I'm not opening it for just anyone. Get me some of the local ale first, so I can compare.",
+				"That's awful. How do you people drink it? No, the good cask stays shut.")
 				.Need(5, "Ale", ItemID.Ale);
 			q.Step(QuestStage.PostEvil, true, "Defeat 40 of the Old One's Army",
-				"They burned the brewery it came from. Forty of the Old One's Army. Then we'll talk about opening it.",
-				"Forty down. The Tavernkeep took out two mugs, and then the horns blew again.")
+				"The Old One's Army burned the brewery down. I knew the people there. Go and kill forty of them, then we'll talk about a drink.",
+				"That's for the brewery. I had the mugs out and everything, and then the horns started again.")
 				.Kill(40, (n, _) => n != NPCID.DD2EterniaCrystal && QuestData.InSet(NPCID.Sets.BelongsToInvasionOldOnesArmy, n));
 			q.Step(QuestStage.PostMech, true, "Defeat an Ogre of the Old One's Army",
-				"An Ogre drank my brother's whole cellar. I want it to know who sent you.",
-				"The last cask is empty, and it was worth it. The Tavernkeep gave you the Ale Tosser. Not indoors.")
+				"An Ogre got into my brother's cellar and drank it dry. Find me one. I don't care if it's the same one.",
+				"Right, that calls for a drink. It's even better than I remember. Take the Ale Tosser, and don't use it in here.")
 				.Kill(1, QuestData.Types(NPCID.DD2OgreT2, NPCID.DD2OgreT3));
 
 			q = New("reforge", NPCID.GoblinTinkerer, "The Tinkerer's Last Reforge", null);
@@ -327,16 +335,16 @@ namespace RPGLeveling.Common.Quests
 			q.Gems = 3;
 			q.ExtraText = () => "3 random gems";
 			q.Step(QuestStage.PostGoblins, false, "Bring 20 Iron or Lead Bars",
-				"There is one tool I never got to work. My old warchief broke it over my head. Twenty bars, and I'll try again.",
-				"The tool holds together, but it needs parts that only the army ever made.")
+				"I've got a tool I never finished. The warchief broke it over my head. Can you get me some bars so I can try again?",
+				"It holds together now! It doesn't do anything yet. I need some goblin parts, and I left without packing.")
 				.Need(20, "Iron or Lead Bars", ItemID.IronBar, ItemID.LeadBar);
 			q.Step(QuestStage.PostGoblins, true, "Defeat 60 goblins",
-				"The army carries the parts in its pockets and doesn't know what they are. Sixty goblins should do. Take a Battle Standard.",
-				"The pockets were full of springs, screws and one very old sandwich. Only the heat is missing.")
+				"Goblin soldiers keep all sorts in their pockets. Get a Battle Standard, fight the army, and bring me whatever falls out.",
+				"Springs, screws and half a sandwich. I'm keeping the sandwich. Now I need something really hot.")
 				.Kill(60, (n, _) => QuestData.InSet(NPCID.Sets.BelongsToInvasionGoblinArmy, n));
 			q.Step(QuestStage.Hardmode, true, "Defeat a Goblin Warlock",
-				"Shadowflame. That's the heat it needs. A Goblin Warlock has it, and she won't lend it.",
-				"The tool works. The Goblin Tinkerer won't say what it does, but gave you the gems that were left over.")
+				"Normal fire won't do it. I need Shadowflame, and only the warlocks have that. Good luck asking for it.",
+				"It works! I can't tell you what it does, because you'd laugh. Here, I had some gems left over.")
 				.Kill(1, QuestData.Types(NPCID.GoblinSummoner));
 
 			q = New("totem", NPCID.WitchDoctor, "The Silent Totem", null);
@@ -344,87 +352,87 @@ namespace RPGLeveling.Common.Quests
 			q.Extra = () => (Main.rand.Next(Flasks()), 20);
 			q.ExtraText = () => "20 flasks of a random kind";
 			q.Step(QuestStage.PostQueenBee, false, "Bring 10 Jungle Spores and 5 Vines",
-				"A totem of my tribe has stopped speaking. First it must be bound and fed. Ten Jungle Spores, five Vines.",
-				"The totem is bound and fed, and it hums at night. It does not yet speak.")
+				"One of my totems has stopped talking. It may be hungry. Bring jungle spores to feed it, and vines so it does not fall over.",
+				"It has eaten. Now it hums at night, and I cannot sleep.")
 				.Need(10, "Jungle Spores", ItemID.JungleSpores).Need(5, "Vines", ItemID.Vine);
 			q.Step(QuestStage.PostQueenBee, true, "Defeat 40 enemies in the Underground Jungle",
-				"It hears too much noise. The deep jungle is shouting over it. Quiet forty voices down there.",
-				"In the quiet, the totem said one word: the name of the temple.")
+				"It says the jungle is too loud. I agree with it. Go down there and make it quiet.",
+				"It spoke! It said one word, and the word was temple. I had hoped for more than that.")
 				.Kill(40, (_, p) => p.ZoneJungle && !p.ZoneOverworldHeight && !p.ZoneSkyHeight);
 			q.Step(QuestStage.PostPlantera, true, "Defeat 25 enemies in the Jungle Temple",
-				"It was carved there, before the Lihzahrds forgot us. Twenty-five of them, and its voice comes home.",
-				"The totem spoke all night. In the morning the Witch Doctor had flasks for you, mixed the way it said.")
+				"The totem was carved in the temple, and the Lihzahrds do not want it back. Go and change their minds.",
+				"Now it will not stop talking. It told me how to mix these flasks. Please take them. Take the totem too, if you like. I am joking.")
 				.Kill(25, QuestData.Types(NPCID.Lihzahrd, NPCID.LihzahrdCrawler, NPCID.FlyingSnake));
 
 			q = New("machine", NPCID.Mechanic, "The Unfinished Machine", () => ItemID.CombatWrench);
 			q.Step(QuestStage.PostSkeletron, false, "Bring 50 Wire and 3 Switches or Levers",
-				"I drew one machine down there that was just for me. Fifty Wire and three Switches or Levers, and I can start on it.",
-				"The first half of the machine beeps when you walk past. The other half of the plans is missing.")
+				"When I was locked up I designed something just for me. I never got to build it. Can you get me some wire and a few switches?",
+				"It beeps when you walk past! It's not supposed to do that. I need the rest of my plans.")
 				.Need(50, "Wire", ItemID.Wire).Need(3, "Switches or Levers", ItemID.Switch, ItemID.Lever);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat 30 enemies in the Dungeon",
-				"My other drawings are still in that cell, and those bones are sitting on them. Thirty, please. Loudly.",
-				"The plans are back. In the margin somebody else had drawn three much bigger machines.")
+				"I left my plans in the cell and I don't want to go back there. Could you clear out some of the skeletons and grab them?",
+				"You found them! Somebody's drawn on the back, though. It's three huge machines. Oh no. I think I helped with those.")
 				.Kill(30, (_, p) => p.ZoneDungeon);
 			q.Step(QuestStage.PostMech, true, "Bring 15 Souls of Might, Sight or Fright",
-				"They used my drawings for those monsters. Fine. I'll use their souls for mine. Fifteen, of any of the three.",
-				"The machine is finished, and the Mechanic is keeping it. You get the wrench that built it.")
+				"They used my drawings to build those things. So I'm going to use their souls to run mine. Get me fifteen, any kind.",
+				"It's finished! It makes toast. Don't laugh, I waited years for this. Here, you can have my wrench.")
 				.Need(15, "Souls of Might, Sight or Fright", ItemID.SoulofMight, ItemID.SoulofSight, ItemID.SoulofFright);
 
 			q = New("suit", NPCID.Clothier, "The Old Man's Curse", () => ItemID.RedHat);
 			q.Step(QuestStage.PostSkeletron, false, "Bring 10 Silk and 30 Cobwebs",
-				"The curse is gone, but I still wake up cold. Ten Silk and thirty Cobwebs. My hands remember a pattern I never learned.",
-				"The Clothier's hands knitted all night without being asked. It's going to be a hat.")
+				"I still wake up cold, even now the curse is gone. Bring me some silk and cobwebs. My hands want to make something and I don't know what.",
+				"I woke up and I'd been knitting. I don't know how to knit. I think it's a hat.")
 				.Need(10, "Silk", ItemID.Silk).Need(30, "Cobwebs", ItemID.Cobweb);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat 5 Dark Casters",
-				"It's their pattern. The Dark Casters wove it into me with the curse. Five of them, before I finish this hat.",
-				"The hands are quiet now. The hat is half done, and it no longer whispers.")
+				"It's the Dark Casters. They put this pattern in my head along with the curse. Get rid of a few before I finish the thing.",
+				"My hands stopped this morning. I've got half a hat, and it's stopped whispering.")
 				.Kill(5, QuestData.Types(NPCID.DarkCaster));
 			q.Step(QuestStage.PostSkeletron, true, "Bring 50 Bones and 1 Golden Key",
-				"I'd like to finish it myself, awake. Bone for the needles, and a Golden Key, to lock the pattern away for good.",
-				"The hat is finished, and it's yours. It came out red.")
+				"I want to finish it myself this time. I need bones for needles, and a Golden Key to lock the pattern away after.",
+				"There, all done, and I was awake for all of it. You have it. I don't want to see it again.")
 				.Need(50, "Bones", ItemID.Bone).Need(1, "Golden Key", ItemID.GoldenKey);
 
 			q = New("cut", NPCID.Stylist, "A Cut Above", () => ItemID.StylistKilLaKillScissorsIWish);
 			q.Step(QuestStage.Start, false, "Bring 20 Cobwebs",
-				"That spider cave ruined my hair and my best scissors. Let's start with the hair. Twenty Cobwebs for extensions, sweetie.",
-				"The extensions look fabulous. The scissors are still down there, somewhere sticky.")
+				"Hon, look at my hair. That spider cave wrecked it! Get me some cobwebs and I'll make extensions. Yes, really.",
+				"Don't I look amazing? You can hardly tell what it's made of. Now I want my scissors back.")
 				.Need(20, "Cobwebs", ItemID.Cobweb);
 			q.Step(QuestStage.PostEye, true, "Defeat 15 spiders in their caves",
-				"My good scissors are in that web. Fifteen spiders ought to loosen it. Don't touch the walls, trust me.",
-				"The scissors are back, blunt and full of web. They need an edge that no whetstone has.")
+				"I dropped my best scissors in that cave. Kill some spiders and grab them for me, and don't touch the walls. I mean it.",
+				"Oh, my poor babies. They're all sticky, and they couldn't cut butter. I need something to sharpen them with.")
 				.Kill(15, QuestData.Types(NPCID.WallCreeper, NPCID.WallCreeperWall, NPCID.BlackRecluse, NPCID.BlackRecluseWall));
 			q.Step(QuestStage.Hardmode, true, "Bring 10 Spider Fangs",
-				"The spiders got bigger, and so did their teeth. Ten Spider Fangs, and I'll have an edge that splits hairs.",
-				"They cut like nothing else now. The Stylist already bought a new pair, so these are yours.")
+				"You know what's really sharp? Spider teeth. Bring me ten of those fangs and I'll fix these right up.",
+				"Look at that edge! I bought new ones while I was waiting, though, so you have these.")
 				.Need(10, "Spider Fangs", ItemID.SpiderFang);
 
 			q = New("party", NPCID.PartyGirl, "The Party of the Century", () => ItemID.PartyGirlGrenade);
 			q.RewardCount = 40;
 			q.Step(QuestStage.Start, false, "Bring 10 Fallen Stars and 20 Gel",
-				"I'm throwing the party of the century! We need lights! Ten Fallen Stars, and twenty Gel to stick them up!",
-				"The lights are up. Some of them are on fire, which the Party Girl says is even better.")
+				"I'm throwing the biggest party ever! I need lights! Get me some stars, and gel to stick them up with!",
+				"They look so good! One of them's on fire! Leave it, I like it!")
 				.Need(10, "Fallen Stars", ItemID.FallenStar).Need(20, "Gel", ItemID.Gel);
 			q.Step(QuestStage.PostEye, true, "Defeat 30 enemies at night",
-				"People keep saying they can't come because of the monsters. Thirty fewer at night, and nobody has an excuse!",
-				"Everybody said yes. Even the ones who weren't invited.")
+				"Everyone says they can't come because of the monsters! Can you get rid of some? Then they have to come!",
+				"Everyone's coming! Even people I didn't ask! I don't know who some of them are!")
 				.Kill(30, (_, _) => true, KillRule.Night);
 			q.Step(QuestStage.PostEvil, true, "Defeat 15 enemies during a Party",
-				"It's happening! Wait for the balloons, then keep the crashers out. Fifteen! And have some cake!",
-				"It really was the party of the century. There were forty Happy Grenades left over, and now they're yours.")
+				"Okay, when the balloons are up it's started! Keep the monsters out, and save me some cake!",
+				"Best party ever! I've got loads of Happy Grenades left over, so you can have them! Don't open them inside!")
 				.Kill(15, (_, _) => true, KillRule.Party);
 
 			q = New("bill", NPCID.TaxCollector, "The Unpaid Bill", () => ItemID.TaxCollectorsStickOfDoom);
 			q.Step(QuestStage.Hardmode, false, "Bring 5 Gold Coins",
-				"One bill in my book was never paid, and it is mine. Lend me five gold. I shall write it down. I write everything down.",
-				"Five gold, written down twice. The debt is older than the Tax Collector, and it is owed below.")
+				"There's one bill in my book that nobody's paid, and it's mine. Don't you dare tell anyone. Lend me five gold.",
+				"I've written that down. I'm still not saying who I owe. All right, it's demons.")
 				.Coins(50000);
 			q.Step(QuestStage.Hardmode, true, "Defeat 40 enemies in the Underworld",
-				"My creditors down there charge interest by the soul. Forty of them, and I'd call that a negotiation.",
-				"The creditors agreed to a lower rate, being mostly dead. They still want it settled in gold.")
+				"They've put the interest up again. Go down to the Underworld and get rid of some of them. That's how I'd do it, if I had the knees.",
+				"Ha! They've taken a bit off the bill. It's amazing how reasonable people get. They still want paying, mind.")
 				.Kill(40, (_, p) => p.ZoneUnderworldHeight);
 			q.Step(QuestStage.PostMech, true, "Bring 30 Gold Coins",
-				"The last payment. Thirty gold, and I am a free man. You'll have something better than a receipt.",
-				"Paid in full. The Tax Collector closed the book, smiled for the first time, and gave you the cane.")
+				"Thirty gold clears it. Yes, I'm asking you. Who else would lend me money?",
+				"Paid! I don't owe anybody a penny. Take my cane, I've got a spring in my step. It won't last.")
 				.Coins(300000);
 
 			q = New("captain", NPCID.Pirate, "The Captain's Lost Medal", null);
@@ -433,109 +441,109 @@ namespace RPGLeveling.Common.Quests
 			q.ExtraText = () => QuestChain.Name(ItemID.Cannonball, 100) + ", maybe a Pirate Map";
 			q.Luck = () => Main.rand.NextFloat() < 0.15f ? (ItemID.PirateMap, 1) : (0, 0);
 			q.Step(QuestStage.PostPirates, false, "Bring 10 Coral and 50 Rope",
-				"Me medal went down with me ship, matey! To dive for her I'll need Rope, fifty of it, and ten Coral for luck.",
-				"The dive found the ship and no medal. Somebody had been there first, and left a flag.")
+				"Me medal went down with me ship! I'm goin' in after it. Fetch me some rope, and coral for luck!",
+				"I found the ship, but no medal! Some dog got there first and left his flag. I know that flag, too.")
 				.Need(10, "Coral", ItemID.Coral).Need(50, "Rope", ItemID.Rope);
 			q.Step(QuestStage.PostPirates, true, "Defeat 40 Pirate Invasion enemies",
-				"Me own crew! They took it! Forty of the dogs, and one of 'em will talk. Buy yerself a Pirate Map, yarr.",
-				"One of them talked. The medal hangs on the mast of a ship that flies.")
+				"It was me own crew! Get a Pirate Map, bring 'em here, and hit 'em till one of 'em talks!",
+				"One of 'em talked! It's hangin' on the mast of the Flyin' Dutchman. They nailed it up there to spite me!")
 				.Kill(40, (n, _) => QuestData.InSet(NPCID.Sets.BelongsToInvasionPirate, n));
 			q.Step(QuestStage.PostPirates, true, "Defeat the Flying Dutchman",
-				"The Dutchman herself! Bring her down, and me medal with her!",
-				"The medal is back. The Pirate hasn't taken it off since, and gave you the Dutchman's cannonballs.")
+				"Go get the Dutchman! Bring her down, and mind me medal when she lands!",
+				"Look at her shine! I ain't takin' it off, not even in the bath. Have the Dutchman's cannonballs, she won't be needin' 'em!")
 				.Kill(1, QuestData.Types(NPCID.PirateShip));
 
 			q = New("flight", NPCID.Steampunker, "The First Clockwork Flight", () => ItemID.IvyGuitar);
 			q.Step(QuestStage.PostMech, false, "Bring 20 Cogs",
-				"I'm going to fly, and not with feathers like some bird. Twenty Cogs for the drive. Yes, from my own shop. It's called economy.",
-				"The drive turns. It also turned the workbench over.")
+				"I'm building a flying machine, and I need twenty cogs. Yes, you can buy them from me. That's how I'm paying for it.",
+				"The engine runs! It ran right off the bench, but it runs.")
 				.Need(20, "Cogs", ItemID.Cog);
 			q.Step(QuestStage.PostMech, true, "Defeat 15 Harpies or Wyverns",
-				"Test flight one ended in a Harpy. Clear the sky, fifteen of them, Wyverns too if they start it.",
-				"Test flight two went very well, up to the point where it stopped.")
+				"I took it up and hit a harpy. She hit me first, actually. Can you clear some of them out before I try again?",
+				"It flew for nearly a minute that time. Then it stopped, and I was still up there.")
 				.Kill(15, QuestData.Types(NPCID.Harpy, NPCID.WyvernHead));
 			q.Step(QuestStage.PostPlantera, true, "Bring 20 Souls of Flight and 5 Hallowed Bars",
-				"It needs a soul that wants to be up there, and a casing that lets it. Twenty Souls of Flight and five Hallowed Bars.",
-				"Test flight three hasn't come down yet. You can have Ivy, the guitar, to play while you wait.")
+				"I need it to stay up on its own. Get me some Souls of Flight, and Hallowed Bars for the casing.",
+				"It's still up! I wasn't in it, but it's still up. Have my guitar, I'm going to go and find it.")
 				.Need(20, "Souls of Flight", ItemID.SoulofFlight).Need(5, "Hallowed Bars", ItemID.HallowedBar);
 
 			q = New("garden", NPCID.Truffle, "The Truffle's Secret Garden", null);
 			q.JournalReward = "a share of the garden";
 			q.Extra = () => Main.rand.NextBool() ? (ItemID.MushroomGrassSeeds, 25) : (ItemID.GlowingMushroom, 50);
 			q.ExtraText = () => "mushroom seeds or glowing mushrooms" + (NPC.downedPlantBoss ? ", maybe Shroomite Bars" : "");
-			q.LuckLine = "\"Oh, and take these Shroomite Bars. I had a few just lying around.\"";
+			q.LuckLine = "Oh, and take these Shroomite Bars. I had a few just lying around.";
 			q.Luck = () => NPC.downedPlantBoss && Main.rand.NextFloat() < 0.15f ? (ItemID.ShroomiteBar, 8) : (0, 0);
 			q.Step(QuestStage.Hardmode, false, "Bring 50 Glowing Mushrooms",
-				"Can you keep a secret? I'm growing a garden. Bring fifty Glowing Mushrooms. Gently! Some of them can hear you.",
-				"The garden is planted. It glows at night, and everything that eats mushrooms can see it.")
+				"Can you keep a secret? I'm planting a garden. I need Glowing Mushrooms, but don't squeeze them, they don't like it.",
+				"They're all in! They glow really brightly at night. I didn't think about that. Anyone can see them!")
 				.Need(50, "Glowing Mushrooms", ItemID.GlowingMushroom);
 			q.Step(QuestStage.Hardmode, true, "Defeat 40 enemies in a Glowing Mushroom biome",
-				"They've found it! Forty of them, please, before they get to the little ones!",
-				"The garden is safe and has started to hum. The Truffle says that's normal.")
+				"Something's found my garden! Please get them out before they reach the little ones!",
+				"Thank you, thank you! They're all okay. They've started humming, and I think that means they're happy.")
 				.Kill(40, (_, p) => p.ZoneGlowshroom);
 			q.Step(QuestStage.PostMech, true, "Bring 10 Mushroom Grass Seeds and 1 Glowing Snail",
-				"One more bed and it's done. Ten Mushroom Grass Seeds, and a Glowing Snail to look after it.",
-				"The new bed opened today. The Truffle gave you a share of it, and only cried a little.")
+				"I've got room for one more bed. Can you find me some mushroom seeds? And a glowing snail, to keep them company.",
+				"It's finished! I'm not crying, I'm just damp. Here, this is your share.")
 				.Need(10, "Mushroom Grass Seeds", ItemID.MushroomGrassSeeds).Need(1, "Glowing Snail", ItemID.GlowingSnail);
 
 			q = New("signal", NPCID.Cyborg, "Signal Lost", null);
 			q.JournalReward = "100 rockets";
 			q.Extra = () => (ItemID.RocketIII, 100);
 			q.Step(QuestStage.PostPlantera, false, "Bring 10 Chlorophyte Bars",
-				"I had an uplink once. Signal lost, 4,012 days. Ten Chlorophyte Bars to grow a new antenna.",
-				"Antenna online. It receives one signal, and the signal is not from home.")
+				"I lost contact with home 4,012 days ago. I'd like to try again. Get me some Chlorophyte Bars and I'll grow an antenna.",
+				"It works, I'm picking something up. It isn't home, though. They're being quite rude.")
 				.Need(10, "Chlorophyte Bars", ItemID.ChlorophyteBar);
 			q.Step(QuestStage.PostGolem, true, "Defeat 30 Martian enemies",
-				"Signal source: Martian. They are using my frequency. Remove thirty of them from it.",
-				"The frequency is clearer. Behind the noise there is a voice, reading out coordinates.")
+				"It's Martians, and they're on my channel. Shoot thirty of them and I'll see if the line clears up.",
+				"That's better. There's a voice behind the noise now. It's just reading out numbers.")
 				.Kill(30, (n, _) => QuestData.InSet(NPCID.Sets.BelongsToInvasionMartianMadness, n));
 			q.Step(QuestStage.PostGolem, true, "Defeat the Martian Saucer",
-				"The jammer is the mothership. Bring it down and the line is open.",
-				"Signal found. The voice said the Cyborg can stay as long as it likes. The rockets for the trip home are yours.")
+				"The big saucer is blocking the signal. Shoot it down and I can call home.",
+				"I got through! They said I can stay as long as I like. I'd packed and everything. You have the rockets.")
 				.Kill(1, QuestData.Types(NPCID.MartianSaucerCore));
 
 			q = New("naughty", NPCID.SantaClaus, "The Naughty List", null);
 			q.JournalReward = "10 Presents";
 			q.Extra = () => (ItemID.Present, 10);
 			q.Step(QuestStage.PostFrost, false, "Bring 10 Silk and 50 Wood",
-				"Ho ho... no. The sack is torn and the toys are late. Ten Silk and fifty Wood, and we may still make it.",
-				"The sack is patched. At the bottom lay a list, and it was the wrong list.")
+				"Ho ho... no. My sack's split and I'm behind on the toys. Could you bring me some silk, and a bit of wood?",
+				"Good as new! I found a list at the bottom, but it's not the nice one.")
 				.Need(10, "Silk", ItemID.Silk).Need(50, "Wood", ItemID.Wood);
 			q.Step(QuestStage.PostFrost, true, "Defeat 40 enemies in the Snow biome",
-				"This is the naughty list, and it is all monsters! Forty of them live in the snow. You know what to do.",
-				"Forty names crossed out. The last three were written in much bigger letters.")
+				"It's the naughty list, and there's nobody on it but monsters. A lot of them live in the snow. No presents for that lot!",
+				"That's forty crossed off! There are three names left, and somebody's written them very big.")
 				.Kill(40, (_, p) => p.ZoneSnow);
 			q.Step(QuestStage.PostPlantera, true, "Defeat Everscream, Santa-NK1 or the Ice Queen",
-				"A tree, a tank and a queen. That tank has my FACE. Any one of them. Call the Frost Moon.",
-				"The list is finished. You were on the other list, so there were presents for you too.")
+				"It's a tree, a queen, and a tank with my face on it! Use a Naughty Present and get me any one of them.",
+				"That's the list done! I checked the other one too, and you're on it. Merry Christmas!")
 				.Kill(1, QuestData.Types(NPCID.Everscream, NPCID.SantaNK1, NPCID.IceQueen));
 
 			q = New("royal", NPCID.Princess, "The Royal Garden Party", () => ItemID.PrincessWeapon);
 			q.Step(QuestStage.PostPlantera, false, "Bring 10 Sunflowers and 1 Jungle Rose",
-				"I'm having a garden party, and I haven't got a garden! Ten Sunflowers and one Jungle Rose, for the middle.",
-				"The garden is lovely. Every guest has said so, and there is only one guest left to invite.")
+				"I'm having a garden party! I don't have a garden, though. Can you bring me sunflowers, and a Jungle Rose for the middle?",
+				"It's so pretty! Everybody's coming! There's just one more person I want to invite.")
 				.Need(10, "Sunflowers", ItemID.Sunflower).Need(1, "Jungle Rose", ItemID.JungleRose);
 			q.Step(QuestStage.PostPlantera, true, "Defeat 40 enemies in the Hallow",
-				"She lives in the Hallow, and it isn't safe to post a letter there. Forty fewer unicorns, please. I'm sorry, unicorns.",
-				"The letter was delivered. The answer came back burning, and it did not say yes.")
+				"She lives in the Hallow, but the unicorns chased my postman away! Can you get rid of some? I feel awful about it.",
+				"She got my letter! She sent it back, and it was on fire. I think that's a no.")
 				.Kill(40, (_, p) => p.ZoneHallow);
 			q.Step(QuestStage.PostPlantera, true, "Defeat the Empress of Light",
-				"She called my garden small! An Empress may not speak to a Princess like that. Would you tell her, please?",
-				"The Empress sent no flowers. The Princess gave you her scepter for going.")
+				"She said my garden's small! It is small, but she didn't have to say it! Will you go and talk to her?",
+				"You beat her? I only meant talk! Well, she did deserve it. You can have my scepter.")
 				.Kill(1, QuestData.Types(NPCID.HallowBoss));
 
 			q = New("road", NPCID.TravellingMerchant, "The Long Road Home", () => ItemID.PeddlersHat);
 			q.Step(QuestStage.Start, false, "Bring 5 Leather and 50 Rope",
-				"I've been on the road so long I've forgotten which one leads home. New boots first. Five Leather, and fifty Rope for laces. Big boots.",
-				"The boots are made. The Travelling Merchant set out for home, and was back within a week.")
+				"I've been walking so long I've forgotten which way home is. My boots are done for, too. Get me leather, and rope for the laces.",
+				"These are great. I set off home yesterday and ended up right back here. Good boots, though.")
 				.Need(5, "Leather", ItemID.Leather).Need(50, "Rope", ItemID.Rope);
 			q.Step(QuestStage.Start, true, "Reach a Floating Island",
-				"From high enough up, I'd know my own chimney. Find an island in the sky and tell me what you see from the edge.",
-				"You described a crooked chimney far to the east. The Travelling Merchant sat down for a while.")
+				"If I could see it from above I'd know it. Go up to one of those floating islands and tell me what's out there.",
+				"A crooked chimney, off to the east? That's my house! I built that chimney. I need to sit down.")
 				.Reach(p => p.ZoneSkyHeight && QuestData.NearTile(p, TileID.Sunplate, 10));
 			q.Step(QuestStage.PostSkeletron, true, "Bring a Compass and a Depth Meter",
-				"So it's still standing. Then I only need to know which way, and how far down the hill. A Compass and a Depth Meter.",
-				"The Travelling Merchant got home, had supper, and left again. The hat stays with you this time.")
+				"So it's still there! Now I just need to find it. Get me a compass and a depth meter and I can't go wrong.",
+				"I made it home! I had some soup and got bored. Here, keep my hat, so I've got a reason to come back.")
 				.Need(1, "Compass", ItemID.Compass).Need(1, "Depth Meter", ItemID.DepthMeter);
 
 			q = New("bone", new int[] { NPCID.TownCat, NPCID.TownDog, NPCID.TownBunny }, "The Buried Treasure", null);
@@ -543,16 +551,16 @@ namespace RPGLeveling.Common.Quests
 			q.Extra = DugUp;
 			q.ExtraText = () => "something they dug up";
 			q.Step(QuestStage.Start, false, "Bring 5 fish of any kind",
-				"The pet has something in its mouth and won't let go. It looks at you, then at the river. Five fish, any kind, might be a fair trade.",
-				"The pet let go: half of an old collar, with a muddy paw print pointing down.")
+				"The pet has something in its mouth and won't let go. It keeps looking at the river. Maybe it would swap for some fish.",
+				"It dropped it for the fish. It's half of an old collar, all muddy.")
 				.Need(5, "fish", QuestData.Fish);
 			q.Step(QuestStage.Start, true, "Reach the Cavern layer",
-				"The pet scratches at the ground, stares at you, and scratches again. Something is a long way down there.",
-				"Nothing but stone and dark, and a very old bone with tooth marks. The pet was delighted.")
+				"The pet is digging at the floor. It stops, looks at you, and starts digging again.",
+				"You found an old bone down there, all chewed up. The pet is very happy to see it.")
 				.Reach(p => p.ZoneRockLayerHeight);
 			q.Step(QuestStage.PostSkeletron, true, "Bring 25 Bones",
-				"The pet lays the old bone in front of you and sits down. It seems to think there should be more of them. Twenty-five would do.",
-				"The pet buried every single one. It dug up the other half of its collar, and something for you.")
+				"The pet puts the old bone on your foot and waits. It wants more.",
+				"It buried all of them. While it was digging it found the other half of the collar, and something for you.")
 				.Need(25, "Bones", ItemID.Bone);
 
 			q = New("crown", new int[] { NPCID.TownSlimeBlue, NPCID.TownSlimeGreen, NPCID.TownSlimeOld, NPCID.TownSlimePurple, NPCID.TownSlimeRainbow, NPCID.TownSlimeRed, NPCID.TownSlimeYellow, NPCID.TownSlimeCopper }, "The Slime Who Would Be King", null);
@@ -560,16 +568,16 @@ namespace RPGLeveling.Common.Quests
 			q.Bundle = () => new[] { ((int)ItemID.Gel, 100), ((int)ItemID.PinkGel, 25) };
 			q.ExtraText = () => $"{QuestChain.Name(ItemID.Gel, 100)}, {QuestChain.Name(ItemID.PinkGel, 25)}";
 			q.Step(QuestStage.Start, false, "Bring 99 Gel",
-				"The town slime has stacked three buckets on its head and looks at you proudly. Ninety-nine Gel would make it feel much bigger.",
-				"The town slime is twice as tall now, and wobbles when it turns around.")
+				"The town slime has put three buckets on its head. It looks like it wants to be taller. Gel might help.",
+				"It's twice the size now. It fell over when it tried to turn around.")
 				.Need(99, "Gel", ItemID.Gel);
 			q.Step(QuestStage.PostEye, true, "Defeat King Slime",
-				"The town slime draws a crown in the dirt, and then a very big slime under it. Then it jumps on the drawing.",
-				"The throne is empty. The town slime sat on it for a minute, and looked a little lonely.")
+				"The town slime draws a crown in the dirt, then a big slime wearing it. Then it jumps on the drawing.",
+				"The town slime had a go on King Slime's throne. It got down again after a minute.")
 				.Kill(1, QuestData.Types(NPCID.KingSlime));
 			q.Step(QuestStage.Hardmode, true, "Defeat Queen Slime",
-				"The town slime hides behind you. Somebody has come about the throne, and she sparkles.",
-				"The town slime has given up the crown. It gave you all the royal gel, and looks happier small.")
+				"The town slime is hiding behind you. Queen Slime has come for the throne.",
+				"It doesn't want the crown any more. It gave you all of the royal gel and went back to its bucket.")
 				.Kill(1, QuestData.Types(NPCID.QueenSlimeBoss));
 
 			foreach (var c in All)

@@ -1926,7 +1926,7 @@ namespace RPGLeveling.Common.UI
 			Terraria.Utils.DrawBorderString(sb, count, new Microsoft.Xna.Framework.Vector2(r.Right - 12 - font.MeasureString(count).X * 0.8f, r.Y + 6), finished ? green : UIArt.Gold, 0.8f);
 			float at = 29f;
 			for (int i = 0; i < done; i++, at += LineHeight)
-				Line($"{i + 1}. {chain.Story[i]}", at, UIArt.Muted, TextScale);
+				Line($"{i + 1}. {chain.Quoted(i)}", at, UIArt.Muted, TextScale);
 			var active = qp.Board.FirstOrDefault(a => a.Active && a.Def.Chain == chain);
 			var offer = qp.Board.FirstOrDefault(a => a.Offered && a.Def.Chain == chain);
 			Line(finished ? $"Finished. You were given: {chain.JournalReward ?? chain.MainReward}" : active != null ? $"Now: {active.Def.Objective}"
@@ -2062,7 +2062,8 @@ namespace RPGLeveling.Common.UI
 
 			if (IsMouseHovering && !trackRect.Contains(Terraria.Main.MouseScreen.ToPoint()) && !abandonRect.Contains(Terraria.Main.MouseScreen.ToPoint()))
 			{
-				string tip = $"\"{def.Voice}\"";
+				int asker = def.Requesters[0];
+				string tip = Terraria.ID.NPCID.Sets.IsTownPet[asker] || Terraria.ID.NPCID.Sets.IsTownSlime[asker] ? def.Voice : $"\"{def.Voice}\""; // pets and slimes can't talk
 				if (def.Chain != null)
 					tip = $"{def.Chain.Title}\n{tip}";
 				if (def.Kind == Quests.QuestKind.Fetch && !string.IsNullOrEmpty(detail) && def.CoinCost == 0)
