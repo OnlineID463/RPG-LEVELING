@@ -64,6 +64,15 @@ namespace RPGLeveling.Common.Abilities
 			};
 		}
 
+		/// <summary>Puts a debuff on an enemy as the local player's own, for effects that aren't a hit.</summary>
+		public static void AddOwned(NPC npc, int type, int time)
+		{
+			int was = attacker;
+			attacker = Main.myPlayer;
+			try { npc.AddBuff(type, time); }
+			finally { attacker = was; }
+		}
+
 		public static void SetOwner(NPC npc, int buffType, int player)
 		{
 			if (npc.TryGetGlobalNPC(out DotAbilitiesNPC g))

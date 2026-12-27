@@ -81,6 +81,8 @@ namespace RPGLeveling.Common.Quests
 		/// <summary>Finished steps per chain, saved per character.</summary>
 		private readonly Dictionary<string, int> chainSteps = new();
 
+		public int StepsDone(string chainId) => chainSteps.TryGetValue(chainId, out int n) ? n : 0;
+
 		public int StepsDone(QuestChain c) => chainSteps.TryGetValue(c.Id, out int n) ? Math.Min(n, c.Steps.Count) : 0;
 
 		/// <summary>The chain's next step, or null when it's finished.</summary>

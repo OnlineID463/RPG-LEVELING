@@ -2197,6 +2197,21 @@ Buffs: {
 		DisplayName: Arch Paralysis
 		Description: Mods.RPGLeveling.Buffs.ArchParalysis.Description
 	}
+
+	BrittleBrew: {
+		DisplayName: Brittle Brew
+		Description: Mods.RPGLeveling.Buffs.BrittleBrew.Description
+	}
+
+	SluggishBrew: {
+		DisplayName: Sluggish Brew
+		Description: Mods.RPGLeveling.Buffs.SluggishBrew.Description
+	}
+
+	WeakeningBrew: {
+		DisplayName: Weakening Brew
+		Description: Mods.RPGLeveling.Buffs.WeakeningBrew.Description
+	}
 }
 
 NPCs: {
@@ -2259,6 +2274,7 @@ Projectiles: {
 	ArchProbeBomb.DisplayName: Arch Probe Bomb
 	DeflectedShot.DisplayName: Deflected Shot
 	RaisedGhost.DisplayName: Raised Ghost
+	ThrownBrew.DisplayName: Thrown Brew
 }
 
 Tiles.MissingMasterpieceTile.MapEntry: The Missing Masterpiece

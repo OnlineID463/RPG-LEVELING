@@ -40,7 +40,7 @@ namespace RPGLeveling.Common.Abilities
 		// 26 Dec, playstyles (Damar)
 		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf, Rescuer,
 		// 27 Dec (Damar)
-		Outbreak, BloodMagic, Deflect, RaiseDead, Pincushion, Payback, Spellweaver, SoulLink,
+		Outbreak, BloodMagic, Deflect, RaiseDead, Pincushion, Payback, Spellweaver, SoulLink, VolatileBrew,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -97,6 +97,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Payback] = AbilityTag.Offense | AbilityTag.Defense,
 			[AbilityId.Spellweaver] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.SoulLink] = AbilityTag.Support,
+			[AbilityId.VolatileBrew] = AbilityTag.Support | AbilityTag.Offense,
 			[AbilityId.HomeTurf] = AbilityTag.Defense | AbilityTag.Events | AbilityTag.Building,
 			[AbilityId.Unburdened] = AbilityTag.Offense | AbilityTag.Mobility,
 			[AbilityId.HeavyBlows] = AbilityTag.Offense | AbilityTag.Class,
@@ -256,6 +257,9 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Stat(StatType.Intelligence, 12), N("magicUses", 3000, "Use magic weapons 3,000 times"));
 			Add(AbilityId.SoulLink, "Soul Link", U, 3, ItemID.BandofRegeneration, "You're linked to the nearest ally within 40 tiles: you take 30% of the damage they would take, and half of your life regeneration also heals them. Stops while you're at 25% life or less. Multiplayer only",
 				Requirement.Stat(StatType.Devotion, 12), N("allyKills", 300, "Kill 300 enemies with an ally nearby"));
+			Add(AbilityId.VolatileBrew, "Volatile Brew", U, 4, ItemID.ToxicFlask, "Right-click with a buff potion, flask or healing potion to throw it (10 second cooldown). You and allies within 6 tiles get a buff or flask for half its time, and enemies get a matching debuff for 6 seconds. A healing potion heals its full amount and gives Potion Sickness. Anyone already sick heals 1% of it, and is sick for 1 second longer",
+				new Requirement { Text = "Finish the first 2 steps of the Witch Doctor's quest chain", Target = 2, Current = a => a.Player.GetModPlayer<Quests.QuestPlayer>().StepsDone("totem") },
+				Requirement.Stat(StatType.Wisdom, 10), N("buffPotions", 150, "Drink 150 buff potions"));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.
