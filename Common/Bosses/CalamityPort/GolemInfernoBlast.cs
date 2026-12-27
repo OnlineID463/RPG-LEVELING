@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -11,7 +11,16 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
     public class GolemInfernoBlast : ModProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.CultistBossFireBall;
-        public override bool PreDraw(ref Color lightColor) => false; // drawn in dust
+        public override bool PreDraw(ref Color lightColor)
+        {
+            // It grows and brightens during the half second before it can hurt; the bright edge is where the burning stops.
+            float t = Utils.GetLerpValue(Lifetime, Lifetime - 30, Projectile.timeLeft, true);
+            float fade = MathHelper.Lerp(0.35f, 1f, t) * Utils.GetLerpValue(0, 20, Projectile.timeLeft, true);
+            Vector2 at = Projectile.Center - Main.screenPosition;
+            BossArt.Draw(BossArt.SoftGlow, at, Color.OrangeRed with { A = 0 } * 0.35f * fade, 0f, Radius * 2.2f / 256f);
+            BossArt.Draw(BossArt.InfernoCircle, at, Color.White * 0.9f * fade, Main.GlobalTimeWrappedHourly * 0.4f, Radius / BossArt.InfernoRadius * MathHelper.Lerp(0.85f, 1f, t));
+            return false;
+        }
 
         private const int Lifetime = 900;
         private const float Radius = 200f;

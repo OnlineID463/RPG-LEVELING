@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,7 +68,7 @@ public class TelekineticBlast : ModProjectile
             int lifeTime = 24;
             dir /= lifeTime / 2f * 5f;
             dir *= i;
-            DirectionalPulseRing pulse = new(Projectile.Center, dir, i % 2 == 0 ? Color.Red : Color.Orange, new Vector2(0.5f, 1), dir.ToRotation(), 0f, i / 5f, lifeTime + 8);
+            PsychicPulse pulse = new(Projectile.Center, dir * lifeTime / 2f, 0.3f + i / 5f, lifeTime + 8);
             GeneralParticleHandler.SpawnParticle(pulse);
         }
 

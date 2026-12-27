@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -12,7 +12,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 {
     public class DestroyerCursedLaser : ModProjectile
     {
-        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.GreenLaser;
+        public override string Texture => BossArt.Path + "LaserCursed";
 
         public override void SetDefaults()
         {
@@ -46,6 +46,12 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
             if (Projectile.velocity.Length() < CalamityGlobalProjectile.AcceleratingBossLaserVelocityCap)
                 Projectile.velocity *= 1.0025f;
+        }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            BossArt.Laser(Projectile, BossArt.LaserCursed, 0.8f);
+            return false;
         }
 
         public override Color? GetAlpha(Color lightColor)

@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -14,9 +14,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 {
     public class HomingGasBulbSporeGas : ModProjectile
     {
-        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.SporeGas;
+        public override string Texture => BossArt.Path + "SporeClouds";
         public override void SetStaticDefaults()
         {
+            Main.projFrames[Type] = 3;
             ProjectileID.Sets.TrailCacheLength[Type] = 2;
             ProjectileID.Sets.TrailingMode[Type] = 0;
         }
@@ -74,29 +75,13 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
         public override Color? GetAlpha(Color lightColor)
         {
-            return new Color(255, 120, 210, 160) * Projectile.Opacity;
+            return new Color(255, 190, 235, 200) * Projectile.Opacity;
         }
 
         public override bool PreDraw(ref Color lightColor)
         {
-            // Changes the texture of the projectile
-            Texture2D texture = Terraria.GameContent.TextureAssets.Projectile[Type].Value;
-            switch ((int)Projectile.ai[0])
-            {
-                case 0:
-                    break;
-                case 1:
-                    Main.instance.LoadProjectile(ProjectileID.SporeGas2);
-                    texture = Terraria.GameContent.TextureAssets.Projectile[ProjectileID.SporeGas2].Value;
-                    break;
-                case 2:
-                    Main.instance.LoadProjectile(ProjectileID.SporeGas3);
-                    texture = Terraria.GameContent.TextureAssets.Projectile[ProjectileID.SporeGas3].Value;
-                    break;
-                default:
-                    break;
-            }
-            CalamityUtils.DrawAfterimagesCentered(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor * Projectile.Opacity, 1, texture);
+            Projectile.frame = Math.Clamp((int)Projectile.ai[0], 0, 2);
+            CalamityUtils.DrawAfterimagesCentered(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor * Projectile.Opacity);
             return false;
         }
 

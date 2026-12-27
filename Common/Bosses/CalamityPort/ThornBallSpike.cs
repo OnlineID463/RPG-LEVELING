@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -13,7 +13,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
     public class ThornBallSpike : ModProjectile
     {
 
-        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.Stinger;
+        public override string Texture => BossArt.Path + "ThornSpike";
 
         private const float MaxVelocity = 12f;
 
@@ -61,14 +61,14 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffID.Venom, 120);
 
-        public override Color? GetAlpha(Color lightColor) => new Color(200, 200, 200, Projectile.alpha);
+        public override Color? GetAlpha(Color lightColor) => Color.White * Projectile.Opacity;
 
         public override bool PreDraw(ref Color lightColor)
         {
             if (Projectile.timeLeft > TimeLeft - 5)
                 return false;
 
-            CalamityUtils.DrawAfterimagesCentered(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor, 1);
+            CalamityUtils.DrawAfterimagesCentered(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor, 1, scale: 0.75f);
             return false;
         }
 

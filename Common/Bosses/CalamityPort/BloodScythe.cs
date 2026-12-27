@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,7 +19,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort;
 
 public class BloodScythe : ModProjectile
 {
-    public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.DemonSickle;
+    public override string Texture => BossArt.Path + "BloodScythe";
 
     private Vector2 InitialVelocity = Vector2.Zero;
     private Vector2 AcceleratingVelocity = Vector2.Zero;
@@ -103,8 +103,10 @@ public class BloodScythe : ModProjectile
 
             // DO NOT REMOVE THESE "UNNECESSARY" FLOAT CASTS. THIS WILL BREAK THE AFTERIMAGES.
             float interpolant = ((float)(Projectile.oldPos.Length - i) / (float)Projectile.oldPos.Length);
-            Main.EntitySpriteDraw(tex, drawPos, null, drawColor, afterimageRot, tex.Size() * 0.5f, Projectile.scale * interpolant, SpriteEffects.None);
+            if (i > 0)
+                Main.EntitySpriteDraw(tex, drawPos, null, drawColor * 0.5f, afterimageRot, tex.Size() * 0.5f, Projectile.scale * interpolant * 0.85f, SpriteEffects.None);
         }
+        Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition + new Vector2(0f, Projectile.gfxOffY), null, Color.White, Projectile.rotation, tex.Size() * 0.5f, Projectile.scale * 0.85f, SpriteEffects.None);
 
         return false;
     }

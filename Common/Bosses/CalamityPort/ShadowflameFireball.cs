@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -12,7 +12,11 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
     public class ShadowflameFireball : ModProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.RubyBolt;
-    public override bool PreDraw(ref Color lightColor) => false;
+    public override bool PreDraw(ref Color lightColor)
+        {
+            BossArt.Fireball(Projectile, BossArt.ShadowflameBall, 1f);
+            return false;
+        }
 
         public override void SetDefaults()
         {
@@ -36,7 +40,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
             }
 
             // Main chunky dark purple dust at the front of the fireball
-            for (int i = 0; i < 2; ++i)
+            for (int i = 0; i < 1; ++i)
             {
                 int dustType = 27;
                 float dustScale = Main.rand.NextFloat(1.4f, 2.4f);

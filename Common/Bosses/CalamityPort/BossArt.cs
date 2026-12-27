@@ -1,0 +1,76 @@
+using System;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
+using Terraria;
+using Terraria.ModLoader;
+
+namespace RPGLeveling.Common.Bosses.CalamityPort
+{
+	/// <summary>
+	/// The mod's own images for the bosses' warnings, lasers and shots (Assets/Boss), all drawn for this mod.
+	/// Looks only: hitboxes, timing and damage live with the shots. Never touched on a server.
+	/// </summary>
+	public static class BossArt
+	{
+		public const string Path = "RPGLeveling/Assets/Boss/";
+
+		/// <summary>How far the bright line of TargetRing and the outer edge of InfernoCircle are from the image's centre, in pixels.</summary>
+		public const float RingRadius = 104f, InfernoRadius = 160f;
+
+		private static Asset<Texture2D> Get(ref Asset<Texture2D> slot, string name) => slot ??= ModContent.Request<Texture2D>(Path + name);
+
+		private static Asset<Texture2D> ring, glint, line, glow, red, cursed, electric, orb, smoke, circle, shadow, bolt, jewel, jewelGreen, bloodShot;
+		public static Asset<Texture2D> TargetRing => Get(ref ring, "TargetRing");
+		public static Asset<Texture2D> StarGlint => Get(ref glint, "StarGlint");
+		public static Asset<Texture2D> AimLine => Get(ref line, "AimLine");
+		public static Asset<Texture2D> SoftGlow => Get(ref glow, "SoftGlow");
+		public static Asset<Texture2D> LaserRed => Get(ref red, "LaserRed");
+		public static Asset<Texture2D> LaserCursed => Get(ref cursed, "LaserCursed");
+		public static Asset<Texture2D> LaserElectric => Get(ref electric, "LaserElectric");
+		public static Asset<Texture2D> PsychicOrb => Get(ref orb, "PsychicOrb");
+		public static Asset<Texture2D> SmokePuffs => Get(ref smoke, "SmokePuffs");
+		public static Asset<Texture2D> InfernoCircle => Get(ref circle, "InfernoCircle");
+		public static Asset<Texture2D> ShadowflameBall => Get(ref shadow, "ShadowflameBall");
+		public static Asset<Texture2D> InfernoBolt => Get(ref bolt, "InfernoBolt");
+		public static Asset<Texture2D> CrownJewel => Get(ref jewel, "CrownJewel");
+		public static Asset<Texture2D> CrownJewelGreen => Get(ref jewelGreen, "CrownJewelGreen");
+		public static Asset<Texture2D> BloodShot => Get(ref bloodShot, "BloodShot");
+
+		/// <summary>Draws an image centred on a screen position. A color with A = 0 adds light instead of covering.</summary>
+		public static void Draw(Asset<Texture2D> art, Vector2 at, Color c, float rot, float scale, int frames = 1, int frame = 0)
+		{
+			Rectangle src = art.Value.Frame(1, frames, 0, frame);
+			Main.EntitySpriteDraw(art.Value, at, src, c, rot, src.Size() / 2f, scale, SpriteEffects.None);
+		}
+
+		public static void DrawStretched(Asset<Texture2D> art, Vector2 at, Color c, float rot, Vector2 scale) =>
+			Main.EntitySpriteDraw(art.Value, at, null, c, rot, art.Size() / 2f, scale, SpriteEffects.None);
+
+		/// <summary>Lifts a pure colour a little toward white, so green and red warnings are as easy to see as cyan ones.</summary>
+		public static Color Bright(Color c) => Color.Lerp(c == Color.Green ? Color.Lime : c, Color.White, 0.25f);
+
+		/// <summary>A star of light with a soft glow behind it that swells and fades over its life (t from 0 to 1).</summary>
+		public static void Glint(Vector2 world, Color c, Color core, float scale, float rot, float t)
+		{
+			float k = MathF.Sin(MathHelper.Clamp(t, 0f, 1f) * MathHelper.Pi);
+			Vector2 at = world - Main.screenPosition;
+			Draw(SoftGlow, at, c with { A = 0 } * (0.45f * k), 0f, scale * 0.6f * k);
+			Draw(StarGlint, at, c with { A = 0 } * k, rot, scale * (0.6f + 0.6f * k));
+			Draw(StarGlint, at, core with { A = 0 } * (0.8f * k), rot, scale * 0.55f * k);
+		}
+
+		/// <summary>A laser whose bright tip sits on the shot's small hitbox, with the rest trailing behind.</summary>
+		public static void Laser(Projectile p, Asset<Texture2D> art, float scale) =>
+			Main.EntitySpriteDraw(art.Value, p.Center - Main.screenPosition, null, Color.White with { A = 0 } * p.Opacity,
+				p.velocity.ToRotation() + MathHelper.PiOver2, new Vector2(art.Width() / 2f, 20f), scale, SpriteEffects.None);
+
+		/// <summary>A four-frame fireball flying head first.</summary>
+		public static void Fireball(Projectile p, Asset<Texture2D> art, float scale)
+		{
+			Vector2 at = p.Center - Main.screenPosition;
+			Rectangle src = art.Value.Frame(1, 4, 0, (int)(Main.GameUpdateCount / 5 + (uint)p.whoAmI) % 4);
+			Main.EntitySpriteDraw(art.Value, at, src, Color.White, p.velocity.ToRotation() + MathHelper.PiOver2, new Vector2(src.Width / 2f, 18f), scale, SpriteEffects.None);
+		}
+	}
+}

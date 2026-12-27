@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -12,11 +12,12 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 {
     public class HomingGasBulb : ModProjectile
     {
-        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.SporeTrap;
-        public override Color? GetAlpha(Color lightColor) => new Color(255, 110, 200, 200);
+        public override string Texture => BossArt.Path + "GasBulb";
+        public override Color? GetAlpha(Color lightColor) => Color.White * Projectile.Opacity;
 
         public override void SetStaticDefaults()
         {
+            Main.projFrames[Type] = 4;
             ProjectileID.Sets.TrailCacheLength[Type] = 4;
             ProjectileID.Sets.TrailingMode[Type] = 0;
         }
@@ -41,6 +42,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                 SoundEngine.PlaySound(SoundID.Item17, Projectile.Center);
             }
 
+            Projectile.frame = Projectile.timeLeft / 6 % 4;
             Lighting.AddLight(Projectile.Center, 0.5f, 0.2f, 0.5f);
 
             Projectile.rotation = (float)Math.Atan2(Projectile.velocity.Y, Projectile.velocity.X) + MathHelper.PiOver2;

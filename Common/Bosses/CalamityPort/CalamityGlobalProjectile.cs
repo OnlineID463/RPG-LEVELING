@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -1873,6 +1873,19 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
         {
             if (!Ported)
                 return true;
+            // The red lasers of the mechanical bosses and the Probes, and the Creepers' blood shots.
+            if (projectile.type is ProjectileID.DeathLaser or ProjectileID.PinkLaser)
+            {
+                BossArt.Laser(projectile, BossArt.LaserRed, projectile.type == ProjectileID.PinkLaser ? 0.65f : 0.8f);
+                return false;
+            }
+
+            if (projectile.type == ProjectileID.BloodShot)
+            {
+                BossArt.Draw(BossArt.BloodShot, projectile.Center - Main.screenPosition, Color.White, projectile.velocity.ToRotation() + MathHelper.PiOver2, projectile.scale);
+                return false;
+            }
+
             if (projectile.type == ProjectileID.DeerclopsIceSpike && (CalamityWorld.revenge || BossRushEvent.BossRushActive))
             {
                 bool death = Death;

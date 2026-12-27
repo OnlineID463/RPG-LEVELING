@@ -595,7 +595,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 				npc.velocity = want;
 		}
 
-		public static void DrawAfterimagesCentered(Projectile p, int mode, Color light, int step = 1, Texture2D texture = null)
+		public static void DrawAfterimagesCentered(Projectile p, int mode, Color light, int step = 1, Texture2D texture = null, float scale = 1f)
 		{
 			texture ??= TextureAssets.Projectile[p.type].Value;
 			Rectangle frame = texture.Frame(1, Math.Max(1, Main.projFrames[p.type]), 0, p.frame);
@@ -604,8 +604,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			for (int i = p.oldPos.Length - 1; i >= 0; i -= step)
 				if (p.oldPos[i] != Vector2.Zero)
 					Main.EntitySpriteDraw(texture, p.oldPos[i] + p.Size / 2f - Main.screenPosition + Vector2.UnitY * p.gfxOffY, frame,
-						c * ((p.oldPos.Length - i) / (float)(p.oldPos.Length + 1)), p.rotation, frame.Size() / 2f, p.scale, fx);
-			Main.EntitySpriteDraw(texture, p.Center - Main.screenPosition + Vector2.UnitY * p.gfxOffY, frame, c, p.rotation, frame.Size() / 2f, p.scale, fx);
+						c * ((p.oldPos.Length - i) / (float)(p.oldPos.Length + 1)), p.rotation, frame.Size() / 2f, p.scale * scale, fx);
+			Main.EntitySpriteDraw(texture, p.Center - Main.screenPosition + Vector2.UnitY * p.gfxOffY, frame, c, p.rotation, frame.Size() / 2f, p.scale * scale, fx);
 		}
 
 		public static Vector2 RotateDirectionTowards(this Vector2 v, float angle, float max) => v.ToRotation().AngleTowards(angle, max).ToRotationVector2();
@@ -689,6 +689,14 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			Check(ref CalamityGlobalNPC.primeSaw, NPCID.PrimeSaw);
 		}
 
+		public override void Load() => On_Main.DrawDust += DrawEffects;
+
+		private static void DrawEffects(On_Main.orig_DrawDust orig, Main self)
+		{
+			orig(self);
+			GeneralParticleHandler.DrawAll();
+		}
+
 		public override void PostUpdateDusts() => GeneralParticleHandler.Update();
 
 		public override void OnWorldUnload()
@@ -753,7 +761,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		}
 	}
 
-	// ───────────────────────────── Effects, drawn with the game's own dust ─────────────────────────────
+	// ───────────────────────────── Effects, drawn with our own images (BossArt) and the game's dust ─────────────────────────────
 
 	public class Particle
 	{
@@ -762,6 +770,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		public virtual bool Lasts => false;
 		public virtual bool Tick() => true;
 		public virtual void Spawn() { }
+		/// <summary>Drawn over the bosses every frame while it lasts.</summary>
+		public virtual void Draw() { }
 		public virtual void CustomDraw(SpriteBatch spriteBatch) { }
 
 		protected static void Ring(Vector2 at, Vector2 vel, Color c, float speed, int count, Vector2 squash, float rot)
@@ -787,6 +797,16 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		public static void Update() => live.RemoveAll(p => p.Time++ >= p.Lifetime || !p.Tick());
 
 		public static void Clear() => live.Clear();
+
+		public static void DrawAll()
+		{
+			if (live.Count == 0 || Main.gameMenu)
+				return;
+			Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
+			foreach (Particle p in live)
+				p.Draw();
+			Main.spriteBatch.End();
+		}
 	}
 
 	public class PointParticle(Vector2 at, Vector2 vel, bool _, int life, float scale, Color c) : Particle
@@ -825,16 +845,33 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 	public class GenericSparkle(Vector2 at, Vector2 vel, Color c, Color bloom, float scale, int life, bool needed = false) : Particle
 	{
+		public override bool Lasts => true;
+
 		public override void Spawn()
 		{
-			for (int i = 0; i < 12; i++)
-				ArchUtil.Dust(at, DustID.RainbowMk2, (i % 4 * MathHelper.PiOver2).ToRotationVector2() * (1f + i / 2f), scale * 0.7f, c);
+			Lifetime = life;
+			for (int i = 0; i < 8; i++)
+				ArchUtil.Dust(at, DustID.RainbowMk2, (i % 4 * MathHelper.PiOver2).ToRotationVector2() * (1f + i / 2f), scale * 0.6f, c);
 		}
+
+		public override void Draw() => BossArt.Glint(at + vel * Time, c, bloom, scale * 0.6f, Time * 0.03f, Time / (float)Lifetime);
 	}
 
 	public class MediumMistParticle(Vector2 at, Vector2 vel, Color from, Color to, float scale, float opacity, float spin = 0f) : Particle
 	{
-		public override void Spawn() => ArchUtil.Dust(at, DustID.Smoke, vel, scale * 1.4f, Color.Lerp(from, to, 0.4f));
+		private readonly int variant = Main.rand.Next(3);
+		private readonly float rot = Main.rand.NextFloat(MathHelper.TwoPi);
+
+		public override bool Lasts => true;
+		public override void Spawn() => Lifetime = 40;
+
+		public override void Draw()
+		{
+			float t = Time / (float)Lifetime;
+			Vector2 pos = at + vel * 12f * (1f - MathF.Pow(1f - t, 2f));
+			Color c = Lighting.GetColor(pos.ToTileCoordinates(), Color.Lerp(from, to, MathF.Min(1f, t * 2f)));
+			BossArt.Draw(BossArt.SmokePuffs, pos - Main.screenPosition, c * (opacity / 255f * 0.6f * (1f - t)), rot + spin * Time, scale * MathHelper.Lerp(0.35f, 0.6f, t), 3, variant);
+		}
 	}
 
 	public class HealingPlus(Vector2 at, float scale, Vector2 vel, Color c, Color bloom, int life) : Particle
@@ -846,11 +883,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 	{
 		public override void Spawn()
 		{
-			for (int i = 0; i < 10; i++)
-				ArchUtil.Dust(at + Main.rand.NextVector2Circular(160f, 160f), DustID.InfernoFork, Main.rand.NextVector2Circular(3f, 3f), 1.8f);
-			// The edge of the burning area, so it's clear where it stops.
-			for (int i = 0; i < 24; i++)
-				ArchUtil.Dust(at + Main.rand.NextVector2CircularEdge(200f, 200f), DustID.Torch, Vector2.Zero, 1.8f);
+			for (int i = 0; i < 6; i++)
+				ArchUtil.Dust(at + Main.rand.NextVector2Circular(160f, 160f), DustID.InfernoFork, Main.rand.NextVector2Circular(3f, 3f), 1.6f);
+			for (int i = 0; i < 8; i++)
+				ArchUtil.Dust(at + Main.rand.NextVector2CircularEdge(200f, 200f), DustID.Torch, Vector2.Zero, 1.6f);
 		}
 	}
 
@@ -858,13 +894,14 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 	public class SparkleParticle : Particle
 	{
 		private readonly Vector2 at;
-		private readonly Color c;
+		private readonly Color c, bloom;
 		private readonly float scale, spin;
 
 		public SparkleParticle(Vector2 at, Vector2 vel, Color c, Color bloom, float scale, int life, float spin = 0f, float bloomScale = 1f, bool needed = false)
 		{
 			this.at = at;
 			this.c = c;
+			this.bloom = bloom;
 			this.scale = scale;
 			this.spin = spin;
 			Lifetime = life;
@@ -874,9 +911,25 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 		public override bool Tick()
 		{
-			for (int i = 0; i < 4; i++)
-				ArchUtil.Dust(at + (spin * Time + i * MathHelper.PiOver2).ToRotationVector2() * Main.rand.NextFloat(4f, 26f) * scale, DustID.RainbowMk2, Vector2.Zero, 0.9f, c);
+			if (Time % 4 == 0)
+				ArchUtil.Dust(at + Main.rand.NextVector2Circular(20f, 20f) * scale, DustID.RainbowMk2, Vector2.Zero, 0.8f, c);
 			return true;
+		}
+
+		public override void Draw() => BossArt.Glint(at, c, bloom, scale * 0.6f, spin * Time, Time / (float)Lifetime);
+	}
+
+	/// <summary>The Brain's telekinetic blast: a swirl that flies out along the way to its target.</summary>
+	public class PsychicPulse(Vector2 at, Vector2 reach, float scale, int life) : Particle
+	{
+		public override bool Lasts => true;
+		public override void Spawn() => Lifetime = life;
+
+		public override void Draw()
+		{
+			float t = Time / (float)Lifetime;
+			Vector2 pos = at + reach * (1f - MathF.Pow(1f - t, 3f)) - Main.screenPosition;
+			BossArt.Draw(BossArt.PsychicOrb, pos, Color.White with { A = 0 } * MathF.Sin(t * MathHelper.Pi), Time * 0.2f, scale);
 		}
 	}
 
@@ -903,11 +956,17 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			// It stops if the segment is gone, buried, or has let go of its Probe.
 			if (!npc.active || npc.type != NPCID.TheDestroyerBody || npc.ai[2] == 1f || Collision.SolidCollision(npc.Center, 1, 1))
 				return false;
-			float t = Time / (float)Lifetime;
-			float r = 48f * MathHelper.Lerp(from, to, 1f - MathF.Pow(1f - t, 4f)) + 14f;
-			for (int i = 0; i < 4; i++)
-				ArchUtil.Dust(npc.Center + (Time * 0.12f + i * MathHelper.PiOver2).ToRotationVector2() * r, DustID.RainbowMk2, npc.velocity, 0.9f, c);
 			return true;
+		}
+
+		public override void Draw()
+		{
+			float t = MathHelper.Clamp(Time / (float)Lifetime, 0f, 1f);
+			float r = 48f * MathHelper.Lerp(from, to, 1f - MathF.Pow(1f - t, 4f)) + 14f;
+			Vector2 at = npc.Center - Main.screenPosition;
+			Color glow = BossArt.Bright(c) with { A = 0 } * Utils.GetLerpValue(0f, 0.15f, t, true);
+			BossArt.Draw(BossArt.SoftGlow, at, glow * 0.3f * t, 0f, r * 2.4f / 256f);
+			BossArt.Draw(BossArt.TargetRing, at, glow * 0.9f, Time * 0.03f, r / BossArt.RingRadius);
 		}
 	}
 
@@ -915,11 +974,13 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 	{
 		private readonly NPC npc;
 		private readonly Color c;
+		private readonly float spin;
 
 		public DestroyerSparkTelegraph(NPC npc, Color c, Color bloom, float scale, int life, float spin)
 		{
 			this.npc = npc;
 			this.c = c;
+			this.spin = spin;
 			Lifetime = life;
 		}
 
@@ -929,9 +990,20 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		{
 			if (!npc.active || npc.ai[2] == 1f)
 				return false;
-			for (int i = 0; i < 4; i++)
-				ArchUtil.Dust(npc.Center + (i * MathHelper.PiOver2).ToRotationVector2() * Main.rand.NextFloat(34f), DustID.RainbowMk2, npc.velocity, 1.1f, c);
 			return true;
+		}
+
+		public override void Draw()
+		{
+			float t = MathHelper.Clamp(Time / (float)Lifetime, 0f, 1f);
+			Color bright = BossArt.Bright(c);
+			// A short line toward the player it is about to fire at.
+			if (npc.HasValidTarget)
+			{
+				Vector2 to = npc.DirectionTo(Main.player[npc.target].Center);
+				BossArt.DrawStretched(BossArt.AimLine, npc.Center + to * 130f - Main.screenPosition, bright with { A = 0 } * (0.55f * t), to.ToRotation(), new Vector2(180f / 256f, 0.6f));
+			}
+			BossArt.Glint(npc.Center, bright, Color.White, 0.55f, spin * Time, t);
 		}
 	}
 

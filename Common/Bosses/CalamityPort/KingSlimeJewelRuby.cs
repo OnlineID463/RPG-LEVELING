@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -15,7 +15,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 {
     public class KingSlimeJewelRuby : ModNPC
     {
-        public override string Texture => "Terraria/Images/Item_" + ItemID.LargeRuby;
+        public override string Texture => BossArt.Path + "CrownJewel";
 
         public static readonly SoundStyle ShatterSound = SoundID.Shatter;
         public static readonly SoundStyle ShootSound = SoundID.Item43;
@@ -499,9 +499,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
             float currentLightTelegraphDuration = emeraldMode ? EmeraldLightTelegraphDuration : RubyLightTelegraphDuration;
             float currentColorTelegraphGateValue = (emeraldMode ? EmeraldChargeGateValue_Death : BoltShootGateValue_Death) - currentLightTelegraphDuration;
 
-            int gem = emeraldMode ? ItemID.LargeEmerald : ItemID.LargeRuby;
-            Main.instance.LoadItem(gem);
-            Asset<Texture2D> tex = TextureAssets.Item[gem];
+            Asset<Texture2D> tex = emeraldMode ? BossArt.CrownJewelGreen : BossArt.CrownJewel;
             Asset<Texture2D> tex2 = tex;
 
             if (emeraldMode)
@@ -517,7 +515,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     {
                         Vector2 trailDrawPos = NPC.oldPos[i] + NPC.Size * 0.5f - screenPos;
                         Color trailColor = Color.Lime * (1f - (float)i / NPC.oldPos.Length) * 0.3f;
-                        spriteBatch.Draw(tex.Value, trailDrawPos, null, trailColor, NPC.rotation, tex.Size() * 0.5f, NPC.scale, SpriteEffects.None, 0f);
+                        spriteBatch.Draw(tex.Value, trailDrawPos, null, trailColor, NPC.rotation, tex.Size() * 0.5f, NPC.scale * 0.75f, SpriteEffects.None, 0f);
                     }
                 }
 
@@ -528,8 +526,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     alph = MathHelper.Lerp(0f, 1f, (NPC.ai[0] - currentColorTelegraphGateValue) / currentLightTelegraphDuration);
             }
 
-            Main.EntitySpriteDraw(tex.Value, NPC.Center - screenPos, tex.Frame(), Color.White, NPC.rotation, tex.Frame().Center(), 1f, SpriteEffects.None);
-            Main.EntitySpriteDraw(tex2.Value, NPC.Center - screenPos, tex2.Frame(), Color.Lerp(col, flashCol, alph).MultiplyRGBA(new Color(alph, alph, alph, 0f)), NPC.rotation, tex2.Frame().Center(), alph * 1.2f, SpriteEffects.None);
+            Main.EntitySpriteDraw(tex.Value, NPC.Center - screenPos, tex.Frame(), Color.White, NPC.rotation, tex.Frame().Center(), 0.75f, SpriteEffects.None);
+            Main.EntitySpriteDraw(tex2.Value, NPC.Center - screenPos, tex2.Frame(), Color.Lerp(col, flashCol, alph).MultiplyRGBA(new Color(alph, alph, alph, 0f)), NPC.rotation, tex2.Frame().Center(), alph * 0.9f, SpriteEffects.None);
 
             return false;
         }

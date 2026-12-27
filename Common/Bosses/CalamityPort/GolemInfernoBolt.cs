@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -12,7 +12,11 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
     public class GolemInfernoBolt : ModProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.CultistBossFireBall;
-        public override bool PreDraw(ref Color lightColor) => false; // drawn in dust
+        public override bool PreDraw(ref Color lightColor)
+        {
+            BossArt.Fireball(Projectile, BossArt.InfernoBolt, 1f);
+            return false;
+        }
 
         public override void SetDefaults()
         {
@@ -37,7 +41,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                 Projectile.Kill();
 
             // Add visual effects
-            MediumMistParticle mist = new(Projectile.Center, Main.rand.NextVector2Circular(3f, 3f), Color.Gray, Color.DarkGray, 0.5f, 192f);
+            MediumMistParticle mist = new(Projectile.Center, Main.rand.NextVector2Circular(3f, 3f), Color.Gray, Color.DarkGray, 0.6f, 120f);
             GeneralParticleHandler.SpawnParticle(mist);
             Dust.NewDustPerfect(Projectile.Center, DustID.InfernoFork, Main.rand.NextVector2Circular(2f, 2f), Scale: 1.75f);
         }

@@ -1,6 +1,6 @@
 // Ported from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic
 // Changed for this mod: runs only on Tempered and Arch Tempered bosses, damage follows the boss's level, and only the game's own
-// sounds, pictures and debuffs are used. See CREDITS.md.
+// sounds and debuffs, and our own or the game's pictures, are used. See CREDITS.md.
 using System.IO;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -12,11 +12,11 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 {
     public class HomingLaserDart : ModProjectile
     {
-        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.DeathLaser;
+        public override string Texture => BossArt.Path + "HomingDart";
 
         public override void SetStaticDefaults()
         {
-            Main.projFrames[Type] = 1;
+            Main.projFrames[Type] = 4;
             ProjectileID.Sets.TrailCacheLength[Type] = 4;
             ProjectileID.Sets.TrailingMode[Type] = 0;
         }
@@ -55,7 +55,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                 Projectile.frame++;
                 Projectile.frameCounter = 0;
             }
-            if (Projectile.frame > 0)
+            if (Projectile.frame > 3)
                 Projectile.frame = 0;
 
             Projectile.alpha -= 40;
@@ -194,11 +194,11 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
             }
         }
 
-        public override Color? GetAlpha(Color lightColor) => new Color(255, 50, 50, Projectile.alpha);
+        public override Color? GetAlpha(Color lightColor) => Color.White * Projectile.Opacity;
 
         public override bool PreDraw(ref Color lightColor)
         {
-            CalamityUtils.DrawAfterimagesCentered(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor, 1);
+            CalamityUtils.DrawAfterimagesCentered(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor, 1, scale: 0.8f);
             return false;
         }
 
