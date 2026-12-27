@@ -767,8 +767,8 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Rescuer | Utility | 4 | When a teammate dies, a ring marks the spot. Stand in it for 3 s to bring them back there with 30% life. Once per player per boss fight, and not for Hardcore characters. Multiplayer only | Devotion 15 + defeat 50 bosses with an ally nearby |
 | Outbreak | Combat | 3 | When an enemy dies, the debuffs you put on it jump to up to 3 enemies within 12 tiles, for half the time they had left | Kill 1,000 enemies that have a debuff + defeat Queen Bee |
 | Blood Magic | Combat | 4 | When you don't have enough mana, magic weapons take the rest from your life instead: 1 life for every 2 mana, but never below 20% life. Those spells deal +10% damage | Intelligence 15 + use magic weapons 2,000 times |
-| Deflect | Combat | 4 | Endurance 10, and kill 1,500 enemies with melee weapons | The first swing after a click with a melee weapon parries for 0.33 s: blocks hits from the front, returns double the damage (up to 1,000) and sends shots back. Ready again 2 s after |
-| Raise Dead | Combat | 4 | Spirit 15, and kill 1,000 enemies with minions | Every 10 kills, the last enemy you killed fights for you as a ghost for 10 s. No minion slot, no bosses |
+| Deflect | Combat | 4 | The first swing after you click with a melee weapon parries for 0.33 s: hits from the front are blocked, attackers take double the damage back (up to 1,000) and shots fly back. Ready again 2 s after. Autoswing doesn't trigger it | Endurance 10 + kill 1,500 enemies with melee weapons |
+| Raise Dead | Combat | 4 | Every 10 kills, the last enemy you killed rises as a ghost and fights for you for 10 s. Minion damage bonuses apply. Takes no minion slot. Bosses can't be raised | Spirit 15 + kill 1,000 enemies with minions |
 | Scan+ | Combat | 2 | Scan also shows the enemy's defense and contact damage | Defeat Martian Madness |
 | Heavy Blows | Class | 2 | +15% melee knockback and +3% true melee damage | Strength 20 |
 | Momentum | Class | 2 | +5% melee speed while moving | Finesse 20 |
