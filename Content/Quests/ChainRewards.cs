@@ -172,7 +172,7 @@ namespace RPGLeveling.Content.Quests
 		}
 	}
 
-	/// <summary>The Merchant's Lost Shipment.</summary>
+	/// <summary>The Merchant's Lost Shipment until 0.2.131. No longer given; kept so one already earned still works.</summary>
 	public class MerchantsPurse : ModItem
 	{
 		public override void SetDefaults()

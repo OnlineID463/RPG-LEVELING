@@ -462,7 +462,7 @@ namespace RPGLeveling.Common.Quests
 				chainSteps[q.Chain.Id] = q.Step + 1;
 				if (q.LastStep)
 				{
-					Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward(), q.Chain.RewardCount);
+					Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward(), q.Chain.Count);
 					// Rolled once here, so the message names what was really given.
 					string given = q.Chain.MainReward;
 					LuckSaid = null;

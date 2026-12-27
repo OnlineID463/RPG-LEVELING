@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.131)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.132)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.132
+
+- The Merchant's quest chain pays 10 gold at the end (40 gold in Hardmode) on top of the normal quest pay, instead of The Merchant's Purse. A purse you already earned keeps working.
 
 ## What's new in 0.2.131
 
@@ -1098,7 +1102,7 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 
 | Chain | Steps | Reward |
 |---|---|---|
-| **The Merchant's Lost Shipment** | 20 Silk; 30 kills in the Underground Desert; a treasure from a Water Chest | *The Merchant's Purse* (accessory): enemies drop 10% more coins |
+| **The Merchant's Lost Shipment** | 20 Silk; 30 kills in the Underground Desert; a treasure from a Water Chest | 10 gold, or 40 gold in Hardmode |
 | **The Dryad's Corruption** (Hardmode) | 30 Purification Powder; 100 kills in the Corruption or Crimson; a mechanical boss | *The Dryad's Charm* (accessory): +2 life per second in the Hallow, in forests and in plain caves |
 | **The Demolitionist's Big Bang** | 50 Bombs; reach the Underworld (after the Eater of Worlds or Brain of Cthulhu); 50 kills with explosives | *Powder Keg Hat* (vanity) |
 | **The Wizard's Lost Tome** (after Plantera) | 10 Ectoplasm; 3 Necromancers; the Lunatic Cultist (after Golem) | *The Lost Tome* (magic, 48 damage): throws three pages that hang in the air, then dive at the nearest enemy, up to twice each |
@@ -1138,7 +1142,6 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | Dryad | 50 Purification Powder. While the Steampunker lives in your world, also a 1 in 3 chance of 50 Green Solution |
 | Arms Dealer | 200 bullets of one random kind, from Musket Balls to Luminite Bullets |
 | Goblin Tinkerer | 3 random gems of the tier a hard quest gives at your level |
-| Merchant | 5 more gold, or 20 in Hardmode |
 | Witch Doctor | 20 flasks of one random kind. Hardmode and Plantera add stronger kinds |
 | Golfer | 5 Luck Potions, and a 10% chance of Golf Cart Keys |
 | Zoologist | 2 each of 3 random critters, and a gold critter 1 time in 4 |

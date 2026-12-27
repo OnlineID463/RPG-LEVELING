@@ -22,6 +22,11 @@ namespace RPGLeveling.Common.Quests
 		public readonly List<string> Story = new();
 		public Func<int> Reward;
 		public int RewardCount = 1;
+		/// <summary>For a count that grows with the world (the Merchant's gold).</summary>
+		public Func<int> CountNow;
+		public int Count => CountNow?.Invoke() ?? RewardCount;
+		/// <summary>What the Journal says was given, when the count could have changed since.</summary>
+		public string JournalReward;
 		/// <summary>Kills added to an ability's counter at the end (the Demolitionist's explosive kills).</summary>
 		public string Counter;
 		public int CounterAmount;
@@ -43,7 +48,7 @@ namespace RPGLeveling.Common.Quests
 
 		public static string Name(int type, int count) => (count > 1 ? $"{count}x " : "") + Lang.GetItemNameValue(type);
 		/// <summary>The chain's own reward, without the extras, which can differ by world state or luck.</summary>
-		public string MainReward => Name(Reward(), RewardCount);
+		public string MainReward => Name(Reward(), Count);
 		public string RewardName => MainReward + (ExtraText != null ? $", {ExtraText()}" : Extra != null ? $", {Name(Extra().Type, Extra().Count)}" : "");
 	}
 
@@ -117,9 +122,10 @@ namespace RPGLeveling.Common.Quests
 		{
 			All.Clear();
 
-			var m = New("shipment", NPCID.Merchant, "The Merchant's Lost Shipment", ModContent.ItemType<Content.Quests.MerchantsPurse>);
-			m.Extra = () => (ItemID.GoldCoin, Main.hardMode ? 20 : 5);
-			m.ExtraText = () => $"{(Main.hardMode ? 20 : 5)} more gold";
+			var m = New("shipment", NPCID.Merchant, "The Merchant's Lost Shipment", () => ItemID.GoldCoin);
+			// Damar, 27 Dec: plain gold, well over a normal quest's pay, instead of the purse.
+			m.CountNow = () => Main.hardMode ? 40 : 10;
+			m.JournalReward = "a big bag of gold";
 			m.Step(QuestStage.Start, false, "Bring 20 Silk",
 				"A whole shipment of mine never arrived. Before I send anyone after it I need new sacks. Twenty Silk, and I'll tell you the rest.",
 				"The new sacks are sewn. The shipment was last seen crossing the desert.")
@@ -130,7 +136,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(30, (_, p) => p.ZoneUndergroundDesert);
 			m.Step(QuestStage.Start, true, "Bring a treasure from a Water Chest",
 				"The rest went down with the ship. Bring me what's in a sunken chest: Water Walking Boots, a Breathing Reed, a Trident, Flippers or an Inner Tube.",
-				"The last of the shipment is home from the sea floor. The Merchant gave you the purse that was packed on top.")
+				"The last of the shipment is home from the sea floor. The Merchant paid you in gold, and only counted it twice.")
 				.Need(1, "Water Chest treasure", ItemID.WaterWalkingBoots, ItemID.BreathingReed, ItemID.Trident, ItemID.Flipper, ItemID.FloatingTube);
 
 			var d = New("corruption", NPCID.Dryad, "The Dryad's Corruption", ModContent.ItemType<Content.Quests.DryadsCharm>);
