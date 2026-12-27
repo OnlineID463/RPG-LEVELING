@@ -480,7 +480,7 @@ Configs: {
 
 		TemperedBossSpeedPercent: {
 			Label: Tempered boss speed (%)
-			Tooltip: How fast a Tempered boss moves compared with normal. Its parts follow it. Not the Wall of Flesh, Eater of Worlds, Golem, Brain of Cthulhu or Moon Lord.
+			Tooltip: How fast a Tempered boss moves compared with normal. Its parts follow it. Not the Wall of Flesh, Golem or Moon Lord, or the bosses with Calamity's moves (King Slime, Eye of Cthulhu, Eater of Worlds, Brain of Cthulhu).
 		}
 
 		ArchBossSpeedPercent: {
@@ -2215,10 +2215,6 @@ Buffs: {
 }
 
 NPCs: {
-	ArchNinja.DisplayName: Ninja
-	ArchCourtSlime.DisplayName: Royal Court Slime
-	ArchServant.DisplayName: Servant of Cthulhu
-	ArchBrainIllusion.DisplayName: Brain of Cthulhu
 	ArchHornet.DisplayName: Royal Guard
 	ArchBeeCloud.DisplayName: Bee Swarm
 	ArchCourtCrystal.DisplayName: Crystal Courtier
@@ -2230,6 +2226,10 @@ NPCs: {
 	ArchSkull.DisplayName: Cursed Skull
 	ArchHungry.DisplayName: The Hungry
 	ArchBigBubble.DisplayName: Arch Big Bubble
+	BloodBomb.DisplayName: Blood Bomb
+	BrainIllusion.DisplayName: Brain of Cthulhu
+	FalseBrain.DisplayName: Brain of Cthulhu
+	KingSlimeJewelRuby.DisplayName: Crown Jewel
 }
 
 Projectiles: {
@@ -2241,11 +2241,8 @@ Projectiles: {
 	TurretBolt.DisplayName: Turret Bolt
 	UplinkBolt.DisplayName: Uplink Bolt
 	GlowcapSpore.DisplayName: Glowcap Spore
-	ArchPsychicWave.DisplayName: Psychic Wave
 	ArchShuriken.DisplayName: Shuriken
 	ArchDustShot.DisplayName: Blood Tear
-	ArchWatcherLaser.DisplayName: Eye Laser
-	ArchCorruptCloud.DisplayName: Corrupt Cloud
 	ArchBee.DisplayName: Bee
 	ArchShard.DisplayName: Crystal Shard
 	ArchBolt.DisplayName: Laser
@@ -2275,6 +2272,13 @@ Projectiles: {
 	DeflectedShot.DisplayName: Deflected Shot
 	RaisedGhost.DisplayName: Raised Ghost
 	ThrownBrew.DisplayName: Thrown Brew
+	BloodBombRTS.DisplayName: Blood Bomb
+	BloodScythe.DisplayName: Blood Scythe
+	IchorShower.DisplayName: Ichor Shower
+	JewelProjectile.DisplayName: Jewel Bolt
+	ShadowflameFireball.DisplayName: Shadowflame Fireball
+	TelekineticBlast.DisplayName: Telekinetic Blast
+	TelekineticEnemyGrab.DisplayName: Thrown Creature
 }
 
 Tiles.MissingMasterpieceTile.MapEntry: The Missing Masterpiece

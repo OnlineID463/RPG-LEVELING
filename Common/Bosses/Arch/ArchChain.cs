@@ -21,7 +21,7 @@ namespace RPGLeveling.Common.Bosses.Arch
 		private int chainCount, chainWait, chainRest, linkTicks, chainLast = -1;
 		private int chainUsed; // bit per cooldown slot already used in this chain
 
-		private static bool Chains(NPC npc) => npc.type is not (NPCID.EaterofWorldsHead or NPCID.SkeletronPrime or NPCID.PrimeCannon
+		private static bool Chains(NPC npc) => npc.type is not (NPCID.SkeletronPrime or NPCID.PrimeCannon
 			or NPCID.PrimeLaser or NPCID.PrimeSaw or NPCID.PrimeVice) && ArchUtil.IsArch(npc);
 
 		private static bool ChainLow(NPC npc) => ArchUtil.LifeFrac(npc) * 100f <= LevelingConfig.Instance.ChainAttacksBelowLifePercent;

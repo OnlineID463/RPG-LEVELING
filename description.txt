@@ -8,3 +8,5 @@ Vanilla RPG Experience adds RPG progression to Terraria.
 - Bosses scale up with the extra power players can have at the current progression.
 
 Press K (rebindable) to open the leveling menu. Every number can be adjusted in the mod config.
+
+Tempered King Slime, Eye of Cthulhu, Eater of Worlds and Brain of Cthulhu use code from the Calamity Mod, credit to Azafure, LLC: https://github.com/CalamityTeam/CalamityModPublic

@@ -27,13 +27,14 @@ namespace RPGLeveling.Common.NPCs
 		/// <summary>
 		/// Damar (24 Dec): Tempered bosses weren't fast enough. A boss's own body (not its parts, which follow it)
 		/// travels further along its own path each tick, without touching its velocity, so it never compounds.
-		/// Left out: the Wall of Flesh (own speed rule), the Eater (hunts on its own), Golem, the Brain and Moon Lord.
+		/// Left out: the Wall of Flesh (own speed rule), Golem, Moon Lord, and the bosses that fight with Calamity's moves
+		/// (King Slime, the Eye, the Eater and the Brain), which already have their own speeds.
 		/// </summary>
 		public override void PostAI(NPC npc)
 		{
 			KeepSize(npc);
 			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Normal || !npc.boss || npc.velocity == Vector2.Zero
-				|| npc.type is NPCID.WallofFlesh or NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail
+				|| npc.type is NPCID.WallofFlesh or NPCID.KingSlime or NPCID.EyeofCthulhu or NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail
 				or NPCID.Golem or NPCID.BrainofCthulhu or NPCID.MoonLordCore)
 				return;
 			// Not during one of our own attacks: those steer to exact spots and would overshoot.
@@ -56,12 +57,12 @@ namespace RPGLeveling.Common.NPCs
 		private float keptScale;
 
 		/// <summary>
-		/// King Slime and Queen Slime set their own size every tick, which wiped out the bigger Tempered size. This puts
-		/// it back after their AI, growing up from the ground.
+		/// Queen Slime sets her own size every tick, which wiped out the bigger Tempered size. This puts it back after
+		/// her AI, growing up from the ground. (King Slime's own code does it for him.)
 		/// </summary>
 		private void KeepSize(NPC npc)
 		{
-			if (!variantScaled || npc.type is not (NPCID.KingSlime or NPCID.QueenSlimeBoss) || npc.scale == keptScale)
+			if (!variantScaled || npc.type != NPCID.QueenSlimeBoss || npc.scale == keptScale)
 				return;
 			Grow(npc, Cfg.TemperedBossSizePercent / 100f, true);
 			keptScale = npc.scale;
@@ -97,7 +98,7 @@ namespace RPGLeveling.Common.NPCs
 
 		/// <summary>Damar (24 Dec): Tempered and Arch Tempered Eater segments get extra health, so a maxed
 		/// character can't cut through one per hit.</summary>
-		private const float EaterSegmentExtra = 2.5f; // Damar 24 Dec: x3, then x5; 25 Dec: twice the segments, half the health each
+		private const float EaterSegmentExtra = 5.6f; // Damar wanted 140 segments at x2.5; Calamity's worm has 62 or 57, so the same total health
 
 		private static float VariantHealthBase(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
 		{

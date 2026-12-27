@@ -34,6 +34,7 @@ namespace RPGLeveling
 			Rescue,
 			DeflectShot,
 			SoulLink,
+			BrainIllusionHit
 		}
 
 		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
@@ -213,6 +214,10 @@ namespace RPGLeveling
 				case MessageType.DeflectShot:
 					// Deflect: client -> server, an enemy shot was sent back.
 					Common.Abilities.DeflectPlayer.ReceiveShot(reader.ReadInt16(), reader.ReadByte());
+					break;
+				case MessageType.BrainIllusionHit:
+					// Client -> server: an illusion of the Tempered Brain was hit.
+					Common.Bosses.CalamityPort.FalseBrain.ReceiveHit(reader.ReadInt16(), whoAmI);
 					break;
 				case MessageType.SoulLink:
 					Common.Abilities.SoulLinkPlayer.Receive(reader);
