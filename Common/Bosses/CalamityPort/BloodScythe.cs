@@ -104,9 +104,9 @@ public class BloodScythe : ModProjectile
             // DO NOT REMOVE THESE "UNNECESSARY" FLOAT CASTS. THIS WILL BREAK THE AFTERIMAGES.
             float interpolant = ((float)(Projectile.oldPos.Length - i) / (float)Projectile.oldPos.Length);
             if (i > 0)
-                Main.EntitySpriteDraw(tex, drawPos, null, drawColor * 0.5f, afterimageRot, tex.Size() * 0.5f, Projectile.scale * interpolant * 0.85f, SpriteEffects.None);
+                Main.EntitySpriteDraw(tex, drawPos, null, drawColor * 0.5f, afterimageRot, tex.Size() * 0.5f, Projectile.scale * interpolant, SpriteEffects.None);
         }
-        Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition + new Vector2(0f, Projectile.gfxOffY), null, Color.White, Projectile.rotation, tex.Size() * 0.5f, Projectile.scale * 0.85f, SpriteEffects.None);
+        Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition + new Vector2(0f, Projectile.gfxOffY), null, Color.White, Projectile.rotation, tex.Size() * 0.5f, Projectile.scale, SpriteEffects.None);
 
         return false;
     }

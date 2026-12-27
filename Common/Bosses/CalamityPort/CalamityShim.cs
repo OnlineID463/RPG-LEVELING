@@ -595,7 +595,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 				npc.velocity = want;
 		}
 
-		public static void DrawAfterimagesCentered(Projectile p, int mode, Color light, int step = 1, Texture2D texture = null, float scale = 1f)
+		public static void DrawAfterimagesCentered(Projectile p, int mode, Color light, int step = 1, Texture2D texture = null)
 		{
 			texture ??= TextureAssets.Projectile[p.type].Value;
 			Rectangle frame = texture.Frame(1, Math.Max(1, Main.projFrames[p.type]), 0, p.frame);
@@ -604,8 +604,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			for (int i = p.oldPos.Length - 1; i >= 0; i -= step)
 				if (p.oldPos[i] != Vector2.Zero)
 					Main.EntitySpriteDraw(texture, p.oldPos[i] + p.Size / 2f - Main.screenPosition + Vector2.UnitY * p.gfxOffY, frame,
-						c * ((p.oldPos.Length - i) / (float)(p.oldPos.Length + 1)), p.rotation, frame.Size() / 2f, p.scale * scale, fx);
-			Main.EntitySpriteDraw(texture, p.Center - Main.screenPosition + Vector2.UnitY * p.gfxOffY, frame, c, p.rotation, frame.Size() / 2f, p.scale * scale, fx);
+						c * ((p.oldPos.Length - i) / (float)(p.oldPos.Length + 1)), p.rotation, frame.Size() / 2f, p.scale, fx);
+			Main.EntitySpriteDraw(texture, p.Center - Main.screenPosition + Vector2.UnitY * p.gfxOffY, frame, c, p.rotation, frame.Size() / 2f, p.scale, fx);
 		}
 
 		public static Vector2 RotateDirectionTowards(this Vector2 v, float angle, float max) => v.ToRotation().AngleTowards(angle, max).ToRotationVector2();
@@ -870,7 +870,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			float t = Time / (float)Lifetime;
 			Vector2 pos = at + vel * 12f * (1f - MathF.Pow(1f - t, 2f));
 			Color c = Lighting.GetColor(pos.ToTileCoordinates(), Color.Lerp(from, to, MathF.Min(1f, t * 2f)));
-			BossArt.Draw(BossArt.SmokePuffs, pos - Main.screenPosition, c * (opacity / 255f * 0.6f * (1f - t)), rot + spin * Time, scale * MathHelper.Lerp(0.35f, 0.6f, t), 3, variant);
+			BossArt.Draw(BossArt.SmokePuffs, pos - Main.screenPosition, c * (opacity / 255f * 0.6f * (1f - t)), rot + spin * Time, scale * MathHelper.Lerp(0.65f, 1.1f, t), 3, variant);
 		}
 	}
 

@@ -16,7 +16,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		public const string Path = "RPGLeveling/Assets/Boss/";
 
 		/// <summary>How far the bright line of TargetRing and the outer edge of InfernoCircle are from the image's centre, in pixels.</summary>
-		public const float RingRadius = 104f, InfernoRadius = 160f;
+		public const float RingRadius = 104f, InfernoRadius = 200f;
 
 		private static Asset<Texture2D> Get(ref Asset<Texture2D> slot, string name) => slot ??= ModContent.Request<Texture2D>(Path + name);
 
@@ -70,7 +70,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		{
 			Vector2 at = p.Center - Main.screenPosition;
 			Rectangle src = art.Value.Frame(1, 4, 0, (int)(Main.GameUpdateCount / 5 + (uint)p.whoAmI) % 4);
-			Main.EntitySpriteDraw(art.Value, at, src, Color.White, p.velocity.ToRotation() + MathHelper.PiOver2, new Vector2(src.Width / 2f, 18f), scale, SpriteEffects.None);
+			Main.EntitySpriteDraw(art.Value, at, src, Color.White, p.velocity.ToRotation() + MathHelper.PiOver2, new Vector2(src.Width / 2f, 13f), scale, SpriteEffects.None);
 		}
 	}
 }

@@ -68,7 +68,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
             if (Projectile.timeLeft > TimeLeft - 5)
                 return false;
 
-            CalamityUtils.DrawAfterimagesCentered(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor, 1, scale: 0.75f);
+            CalamityUtils.DrawAfterimagesCentered(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor, 1);
             return false;
         }
 
