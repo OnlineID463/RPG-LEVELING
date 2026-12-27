@@ -33,6 +33,7 @@ namespace RPGLeveling
 			DeathXPNote,
 			Rescue,
 			DeflectShot,
+			SoulLink,
 		}
 
 		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
@@ -212,6 +213,9 @@ namespace RPGLeveling
 				case MessageType.DeflectShot:
 					// Deflect: client -> server, an enemy shot was sent back.
 					Common.Abilities.DeflectPlayer.ReceiveShot(reader.ReadInt16(), reader.ReadByte());
+					break;
+				case MessageType.SoulLink:
+					Common.Abilities.SoulLinkPlayer.Receive(reader);
 					break;
 				case MessageType.Rescue:
 					// Rescuer: server -> clients (ring, progress, and the respawn itself).

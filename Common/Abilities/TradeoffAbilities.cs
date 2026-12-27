@@ -271,6 +271,7 @@ namespace RPGLeveling.Common.Abilities
 			{
 				if (info.Damage <= 1)
 					return;
+				Player.GetModPlayer<ComboAbilitiesPlayer>().StaggeredHit = info.Damage; // Payback still counts the full hit
 				float total = info.Damage * StaggerSurcharge - 1f;
 				drains.Add(new[] { total, total / StaggerTicks });
 				info.Damage = 1;

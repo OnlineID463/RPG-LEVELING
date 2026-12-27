@@ -40,7 +40,7 @@ namespace RPGLeveling.Common.Abilities
 		// 26 Dec, playstyles (Damar)
 		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf, Rescuer,
 		// 27 Dec (Damar)
-		Outbreak, BloodMagic, Deflect, RaiseDead,
+		Outbreak, BloodMagic, Deflect, RaiseDead, Pincushion, Payback, Spellweaver, SoulLink,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -93,6 +93,10 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.BloodMagic] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.Deflect] = AbilityTag.Defense | AbilityTag.Class,
 			[AbilityId.RaiseDead] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.Pincushion] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.Payback] = AbilityTag.Offense | AbilityTag.Defense,
+			[AbilityId.Spellweaver] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.SoulLink] = AbilityTag.Support,
 			[AbilityId.HomeTurf] = AbilityTag.Defense | AbilityTag.Events | AbilityTag.Building,
 			[AbilityId.Unburdened] = AbilityTag.Offense | AbilityTag.Mobility,
 			[AbilityId.HeavyBlows] = AbilityTag.Offense | AbilityTag.Class,
@@ -177,7 +181,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Sunspot] = AbilityTag.Events | AbilityTag.Offense,
 		};
 		/// <summary>Only exists in multiplayer: hidden and unusable in single player (Damar).</summary>
-		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand or AbilityId.FieldMedic or AbilityId.Rescuer;
+		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand or AbilityId.FieldMedic or AbilityId.Rescuer or AbilityId.SoulLink;
 
 		private static readonly System.Collections.Generic.HashSet<AbilityId> HardmodeOnly = new()
 		{
@@ -244,6 +248,14 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Stat(StatType.Endurance, 10), N("meleeWeaponKills", 1500, "Kill 1,500 enemies with melee weapons"));
 			Add(AbilityId.RaiseDead, "Raise Dead", C, 4, ItemID.AbigailsFlower, "Every 10 kills, the last enemy you killed rises as a ghost and fights for you for 10 seconds. Stronger enemies make stronger ghosts, and minion damage bonuses apply. Takes no minion slot. Bosses can't be raised",
 				Requirement.Stat(StatType.Spirit, 15), N("minionKills", 1000, "Kill 1,000 enemies with minions"));
+			Add(AbilityId.Pincushion, "Pincushion", C, 3, ItemID.BoneJavelin, "Thrown weapons stay stuck in an enemy, up to 8. Stop throwing for 1 second and they all rip out, each dealing 40% of its hit again. Explosives don't stick",
+				Requirement.Stat(StatType.Throwing, 12), N("thrownKills", 1000, "Kill 1,000 enemies with thrown weapons"));
+			Add(AbilityId.Payback, "Payback", C, 4, ItemID.ThornsPotion, "Damage you take from enemies is stored, up to half your max life. Once it's full, your next melee hit releases a blast for 5 times that much within 15 tiles",
+				Requirement.Stat(StatType.Endurance, 15), N("damageTaken", 20000, "Take 20,000 damage"));
+			Add(AbilityId.Spellweaver, "Spellweaver", C, 3, ItemID.SpellTome, "Hit with 3 different magic weapons within 6 seconds, and the third sets off a burst for 150% of its damage within 6 tiles (8 second cooldown)",
+				Requirement.Stat(StatType.Intelligence, 12), N("magicUses", 3000, "Use magic weapons 3,000 times"));
+			Add(AbilityId.SoulLink, "Soul Link", U, 3, ItemID.BandofRegeneration, "You're linked to the nearest ally within 40 tiles: you take 30% of the damage they would take, and half of your life regeneration also heals them. Stops while you're at 25% life or less. Multiplayer only",
+				Requirement.Stat(StatType.Devotion, 12), N("allyKills", 300, "Kill 300 enemies with an ally nearby"));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.
