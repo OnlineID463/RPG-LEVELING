@@ -69,7 +69,7 @@ namespace RPGLeveling.Common.Proficiency
 		LongRangeDamage,    // Bows, Long Shot: damage to enemies over 30 tiles away
 		NoNearbyDR,         // Bows, Keep Your Distance: damage reduction while no enemy is within 10 tiles
 		FocusStack,         // Bows, Hunter's Mark: damage per hit in a row on the same enemy, up to 5
-		OpenerDamage,       // Throwing, Assassinate: damage to enemies above 90% life
+		OpenerDamage,       // Throwing, Assassinate: damage to enemies above 75% life
 		HurtDamage,         // Throwing, Vengeful Toss: damage for 3s after you are hit
 		MovingDamage,       // Throwing, Strike and Fade: damage while moving fast
 		ManaFractionDamage, // Magic, Full Reservoir: damage scaling with how full your mana is

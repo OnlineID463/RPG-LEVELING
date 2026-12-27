@@ -33,26 +33,11 @@ namespace RPGLeveling.Common.NPCs
 		public override void PostAI(NPC npc)
 		{
 			KeepSize(npc);
-			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Normal || !npc.boss || npc.velocity == Vector2.Zero
-				|| npc.type is NPCID.WallofFlesh or NPCID.KingSlime or NPCID.EyeofCthulhu or NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail
-				or NPCID.Golem or NPCID.BrainofCthulhu or NPCID.MoonLordCore)
-				return;
-			// Not during one of our own attacks: those steer to exact spots and would overshoot.
-			if (npc.TryGetGlobalNPC(out global::RPGLeveling.Common.Bosses.Arch.ArchMoves m) && m.Move != 0)
-				return;
-			float pct = Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch ? Cfg.ArchBossSpeedPercent : Cfg.TemperedBossSpeedPercent;
-			if (pct <= 100)
-				return;
-			Vector2 extra = npc.velocity * ((pct - 100) / 100f);
-			// Bosses that walk or hop stop at the ground like any other step. Without this a falling King Slime was pushed
-			// into it, and the game never stops something that is already inside a block (Damar, 26 Dec: he kept sinking).
-			if (!npc.noTileCollide)
-			{
-				bool drop = npc.HasValidTarget && Main.player[npc.target].Top.Y > npc.Bottom.Y;
-				extra = Collision.TileCollision(npc.position, extra, npc.width, npc.height, drop, drop);
-			}
-			npc.position += extra;
 		}
+
+		/// <summary>Damar (26 Dec): a Tempered or Arch Tempered Destroyer's Probes have 3 times the health.</summary>
+		private static float ProbeLife(NPC npc) => npc.type == NPCID.Probe
+			&& global::RPGLeveling.Common.Bosses.CalamityPort.CalamityGlobalNPC.VariantFor(npc) != global::RPGLeveling.Common.Bosses.BossVariant.Normal ? 3f : 1f;
 
 		private float keptScale;
 
@@ -85,6 +70,9 @@ namespace RPGLeveling.Common.NPCs
 		/// <summary>Damar (23 Dec): Tempered or Arch Tempered boss (and its parts). Set on the server.</summary>
 		public global::RPGLeveling.Common.Bosses.BossVariant Variant;
 
+		/// <summary>The hardest a Tempered or Arch Tempered boss can hit by touch in a Classic world, before defenses.</summary>
+		private const float MostTouch = 850f;
+
 		private static float RushExtra => 1f + Cfg.BossRushExtraPercent / 100f;
 
 		/// <summary>Damar (24 Dec): every Tempered boss is this level, and as strong as Moon Lord before its own buffs.</summary>
@@ -110,9 +98,10 @@ namespace RPGLeveling.Common.NPCs
 		/// <summary>Extra damage (contact and projectiles) for a Tempered or Arch Tempered boss.</summary>
 		public static float VariantDamage(NPC npc)
 		{
-			if (!npc.TryGetGlobalNPC(out LevelGlobalNPC g))
+			if (!npc.TryGetGlobalNPC(out LevelGlobalNPC _))
 				return 1f;
-			return g.Variant switch
+			// A helper without its own variant (a hook, a bubble) goes by the boss it serves.
+			return global::RPGLeveling.Common.Bosses.CalamityPort.CalamityGlobalNPC.VariantFor(npc) switch
 			{
 				global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, true, false) * Cfg.TemperedDamagePercent / 100f,
 				global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.Lift(npc, true, false) * Cfg.ArchDamagePercent / 100f * RushExtra,
@@ -279,7 +268,7 @@ namespace RPGLeveling.Common.NPCs
 				ApplyEliteScale(npc);
 			}
 			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * VariantHealth(npc, Variant) * UnderCapHealth(npc)
-				* global::RPGLeveling.Common.Bosses.Arch.ArchProbe.ExtraLife(npc)));
+				* ProbeLife(npc)));
 			npc.life = Math.Max(1, (int)(npc.lifeMax * lifeFraction));
 			npc.netUpdate = true;
 		}
@@ -315,8 +304,16 @@ namespace RPGLeveling.Common.NPCs
 				modifiers.SourceDamage *= MobLevels.DamageFor(npc, Level);
 			if (Elite)
 				modifiers.SourceDamage *= Cfg.EliteDamageMultiplier;
-			if (Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal)
-				modifiers.SourceDamage *= VariantDamage(npc);
+			float extra = VariantDamage(npc);
+			if (extra != 1f)
+			{
+				modifiers.SourceDamage *= extra;
+				// Some of Calamity's charges hit for double. On top of the Tempered numbers that kills outright, so a touch has a ceiling.
+				float hit = npc.damage * extra * (Level > 0 ? MobLevels.DamageFor(npc, Level) : 1f);
+				float most = MostTouch * Main.GameModeInfo.EnemyDamageMultiplier;
+				if (hit > most)
+					modifiers.SourceDamage *= most / hit;
+			}
 		}
 
 		// Boss defense scales with the boss tables. Done per hit so bosses that change their own defense mid-fight
@@ -501,8 +498,7 @@ namespace RPGLeveling.Common.NPCs
 					return;
 				// Damar (24 Dec, "my inventory keeps getting full of them"): nothing a boss brings drops gems: its
 				// parts and segments, its minions, or anything killed while a boss is alive.
-				if (IsBossLike(npc) || npc.ModNPC is global::RPGLeveling.Content.Bosses.Arch.ArchMinion
-					|| global::RPGLeveling.Common.Bosses.BossVariantSystem.AnyBossAlive(npc.whoAmI))
+				if (IsBossLike(npc) || global::RPGLeveling.Common.Bosses.BossVariantSystem.AnyBossAlive(npc.whoAmI))
 					return;
 			}
 			int maxTier = Progression.MaxImbueTier;

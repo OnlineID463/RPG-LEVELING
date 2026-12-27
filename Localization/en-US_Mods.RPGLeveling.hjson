@@ -478,16 +478,6 @@ Configs: {
 			Tooltip: Tempered and Arch Tempered bosses get this much of their health, on top of everything else. The Eater of Worlds has its own rule.
 		}
 
-		TemperedBossSpeedPercent: {
-			Label: Tempered boss speed (%)
-			Tooltip: How fast a Tempered boss moves compared with normal. Its parts follow it. Not the Wall of Flesh, Golem or Moon Lord, or the bosses with Calamity's moves (King Slime, Eye of Cthulhu, Eater of Worlds, Brain of Cthulhu).
-		}
-
-		ArchBossSpeedPercent: {
-			Label: Arch Tempered boss speed (%)
-			Tooltip: The same for Arch Tempered bosses.
-		}
-
 		TemperedBossSizePercent: {
 			Label: Tempered boss size (%)
 			Tooltip: How big Tempered and Arch Tempered bosses are, picture and hitbox, compared with normal. The Wall of Flesh and Moon Lord keep their normal size.
@@ -511,16 +501,6 @@ Configs: {
 		TemperingGemDropPercent: {
 			Label: Tempering Gem drop chance from elites (%)
 			Tooltip: After Plantera, the chance that an elite enemy drops a Tempering Gem.
-		}
-
-		ChainAttacksBelowLifePercent: {
-			Label: Bosses chain attacks below this life (%)
-			Tooltip: Tempered and Arch Tempered bosses follow one special attack with another from this much life: 2 in a row, then 3 in a row from 20% life. 0 turns it off.
-		}
-
-		TemperedAttackGapPercent: {
-			Label: Tempered time between attacks (%)
-			Tooltip: Tempered bosses use the Arch Tempered moves, with this much time between attacks compared with Arch Tempered.
 		}
 
 		TemperedExtraDefense: {
@@ -2188,16 +2168,6 @@ Buffs: {
 		Description: It has decided you are its tree
 	}
 
-	ArchHooked: {
-		DisplayName: Arch Hooked
-		Description: Mods.RPGLeveling.Buffs.ArchHooked.Description
-	}
-
-	ArchParalysis: {
-		DisplayName: Arch Paralysis
-		Description: Mods.RPGLeveling.Buffs.ArchParalysis.Description
-	}
-
 	BrittleBrew: {
 		DisplayName: Brittle Brew
 		Description: Mods.RPGLeveling.Buffs.BrittleBrew.Description
@@ -2215,21 +2185,11 @@ Buffs: {
 }
 
 NPCs: {
-	ArchHornet.DisplayName: Royal Guard
-	ArchBeeCloud.DisplayName: Bee Swarm
-	ArchCourtCrystal.DisplayName: Crystal Courtier
-	ArchMiniWorm.DisplayName: Severed Segment
-	ArchSpore.DisplayName: Spore Cloud
-	ArchTentacle.DisplayName: Overgrowth
-	ArchEmpressImage.DisplayName: Empress of Light
-	ArchRift.DisplayName: Lunar Rift
-	ArchSkull.DisplayName: Cursed Skull
-	ArchHungry.DisplayName: The Hungry
-	ArchBigBubble.DisplayName: Arch Big Bubble
 	BloodBomb.DisplayName: Blood Bomb
 	BrainIllusion.DisplayName: Brain of Cthulhu
 	FalseBrain.DisplayName: Brain of Cthulhu
 	KingSlimeJewelRuby.DisplayName: Crown Jewel
+	PlanterasFreeTentacle.DisplayName: Plantera's Tentacle
 }
 
 Projectiles: {
@@ -2241,34 +2201,9 @@ Projectiles: {
 	TurretBolt.DisplayName: Turret Bolt
 	UplinkBolt.DisplayName: Uplink Bolt
 	GlowcapSpore.DisplayName: Glowcap Spore
-	ArchShuriken.DisplayName: Shuriken
-	ArchDustShot.DisplayName: Blood Tear
-	ArchBee.DisplayName: Bee
-	ArchShard.DisplayName: Crystal Shard
-	ArchBolt.DisplayName: Laser
-	ArchBomb.DisplayName: Bomb
-	ArchHook.DisplayName: Hook
-	ArchSunPillar.DisplayName: Sun Pillar
-	ArchBubble.DisplayName: Bubble
-	ArchPrisonBubble.DisplayName: Bubble
-	ArchSharknado.DisplayName: Sharknado
-	ArchLance.DisplayName: Ethereal Lance
-	ArchSunRay.DisplayName: Sun Dance
-	ArchPrismBolt.DisplayName: Prismatic Bolt
-	ArchSeed.DisplayName: Seed
-	ArchCultistShot.DisplayName: Spell
-	ArchRiftShot.DisplayName: Rift Shot
-	ArchPhantasmalEye.DisplayName: Phantasmal Eye
-	ArchGravityWell.DisplayName: Gravity Well
-	ArchSphere.DisplayName: Phantasmal Sphere
-	ArchIceLine.DisplayName: Ice Line
 	SecretOwl.DisplayName: Owl
 	SecretBird.DisplayName: Bird
 	SecretReflection.DisplayName: Reflection
-	ArchEyeBolt.DisplayName: Arch Eye Bolt
-	ArchDrone.DisplayName: Arch Drone
-	ArchDroneBolt.DisplayName: Arch Drone Bolt
-	ArchProbeBomb.DisplayName: Arch Probe Bomb
 	DeflectedShot.DisplayName: Deflected Shot
 	RaisedGhost.DisplayName: Raised Ghost
 	ThrownBrew.DisplayName: Thrown Brew
@@ -2279,6 +2214,17 @@ Projectiles: {
 	ShadowflameFireball.DisplayName: Shadowflame Fireball
 	TelekineticBlast.DisplayName: Telekinetic Blast
 	TelekineticEnemyGrab.DisplayName: Thrown Creature
+	CursedFire.DisplayName: Cursed Fire
+	DestroyerCursedLaser.DisplayName: Cursed Laser
+	DestroyerElectricLaser.DisplayName: Electric Laser
+	GolemInfernoBlast.DisplayName: Inferno Blast
+	GolemInfernoBolt.DisplayName: Inferno Bolt
+	HomingGasBulb.DisplayName: Gas Bulb
+	HomingGasBulbSporeGas.DisplayName: Spore Gas
+	HomingLaserDart.DisplayName: Homing Laser Dart
+	Shadowflamethrower.DisplayName: Shadowflame
+	SporeGasPlantera.DisplayName: Spore Gas
+	ThornBallSpike.DisplayName: Thorn
 }
 
 Tiles.MissingMasterpieceTile.MapEntry: The Missing Masterpiece

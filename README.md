@@ -2,14 +2,43 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.126)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.127)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
 
+## What's new in 0.2.127
+
+**Every Tempered and Arch Tempered boss now fights with the Calamity Mod's moves.** 0.2.126 did the first four, and this does the other 14. Tempered is Calamity's Revengeance version and Arch Tempered its Death version. You don't need Calamity installed, and normal bosses don't change. Life thresholds below are Tempered, with Arch in brackets where it differs.
+
+- **Queen Bee:** dashes, swarms and stinger volleys from the start, double stingers below 85% life (triple Arch). Below half life she fires stinger arcs into diagonal dashes and drops bees as she charges. Below 30% the dashes get shorter and there are more of them, and below 10% she keeps up a triple stinger barrage (five Arch). Arch hives send out hornets too.
+- **Skeletron:** charges and spins with skulls, and grows his hands back at half life. The Arch one starts with four hands.
+- **Deerclops:** double waves of ice spikes, shadow hands and thrown rubble. Leave the ring of dust around it and it takes far less damage.
+- **Wall of Flesh:** speeds up at 66% and 33% life. The eyes fire lasers and demon sickles. The Arch one's eyes come off the wall at low life and chase you.
+- **Queen Slime:** takes off at half life, with gel spreads, crystal spikes and slams that send out shockwaves.
+- **The Destroyer:** each segment warns you with a closing ring in its laser's colour: red at first, green cursed lasers below 85% life and cyan electric ones below 70% (all three from the start for Arch). Below half life it takes to the air. Damaged segments let go of their Probes, which hunt you with lasers of their own.
+- **The Twins:** turn mechanical at 70% life (85% Arch) and get a last phase at 25% (40%). Retinazer adds homing laser darts, and Spazmatism shadowflame and fireballs.
+- **Skeletron Prime:** all four arms work together, his head spins and fires lasers, skulls and rockets, and he changes at 66% and 33% life.
+- **Plantera:** seeds with thorn balls below 85% life and spore gas below 75%. From half life she charges, throws homing gas bulbs and sends tentacles that come loose when you cut them.
+- **Golem:** gets faster at 75%, 50% and 25% life. His free head adds inferno blasts that leave a burning circle.
+- **Duke Fishron:** changes at 70%, 40% and 20% life, with faster dash chains each time. His tornadoes do no damage for their first second.
+- **Empress of Light:** second phase at 60% life (70%), a third at 15% (30%). The Arch one still uses her daytime moves with normal damage.
+- **Lunatic Cultist:** adds attacks at 85%, 70%, 55%, 40% and 25% life. With Scan the clones look faint.
+- **Moon Lord:** each hand and eye you break sends out a True Eye, and what's left attacks harder.
+
+**Also changed**
+
+- **Assassinate** (throwing web): its +5% throwing damage now works on enemies above 75% life instead of 90%.
+- All of our own moves on these bosses are gone, and so are the 20% and 30% speed boosts and chained attacks. Four settings went with them: Tempered boss speed, Arch Tempered boss speed, Tempered time between attacks, and Bosses chain attacks below this life.
+- Tempered and Arch Tempered bosses have a limit on how hard their touch can hit, about 1,000 before defense in a Classic world.
+- A Tempered Destroyer's Probes keep their 3 times health.
+- Fixed: Arch Moon Lord could start with extra True Eyes, or throw an error, if a townsperson was in the world.
+
+Code from the [Calamity Mod](https://github.com/CalamityTeam/CalamityModPublic), credit to Azafure, LLC. See [CREDITS.md](CREDITS.md).
+
 ## What's new in 0.2.126
 
-**Calamity's boss moves, part 1 of 5.** Tempered and Arch Tempered bosses are moving over to the Calamity Mod's movesets. Tempered bosses fight as in its Revengeance Mode, Arch Tempered ones as in its Death Mode. You don't need Calamity installed. Normal bosses don't change. These replace all of our own moves on the first four:
+**Calamity's boss moves, the first four.** Tempered and Arch Tempered bosses are moving over to the Calamity Mod's movesets. Tempered bosses fight as in its Revengeance Mode, Arch Tempered ones as in its Death Mode. You don't need Calamity installed. Normal bosses don't change. These replace all of our own moves on the first four:
 
 - **King Slime:** jumps faster as he loses life and teleports ahead of where you're running. Below half life (75% for Arch) his Crown Jewel comes out and shoots at you. The Arch one can't be broken, and later turns into an emerald that charges.
 - **Eye of Cthulhu:** changes form at 60% life (75% Arch), then again at 30% (40%) for chained dashes and level charges across the screen. It also spits blood.
@@ -1409,7 +1438,7 @@ Branches: **Fury**, **Tempo**, **Guard**. Weapon groups: knives and stars, javel
 | Fury | 4 | **Shell Cracker** | +2% throwing damage to enemies with 20+ defense | Coup de Grace or Adrenaline Rush |
 | Fury | 5 | **Crimson Strike** | heal 1 life on a throwing crit (once a second) | Bloodlust or Into the Fray |
 | Fury | 5 | **Reaping** | heal 1 life when a throwing attack kills an enemy | Into the Fray or Shell Cracker or Spring Step |
-| Fury | 6 | ★ keystone **Assassinate** | +5% throwing damage to enemies above 90% life | all of: Bloodlust and Crimson Strike |
+| Fury | 6 | ★ keystone **Assassinate** | +5% throwing damage to enemies above 75% life | all of: Bloodlust and Crimson Strike |
 | Fury | 6 | ★ keystone **Skyfall** | +2% throwing crit chance while in the air | all of: Reaping and Shell Cracker and Spring Step |
 | Fury | 6 | ◆ capstone **Vital Spots** | +9% throwing crit damage | Assassinate or Skyfall |
 | Tempo | 2 | **Flick of the Wrist** | +1% throwing speed | Throwing Training |

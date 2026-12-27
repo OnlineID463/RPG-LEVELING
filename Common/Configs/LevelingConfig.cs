@@ -249,18 +249,10 @@ namespace RPGLeveling.Common.Configs
 		[Range(100, 200)]
 		public int TemperedBossSizePercent;
 
-		// Damar (24 Dec): Tempered bosses had too little health and weren't fast enough for a maxed character.
+		// Damar (24 Dec): Tempered bosses had too little health for a maxed character.
 		[DefaultValue(175)]
 		[Range(100, 500)]
 		public int TemperedBossHealthPercent;
-
-		[DefaultValue(120)]
-		[Range(100, 200)]
-		public int TemperedBossSpeedPercent;
-
-		[DefaultValue(130)]
-		[Range(100, 200)]
-		public int ArchBossSpeedPercent;
 
 		[DefaultValue(130)]
 		[Range(100, 500)]
@@ -269,16 +261,6 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(115)]
 		[Range(100, 500)]
 		public int TemperedDamagePercent;
-
-		/// <summary>Tempered bosses use the Arch Tempered moves, with this much longer between attacks (Damar, 24 Dec).</summary>
-		[DefaultValue(135)]
-		[Range(100, 300)]
-		public int TemperedAttackGapPercent;
-
-		/// <summary>From this much life, Tempered and Arch bosses chain their moves, 2 then 3 in a row (Damar, 25 Dec).</summary>
-		[DefaultValue(45)]
-		[Range(0, 100)]
-		public int ChainAttacksBelowLifePercent;
 
 		[DefaultValue(15f)]
 		[Range(0f, 100f)]

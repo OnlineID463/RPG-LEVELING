@@ -428,7 +428,7 @@ namespace RPGLeveling.Common.Proficiency
 			// Class keystones. Each effect only exists in one web, so Value() is 0 for every other weapon type.
 			if (targetLife < 0.5f)
 				damage += Value(t, NodeEffect.ExecuteDamage);
-			if (targetLife >= 0.9f)
+			if (targetLife >= 0.75f)
 				damage += Value(t, NodeEffect.OpenerDamage);
 			if (tiles <= 14f) // Point Blank range (Damar: 14 tiles)
 				damage += Value(t, NodeEffect.CloseRangeDamage);

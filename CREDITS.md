@@ -2,7 +2,7 @@
 
 ## Calamity Mod
 
-The Tempered and Arch Tempered fights with King Slime, the Eye of Cthulhu, the Eater of Worlds and the Brain of Cthulhu use code from the **Calamity Mod**, credit to **Azafure, LLC**.
+The Tempered and Arch Tempered versions of all 18 vanilla bosses use code from the **Calamity Mod**, credit to **Azafure, LLC**.
 
 - Source: https://github.com/CalamityTeam/CalamityModPublic
 - Terms: https://github.com/CalamityTeam/CalamityModPublic/blob/1.4.4/LICENSE.md

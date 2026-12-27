@@ -33,6 +33,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		public virtual void ModifyHitByProjectile(Mod mod, Projectile projectile, ref NPC.HitModifiers modifiers) { }
 		public virtual void HitEffect(Mod mod, NPC.HitInfo hit) { }
 		public virtual void FindFrame(Mod mod, int frameHeight) { }
+		public virtual void PostAI(Mod mod) { }
+		public virtual void PostDraw(Mod mod, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) { }
 		public virtual bool PreDraw(Mod mod, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) => true;
 
 		/// <summary>Projectile damage worth this share of the boss's contact damage.</summary>
@@ -45,7 +47,14 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 	/// </summary>
 	public class CalamityGlobalNPC : GlobalNPC
 	{
+		public const float CatchUpDistance200Tiles = 3200f;
+		public const float CatchUpDistance350Tiles = 5600f;
+		public static int laserEye = -1, fireEye = -1, primeLaser = -1, primeCannon = -1, primeVice = -1, primeSaw = -1;
+
 		public readonly float[] newAI = new float[4];
+		public bool CurrentlyEnraged, CurrentlyIncreasingDefenseOrDR, unbreakableDR, ShouldCloseHPBar;
+		/// <summary>Set when this boss's own timers must reach the clients too.</summary>
+		public bool SyncLocal;
 		public float DR;
 		public VanillaAIOverride Override;
 
@@ -54,30 +63,115 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 		public override bool InstancePerEntity => true;
 
-		public static bool Covers(int type) => type is NPCID.KingSlime or NPCID.EyeofCthulhu or NPCID.EaterofWorldsHead
-			or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail or NPCID.BrainofCthulhu or NPCID.Creeper;
+		/// <summary>One line per NPC type that gets a ported AI. Boss: the main boss it belongs to (itself, for the boss).</summary>
+		private static readonly (int Type, int Boss, Func<VanillaAIOverride> New)[] Table =
+		{
+			(NPCID.KingSlime, NPCID.KingSlime, () => new KingSlimeAI()),
+			(NPCID.EyeofCthulhu, NPCID.EyeofCthulhu, () => new EyeOfCthulhuAI()),
+			(NPCID.EaterofWorldsHead, NPCID.EaterofWorldsHead, () => new EaterOfWorldsAI()),
+			(NPCID.EaterofWorldsBody, NPCID.EaterofWorldsBody, () => new EaterOfWorldsAI()),
+			(NPCID.EaterofWorldsTail, NPCID.EaterofWorldsTail, () => new EaterOfWorldsAI()),
+			(NPCID.BrainofCthulhu, NPCID.BrainofCthulhu, () => new BrainOfCthulhuAI()),
+			(NPCID.Creeper, NPCID.BrainofCthulhu, () => new CreeperAI()),
+			(NPCID.QueenBee, NPCID.QueenBee, () => new QueenBeeAI()),
+			(NPCID.SkeletronHead, NPCID.SkeletronHead, () => new SkeletronAI()),
+			(NPCID.SkeletronHand, NPCID.SkeletronHead, () => new SkeletronAI.SkeletronHandAI()),
+			(NPCID.Deerclops, NPCID.Deerclops, () => new DeerclopsAI()),
+			(NPCID.WallofFlesh, NPCID.WallofFlesh, () => new WallOfFleshAI()),
+			(NPCID.WallofFleshEye, NPCID.WallofFlesh, () => new WallOfFleshAI.EyeAI()),
+			(NPCID.QueenSlimeBoss, NPCID.QueenSlimeBoss, () => new QueenSlimeAI()),
+			(NPCID.QueenSlimeMinionBlue, NPCID.QueenSlimeBoss, () => new QueenSlimeAI.CrystalSlimeAI()),
+			(NPCID.QueenSlimeMinionPink, NPCID.QueenSlimeBoss, () => new QueenSlimeAI.BouncySlimeAI()),
+			(NPCID.TheDestroyer, NPCID.TheDestroyer, () => new DestroyerAI()),
+			(NPCID.TheDestroyerBody, NPCID.TheDestroyer, () => new DestroyerAI()),
+			(NPCID.TheDestroyerTail, NPCID.TheDestroyer, () => new DestroyerAI()),
+			(NPCID.Probe, NPCID.TheDestroyer, () => new DestroyerAI.ProbeAI()),
+			(NPCID.Retinazer, NPCID.Retinazer, () => new TwinsAI.RetinazerAI()),
+			(NPCID.Spazmatism, NPCID.Spazmatism, () => new TwinsAI.SpazmatismAI()),
+			(NPCID.SkeletronPrime, NPCID.SkeletronPrime, () => new SkeletronPrimeAI()),
+			(NPCID.PrimeLaser, NPCID.SkeletronPrime, () => new SkeletronPrimeAI.PrimeLaserAI()),
+			(NPCID.PrimeCannon, NPCID.SkeletronPrime, () => new SkeletronPrimeAI.PrimeCannonAI()),
+			(NPCID.PrimeVice, NPCID.SkeletronPrime, () => new SkeletronPrimeAI.PrimeViceAI()),
+			(NPCID.PrimeSaw, NPCID.SkeletronPrime, () => new SkeletronPrimeAI.PrimeSawAI()),
+			(NPCID.Plantera, NPCID.Plantera, () => new PlanteraAI()),
+			(NPCID.PlanterasHook, NPCID.Plantera, () => new PlanteraAI.HookAI()),
+			(NPCID.PlanterasTentacle, NPCID.Plantera, () => new PlanteraAI.TentacleAI()),
+			(NPCID.Golem, NPCID.Golem, () => new GolemAI()),
+			(NPCID.GolemFistLeft, NPCID.Golem, () => new GolemAI.FistAI()),
+			(NPCID.GolemFistRight, NPCID.Golem, () => new GolemAI.FistAI()),
+			(NPCID.GolemHead, NPCID.Golem, () => new GolemAI.HeadAI()),
+			(NPCID.GolemHeadFree, NPCID.Golem, () => new GolemAI.HeadFreeAI()),
+			(NPCID.DukeFishron, NPCID.DukeFishron, () => new DukeFishronAI()),
+			(NPCID.DetonatingBubble, NPCID.DukeFishron, () => new DukeFishronAI.DetonatingBubbleAI()),
+			(NPCID.HallowBoss, NPCID.HallowBoss, () => new EmpressofLightAI()),
+			(NPCID.CultistBoss, NPCID.CultistBoss, () => new CultistAI()),
+			(NPCID.CultistBossClone, NPCID.CultistBoss, () => new CultistAI()),
+			(NPCID.AncientLight, NPCID.CultistBoss, () => new CultistAI.AncientLightAI()),
+			(NPCID.AncientDoom, NPCID.CultistBoss, () => new CultistAI.AncientDoomAI()),
+			(NPCID.MoonLordCore, NPCID.MoonLordCore, () => new MoonLordAI()),
+			(NPCID.MoonLordHand, NPCID.MoonLordCore, () => new MoonLordAI()),
+			(NPCID.MoonLordHead, NPCID.MoonLordCore, () => new MoonLordAI()),
+			(NPCID.MoonLordFreeEye, NPCID.MoonLordCore, () => new MoonLordAI()),
+			(NPCID.MoonLordLeechBlob, NPCID.MoonLordCore, () => new MoonLordAI()),
+		};
+
+		/// <summary>NPC type to its line in the table, plus one (0 = no ported AI).</summary>
+		private static readonly Dictionary<int, byte> Ids = MakeIds();
+
+		private static Dictionary<int, byte> MakeIds()
+		{
+			var d = new Dictionary<int, byte>();
+			for (int i = 0; i < Table.Length; i++)
+				d[Table[i].Type] = (byte)(i + 1);
+			return d;
+		}
+
+		public static bool Covers(int type) => Ids.ContainsKey(type);
 
 		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => Covers(npc.type) || npc.type == NPCID.ServantofCthulhu;
 
-		private static byte IdFor(int type) => type switch
-		{
-			NPCID.KingSlime => 1,
-			NPCID.EyeofCthulhu => 2,
-			NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail => 3,
-			NPCID.BrainofCthulhu => 4,
-			NPCID.Creeper => 5,
-			_ => 0,
-		};
+		private static byte IdFor(int type) => Ids.TryGetValue(type, out byte id) ? id : (byte)0;
 
-		private static VanillaAIOverride Make(byte id) => id switch
+		private static VanillaAIOverride Make(byte id) => id > 0 && id <= Table.Length ? Table[id - 1].New() : null;
+
+		/// <summary>The variant an NPC fights as. A boss has its own; a helper (hook, slime, bubble) goes by the boss it serves.</summary>
+		public static BossVariant VariantFor(NPC npc)
 		{
-			1 => new KingSlimeAI(),
-			2 => new EyeOfCthulhuAI(),
-			3 => new EaterOfWorldsAI(),
-			4 => new BrainOfCthulhuAI(),
-			5 => new CreeperAI(),
-			_ => null,
-		};
+			BossVariant v = LevelGlobalNPC.VariantOf(npc);
+			if (v != BossVariant.Normal || !Ids.TryGetValue(npc.type, out byte id))
+				return v;
+			int boss = Table[id - 1].Boss;
+			if (boss == npc.type || npc.boss)
+				return v;
+			foreach (NPC n in Main.ActiveNPCs)
+				if (n.type == boss && LevelGlobalNPC.VariantOf(n) != BossVariant.Normal)
+					return LevelGlobalNPC.VariantOf(n);
+			return v;
+		}
+
+		/// <summary>Body changes Calamity makes, on every side, once an NPC is known to use a ported AI.</summary>
+		private static void Setup(NPC npc)
+		{
+			switch (npc.type)
+			{
+				case NPCID.QueenBee:
+					npc.defense = npc.defDefense = 14;
+					break;
+				case NPCID.WallofFleshEye:
+					npc.netAlways = true;
+					break;
+				case NPCID.Golem:
+					npc.noGravity = true;
+					break;
+				case NPCID.Probe:
+					Vector2 c = npc.Center;
+					npc.scale *= 1.2f;
+					npc.width = (int)(npc.width * 1.2f);
+					npc.height = (int)(npc.height * 1.2f);
+					npc.Center = c;
+					break;
+			}
+		}
 
 		/// <summary>The NPC's override. On the server it is made here the first time, once the boss's variant is known.</summary>
 		public static VanillaAIOverride Ensure(NPC npc)
@@ -86,7 +180,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 				return null;
 			if (g.Override != null || Main.netMode == NetmodeID.MultiplayerClient)
 				return g.Override;
-			if (npc.type == NPCID.Creeper ? Brain == null : LevelGlobalNPC.VariantOf(npc) == BossVariant.Normal)
+			if ((npc.type == NPCID.Creeper ? Brain == null : VariantFor(npc) == BossVariant.Normal)
+				|| (npc.type == NPCID.DetonatingBubble && !IsDeath(npc)))
 				return null;
 			g.Override = Make(IdFor(npc.type));
 			if (g.Override == null)
@@ -103,6 +198,11 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 				npc.lifeMax = Math.Max(1, (int)(Brain.NPC.lifeMax * 0.045f));
 				npc.life = npc.lifeMax;
 			}
+			if (npc.type == NPCID.DetonatingBubble)
+				npc.lifeMax = npc.life = Math.Max(1, (int)(300 * MobLevels.HealthFor(npc, LevelGlobalNPC.LevelOf(npc))));
+			if (npc.type == NPCID.Deerclops)
+				DeerclopsAI.hasTargetBeenInRange = false;
+			Setup(npc);
 			npc.netUpdate = true;
 			return g.Override;
 		}
@@ -121,11 +221,11 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			}
 		}
 
-		private static bool IsDeath(NPC npc)
+		public static bool IsDeath(NPC npc)
 		{
 			if (npc.type == NPCID.Creeper && Brain is { } b)
 				npc = b.NPC;
-			return LevelGlobalNPC.VariantOf(npc) == BossVariant.Arch;
+			return VariantFor(npc) == BossVariant.Arch;
 		}
 
 		public override bool PreAI(NPC npc)
@@ -133,10 +233,11 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			if (npc.type == NPCID.ServantofCthulhu)
 				return true;
 			DR = 0f;
+			CurrentlyEnraged = CurrentlyIncreasingDefenseOrDR = unbreakableDR = false;
 			VanillaAIOverride o = Ensure(npc);
 			if (o == null)
 				// A client that hasn't been told yet which AI a Tempered boss uses waits, instead of running the vanilla one.
-				return Main.netMode != NetmodeID.MultiplayerClient || LevelGlobalNPC.VariantOf(npc) == BossVariant.Normal;
+				return Main.netMode != NetmodeID.MultiplayerClient || VariantFor(npc) == BossVariant.Normal;
 			if (o is CreeperAI && Brain == null)
 			{
 				if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -172,6 +273,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 				return;
 			for (int i = 0; i < 4; i++)
 				w.Write(newAI[i]);
+			bitWriter.WriteBit(SyncLocal);
+			if (SyncLocal)
+				for (int i = 0; i < 4; i++)
+					w.Write(npc.localAI[i]);
 			Override.SendExtraAI(bitWriter, w);
 		}
 
@@ -185,6 +290,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			}
 			for (int i = 0; i < 4; i++)
 				newAI[i] = r.ReadSingle();
+			if (bitReader.ReadBit())
+				for (int i = 0; i < 4; i++)
+					npc.localAI[i] = r.ReadSingle();
 			if (Override == null)
 			{
 				Override = Make(id);
@@ -195,6 +303,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 				CalamityWorld.Current = IsDeath(npc);
 				Override.SetDefaults(Mod);
 				CalamityWorld.Current = was;
+				Setup(npc);
 			}
 			Override.NPC = npc;
 			Override.ReceiveExtraAI(bitReader, r);
@@ -236,7 +345,50 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 				npc.lifeRegen = 0;
 		}
 
-		public override void HitEffect(NPC npc, NPC.HitInfo hit) => Live?.HitEffect(Mod, hit);
+		public override void HitEffect(NPC npc, NPC.HitInfo hit)
+		{
+			if (Live == null)
+				return;
+			if (Main.netMode != NetmodeID.MultiplayerClient)
+			{
+				if (npc.type == NPCID.CultistBoss)
+				{
+					newAI[1] = 35f; // his shield flickers
+					npc.netUpdate = true;
+				}
+				// A cut tentacle comes loose and chases on its own.
+				else if (npc.type == NPCID.PlanterasTentacle && npc.life <= 0)
+					NPC.NewNPC(npc.GetSource_FromAI(), (int)npc.Center.X, (int)npc.Bottom.Y, ModContent.NPCType<PlanterasFreeTentacle>());
+			}
+			Override.HitEffect(Mod, hit);
+		}
+
+		public override bool? CanFallThroughPlatforms(NPC npc) => Override is GolemAI.HeadFreeAI ? true : null;
+
+		public override void PostAI(NPC npc)
+		{
+			if (Live == null)
+				return;
+			// Plantera's dash leaves a trail; the game itself keeps none for her.
+			if (npc.type == NPCID.Plantera && !Main.dedServ)
+			{
+				for (int i = npc.oldPos.Length - 1; i > 0; i--)
+					npc.oldPos[i] = npc.oldPos[i - 1];
+				npc.oldPos[0] = npc.position;
+			}
+			CalamityWorld.Current = IsDeath(npc);
+			Override.PostAI(Mod);
+			CalamityWorld.Current = null;
+		}
+
+		public override void PostDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+		{
+			if (npc.IsABestiaryIconDummy || Live == null)
+				return;
+			CalamityWorld.Current = IsDeath(npc);
+			Override.PostDraw(Mod, spriteBatch, screenPos, drawColor);
+			CalamityWorld.Current = null;
+		}
 
 		public override void FindFrame(NPC npc, int frameHeight)
 		{
@@ -275,6 +427,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 	{
 		/// <summary>Set while a boss's own code runs. Otherwise the bosses alive decide.</summary>
 		public static bool? Current;
+		/// <summary>The ported code only ever runs in Revengeance or Death.</summary>
+		public static bool revenge => true;
 		private static ulong tick = ulong.MaxValue;
 		private static bool cached;
 
@@ -303,6 +457,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 	public static class BossRushEvent
 	{
 		public static bool BossRushActive => BossRushSystem.Active;
+
+		/// <summary>Damar (24 Dec): Arch Tempered bosses never enrage outside their biome, in the rush or not.</summary>
+		public static bool Calm(NPC npc) => BossRushSystem.Active || CalamityGlobalNPC.VariantFor(npc) == BossVariant.Arch;
 	}
 
 	/// <summary>Calamity's fixed damage numbers, turned into shares of the boss's own damage so levels and difficulty count.</summary>
@@ -312,6 +469,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 		/// <summary>Projectile damage for a shot fired by <paramref name="from"/>, worth a share of the boss's contact damage.</summary>
 		public static int Shot(NPC boss, NPC from, float share) => Math.Max(1, (int)(ArchUtil.ProjDamage(boss, share) * Rel(boss, from)));
+
+		/// <summary>Damage for a shot another shot splits into: only the first one gets the boss's scaling by itself.</summary>
+		public static int Child(Projectile from, int damage) => Math.Max(1, (int)(damage * from.Calamity().Scale));
 
 		/// <summary>Contact damage for a boss's helper, worth a share of the boss's own.</summary>
 		public static int Contact(NPC boss, NPC helper, float share) => Math.Max(1, (int)(boss.defDamage * share * Rel(boss, helper)));
@@ -340,9 +500,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 		public static bool TryGetAIOverride<T>(this NPC npc, out T ai) where T : VanillaAIOverride => (ai = npc.AIOverride<T>()) != null;
 
-		public static CalamityGlobalNPC Calamity(this NPC npc) => npc.GetGlobalNPC<CalamityGlobalNPC>();
+		/// <summary>The extra timers of a boss. Any other NPC (a townsperson, an empty slot) gets a blank set, so asking is always safe.</summary>
+		public static CalamityGlobalNPC Calamity(this NPC npc) => npc.TryGetGlobalNPC(out CalamityGlobalNPC g) ? g : new CalamityGlobalNPC();
 
-		public static CalamityGlobalProjectile Calamity(this Projectile p) => p.GetGlobalProjectile<CalamityGlobalProjectile>();
+		public static CalamityGlobalProjectile Calamity(this Projectile p) => p.TryGetGlobalProjectile(out CalamityGlobalProjectile g) ? g : new CalamityGlobalProjectile();
 
 		public static bool IsCreeper(NPC n) => n.active && n.type == NPCID.Creeper && n.AIOverride<CreeperAI>() != null;
 
@@ -408,6 +569,45 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			npc.directionY = t.Center.Y < npc.Center.Y ? -1 : 1;
 		}
 
+		/// <summary>Sends the boss's local timers to the clients along with its next update.</summary>
+		public static void SyncVanillaLocalAI(this NPC npc)
+		{
+			npc.Calamity().SyncLocal = true;
+			npc.netUpdate = true;
+		}
+
+		public static bool WithinBounds(this int i, int cap) => i >= 0 && i < cap;
+
+		public static bool CircularHitboxCollision(Vector2 center, float radius, Rectangle box) =>
+			Vector2.Distance(center, Vector2.Clamp(center, box.TopLeft(), box.BottomRight())) <= radius;
+
+		public static void SmoothMovement(NPC npc, float gate, Vector2 to, float baseVelocity, float acceleration, bool simpleFly)
+		{
+			float dist = to.Length();
+			Vector2 dir = to.SafeNormalize(Vector2.Zero);
+			Vector2 max = to / 24f;
+			if (max.Length() > baseVelocity * 3f)
+				max = dir * baseVelocity * 3f;
+			Vector2 want = Vector2.Lerp(dir * Math.Min(dist, baseVelocity), max, Utils.GetLerpValue(gate, 2400f, dist, true));
+			if (simpleFly)
+				npc.SimpleFlyMovement(want, acceleration);
+			else
+				npc.velocity = want;
+		}
+
+		public static void DrawAfterimagesCentered(Projectile p, int mode, Color light, int step = 1, Texture2D texture = null)
+		{
+			texture ??= TextureAssets.Projectile[p.type].Value;
+			Rectangle frame = texture.Frame(1, Math.Max(1, Main.projFrames[p.type]), 0, p.frame);
+			Color c = p.GetAlpha(light);
+			SpriteEffects fx = p.spriteDirection == -1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+			for (int i = p.oldPos.Length - 1; i >= 0; i -= step)
+				if (p.oldPos[i] != Vector2.Zero)
+					Main.EntitySpriteDraw(texture, p.oldPos[i] + p.Size / 2f - Main.screenPosition + Vector2.UnitY * p.gfxOffY, frame,
+						c * ((p.oldPos.Length - i) / (float)(p.oldPos.Length + 1)), p.rotation, frame.Size() / 2f, p.scale, fx);
+			Main.EntitySpriteDraw(texture, p.Center - Main.screenPosition + Vector2.UnitY * p.gfxOffY, frame, c, p.rotation, frame.Size() / 2f, p.scale, fx);
+		}
+
 		public static Vector2 RotateDirectionTowards(this Vector2 v, float angle, float max) => v.ToRotation().AngleTowards(angle, max).ToRotationVector2();
 
 		public static void WritePackedWorldPosition(this BinaryWriter w, Vector2 at) => w.WriteVector2(at);
@@ -436,16 +636,66 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		}
 	}
 
-	/// <summary>Shots already in the air when the Brain splits up don't count as picking an illusion, nor do their own shots.</summary>
-	public class CalamityGlobalProjectile : GlobalProjectile
+	/// <summary>Bees are a quarter bigger with half as much life again while a Tempered or Arch Tempered Queen Bee is alive, as in Calamity.</summary>
+	public class QueensBees : GlobalNPC
 	{
-		public bool IgnoreBoCIllusions;
+		private bool looked;
+
 		public override bool InstancePerEntity => true;
 
-		public override void OnSpawn(Projectile projectile, IEntitySource source)
+		public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => npc.type is NPCID.Bee or NPCID.BeeSmall;
+
+		public override bool PreAI(NPC npc)
 		{
-			if (source is EntitySource_Parent { Entity: Projectile from } && from.TryGetGlobalProjectile(out CalamityGlobalProjectile g))
-				IgnoreBoCIllusions = g.IgnoreBoCIllusions;
+			if (looked)
+				return true;
+			looked = true;
+			foreach (NPC n in Main.ActiveNPCs)
+			{
+				if (n.type != NPCID.QueenBee || LevelGlobalNPC.VariantOf(n) == BossVariant.Normal)
+					continue;
+				Vector2 c = npc.Center;
+				npc.scale *= 1.25f;
+				npc.width = (int)(npc.width * 1.25f);
+				npc.height = (int)(npc.height * 1.25f);
+				npc.Center = c;
+				if (Main.netMode != NetmodeID.MultiplayerClient)
+				{
+					npc.lifeMax = (int)(npc.lifeMax * 1.5f);
+					npc.life = (int)(npc.life * 1.5f);
+					npc.netUpdate = true;
+				}
+				break;
+			}
+			return true;
+		}
+	}
+
+	/// <summary>Forgets the Twins' and Prime's places once they are gone, and keeps the warnings moving.</summary>
+	public class CalamityPortSystem : ModSystem
+	{
+		public override void PreUpdateNPCs()
+		{
+			static void Check(ref int slot, int type)
+			{
+				if (slot >= 0 && (!Main.npc[slot].active || Main.npc[slot].type != type))
+					slot = -1;
+			}
+			Check(ref CalamityGlobalNPC.laserEye, NPCID.Retinazer);
+			Check(ref CalamityGlobalNPC.fireEye, NPCID.Spazmatism);
+			Check(ref CalamityGlobalNPC.primeLaser, NPCID.PrimeLaser);
+			Check(ref CalamityGlobalNPC.primeCannon, NPCID.PrimeCannon);
+			Check(ref CalamityGlobalNPC.primeVice, NPCID.PrimeVice);
+			Check(ref CalamityGlobalNPC.primeSaw, NPCID.PrimeSaw);
+		}
+
+		public override void PostUpdateDusts() => GeneralParticleHandler.Update();
+
+		public override void OnWorldUnload()
+		{
+			CalamityGlobalNPC.laserEye = CalamityGlobalNPC.fireEye = CalamityGlobalNPC.primeLaser = -1;
+			CalamityGlobalNPC.primeCannon = CalamityGlobalNPC.primeVice = CalamityGlobalNPC.primeSaw = -1;
+			GeneralParticleHandler.Clear();
 		}
 	}
 
@@ -508,6 +758,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 	public class Particle
 	{
 		public int Time, Lifetime;
+		/// <summary>Whether it has to be updated every tick until its time is up.</summary>
+		public virtual bool Lasts => false;
+		public virtual bool Tick() => true;
 		public virtual void Spawn() { }
 		public virtual void CustomDraw(SpriteBatch spriteBatch) { }
 
@@ -520,11 +773,20 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 	public static class GeneralParticleHandler
 	{
+		private static readonly List<Particle> live = new();
+
 		public static void SpawnParticle(Particle p)
 		{
-			if (!Main.dedServ)
-				p.Spawn();
+			if (Main.dedServ)
+				return;
+			p.Spawn();
+			if (p.Lasts)
+				live.Add(p);
 		}
+
+		public static void Update() => live.RemoveAll(p => p.Time++ >= p.Lifetime || !p.Tick());
+
+		public static void Clear() => live.Clear();
 	}
 
 	public class PointParticle(Vector2 at, Vector2 vel, bool _, int life, float scale, Color c) : Particle
@@ -567,6 +829,109 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		{
 			for (int i = 0; i < 12; i++)
 				ArchUtil.Dust(at, DustID.RainbowMk2, (i % 4 * MathHelper.PiOver2).ToRotationVector2() * (1f + i / 2f), scale * 0.7f, c);
+		}
+	}
+
+	public class MediumMistParticle(Vector2 at, Vector2 vel, Color from, Color to, float scale, float opacity, float spin = 0f) : Particle
+	{
+		public override void Spawn() => ArchUtil.Dust(at, DustID.Smoke, vel, scale * 1.4f, Color.Lerp(from, to, 0.4f));
+	}
+
+	public class HealingPlus(Vector2 at, float scale, Vector2 vel, Color c, Color bloom, int life) : Particle
+	{
+		public override void Spawn() => ArchUtil.Dust(at, DustID.Torch, vel - Vector2.UnitY, scale * 1.6f);
+	}
+
+	public class FlameExplosion(Vector2 at, Vector2 vel, Color c, Vector2 squash, float rot, float from, float to, int life, float opacity) : Particle
+	{
+		public override void Spawn()
+		{
+			for (int i = 0; i < 10; i++)
+				ArchUtil.Dust(at + Main.rand.NextVector2Circular(160f, 160f), DustID.InfernoFork, Main.rand.NextVector2Circular(3f, 3f), 1.8f);
+			// The edge of the burning area, so it's clear where it stops.
+			for (int i = 0; i < 24; i++)
+				ArchUtil.Dust(at + Main.rand.NextVector2CircularEdge(200f, 200f), DustID.Torch, Vector2.Zero, 1.8f);
+		}
+	}
+
+	/// <summary>A cross of light that turns and fades (Golem's eye before his laser spread).</summary>
+	public class SparkleParticle : Particle
+	{
+		private readonly Vector2 at;
+		private readonly Color c;
+		private readonly float scale, spin;
+
+		public SparkleParticle(Vector2 at, Vector2 vel, Color c, Color bloom, float scale, int life, float spin = 0f, float bloomScale = 1f, bool needed = false)
+		{
+			this.at = at;
+			this.c = c;
+			this.scale = scale;
+			this.spin = spin;
+			Lifetime = life;
+		}
+
+		public override bool Lasts => true;
+
+		public override bool Tick()
+		{
+			for (int i = 0; i < 4; i++)
+				ArchUtil.Dust(at + (spin * Time + i * MathHelper.PiOver2).ToRotationVector2() * Main.rand.NextFloat(4f, 26f) * scale, DustID.RainbowMk2, Vector2.Zero, 0.9f, c);
+			return true;
+		}
+	}
+
+	/// <summary>The ring that closes in on a Destroyer segment before it fires, in the colour of the laser.</summary>
+	public class DestroyerReticleTelegraph : Particle
+	{
+		private readonly NPC npc;
+		private readonly Color c;
+		private readonly float from, to;
+
+		public DestroyerReticleTelegraph(NPC npc, Color c, float from, float to, int life)
+		{
+			this.npc = npc;
+			this.c = c;
+			this.from = from;
+			this.to = to;
+			Lifetime = life;
+		}
+
+		public override bool Lasts => true;
+
+		public override bool Tick()
+		{
+			// It stops if the segment is gone, buried, or has let go of its Probe.
+			if (!npc.active || npc.type != NPCID.TheDestroyerBody || npc.ai[2] == 1f || Collision.SolidCollision(npc.Center, 1, 1))
+				return false;
+			float t = Time / (float)Lifetime;
+			float r = 48f * MathHelper.Lerp(from, to, 1f - MathF.Pow(1f - t, 4f)) + 14f;
+			for (int i = 0; i < 4; i++)
+				ArchUtil.Dust(npc.Center + (Time * 0.12f + i * MathHelper.PiOver2).ToRotationVector2() * r, DustID.RainbowMk2, npc.velocity, 0.9f, c);
+			return true;
+		}
+	}
+
+	public class DestroyerSparkTelegraph : Particle
+	{
+		private readonly NPC npc;
+		private readonly Color c;
+
+		public DestroyerSparkTelegraph(NPC npc, Color c, Color bloom, float scale, int life, float spin)
+		{
+			this.npc = npc;
+			this.c = c;
+			Lifetime = life;
+		}
+
+		public override bool Lasts => true;
+
+		public override bool Tick()
+		{
+			if (!npc.active || npc.ai[2] == 1f)
+				return false;
+			for (int i = 0; i < 4; i++)
+				ArchUtil.Dust(npc.Center + (i * MathHelper.PiOver2).ToRotationVector2() * Main.rand.NextFloat(34f), DustID.RainbowMk2, npc.velocity, 1.1f, c);
+			return true;
 		}
 	}
 

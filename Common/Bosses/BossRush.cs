@@ -249,7 +249,7 @@ namespace RPGLeveling.Common.Bosses
 		{
 			var src = NPC.GetBossSpawnSource(target.whoAmI);
 			int x = (int)target.Center.X, y = (int)target.Center.Y - 400;
-			int n = NPC.NewNPC(src, x, y, type == NPCID.Retinazer ? NPCID.Retinazer : type, 0, 0f, 0f, 0f, 0f, target.whoAmI);
+			int n = NPC.NewNPC(src, x, y, type == NPCID.Retinazer ? NPCID.Retinazer : type, 1, 0f, 0f, 0f, 0f, target.whoAmI);
 			if (type == NPCID.Retinazer)
 				NPC.NewNPC(src, x + 200, y, NPCID.Spazmatism, 0, 0f, 0f, 0f, 0f, target.whoAmI);
 			if (n < Main.maxNPCs)

@@ -712,7 +712,7 @@ namespace RPGLeveling.Common.Proficiency
 				new("Shell Cracker", NodeEffect.ArmoredDamage, 0.015f, "+{0:P0} throwing damage to enemies with 20+ defense"),
 				new("Crimson Strike", NodeEffect.LifeOnCrit, 1f, "heal {0} life on a throwing crit (once a second)"),
 				new("Reaping", NodeEffect.LifeOnKill, 1f, "heal {0} life when a throwing attack kills an enemy"),
-				new("Assassinate", NodeEffect.OpenerDamage, 0.05f, "+{0:P0} throwing damage to enemies above 90% life"),
+				new("Assassinate", NodeEffect.OpenerDamage, 0.05f, "+{0:P0} throwing damage to enemies above 75% life"),
 				new("Skyfall", NodeEffect.AirborneCrit, 2f, "+{0}% throwing crit chance while in the air"),
 				new("Vital Spots", NodeEffect.CritDamage, 0.09f, "+{0:P0} throwing crit damage"),
 				new("Flick of the Wrist", NodeEffect.UseSpeed, 0.01f, "+{0:P0} throwing speed"),

@@ -27,8 +27,6 @@ namespace RPGLeveling
 			Secret,
 			RushChampion,
 			TemperedSummon,
-			MoonRoar,
-			BubblePop,
 			DeathXPLost,
 			DeathXPNote,
 			Rescue,
@@ -60,22 +58,6 @@ namespace RPGLeveling
 				case MessageType.Secret:
 					Common.Secrets.SecretNet.Receive(reader, whoAmI);
 					break;
-				case MessageType.BubblePop:
-				{
-					// Client -> server: a Bubble Prison bubble hit someone and popped.
-					int identity = reader.ReadInt16();
-					if (Main.netMode == NetmodeID.Server)
-						Content.Bosses.Arch.ArchPrisonBubble.PopFrom(identity);
-					break;
-				}
-				case MessageType.MoonRoar:
-				{
-					// Server -> clients: Moon Lord's second Barrage starts, so play its roar.
-					float x = reader.ReadSingle(), y = reader.ReadSingle();
-					if (Main.netMode == NetmodeID.MultiplayerClient)
-						Terraria.Audio.SoundEngine.PlaySound(SoundID.Zombie100, new Microsoft.Xna.Framework.Vector2(x, y));
-					break;
-				}
 				case MessageType.TemperArm:
 					// Client -> server: a Tempering Stone was used.
 					if (Main.netMode == NetmodeID.Server)

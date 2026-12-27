@@ -2,41 +2,24 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using RPGLeveling.Common.NPCs;
-using RPGLeveling.Content.Bosses.Arch;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
 
 namespace RPGLeveling.Common.Bosses.Arch
 {
-	/// <summary>Shared helpers for the Arch Tempered movesets (boss rush).</summary>
+	/// <summary>Shared helpers for the Tempered and Arch Tempered bosses.</summary>
 	public static class ArchUtil
 	{
 		/// <summary>
-		/// Whether a boss uses the new moves: Arch Tempered, and also Tempered (Damar, 24 Dec), which is the practice
-		/// version with more time between attacks and less health.
+		/// Whether a boss is Tempered or Arch Tempered.
 		/// </summary>
 		public static bool IsArch(NPC npc) => npc != null && npc.active && LevelGlobalNPC.VariantOf(npc) != BossVariant.Normal;
 
 		public static bool IsTempered(NPC npc) => LevelGlobalNPC.VariantOf(npc) == BossVariant.Tempered;
 
-		/// <summary>A wait between attacks in ticks: longer for Tempered bosses.</summary>
-		// Damar (24 Dec): every boss chains its attacks faster as its life falls: the gaps shrink evenly from full life
-		// to 60% of their length at 25% life and below, on top of each attack's own speed-up.
-		public static int Cd(NPC npc, float seconds) =>
-			Secs(seconds * (IsTempered(npc) ? Configs.LevelingConfig.Instance.TemperedAttackGapPercent / 100f : 1f)
-				* MathHelper.Lerp(1f, 0.6f, Low(npc, 100f, 25f))
-				* (npc.type == NPCID.EaterofWorldsHead ? 1f : MathHelper.Lerp(1f, 0.8f, Low(npc, 45f, 10f))) / 1.1f); // below 45% another 20% shorter (Damar, 25 Dec); // Damar (24 Dec): attacks 10% faster
-
 		/// <summary>The server, or single player: the side that decides moves and spawns things.</summary>
 		public static bool Server => Main.netMode != NetmodeID.MultiplayerClient;
-
-		public static int Secs(float s) => (int)(s * 60f);
-
-		public static float LifeFrac(NPC npc) => npc.type == NPCID.MoonLordCore ? ArchMoves.MoonLife(npc) : npc.lifeMax > 0 ? (float)npc.life / npc.lifeMax : 1f;
-
-		/// <summary>0 at <paramref name="from"/>% life, 1 at <paramref name="to"/>% life or less.</summary>
-		public static float Low(NPC npc, float from, float to) => MathHelper.Clamp((from - LifeFrac(npc) * 100f) / (from - to), 0f, 1f);
 
 		/// <summary>Living players near a point, sorted by slot so every side builds the same list.</summary>
 		public static List<Player> Fighters(Vector2 at, float rangeTiles = 250f)
@@ -102,27 +85,6 @@ namespace RPGLeveling.Common.Bosses.Arch
 			return id < Main.maxNPCs ? id : -1;
 		}
 
-		/// <summary>
-		/// A player's rough damage per second, for things meant to last a number of seconds: the held weapon, or the
-		/// best one in the hotbar if they're holding something else.
-		/// </summary>
-		public static float Dps(Player p)
-		{
-			static float Of(Player p, Item i) => i != null && !i.IsAir && i.damage > 0 && i.ammo == AmmoID.None
-				? p.GetWeaponDamage(i) * 60f / Math.Max(1, i.useTime) : 0f;
-			float dps = Of(p, p.HeldItem);
-			if (dps <= 0f)
-				for (int i = 0; i < 10; i++)
-					dps = Math.Max(dps, Of(p, p.inventory[i]));
-			return Math.Max(60f, dps);
-		}
-
-		/// <summary>How fast a player runs with their gear, in pixels a tick.</summary>
-		public static float RunSpeed(Player p) => MathHelper.Clamp(Math.Max(p.maxRunSpeed, p.accRunSpeed), 5f, 12f);
-
-		/// <summary>Contact damage for a minion, from its boss's damage, Arch scaling included.</summary>
-		public static int MinionDamage(NPC boss, float share) => Math.Max(1, (int)(boss.defDamage * share * LevelGlobalNPC.VariantDamage(boss)));
-
 		/// <summary>Whether the local player has Scan (always true on the server).</summary>
 		public static bool LocalScan => ScanVisibility.CanSeeEnemyLife;
 
@@ -132,35 +94,6 @@ namespace RPGLeveling.Common.Bosses.Arch
 		/// </summary>
 		public static bool TellShowing(float period, float on, float offset = 0f) =>
 			LocalScan || (Main.GlobalTimeWrappedHourly + offset) % period < on;
-
-		/// <summary>Hurts the local player for a hit the mod works out itself (rings and waves that ignore blocks).</summary>
-		public static void HurtLocal(NPC npc, float share, Vector2 from, int buff = 0, int buffTime = 0, float knock = 0f)
-		{
-			if (Main.dedServ)
-				return;
-			Player p = Main.LocalPlayer;
-			if (p == null || !p.active || p.dead || p.immune)
-				return;
-			int dmg = Math.Max(1, (int)(npc.defDamage * share * Scale(npc)));
-			int dir = p.Center.X < from.X ? -1 : 1;
-			p.Hurt(PlayerDeathReason.ByNPC(npc.whoAmI), dmg, dir);
-			if (buff > 0)
-				p.AddBuff(buff, buffTime);
-			if (knock > 0f && p.Center != from && !ArchBubblePlayer.Trapped(p))
-				p.velocity = Vector2.Normalize(p.Center - from) * knock;
-		}
-
-		/// <summary>Flies toward a point, the way the game's flying bosses steer.</summary>
-		public static void Fly(NPC npc, Vector2 to, float speed, float inertia)
-		{
-			Vector2 d = to - npc.Center;
-			if (d.Length() < 8f)
-			{
-				npc.velocity *= 0.85f;
-				return;
-			}
-			npc.velocity = (npc.velocity * (inertia - 1f) + Vector2.Normalize(d) * speed) / inertia;
-		}
 
 		public static void Dust(Vector2 at, int type, Vector2 vel, float scale = 1.2f, Color color = default, bool noGravity = true)
 		{
@@ -190,6 +123,5 @@ namespace RPGLeveling.Common.Bosses.Arch
 		public static NPC BossAt(int index, int type) =>
 			index >= 0 && index < Main.maxNPCs && Main.npc[index].active && Main.npc[index].type == type ? Main.npc[index] : null;
 
-		public static float AngleDiff(float a, float b) => Math.Abs(MathHelper.WrapAngle(a - b));
 	}
 }
