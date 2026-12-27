@@ -40,7 +40,7 @@ namespace RPGLeveling.Common.Abilities
 		// 26 Dec, playstyles (Damar)
 		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf, Rescuer,
 		// 27 Dec (Damar)
-		Outbreak, BloodMagic,
+		Outbreak, BloodMagic, Deflect, RaiseDead,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -91,6 +91,8 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Rescuer] = AbilityTag.Support,
 			[AbilityId.Outbreak] = AbilityTag.Offense,
 			[AbilityId.BloodMagic] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.Deflect] = AbilityTag.Defense | AbilityTag.Class,
+			[AbilityId.RaiseDead] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.HomeTurf] = AbilityTag.Defense | AbilityTag.Events | AbilityTag.Building,
 			[AbilityId.Unburdened] = AbilityTag.Offense | AbilityTag.Mobility,
 			[AbilityId.HeavyBlows] = AbilityTag.Offense | AbilityTag.Class,
@@ -238,6 +240,10 @@ namespace RPGLeveling.Common.Abilities
 				N("debuffedKills", 1000, "Kill 1,000 enemies that have a debuff"), Requirement.Flag(BossKey(NPCID.QueenBee), "Defeat Queen Bee"));
 			Add(AbilityId.BloodMagic, "Blood Magic", C, 4, ItemID.SharpTears, "When you don't have enough mana, magic weapons take the rest from your life instead: 1 life for every 2 mana, but never below 20% life. Those spells deal +10% damage",
 				Requirement.Stat(StatType.Intelligence, 15), N("magicUses", 2000, "Use magic weapons 2,000 times"));
+			Add(AbilityId.Deflect, "Deflect", C, 4, ItemID.SquireShield, "The first swing after you click with a melee weapon parries for 0.33 seconds: hits from the front are blocked, attackers take double the damage back (up to 1,000) and shots fly back at the enemy. Ready again 2 seconds after. Autoswing doesn't trigger it",
+				Requirement.Stat(StatType.Endurance, 10), N("meleeWeaponKills", 1500, "Kill 1,500 enemies with melee weapons"));
+			Add(AbilityId.RaiseDead, "Raise Dead", C, 4, ItemID.AbigailsFlower, "Every 10 kills, the last enemy you killed rises as a ghost and fights for you for 10 seconds. Stronger enemies make stronger ghosts, and minion damage bonuses apply. Takes no minion slot. Bosses can't be raised",
+				Requirement.Stat(StatType.Spirit, 15), N("minionKills", 1000, "Kill 1,000 enemies with minions"));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.

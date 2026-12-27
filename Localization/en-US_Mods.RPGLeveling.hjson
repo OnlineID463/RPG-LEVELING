@@ -2257,6 +2257,8 @@ Projectiles: {
 	ArchDrone.DisplayName: Arch Drone
 	ArchDroneBolt.DisplayName: Arch Drone Bolt
 	ArchProbeBomb.DisplayName: Arch Probe Bomb
+	DeflectedShot.DisplayName: Deflected Shot
+	RaisedGhost.DisplayName: Raised Ghost
 }
 
 Tiles.MissingMasterpieceTile.MapEntry: The Missing Masterpiece

@@ -226,6 +226,8 @@ namespace RPGLeveling.Common.Abilities
 				WeaponHit(target, proj.DamageType);
 			else if (Player.whoAmI == Main.myPlayer && FromSentry(proj) && target.life <= 0 && Counts(target))
 				AP.Add("sentryKills");
+			else if (Player.whoAmI == Main.myPlayer && (proj.minion || ProjectileID.Sets.MinionShot[proj.type]) && target.life <= 0 && Counts(target))
+				AP.Add("minionKills");
 		}
 
 		private void WeaponHit(NPC target, DamageClass damageClass)

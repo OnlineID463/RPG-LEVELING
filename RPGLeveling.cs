@@ -32,6 +32,7 @@ namespace RPGLeveling
 			DeathXPLost,
 			DeathXPNote,
 			Rescue,
+			DeflectShot,
 		}
 
 		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
@@ -208,6 +209,10 @@ namespace RPGLeveling
 						Common.Abilities.DotAbilitiesNPC.SetOwner(Main.npc[index], buff, whoAmI);
 					break;
 				}
+				case MessageType.DeflectShot:
+					// Deflect: client -> server, an enemy shot was sent back.
+					Common.Abilities.DeflectPlayer.ReceiveShot(reader.ReadInt16(), reader.ReadByte());
+					break;
 				case MessageType.Rescue:
 					// Rescuer: server -> clients (ring, progress, and the respawn itself).
 					Common.Abilities.RescuerSystem.Receive(reader);

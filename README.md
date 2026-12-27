@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.120)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.121)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.121
+
+- **Deflect (4 AP):** the first swing after you click with a melee weapon parries for 0.33 s, like the Brand of the Inferno. Hits from the front are blocked, attackers take double the damage back (up to 1,000), and shots fly back at the enemy. Lasers are only blocked. It's ready again 2 s after the parry ends, autoswing doesn't trigger it, and it gives no damage bonus.
+- **Raise Dead (4 AP):** every 10 kills, the last enemy you killed rises as a ghost and fights for you for 10 s. Stronger enemies make stronger ghosts, and minion damage bonuses apply.
 
 ## What's new in 0.2.120
 - **New ability: Outbreak** (3 AP). When an enemy dies, the debuffs you put on it jump to up to 3 enemies within 12 tiles, for half the time they had left. It doesn't matter who lands the kill. Whip marks and debuffs from things stuck in the enemy (such as Daybreak's spears) don't jump.
@@ -718,7 +723,7 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 101 in all, including a Class ability for each class stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 103 in all, including a Class ability for each class stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 30 at level 80, about one more every 2.8 levels. The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityMaxAPFromLevels, AbilityFullAPLevel.
 * **Slots open one by one (9 max):** level 5, King Slime, level 30, your first mechanical boss, all three mechanical bosses, Plantera, Golem, level 80, Moon Lord.
@@ -762,6 +767,8 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Rescuer | Utility | 4 | When a teammate dies, a ring marks the spot. Stand in it for 3 s to bring them back there with 30% life. Once per player per boss fight, and not for Hardcore characters. Multiplayer only | Devotion 15 + defeat 50 bosses with an ally nearby |
 | Outbreak | Combat | 3 | When an enemy dies, the debuffs you put on it jump to up to 3 enemies within 12 tiles, for half the time they had left | Kill 1,000 enemies that have a debuff + defeat Queen Bee |
 | Blood Magic | Combat | 4 | When you don't have enough mana, magic weapons take the rest from your life instead: 1 life for every 2 mana, but never below 20% life. Those spells deal +10% damage | Intelligence 15 + use magic weapons 2,000 times |
+| Deflect | Combat | 4 | Endurance 10, and kill 1,500 enemies with melee weapons | The first swing after a click with a melee weapon parries for 0.33 s: blocks hits from the front, returns double the damage (up to 1,000) and sends shots back. Ready again 2 s after |
+| Raise Dead | Combat | 4 | Spirit 15, and kill 1,000 enemies with minions | Every 10 kills, the last enemy you killed fights for you as a ghost for 10 s. No minion slot, no bosses |
 | Scan+ | Combat | 2 | Scan also shows the enemy's defense and contact damage | Defeat Martian Madness |
 | Heavy Blows | Class | 2 | +15% melee knockback and +3% true melee damage | Strength 20 |
 | Momentum | Class | 2 | +5% melee speed while moving | Finesse 20 |
