@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.128)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.129)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.129
+
+- The Arch Crown Jewel turns reddish purple when it charges, instead of green. Its sparks and trail match.
 
 ## What's new in 0.2.128
 
@@ -49,7 +53,7 @@ Code from the [Calamity Mod](https://github.com/CalamityTeam/CalamityModPublic),
 
 **Calamity's boss moves, the first four.** Tempered and Arch Tempered bosses are moving over to the Calamity Mod's movesets. Tempered bosses fight as in its Revengeance Mode, Arch Tempered ones as in its Death Mode. You don't need Calamity installed. Normal bosses don't change. These replace all of our own moves on the first four:
 
-- **King Slime:** jumps faster as he loses life and teleports ahead of where you're running. Below half life (75% for Arch) his Crown Jewel comes out and shoots at you. The Arch one can't be broken, and later turns into an emerald that charges.
+- **King Slime:** jumps faster as he loses life and teleports ahead of where you're running. Below half life (75% for Arch) his Crown Jewel comes out and shoots at you. The Arch one can't be broken, and later turns reddish purple and charges.
 - **Eye of Cthulhu:** changes form at 60% life (75% Arch), then again at 30% (40%) for chained dashes and level charges across the screen. It also spits blood.
 - **Eater of Worlds:** 62 segments (57 Arch) with the same total health as before. The Arch one starts as four worms and its fire goes through blocks. It resists damage for its first 10 seconds.
 - **Brain of Cthulhu:** 18 Creepers (27 Arch) guard it with swipes, swings, orbits and spirals until it's stunned. Then it teleports, rains ichor, throws scythes and hides among illusions. Hit a fake and it hits you back.

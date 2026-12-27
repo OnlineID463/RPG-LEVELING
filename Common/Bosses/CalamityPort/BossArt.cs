@@ -20,7 +20,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 		private static Asset<Texture2D> Get(ref Asset<Texture2D> slot, string name) => slot ??= ModContent.Request<Texture2D>(Path + name);
 
-		private static Asset<Texture2D> ring, glint, line, glow, red, cursed, electric, orb, smoke, circle, shadow, bolt, jewel, jewelGreen, bloodShot;
+		private static Asset<Texture2D> ring, glint, line, glow, red, cursed, electric, orb, smoke, circle, shadow, bolt, jewel, jewelPurple, bloodShot;
 		public static Asset<Texture2D> TargetRing => Get(ref ring, "TargetRing");
 		public static Asset<Texture2D> StarGlint => Get(ref glint, "StarGlint");
 		public static Asset<Texture2D> AimLine => Get(ref line, "AimLine");
@@ -34,7 +34,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		public static Asset<Texture2D> ShadowflameBall => Get(ref shadow, "ShadowflameBall");
 		public static Asset<Texture2D> InfernoBolt => Get(ref bolt, "InfernoBolt");
 		public static Asset<Texture2D> CrownJewel => Get(ref jewel, "CrownJewel");
-		public static Asset<Texture2D> CrownJewelGreen => Get(ref jewelGreen, "CrownJewelGreen");
+		public static Asset<Texture2D> CrownJewelPurple => Get(ref jewelPurple, "CrownJewelPurple");
 		public static Asset<Texture2D> BloodShot => Get(ref bloodShot, "BloodShot");
 
 		/// <summary>Draws an image centred on a screen position. A color with A = 0 adds light instead of covering.</summary>

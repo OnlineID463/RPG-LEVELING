@@ -196,7 +196,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                         if (Main.rand.NextBool(3))
                         {
                             Vector2 dustVel2 = (Vector2.UnitX).RotatedByRandom(100) * Main.rand.NextFloat(9.5f, 13f);
-                            Dust dust2 = Dust.NewDustPerfect(NPC.Center + dustVel2.SafeNormalize(Vector2.UnitX) * 150, DustID.GemEmerald, -dustVel2 * 1.15f, 0, default, Main.rand.NextFloat(0.9f, 1.2f));
+                            Dust dust2 = Dust.NewDustPerfect(NPC.Center + dustVel2.SafeNormalize(Vector2.UnitX) * 150, DustID.GemAmethyst, -dustVel2 * 1.15f, 0, default, Main.rand.NextFloat(0.9f, 1.2f));
                             dust2.noGravity = true;
                             dust2.fadeIn = 0.66f;
                             dust2.color = new(0, 200, 0);
@@ -213,7 +213,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                             for (int dusty = 0; dusty < 10; dusty++)
                             {
                                 Vector2 dustVel = NPC.SafeDirectionTo(Main.player[NPC.target].Center + Main.player[NPC.target].velocity * 20f, -Vector2.UnitY) * Main.rand.NextFloat(-4f, -1f);
-                                int emerald = Dust.NewDust(NPC.Center, NPC.width, NPC.height, DustID.GemEmerald, 0f, 0f, 100, default, 2f);
+                                int emerald = Dust.NewDust(NPC.Center, NPC.width, NPC.height, DustID.GemAmethyst, 0f, 0f, 100, default, 2f);
                                 Main.dust[emerald].velocity = dustVel * Main.rand.NextFloat(1f, 2f);
                                 Main.dust[emerald].noGravity = true;
                                 if (Main.rand.NextBool())
@@ -247,7 +247,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
                         NPC.rotation += MathHelper.ToRadians(Math.Sign(NPC.velocity.X) * 15);
 
-                        GeneralParticleHandler.SpawnParticle(new PointParticle(NPC.Center - NPC.velocity, NPC.velocity * 0.8f, false, 10, 1.2f, Color.Lime));
+                        GeneralParticleHandler.SpawnParticle(new PointParticle(NPC.Center - NPC.velocity, NPC.velocity * 0.8f, false, 10, 1.2f, new Color(255, 60, 190)));
 
                         NPC.ai[1] += 1f;
                         if (NPC.ai[1] >= EmeraldChargeGateValue_Death)
@@ -257,7 +257,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                             for (int dusty = 0; dusty < 10; dusty++)
                             {
                                 Vector2 dustVel = Main.rand.NextVector2CircularEdge(5f, 5f);
-                                int emerald = Dust.NewDust(NPC.Center, NPC.width, NPC.height, DustID.GemEmerald, 0f, 0f, 100, default, 2f);
+                                int emerald = Dust.NewDust(NPC.Center, NPC.width, NPC.height, DustID.GemAmethyst, 0f, 0f, 100, default, 2f);
                                 Main.dust[emerald].velocity = dustVel * Main.rand.NextFloat(1f, 2f);
                                 Main.dust[emerald].noGravity = true;
                                 if (Main.rand.NextBool())
@@ -492,14 +492,14 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
         {
             bool emeraldMode = NPC.localAI[0] == 1f;
 
-            Color col = emeraldMode ? Color.DarkOliveGreen : Color.Red;
-            Color flashCol = emeraldMode ? Color.Lime : Color.Pink;
+            Color col = emeraldMode ? new Color(120, 20, 85) : Color.Red;
+            Color flashCol = emeraldMode ? new Color(255, 60, 190) : Color.Pink;
 
             float alph = 0f;
             float currentLightTelegraphDuration = emeraldMode ? EmeraldLightTelegraphDuration : RubyLightTelegraphDuration;
             float currentColorTelegraphGateValue = (emeraldMode ? EmeraldChargeGateValue_Death : BoltShootGateValue_Death) - currentLightTelegraphDuration;
 
-            Asset<Texture2D> tex = emeraldMode ? BossArt.CrownJewelGreen : BossArt.CrownJewel;
+            Asset<Texture2D> tex = emeraldMode ? BossArt.CrownJewelPurple : BossArt.CrownJewel;
             Asset<Texture2D> tex2 = tex;
 
             if (emeraldMode)
@@ -514,7 +514,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     for (int i = 1; i < NPC.oldPos.Length; i++)
                     {
                         Vector2 trailDrawPos = NPC.oldPos[i] + NPC.Size * 0.5f - screenPos;
-                        Color trailColor = Color.Lime * (1f - (float)i / NPC.oldPos.Length) * 0.3f;
+                        Color trailColor = new Color(255, 60, 190) * (1f - (float)i / NPC.oldPos.Length) * 0.3f;
                         spriteBatch.Draw(tex.Value, trailDrawPos, null, trailColor, NPC.rotation, tex.Size() * 0.5f, NPC.scale * 0.75f, SpriteEffects.None, 0f);
                     }
                 }
@@ -561,7 +561,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
             bool emeraldMode = NPC.localAI[0] == 1f;
             if (emeraldMode)
             {
-                int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GemEmerald, hit.HitDirection, -1f, 0, default, 1f);
+                int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GemAmethyst, hit.HitDirection, -1f, 0, default, 1f);
                 Main.dust[dust].noGravity = true;
 
                 if (NPC.life <= 0)
@@ -573,7 +573,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
                     for (int i = 0; i < 2; i++)
                     {
-                        int emeraldDust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GemEmerald, 0f, 0f, 100, default, 2f);
+                        int emeraldDust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GemAmethyst, 0f, 0f, 100, default, 2f);
                         Main.dust[emeraldDust].noGravity = true;
                         Main.dust[emeraldDust].velocity *= 3f;
                         if (Main.rand.NextBool())
@@ -585,10 +585,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
                     for (int j = 0; j < 10; j++)
                     {
-                        int emeraldDust2 = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GemEmerald, 0f, 0f, 100, default, 3f);
+                        int emeraldDust2 = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GemAmethyst, 0f, 0f, 100, default, 3f);
                         Main.dust[emeraldDust2].noGravity = true;
                         Main.dust[emeraldDust2].velocity *= 5f;
-                        emeraldDust2 = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GemEmerald, 0f, 0f, 100, default, 2f);
+                        emeraldDust2 = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GemAmethyst, 0f, 0f, 100, default, 2f);
                         Main.dust[emeraldDust2].noGravity = true;
                         Main.dust[emeraldDust2].velocity *= 2f;
                     }
