@@ -41,7 +41,7 @@ namespace RPGLeveling.Common.Abilities
 		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf, Rescuer,
 		// 27 Dec (Damar)
 		Outbreak, BloodMagic, Deflect, RaiseDead, Pincushion, Payback, Spellweaver, SoulLink, VolatileBrew,
-		Tamer, Demolitionist, Brewmaster,
+		Tamer, Demolitionist, Brewmaster, MixedMagazine, Lancer,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -100,6 +100,8 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.SoulLink] = AbilityTag.Support,
 			[AbilityId.VolatileBrew] = AbilityTag.Support | AbilityTag.Offense,
 			[AbilityId.Tamer] = AbilityTag.Utility,
+			[AbilityId.MixedMagazine] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.Lancer] = AbilityTag.Offense | AbilityTag.Class | AbilityTag.Mobility,
 			[AbilityId.Demolitionist] = AbilityTag.Offense | AbilityTag.Defense,
 			[AbilityId.Brewmaster] = AbilityTag.Utility | AbilityTag.Offense,
 			[AbilityId.HomeTurf] = AbilityTag.Defense | AbilityTag.Events | AbilityTag.Building,
@@ -270,6 +272,10 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Flag(BossKey(NPCID.SkeletronHead), "Defeat Skeletron"), N("explosiveKills", 300, "Kill 300 enemies with explosives"));
 			Add(AbilityId.Brewmaster, "Brewmaster", U, 3, ItemID.AlchemyTable, "Your buff potions last 50% longer and are 25% stronger, but you can only have 4 at once: a new one replaces the oldest. Food, flasks, healing and mana potions, songs and buffs from other players don't count",
 				N("potionsCrafted", 100, "Craft 100 potions"), N("buffPotions", 300, "Drink 300 buff potions"));
+			Add(AbilityId.MixedMagazine, "Mixed Magazine", C, 3, ItemID.EndlessMusketPouch, "Your shots take turns through every kind of ammo in your ammo slots that fits the weapon. Hitting an enemy with 2 different kinds within 3 seconds gives +8% ranged damage against it, and 3 kinds give +12%. Uses up your expensive ammo too",
+				Requirement.Stat(StatType.Dexterity, 12), N("ammoKinds", 4, "Carry 4 kinds of arrows, bullets, rockets or darts at once"));
+			Add(AbilityId.Lancer, "Lancer", C, 3, ItemID.Trident, "Running with a spear or lance in hand builds a charge over 2 seconds. Your next hit with it spends the charge for up to +40% damage and double knockback. The charge fades 3 seconds after you stop running",
+				Requirement.Stat(StatType.Finesse, 15), N("spearKills", 750, "Kill 750 enemies with spears or lances"));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.

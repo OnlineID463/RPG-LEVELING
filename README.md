@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.124)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.125)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.125
+
+- **Mixed Magazine** (3 AP): your shots take turns through every kind of ammo in your ammo slots that fits the weapon. Hitting an enemy with 2 kinds within 3 seconds gives +8% ranged damage against it, and 3 kinds give +12%.
+- **Lancer** (3 AP): running with a spear or lance builds a charge, and your next hit spends it for up to +40% damage and double knockback.
 
 ## What's new in 0.2.124
 
@@ -741,7 +746,7 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 111 in all, including a Class ability for each class stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 113 in all, including a Class ability for each class stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 30 at level 80, about one more every 2.8 levels. The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityMaxAPFromLevels, AbilityFullAPLevel.
 * **Slots open one by one (9 max):** level 5, King Slime, level 30, your first mechanical boss, all three mechanical bosses, Plantera, Golem, level 80, Moon Lord.
@@ -795,6 +800,8 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Tamer | Utility | 3 | Your pet and your light pet each give a small bonus. Every pet has its own, and light pets help with things like mining, building and fishing | Use 15 different pets or light pets |
 | Demolitionist | Combat | 3 | Your explosives deal you 25% of their damage, have a 25% bigger blast and can't break blocks | Defeat Skeletron, and kill 300 enemies with explosives |
 | Brewmaster | Utility | 3 | Your buff potions last 50% longer and are 25% stronger, but only 4 at once: a new one replaces the oldest. Food, flasks, healing and mana potions, songs and buffs from other players don't count | Craft 100 potions, and drink 300 buff potions |
+| Mixed Magazine | Combat | 3 | Your shots take turns through every kind of ammo in your ammo slots that fits the weapon. Hitting an enemy with 2 kinds within 3 seconds gives +8% ranged damage against it, and 3 kinds give +12%. Uses up your expensive ammo too | Dexterity 12, and carry 4 kinds of arrows, bullets, rockets or darts at once |
+| Lancer | Combat | 3 | Running with a spear or lance in hand builds a charge over 2 seconds. Your next hit with it spends the charge for up to +40% damage and double knockback. The charge fades 3 seconds after you stop running | Finesse 15, and kill 750 enemies with spears or lances |
 | Scan+ | Combat | 2 | Scan also shows the enemy's defense and contact damage | Defeat Martian Madness |
 | Heavy Blows | Class | 2 | +15% melee knockback and +3% true melee damage | Strength 20 |
 | Momentum | Class | 2 | +5% melee speed while moving | Finesse 20 |
