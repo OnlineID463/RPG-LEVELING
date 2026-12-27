@@ -8,7 +8,8 @@ using Terraria.ModLoader;
 namespace RPGLeveling.Common.Quests
 {
 	/// <summary>
-	/// Damar (26 Dec): a few quests from one NPC that tell a short story and end in a unique reward. The next step is
+	/// Damar (26 Dec): a few quests from one NPC that tell a short story and end in a reward: the NPC's own drop, or for
+	/// those without one, what Damar picked for them. No items made for the mod (Damar, 27 Dec). The next step is
 	/// offered at the dawn after the last one is handed in, once its boss and level are reached. Once per character.
 	/// </summary>
 	public class QuestChain
@@ -20,6 +21,7 @@ namespace RPGLeveling.Common.Quests
 		public readonly List<QuestDef> Steps = new();
 		/// <summary>What happened, one line per finished step: said at the hand-in and kept in the Journal.</summary>
 		public readonly List<string> Story = new();
+		/// <summary>The NPC's own drop (or the Merchant's gold). Null when the reward is all in Extra, Luck, Gems or Bundle.</summary>
 		public Func<int> Reward;
 		public int RewardCount = 1;
 		/// <summary>For a count that grows with the world (the Merchant's gold).</summary>
@@ -31,7 +33,7 @@ namespace RPGLeveling.Common.Quests
 		public string Counter;
 		public int CounterAmount;
 
-		/// <summary>Given on top of the reward: what the NPC would drop when killed, or the Nurse's potions (Damar, 26 Dec).</summary>
+		/// <summary>What an NPC without a drop of their own gives, like the Nurse's potions (Damar, 26 Dec).</summary>
 		public Func<(int Type, int Count)> Extra;
 
 		/// <summary>What the reward line says instead of the item's name, when Extra is random (the Truffle).</summary>
@@ -47,9 +49,9 @@ namespace RPGLeveling.Common.Quests
 		public string LuckLine;
 
 		public static string Name(int type, int count) => (count > 1 ? $"{count}x " : "") + Lang.GetItemNameValue(type);
-		/// <summary>The chain's own reward, without the extras, which can differ by world state or luck.</summary>
-		public string MainReward => Name(Reward(), Count);
-		public string RewardName => MainReward + (ExtraText != null ? $", {ExtraText()}" : Extra != null ? $", {Name(Extra().Type, Extra().Count)}" : "");
+		/// <summary>The one fixed item, or null for the chains that have none.</summary>
+		public string MainReward => Reward == null ? null : Name(Reward(), Count);
+		public string RewardName => string.Join(", ", new[] { MainReward, ExtraText?.Invoke() ?? (Extra == null ? null : Name(Extra().Type, Extra().Count)) }.Where(t => t != null));
 	}
 
 	public static class QuestChains
@@ -123,7 +125,7 @@ namespace RPGLeveling.Common.Quests
 			All.Clear();
 
 			var m = New("shipment", NPCID.Merchant, "The Merchant's Lost Shipment", () => ItemID.GoldCoin);
-			// Damar, 27 Dec: plain gold, well over a normal quest's pay, instead of the purse.
+			// Damar, 27 Dec: plain gold, well over a normal quest's pay.
 			m.CountNow = () => Main.hardMode ? 40 : 10;
 			m.JournalReward = "a big bag of gold";
 			m.Step(QuestStage.Start, false, "Bring 20 Silk",
@@ -139,7 +141,8 @@ namespace RPGLeveling.Common.Quests
 				"The last of the shipment is home from the sea floor. The Merchant paid you in gold, and only counted it twice.")
 				.Need(1, "Water Chest treasure", ItemID.WaterWalkingBoots, ItemID.BreathingReed, ItemID.Trident, ItemID.Flipper, ItemID.FloatingTube);
 
-			var d = New("corruption", NPCID.Dryad, "The Dryad's Corruption", ModContent.ItemType<Content.Quests.DryadsCharm>);
+			var d = New("corruption", NPCID.Dryad, "The Dryad's Corruption", null);
+			d.JournalReward = "Purification Powder";
 			d.Extra = () => (ItemID.PurificationPowder, 50);
 			d.LuckLine = "\"Oh, and have some Green Solution. The Steampunker came by and I've got extra.\"";
 			d.Luck = () => NPC.AnyNPCs(NPCID.Steampunker) && Main.rand.NextFloat() < 1f / 3f ? (ItemID.GreenSolution, 50) : (0, 0);
@@ -154,10 +157,11 @@ namespace RPGLeveling.Common.Quests
 				.Kill(100, (_, p) => p.ZoneCorrupt || p.ZoneCrimson);
 			d.Step(QuestStage.Hardmode, true, "Defeat a mechanical boss",
 				"Steel that thinks it is alive. That is what poisons the land, and me with it. Break one of the great machines.",
-				"The hum stopped, and the Dryad is well again. The first leaf to grow back is yours.")
+				"The hum stopped, and the Dryad is well again. She gave you the powder she won't be needing.")
 				.Kill(1, MechBoss);
 
-			var b = New("bigbang", NPCID.Demolitionist, "The Demolitionist's Big Bang", ModContent.ItemType<Content.Quests.PowderKegHat>);
+			var b = New("bigbang", NPCID.Demolitionist, "The Demolitionist's Big Bang", null);
+			b.JournalReward = "sticky explosives";
 			b.Counter = "explosiveKills";
 			b.CounterAmount = 50;
 			b.Extra = () => Main.hardMode ? (ItemID.StickyDynamite, 15) : (ItemID.StickyBomb, 30);
@@ -171,10 +175,11 @@ namespace RPGLeveling.Common.Quests
 				.Reach(p => p.ZoneUnderworldHeight);
 			b.Step(QuestStage.PostEvil, true, "Defeat 50 enemies with explosives",
 				"Last step: practice. Fifty of them, with bombs, grenades, dynamite or rockets. I want to hear it from here.",
-				"The big bang was heard on the other side of the world. The Demolitionist made you a hat from the last keg.")
+				"The big bang was heard on the other side of the world. The Demolitionist gave you everything that didn't go off.")
 				.Kill(50, (_, _) => true, KillRule.WithExplosive);
 
-			var w = New("tome", NPCID.Wizard, "The Wizard's Lost Tome", ModContent.ItemType<Content.Quests.LostTome>);
+			var w = New("tome", NPCID.Wizard, "The Wizard's Lost Tome", null);
+			w.JournalReward = "mana potions";
 			w.Extra = () => (Main.hardMode ? ItemID.GreaterManaPotion : ItemID.ManaPotion, 15);
 			w.Step(QuestStage.PostPlantera, false, "Bring 10 Ectoplasm",
 				"I wrote a tome once, a very good one, and then I lost it. Ectoplasm remembers things. Bring me ten and I'll ask it.",
@@ -186,7 +191,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(3, (n, _) => n is NPCID.Necromancer or NPCID.NecromancerArmored);
 			w.Step(QuestStage.PostGolem, true, "Defeat the Lunatic Cultist",
 				"He's chanting from it. My own tome! Stop him before he reaches the last chapter. I never tested the last chapter.",
-				"The tome is found. The Wizard has already forgotten writing it, and says you should keep it.")
+				"The tome is found. The Wizard has already forgotten writing it, and paid you in mana potions for such a good book.")
 				.Kill(1, (n, _) => n == NPCID.CultistBoss);
 
 			QuestChain q;
@@ -206,7 +211,8 @@ namespace RPGLeveling.Common.Quests
 				"The Guide doesn't dream any more, and gave you an old green cap to say thanks.")
 				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
 
-			q = New("nightshift", NPCID.Nurse, "The Nurse's Night Shift", ModContent.ItemType<Content.Quests.NursesKit>);
+			q = New("nightshift", NPCID.Nurse, "The Nurse's Night Shift", null);
+			q.JournalReward = "healing potions";
 			q.Extra = () => (Main.hardMode ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, 15);
 			q.Step(QuestStage.Start, false, "Bring 10 Bottled Water and 5 Daybloom",
 				"The night shift starts and the shelves are empty. Ten Bottled Water and five Daybloom, before somebody walks in bleeding.",
@@ -218,7 +224,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(20, (_, _) => true, KillRule.BloodMoon);
 			q.Step(QuestStage.PostEvil, true, "Defeat 25 enemies without drinking a healing potion",
 				"Last lesson: the best wound is the one you don't get. Twenty-five fights, no healing potions. Drinking one starts the count again.",
-				"The shift is over. The Nurse says you'd make a decent medic, and packed you a kit to prove it.")
+				"The shift is over. The Nurse says you'd make a decent medic, and gave you a bag of potions just in case.")
 				.Kill(25, (_, _) => true, KillRule.NoPotion);
 
 			q = New("colour", NPCID.DyeTrader, "The Perfect Colour", () => ItemID.DyeTradersScimitar);
@@ -235,7 +241,8 @@ namespace RPGLeveling.Common.Quests
 				"The perfect colour exists. The Dye Trader won't show it to anybody, but the scimitar is yours.")
 				.Kill(20, QuestData.Types(NPCID.Pixie));
 
-			q = New("masterpiece", NPCID.ArmsDealer, "The Arms Dealer's Special", ModContent.ItemType<Content.Quests.DealersSpecial>);
+			q = New("masterpiece", NPCID.ArmsDealer, "The Arms Dealer's Special", null);
+			q.JournalReward = "top shelf bullets";
 			q.Luck = () => (Main.rand.Next(Bullets), 200);
 			q.ExtraText = () => "200 bullets of a random kind";
 			q.LuckLine = "\"That's the top shelf stuff. Anyone asks, say you found it.\"";
@@ -249,7 +256,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, _) => true, KillRule.WithGun);
 			q.Step(QuestStage.PostSkeletron, true, "Bring Illegal Gun Parts and 5 Hellstone Bars",
 				"Last parts. The spring isn't legal and the barrel has to come out of the Underworld. Don't tell anyone which is which.",
-				"Six chambers, and the sixth one kicks. The Arms Dealer calls it the Special and says it was always yours.")
+				"Six chambers, and the sixth one kicks. The Arms Dealer is keeping it, and paid you in bullets.")
 				.Need(1, "Illegal Gun Parts", ItemID.IllegalGunParts).Need(5, "Hellstone Bars", ItemID.HellstoneBar);
 
 			q = New("painting", NPCID.Painter, "The Missing Masterpiece", () => ItemID.PainterPaintballGun);
@@ -266,7 +273,8 @@ namespace RPGLeveling.Common.Quests
 				"The masterpiece is found, a little mouldy. The Painter is keeping it, and gave you a Paintball Gun to make your own.")
 				.Kill(30, (_, p) => p.ZoneDungeon);
 
-			q = New("round", NPCID.Golfer, "The Perfect Round", ModContent.ItemType<Content.Quests.NineIron>);
+			q = New("round", NPCID.Golfer, "The Perfect Round", null);
+			q.JournalReward = "Luck Potions";
 			q.Extra = () => (ItemID.LuckPotion, 5);
 			q.ExtraText = () => QuestChain.Name(ItemID.LuckPotion, 5) + ", maybe Golf Cart Keys";
 			q.Luck = () => Main.rand.NextFloat() < 0.1f ? (ItemID.GolfCart, 1) : (0, 0);
@@ -280,10 +288,11 @@ namespace RPGLeveling.Common.Quests
 				.Kill(25, (_, p) => p.ZoneJungle);
 			q.Step(QuestStage.PostEvil, true, "Reach Space and the Underworld",
 				"The last hole: tee off in the sky, sink it in the Underworld. Walk it for me and tell me the par.",
-				"The course is finished. Nobody can play it. The Golfer gave you the club that was used to test it.")
+				"The course is finished. Nobody can play it. The Golfer says you'd need luck to try, and gave you some.")
 				.ReachBits(2, p => (p.ZoneSkyHeight ? 1 : 0) | (p.ZoneUnderworldHeight ? 2 : 0));
 
-			q = New("owlet", NPCID.BestiaryGirl, "The Fallen Owlet", ModContent.ItemType<Content.Quests.OwletWhistle>);
+			q = New("owlet", NPCID.BestiaryGirl, "The Fallen Owlet", null);
+			q.JournalReward = "a few critters";
 			q.Bundle = Critters;
 			q.ExtraText = () => "a few critters, maybe a gold one";
 			q.Step(QuestStage.Start, false, "Bring 5 worms or grubs",
@@ -296,7 +305,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(25, (_, p) => p.ZoneOverworldHeight, KillRule.Night);
 			q.Step(QuestStage.PostEye, true, "Bring 10 Feathers and 20 Hay",
 				"It's nearly ready to leave! I want to build it a proper nest first. Ten Feathers and twenty Hay.",
-				"The nest was perfect. The owlet looked at it, looked at you, and made up its mind.")
+				"The nest was perfect. The owlet moved straight in, and the Zoologist gave you a few animals that need a home too.")
 				.Need(10, "Feathers", ItemID.Feather).Need(20, "Hay", ItemID.Hay);
 
 			q = New("cask", NPCID.DD2Bartender, "The Last Cask of Etheria", () => ItemID.AleThrowingGlove);
@@ -313,7 +322,8 @@ namespace RPGLeveling.Common.Quests
 				"The last cask is empty, and it was worth it. The Tavernkeep gave you the Ale Tosser. Not indoors.")
 				.Kill(1, QuestData.Types(NPCID.DD2OgreT2, NPCID.DD2OgreT3));
 
-			q = New("reforge", NPCID.GoblinTinkerer, "The Tinkerer's Last Reforge", ModContent.ItemType<Content.Quests.GoblinToolbelt>);
+			q = New("reforge", NPCID.GoblinTinkerer, "The Tinkerer's Last Reforge", null);
+			q.JournalReward = "3 gems";
 			q.Gems = 3;
 			q.ExtraText = () => "3 random gems";
 			q.Step(QuestStage.PostGoblins, false, "Bring 20 Iron or Lead Bars",
@@ -326,10 +336,11 @@ namespace RPGLeveling.Common.Quests
 				.Kill(60, (n, _) => QuestData.InSet(NPCID.Sets.BelongsToInvasionGoblinArmy, n));
 			q.Step(QuestStage.Hardmode, true, "Defeat a Goblin Warlock",
 				"Shadowflame. That's the heat it needs. A Goblin Warlock has it, and she won't lend it.",
-				"The tool works. The Goblin Tinkerer hung it on a belt and swore never to overcharge you quite as much again.")
+				"The tool works. The Goblin Tinkerer won't say what it does, but gave you the gems that were left over.")
 				.Kill(1, QuestData.Types(NPCID.GoblinSummoner));
 
-			q = New("totem", NPCID.WitchDoctor, "The Silent Totem", ModContent.ItemType<Content.Quests.SilentTotem>);
+			q = New("totem", NPCID.WitchDoctor, "The Silent Totem", null);
+			q.JournalReward = "flasks";
 			q.Extra = () => (Main.rand.Next(Flasks()), 20);
 			q.ExtraText = () => "20 flasks of a random kind";
 			q.Step(QuestStage.PostQueenBee, false, "Bring 10 Jungle Spores and 5 Vines",
@@ -342,7 +353,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, p) => p.ZoneJungle && !p.ZoneOverworldHeight && !p.ZoneSkyHeight);
 			q.Step(QuestStage.PostPlantera, true, "Defeat 25 enemies in the Jungle Temple",
 				"It was carved there, before the Lihzahrds forgot us. Twenty-five of them, and its voice comes home.",
-				"The totem spoke all night. In the morning it asked to go with you, and the Witch Doctor did not argue.")
+				"The totem spoke all night. In the morning the Witch Doctor had flasks for you, mixed the way it said.")
 				.Kill(25, QuestData.Types(NPCID.Lihzahrd, NPCID.LihzahrdCrawler, NPCID.FlyingSnake));
 
 			q = New("machine", NPCID.Mechanic, "The Unfinished Machine", () => ItemID.CombatWrench);
@@ -416,7 +427,8 @@ namespace RPGLeveling.Common.Quests
 				"Paid in full. The Tax Collector closed the book, smiled for the first time, and gave you the cane.")
 				.Coins(300000);
 
-			q = New("captain", NPCID.Pirate, "The Captain's Lost Medal", ModContent.ItemType<Content.Quests.CaptainsMedallion>);
+			q = New("captain", NPCID.Pirate, "The Captain's Lost Medal", null);
+			q.JournalReward = "100 Cannonballs";
 			q.Extra = () => (ItemID.Cannonball, 100);
 			q.ExtraText = () => QuestChain.Name(ItemID.Cannonball, 100) + ", maybe a Pirate Map";
 			q.Luck = () => Main.rand.NextFloat() < 0.15f ? (ItemID.PirateMap, 1) : (0, 0);
@@ -430,7 +442,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (n, _) => QuestData.InSet(NPCID.Sets.BelongsToInvasionPirate, n));
 			q.Step(QuestStage.PostPirates, true, "Defeat the Flying Dutchman",
 				"The Dutchman herself! Bring her down, and me medal with her!",
-				"The medal is back. The Pirate looked at it for a long time, and said the sea picks its captains, not him.")
+				"The medal is back. The Pirate hasn't taken it off since, and gave you the Dutchman's cannonballs.")
 				.Kill(1, QuestData.Types(NPCID.PirateShip));
 
 			q = New("flight", NPCID.Steampunker, "The First Clockwork Flight", () => ItemID.IvyGuitar);
@@ -447,7 +459,8 @@ namespace RPGLeveling.Common.Quests
 				"Test flight three hasn't come down yet. You can have Ivy, the guitar, to play while you wait.")
 				.Need(20, "Souls of Flight", ItemID.SoulofFlight).Need(5, "Hallowed Bars", ItemID.HallowedBar);
 
-			q = New("garden", NPCID.Truffle, "The Truffle's Secret Garden", ModContent.ItemType<Content.Quests.GlowcapCharm>);
+			q = New("garden", NPCID.Truffle, "The Truffle's Secret Garden", null);
+			q.JournalReward = "a share of the garden";
 			q.Extra = () => Main.rand.NextBool() ? (ItemID.MushroomGrassSeeds, 25) : (ItemID.GlowingMushroom, 50);
 			q.ExtraText = () => "mushroom seeds or glowing mushrooms" + (NPC.downedPlantBoss ? ", maybe Shroomite Bars" : "");
 			q.LuckLine = "\"Oh, and take these Shroomite Bars. I had a few just lying around.\"";
@@ -462,10 +475,11 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, p) => p.ZoneGlowshroom);
 			q.Step(QuestStage.PostMech, true, "Bring 10 Mushroom Grass Seeds and 1 Glowing Snail",
 				"One more bed and it's done. Ten Mushroom Grass Seeds, and a Glowing Snail to look after it.",
-				"The first cap of the new bed opened today. The Truffle picked it for you, and only cried a little.")
+				"The new bed opened today. The Truffle gave you a share of it, and only cried a little.")
 				.Need(10, "Mushroom Grass Seeds", ItemID.MushroomGrassSeeds).Need(1, "Glowing Snail", ItemID.GlowingSnail);
 
-			q = New("signal", NPCID.Cyborg, "Signal Lost", ModContent.ItemType<Content.Quests.TargetingUplink>);
+			q = New("signal", NPCID.Cyborg, "Signal Lost", null);
+			q.JournalReward = "100 rockets";
 			q.Extra = () => (ItemID.RocketIII, 100);
 			q.Step(QuestStage.PostPlantera, false, "Bring 10 Chlorophyte Bars",
 				"I had an uplink once. Signal lost, 4,012 days. Ten Chlorophyte Bars to grow a new antenna.",
@@ -477,10 +491,11 @@ namespace RPGLeveling.Common.Quests
 				.Kill(30, (n, _) => QuestData.InSet(NPCID.Sets.BelongsToInvasionMartianMadness, n));
 			q.Step(QuestStage.PostGolem, true, "Defeat the Martian Saucer",
 				"The jammer is the mothership. Bring it down and the line is open.",
-				"Signal found. The voice said the Cyborg can stay as long as it likes, and that its friend should have the spare uplink.")
+				"Signal found. The voice said the Cyborg can stay as long as it likes. The rockets for the trip home are yours.")
 				.Kill(1, QuestData.Types(NPCID.MartianSaucerCore));
 
-			q = New("naughty", NPCID.SantaClaus, "The Naughty List", ModContent.ItemType<Content.Quests.SackOfCoal>);
+			q = New("naughty", NPCID.SantaClaus, "The Naughty List", null);
+			q.JournalReward = "10 Presents";
 			q.Extra = () => (ItemID.Present, 10);
 			q.Step(QuestStage.PostFrost, false, "Bring 10 Silk and 50 Wood",
 				"Ho ho... no. The sack is torn and the toys are late. Ten Silk and fifty Wood, and we may still make it.",
@@ -492,7 +507,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, p) => p.ZoneSnow);
 			q.Step(QuestStage.PostPlantera, true, "Defeat Everscream, Santa-NK1 or the Ice Queen",
 				"A tree, a tank and a queen. That tank has my FACE. Any one of them. Call the Frost Moon.",
-				"The list is finished. There was a lot of coal left over, and Santa thinks you will know who deserves it.")
+				"The list is finished. You were on the other list, so there were presents for you too.")
 				.Kill(1, QuestData.Types(NPCID.Everscream, NPCID.SantaNK1, NPCID.IceQueen));
 
 			q = New("royal", NPCID.Princess, "The Royal Garden Party", () => ItemID.PrincessWeapon);
@@ -523,7 +538,8 @@ namespace RPGLeveling.Common.Quests
 				"The Travelling Merchant got home, had supper, and left again. The hat stays with you this time.")
 				.Need(1, "Compass", ItemID.Compass).Need(1, "Depth Meter", ItemID.DepthMeter);
 
-			q = New("bone", new int[] { NPCID.TownCat, NPCID.TownDog, NPCID.TownBunny }, "The Buried Treasure", ModContent.ItemType<Content.Quests.OldCollar>);
+			q = New("bone", new int[] { NPCID.TownCat, NPCID.TownDog, NPCID.TownBunny }, "The Buried Treasure", null);
+			q.JournalReward = "something they dug up";
 			q.Extra = DugUp;
 			q.ExtraText = () => "something they dug up";
 			q.Step(QuestStage.Start, false, "Bring 5 fish of any kind",
@@ -536,10 +552,11 @@ namespace RPGLeveling.Common.Quests
 				.Reach(p => p.ZoneRockLayerHeight);
 			q.Step(QuestStage.PostSkeletron, true, "Bring 25 Bones",
 				"The pet lays the old bone in front of you and sits down. It seems to think there should be more of them. Twenty-five would do.",
-				"The pet buried every single one, and dug up the other half of the collar. It wants you to wear it.")
+				"The pet buried every single one. It dug up the other half of its collar, and something for you.")
 				.Need(25, "Bones", ItemID.Bone);
 
-			q = New("crown", new int[] { NPCID.TownSlimeBlue, NPCID.TownSlimeGreen, NPCID.TownSlimeOld, NPCID.TownSlimePurple, NPCID.TownSlimeRainbow, NPCID.TownSlimeRed, NPCID.TownSlimeYellow, NPCID.TownSlimeCopper }, "The Slime Who Would Be King", ModContent.ItemType<Content.Quests.GelCushion>);
+			q = New("crown", new int[] { NPCID.TownSlimeBlue, NPCID.TownSlimeGreen, NPCID.TownSlimeOld, NPCID.TownSlimePurple, NPCID.TownSlimeRainbow, NPCID.TownSlimeRed, NPCID.TownSlimeYellow, NPCID.TownSlimeCopper }, "The Slime Who Would Be King", null);
+			q.JournalReward = "royal gel";
 			q.Bundle = () => new[] { ((int)ItemID.Gel, 100), ((int)ItemID.PinkGel, 25) };
 			q.ExtraText = () => $"{QuestChain.Name(ItemID.Gel, 100)}, {QuestChain.Name(ItemID.PinkGel, 25)}";
 			q.Step(QuestStage.Start, false, "Bring 99 Gel",
@@ -552,7 +569,7 @@ namespace RPGLeveling.Common.Quests
 				.Kill(1, QuestData.Types(NPCID.KingSlime));
 			q.Step(QuestStage.Hardmode, true, "Defeat Queen Slime",
 				"The town slime hides behind you. Somebody has come about the throne, and she sparkles.",
-				"The town slime has given up the crown. It kept the royal cushion, and then gave you that as well.")
+				"The town slime has given up the crown. It gave you all the royal gel, and looks happier small.")
 				.Kill(1, QuestData.Types(NPCID.QueenSlimeBoss));
 
 			foreach (var c in All)

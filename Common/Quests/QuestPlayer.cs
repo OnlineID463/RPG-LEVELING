@@ -462,9 +462,12 @@ namespace RPGLeveling.Common.Quests
 				chainSteps[q.Chain.Id] = q.Step + 1;
 				if (q.LastStep)
 				{
-					Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward(), q.Chain.Count);
+					if (q.Chain.Reward != null)
+						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), q.Chain.Reward(), q.Chain.Count);
 					// Rolled once here, so the message names what was really given.
-					string given = q.Chain.MainReward;
+					var given = new List<string>();
+					if (q.Chain.MainReward != null)
+						given.Add(q.Chain.MainReward);
 					LuckSaid = null;
 					foreach (var roll in new[] { q.Chain.Extra, q.Chain.Luck })
 					{
@@ -472,24 +475,25 @@ namespace RPGLeveling.Common.Quests
 						if (count <= 0)
 							continue;
 						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), type, count);
-						given += $", {QuestChain.Name(type, count)}";
+						given.Add(QuestChain.Name(type, count));
 						if (roll == q.Chain.Luck)
 							LuckSaid = q.Chain.LuckLine;
 					}
 					foreach (var (type, count) in q.Chain.Bundle?.Invoke() ?? Array.Empty<(int, int)>())
 					{
 						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), type, count);
-						given += $", {QuestChain.Name(type, count)}";
+						given.Add(QuestChain.Name(type, count));
 					}
 					for (int i = 0; i < q.Chain.Gems; i++)
 					{
 						int gem = RandomGem();
 						Player.QuickSpawnItem(Player.GetSource_GiftOrReward(), gem);
-						given += $", {QuestChain.Name(gem, 1)}";
+						given.Add(QuestChain.Name(gem, 1));
 					}
 					if (q.Chain.Counter != null)
 						Player.GetModPlayer<Abilities.AbilityPlayer>().Add(q.Chain.Counter, q.Chain.CounterAmount);
-					reward = reward.Contains(q.Chain.RewardName) ? reward.Replace(q.Chain.RewardName, given) : $"{reward}, {given}";
+					string all = string.Join(", ", given);
+					reward = reward.Contains(q.Chain.RewardName) ? reward.Replace(q.Chain.RewardName, all) : $"{reward}, {all}";
 				}
 			}
 			return reward;

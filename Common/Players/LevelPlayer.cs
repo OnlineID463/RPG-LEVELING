@@ -111,8 +111,6 @@ namespace RPGLeveling.Common.Players
 			float insight = Imbue(ImbueType.Experience);
 			if (insight > 0f)
 				amount = (long)Math.Ceiling(amount * (1f + insight));
-			if (Player.GetModPlayer<Content.Quests.ChainRewardsPlayer>().Notes)
-				amount = (long)Math.Ceiling(amount * 1.04);
 			GainXP(amount);
 		}
 
