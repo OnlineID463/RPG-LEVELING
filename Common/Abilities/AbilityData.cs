@@ -41,6 +41,7 @@ namespace RPGLeveling.Common.Abilities
 		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf, Rescuer,
 		// 27 Dec (Damar)
 		Outbreak, BloodMagic, Deflect, RaiseDead, Pincushion, Payback, Spellweaver, SoulLink, VolatileBrew,
+		Tamer, Demolitionist, Brewmaster,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -98,6 +99,9 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Spellweaver] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.SoulLink] = AbilityTag.Support,
 			[AbilityId.VolatileBrew] = AbilityTag.Support | AbilityTag.Offense,
+			[AbilityId.Tamer] = AbilityTag.Utility,
+			[AbilityId.Demolitionist] = AbilityTag.Offense | AbilityTag.Defense,
+			[AbilityId.Brewmaster] = AbilityTag.Utility | AbilityTag.Offense,
 			[AbilityId.HomeTurf] = AbilityTag.Defense | AbilityTag.Events | AbilityTag.Building,
 			[AbilityId.Unburdened] = AbilityTag.Offense | AbilityTag.Mobility,
 			[AbilityId.HeavyBlows] = AbilityTag.Offense | AbilityTag.Class,
@@ -260,6 +264,12 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.VolatileBrew, "Volatile Brew", U, 4, ItemID.ToxicFlask, "Right-click with a buff potion, flask or healing potion to throw it (10 second cooldown). You and allies within 6 tiles get a buff or flask for half its time, and enemies get a matching debuff for 6 seconds. A healing potion heals its full amount and gives Potion Sickness. Anyone already sick heals 1% of it, and is sick for 1 second longer",
 				new Requirement { Text = "Finish the first 2 steps of the Witch Doctor's quest chain", Target = 2, Current = a => a.Player.GetModPlayer<Quests.QuestPlayer>().StepsDone("totem") },
 				Requirement.Stat(StatType.Wisdom, 10), N("buffPotions", 150, "Drink 150 buff potions"));
+			Add(AbilityId.Tamer, "Tamer", U, 3, ItemID.DogWhistle, "Your pet and your light pet each give a small bonus. Every pet has its own, and light pets help with things like mining, building and fishing. With this equipped, a pet's item shows what it gives",
+				N("petsUsed", 15, "Use 15 different pets or light pets"));
+			Add(AbilityId.Demolitionist, "Demolitionist", C, 3, ItemID.Dynamite, "Your explosives deal you 25% of their damage, have a 25% bigger blast and can't break blocks",
+				Requirement.Flag(BossKey(NPCID.SkeletronHead), "Defeat Skeletron"), N("explosiveKills", 300, "Kill 300 enemies with explosives"));
+			Add(AbilityId.Brewmaster, "Brewmaster", U, 3, ItemID.AlchemyTable, "Your buff potions last 50% longer and are 25% stronger, but you can only have 4 at once: a new one replaces the oldest. Food, flasks, healing and mana potions, songs and buffs from other players don't count",
+				N("potionsCrafted", 100, "Craft 100 potions"), N("buffPotions", 300, "Drink 300 buff potions"));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.

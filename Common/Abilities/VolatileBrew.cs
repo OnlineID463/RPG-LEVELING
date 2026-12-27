@@ -114,7 +114,7 @@ namespace RPGLeveling.Common.Abilities
 
 			Player me = Main.LocalPlayer;
 			if (!me.dead && !me.ghost && Ally(me) && me.Hitbox.Distance(Projectile.Center) <= Range)
-				Splash(me, brew, AbilityPlayer.Has(Main.player[Projectile.owner], AbilityId.ThriftyBrewer));
+				Splash(me, brew, AbilityPlayer.Has(Main.player[Projectile.owner], AbilityId.ThriftyBrewer), Projectile.owner == me.whoAmI);
 			if (Projectile.owner == Main.myPlayer)
 				SplashEnemies(Projectile.Center, brew);
 		}
@@ -129,7 +129,7 @@ namespace RPGLeveling.Common.Abilities
 					DotAbilitiesNPC.AddOwned(n, debuff, DebuffTicks);
 		}
 
-		public static void Splash(Player me, Item brew, bool thrifty)
+		public static void Splash(Player me, Item brew, bool thrifty, bool own = false)
 		{
 			if (VolatileBrewPlayer.IsHealing(brew))
 			{
@@ -156,6 +156,9 @@ namespace RPGLeveling.Common.Abilities
 					if (me.buffTime[i] > 0 && BuffID.Sets.IsAFlaskBuff[me.buffType[i]])
 						return;
 			me.AddBuff(brew.buffType, (int)(brew.buffTime * TimeShare * (thrifty ? 1.15f : 1f)));
+			// Your own thrown potions count toward Brewmaster's limit. A teammate's don't.
+			if (own)
+				me.GetModPlayer<BrewmasterPlayer>().Drank(brew);
 		}
 
 		private static readonly Dictionary<int, int> Vanilla = new()

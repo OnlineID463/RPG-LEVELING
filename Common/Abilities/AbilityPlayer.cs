@@ -35,7 +35,8 @@ namespace RPGLeveling.Common.Abilities
 		private readonly HashSet<int> debuffsNow = new(); // scratch set reused every tick
 		private int lastHeldType, lastHeldStack, lastChest = -1, lastAnglerQuest = -1;
 		private static readonly HashSet<Point> openedGoldChests = new();
-		private int pendingBuffType, pendingBuffExtra;
+		/// <summary>Buffs a potion or food just gave, and the time they should last. Quick Buff can add several at once.</summary>
+		private readonly Dictionary<int, int> pendingBuffs = new();
 
 		/// <summary>Index of the enemy Scan shows, and when it was last fought.</summary>
 		public int ScanTarget = -1;
@@ -528,14 +529,15 @@ namespace RPGLeveling.Common.Abilities
 			activeDebuffs.UnionWith(now);
 			now.Clear();
 
-			// Thrifty Brewer and Hearty Meals: stretch the buff the potion or food just gave.
-			if (pendingBuffType > 0)
+			// Thrifty Brewer, Brewmaster and Hearty Meals: stretch the buffs the potions or food just gave.
+			// Set, not added, so drinking the same potion again can't pile up time.
+			foreach (var (type, time) in pendingBuffs)
 			{
-				int idx = Player.FindBuffIndex(pendingBuffType);
+				int idx = Player.FindBuffIndex(type);
 				if (idx >= 0)
-					Player.buffTime[idx] += pendingBuffExtra;
-				pendingBuffType = 0;
+					Player.buffTime[idx] = Math.Max(Player.buffTime[idx], time);
 			}
+			pendingBuffs.Clear();
 		}
 
 		/// <summary>Called by AbilityGlobalItem when the local player eats or drinks something.</summary>
@@ -556,11 +558,11 @@ namespace RPGLeveling.Common.Abilities
 			if (item.buffType > 0 && item.buffTime > 0)
 			{
 				float extra = food ? (Has(AbilityId.HeartyMeals) ? 0.3f : 0f) : (Has(AbilityId.ThriftyBrewer) && !Main.debuff[item.buffType] ? 0.15f : 0f);
+				if (Has(AbilityId.Brewmaster) && BrewmasterPlayer.IsBuffPotion(item))
+					extra += BrewmasterPlayer.Longer;
 				if (extra > 0f)
-				{
-					pendingBuffType = item.buffType;
-					pendingBuffExtra = (int)(item.buffTime * extra);
-				}
+					pendingBuffs[item.buffType] = (int)(item.buffTime * (1f + extra));
+				Player.GetModPlayer<BrewmasterPlayer>().Drank(item);
 			}
 		}
 
