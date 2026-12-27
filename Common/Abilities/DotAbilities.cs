@@ -70,6 +70,9 @@ namespace RPGLeveling.Common.Abilities
 				g.owners[buffType] = player;
 		}
 
+		/// <summary>Who put this debuff on the enemy, or -1.</summary>
+		public static int OwnerOf(NPC npc, int buffType) => npc.TryGetGlobalNPC(out DotAbilitiesNPC g) && g.owners.TryGetValue(buffType, out int who) ? who : -1;
+
 		// How hard each vanilla damage-over-time debuff hits (its life regen loss), so a mix of debuffs from
 		// different players is split fairly. Anything not listed counts as 8.
 		private static int Weight(int type) => type switch

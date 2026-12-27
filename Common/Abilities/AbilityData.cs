@@ -39,6 +39,8 @@ namespace RPGLeveling.Common.Abilities
 		ManaFlow,
 		// 26 Dec, playstyles (Damar)
 		QuickChange, Ambush, Cavalier, Unburdened, SoloAct, MixedBattery, Hookshot, HomeTurf, Rescuer,
+		// 27 Dec (Damar)
+		Outbreak, BloodMagic,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -87,6 +89,8 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.MixedBattery] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.Hookshot] = AbilityTag.Mobility | AbilityTag.Offense,
 			[AbilityId.Rescuer] = AbilityTag.Support,
+			[AbilityId.Outbreak] = AbilityTag.Offense,
+			[AbilityId.BloodMagic] = AbilityTag.Offense | AbilityTag.Class,
 			[AbilityId.HomeTurf] = AbilityTag.Defense | AbilityTag.Events | AbilityTag.Building,
 			[AbilityId.Unburdened] = AbilityTag.Offense | AbilityTag.Mobility,
 			[AbilityId.HeavyBlows] = AbilityTag.Offense | AbilityTag.Class,
@@ -230,6 +234,10 @@ namespace RPGLeveling.Common.Abilities
 				N("placed", 10000, "Place 10,000 blocks"), Requirement.Sum(3, "Defeat 3 invasions", EventKey(Systems.GameEvent.GoblinArmy), EventKey(Systems.GameEvent.FrostLegion), EventKey(Systems.GameEvent.Pirates), EventKey(Systems.GameEvent.Martians), EventKey(Systems.GameEvent.OldOnesArmy)));
 			Add(AbilityId.Rescuer, "Rescuer", U, 4, ItemID.CrossNecklace, "When a teammate dies, a ring marks the spot. Stand in it for 3 s to bring them back there with 30% life. Once per player per boss fight, and not for Hardcore characters. Multiplayer only",
 				Requirement.Stat(StatType.Devotion, 15), N("allyBossKills", 50, "Defeat 50 bosses with an ally nearby"));
+			Add(AbilityId.Outbreak, "Outbreak", C, 3, ItemID.VialofVenom, "When an enemy dies, the debuffs you put on it jump to up to 3 enemies within 12 tiles, for half the time they had left",
+				N("debuffedKills", 1000, "Kill 1,000 enemies that have a debuff"), Requirement.Flag(BossKey(NPCID.QueenBee), "Defeat Queen Bee"));
+			Add(AbilityId.BloodMagic, "Blood Magic", C, 4, ItemID.SharpTears, "When you don't have enough mana, magic weapons take the rest from your life instead: 1 life for every 2 mana, but never below 20% life. Those spells deal +10% damage",
+				Requirement.Stat(StatType.Intelligence, 15), N("magicUses", 2000, "Use magic weapons 2,000 times"));
 			Add(AbilityId.ScanPlus, "Scan+", C, 2, ItemID.Radar, "Scan also shows the enemy's defense and contact damage, and keeps showing other enemies during a boss fight", Requirement.Flag(EventKey(Systems.GameEvent.Martians), "Defeat Martian Madness"));
 
 			// Class: one per stat, earned by investing in it.
