@@ -515,7 +515,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     {
                         Vector2 trailDrawPos = NPC.oldPos[i] + NPC.Size * 0.5f - screenPos;
                         Color trailColor = new Color(255, 60, 190) * (1f - (float)i / NPC.oldPos.Length) * 0.3f;
-                        spriteBatch.Draw(tex.Value, trailDrawPos, null, trailColor, NPC.rotation, tex.Size() * 0.5f, NPC.scale * 0.75f, SpriteEffects.None, 0f);
+                        spriteBatch.Draw(tex.Value, trailDrawPos, null, trailColor, NPC.rotation, tex.Size() * 0.5f, NPC.scale, SpriteEffects.None, 0f);
                     }
                 }
 
@@ -526,8 +526,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     alph = MathHelper.Lerp(0f, 1f, (NPC.ai[0] - currentColorTelegraphGateValue) / currentLightTelegraphDuration);
             }
 
-            Main.EntitySpriteDraw(tex.Value, NPC.Center - screenPos, tex.Frame(), Color.White, NPC.rotation, tex.Frame().Center(), 0.75f, SpriteEffects.None);
-            Main.EntitySpriteDraw(tex2.Value, NPC.Center - screenPos, tex2.Frame(), Color.Lerp(col, flashCol, alph).MultiplyRGBA(new Color(alph, alph, alph, 0f)), NPC.rotation, tex2.Frame().Center(), alph * 0.9f, SpriteEffects.None);
+            Main.EntitySpriteDraw(tex.Value, NPC.Center - screenPos, tex.Frame(), Color.White, NPC.rotation, tex.Frame().Center(), 1f, SpriteEffects.None);
+            Main.EntitySpriteDraw(tex2.Value, NPC.Center - screenPos, tex2.Frame(), Color.Lerp(col, flashCol, alph).MultiplyRGBA(new Color(alph, alph, alph, 0f)), NPC.rotation, tex2.Frame().Center(), alph * 1.2f, SpriteEffects.None);
 
             return false;
         }

@@ -18,7 +18,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
     {
         public const float DRIncreaseTime = 600f;
         public const float LaserTelegraphTime = 120f;
-        public const float SparkTelegraphTime = 30f;
+        public const float SparkTelegraphTime = 21f; // 0.35 seconds, Calamity has 30
         public const float FlightPhaseGateValue = 900f;
         public const float FlightPhaseResetGateValue = FlightPhaseGateValue * 2f;
         private const float Phase4FlightPhaseTimerSetValue = FlightPhaseGateValue * 0.5f;
@@ -352,7 +352,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                         telegraphColor * 2f,
                         Color.White,
                         3f,
-                        30,
+                        (int)SparkTelegraphTime,
                         Main.rand.NextFloat(MathHelper.ToRadians(3f)) * Main.rand.NextBool().ToDirectionInt());
                     GeneralParticleHandler.SpawnParticle(spark);
                 }
