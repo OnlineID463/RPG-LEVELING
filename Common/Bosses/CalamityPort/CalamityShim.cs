@@ -1012,26 +1012,26 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 	/// </summary>
 	public class SweepTelegraph(NPC npc, Vector2 offset, Func<float, float> angle) : Particle
 	{
-		/// <summary>One beam every 2 ticks for 60 ticks, each with 60 ticks of warning.</summary>
-		private const int Beams = 30, Gap = 2, Warning = 60;
+		/// <summary>The first beam fires 60 ticks in, then one every 2 ticks. Each line shows for the last 24 ticks (0.4 s) before its beam.</summary>
+		private const int Beams = 30, Gap = 2, FirstShot = 60, Warning = 24;
 
 		public override bool Lasts => true;
-		public override void Spawn() => Lifetime = Warning + Beams * Gap;
+		public override void Spawn() => Lifetime = FirstShot + Beams * Gap;
 		public override bool Tick() => npc.active && (npc.ai[0] is 2f or 3f);
 		public override void Draw() => DrawSweep(npc.Center + offset, angle, Time);
 
-		/// <summary>angle: the direction of the beam fired this many ticks into the sweep. time: ticks since the warning began.</summary>
+		/// <summary>angle: the direction of the beam fired this many ticks into the sweep. time: ticks since the attack began.</summary>
 		public static void DrawSweep(Vector2 at, Func<float, float> angle, float time)
 		{
 			const float From = 40f, Length = 1100f;
 			for (int i = 0; i < Beams; i++)
 			{
-				float age = time - i * Gap;
+				float age = time - (FirstShot - Warning) - i * Gap;
 				if (age < 0f || age >= Warning)
 					continue;
 				float a = angle(i * Gap);
 				BossArt.DrawStretched(BossArt.AimLine, at + a.ToRotationVector2() * (From + Length / 2f) - Main.screenPosition,
-					Color.Gold with { A = 0 } * (0.45f * MathF.Min(1f, age / 8f)), a, new Vector2(Length / 256f, 0.6f));
+					Color.Gold with { A = 0 } * (0.45f * MathF.Min(1f, age / 5f)), a, new Vector2(Length / 256f, 0.6f));
 			}
 		}
 	}
