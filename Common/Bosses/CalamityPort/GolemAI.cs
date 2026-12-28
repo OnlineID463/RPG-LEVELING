@@ -1052,7 +1052,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                         GeneralParticleHandler.SpawnParticle(eyeTele);
                         float side = NPC.localAI[1], rate = death ? 2.35f : 2f;
                         GeneralParticleHandler.SpawnParticle(new SweepTelegraph(NPC, spawnLocation - NPC.Center,
-                            k => Vector2.UnitY.RotatedBy(MathHelper.ToRadians((k * 60f + 20f) * rate) * -side).ToRotation(), telegraphTime));
+                            k => Vector2.UnitY.RotatedBy(MathHelper.ToRadians((k + 20f) * rate) * -side).ToRotation()));
                     }
 
                     NPC.ai[1]++;
@@ -1415,6 +1415,15 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                 Rectangle glowFrame2 = frame;
                 spriteBatch.Draw(TextureAssets.Extra[ExtrasID.GolemLights5].Value, eyesDrawPosition, glowFrame2, eyeColor, 0f, glowFrame2.Size() * 0.5f, NPC.scale, SpriteEffects.None, 0f);
 
+                // A line for every beam of the spread, both eyes at once.
+                if (NPC.ai[0] == 3f && NPC.ai[1] < 120f)
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        int s = side;
+                        SweepTelegraph.DrawSweep(NPC.Center + new Vector2(14f * s, -20f) * NPC.scale,
+                            k => (-Vector2.UnitY.RotatedBy(MathHelper.ToRadians((k + 20f) * 2f) * s)).ToRotation(), NPC.ai[1]);
+                    }
+
                 // Draw the sparkle telegraphs for the laser spread attack if applicable.
                 if (NPC.ai[0] == 3f && NPC.ai[1] <= 60f)
                 {
@@ -1425,9 +1434,6 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                         var drawFade = (Color.Yellow with { A = 0 }) * Utils.GetLerpValue(0, 30, 60f - NPC.ai[1], true);
                         for (int k = 0; k < 2; k++)
                             spriteBatch.Draw(sparkle, sparkleDraw, null, drawFade, MathHelper.Pi * 0.02f * NPC.ai[1] * i + k * MathHelper.PiOver2, sparkle.Size() / 2f, 0.9f * NPC.scale, SpriteEffects.None, 0f);
-                        int side = i;
-                        SweepTelegraph.DrawSweep(NPC.Center + new Vector2(14f * i, -20f) * NPC.scale,
-                            k => (-Vector2.UnitY.RotatedBy(MathHelper.ToRadians((k * 60f + 20f) * 2f) * side)).ToRotation(), NPC.ai[1] / 60f);
                     }
                 }
                 return false;

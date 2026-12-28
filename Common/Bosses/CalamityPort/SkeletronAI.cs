@@ -750,7 +750,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
             float beginTelegraphGateValue = ChargeGateValue - ChargeTelegraphTime;
             if (NPC.localAI[1] > beginTelegraphGateValue)
             {
-                float colorScale = MathHelper.Clamp((NPC.localAI[1] - beginTelegraphGateValue) / ChargeTelegraphTime, 0f, 1f);
+                float colorScale = 0.5f; // steady, so it doesn't give the timing away
                 Color drawColor2 = new Color(150, 150, 150, 0) * colorScale;
                 var halfSize = NPC.frame.Size() / 2;
                 SpriteEffects spriteEffects = NPC.spriteDirection == 1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
@@ -762,7 +762,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                 }
 
                 if (NPC.ai[1] == 0f)
-                    BossArt.PointAtTarget(NPC, new Color(230, 220, 190), colorScale, 62f);
+                    BossArt.TrackingLine(NPC, new Color(230, 220, 190), 62f);
             }
         }
 
@@ -1090,15 +1090,15 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
             public override void PostDraw(Mod mod, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
             {
-                // The hand is drawn back and about to swing at the player.
-                if (NPC.ai[2] == 1f || NPC.ai[2] == 4f)
-                    BossArt.PointAtTarget(NPC, new Color(230, 220, 190), 1f, 34f, 55f);
-
                 var calNPC = NPC.GetGlobalNPC<CalamityGlobalNPC>();
                 float beginTelegraphGateValue = HandSlapGateValue - HandSlapTelegraphTime;
-                if (calNPC.newAI[2] > beginTelegraphGateValue)
+                // A swing is on its way (the timer is rising and the head isn't charging), or the hand is already drawn back.
+                NPC head = Main.npc[(int)NPC.ai[1]];
+                bool winding = (NPC.ai[2] == 0f || NPC.ai[2] == 3f) && calNPC.newAI[3] == 1f && calNPC.newAI[2] > beginTelegraphGateValue && head.ai[1] == 0f && head.ai[2] < ChargeGateValue;
+                if (winding || NPC.ai[2] == 1f || NPC.ai[2] == 4f)
                 {
-                    float colorScale = MathHelper.Clamp((calNPC.newAI[2] - beginTelegraphGateValue) / HandSlapTelegraphTime, 0f, 1f);
+                    BossArt.TrackingLine(NPC, new Color(230, 220, 190), 34f);
+                    float colorScale = 0.5f; // steady, so it doesn't give the timing away
                     Color drawColor2 = new Color(150, 150, 150, 0) * colorScale;
                     var halfSize = NPC.frame.Size() / 2;
                     SpriteEffects spriteEffects = SpriteEffects.None;

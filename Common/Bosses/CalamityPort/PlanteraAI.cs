@@ -483,10 +483,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                         NPC.velocity *= 0.98f;
 
                     // Emit dust to show that a spore and charge attack are about to happen
-                    float dustEmitAmount = Math.Abs(BeginChargeGateValue) - Math.Abs(NPC.ai[3]);
-                    int dustInXChanceMin = 2;
-                    int dustInXChanceMax = 8;
-                    int dustChance = (int)Math.Round(MathHelper.Lerp(dustInXChanceMin, dustInXChanceMax, 1f - dustEmitAmount / Math.Abs(BeginChargeGateValue)));
+                    int dustChance = 4; // steady, so it doesn't give the timing away
                     if (Main.rand.NextBool(dustChance))
                     {
                         int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.GreenFairy, 0f, 0f, 0, default, 1.4f);
@@ -983,7 +980,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                 bool endChargeTelegraph = NPC.ai[3] <= -2f;
                 // Lining up a charge: point where it will go.
                 if (endChargeTelegraph && NPC.ai[3] > BeginChargeGateValue)
-                    BossArt.PointAtTarget(NPC, Color.Lime, (telegraphTimer - 2f) / (-BeginChargeGateValue - 2f), 80f, 90f);
+                    BossArt.TrackingLine(NPC, Color.Lime, 80f);
                 if (startChargeTelegraph)
                 {
                     float telegraphScalar = MathHelper.Clamp((telegraphTimer - ChargeTelegraphColorChangeGateValue) / SeedGatlingColorChangeDuration, 0f, 1f);
@@ -994,7 +991,8 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                 // -195 to -2
                 else if (endChargeTelegraph)
                 {
-                    float telegraphScalar = MathHelper.Clamp((Math.Abs(StopChargeGateValue) - telegraphTimer) / Math.Abs(StopChargeGateValue), 0f, 1f);
+                    // Fully green while it lines up, so it doesn't give the timing away; fades out over the charge
+                    float telegraphScalar = MathHelper.Clamp((Math.Abs(StopChargeGateValue) - telegraphTimer) / (Math.Abs(StopChargeGateValue) - Math.Abs(BeginChargeGateValue)), 0f, 1f);
                     Color telegraphColor = Color.Lerp(originalColor, newColor, telegraphScalar);
 
                     if (true)

@@ -87,6 +87,22 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 				Pointer(npc.Center, npc.DirectionTo(Main.player[npc.target].Center).ToRotation(), c, t, from, length);
 		}
 
+		/// <summary>
+		/// A thin line from a boss to the player it is after. It never changes while it is up: it says an attack is coming and
+		/// for whom, never when. The timing is for the player to learn.
+		/// </summary>
+		public static void TrackingLine(NPC npc, Color c, float from)
+		{
+			if (!npc.HasValidTarget)
+				return;
+			Vector2 to = Main.player[npc.target].Center - npc.Center;
+			float len = to.Length() - from - 26f;
+			if (len < 24f)
+				return;
+			Vector2 dir = to.SafeNormalize(Vector2.UnitY);
+			DrawStretched(AimLine, npc.Center + dir * (from + len / 2f) - Main.screenPosition, Bright(c) with { A = 60 } * 0.6f, dir.ToRotation(), new Vector2(len / 256f, 0.7f));
+		}
+
 		/// <summary>A four-frame fireball flying head first.</summary>
 		public static void Fireball(Projectile p, Asset<Texture2D> art, float scale)
 		{

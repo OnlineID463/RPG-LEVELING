@@ -899,18 +899,16 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     var halfSize = NPC.frame.Size() / 2;
                     SpriteEffects spriteEffects = NPC.spriteDirection == 1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
 
-                    float colorScale = enraged ? MathHelper.Clamp(NPC.localAI[3] / EnragedLaserFiringDuration, 0f, 1f) :
-                        NPC.localAI[2] > 0f ? 1f - ((NPC.localAI[2] - 1f) / TotalLasersPerBarrage) :
-                        MathHelper.Clamp((NPC.localAI[1] - eyeTelegraphGateValue) / LaserShootTelegraphTime, 0f, 1f);
+                    float colorScale = 0.7f; // steady, so it doesn't give the timing away
 
                     Color drawColor2 = new Color(128, 0, 255) * colorScale;
                     spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame,
                         drawColor2, NPC.rotation, halfSize, NPC.scale, spriteEffects, 0f);
 
-                    // Between the lasers of a barrage: point where the next one goes. It only fires at players in front of it.
+                    // All through a barrage: stay on the player it fires at. It only fires at players in front of it.
                     float ahead = NPC.HasValidTarget ? (Main.player[NPC.target].Center.X - NPC.Center.X) * (NPC.direction > 0 ? 1f : -1f) : 0f;
                     if (NPC.localAI[2] > 0f && ahead > 0f)
-                        BossArt.PointAtTarget(NPC, new Color(190, 90, 255), NPC.localAI[1] / 45f, 60f);
+                        BossArt.TrackingLine(NPC, new Color(190, 90, 255), 60f);
                 }
             }
         }

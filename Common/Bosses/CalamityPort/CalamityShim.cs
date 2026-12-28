@@ -1006,23 +1006,33 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		}
 	}
 
-	/// <summary>Golem's sweeping beams: faint lines over the whole fan, and an arrow that runs across it the way the beams will.</summary>
-	public class SweepTelegraph(NPC npc, Vector2 offset, Func<float, float> angle, int life) : Particle
+	/// <summary>
+	/// Golem's sweeping beams, shown the way the Empress of Light shows her lances: every beam gets its own line where it will fly.
+	/// The lines appear along the arc in firing order, and each one goes out as its beam fires.
+	/// </summary>
+	public class SweepTelegraph(NPC npc, Vector2 offset, Func<float, float> angle) : Particle
 	{
-		public override bool Lasts => true;
-		public override void Spawn() => Lifetime = life;
-		public override bool Tick() => npc.active;
-		public override void Draw() => DrawSweep(npc.Center + offset, angle, Time / (float)Lifetime);
+		/// <summary>One beam every 2 ticks for 60 ticks, each with 60 ticks of warning.</summary>
+		private const int Beams = 30, Gap = 2, Warning = 60;
 
-		/// <summary>angle: the direction of the beams, from 0 (the first one) to 1 (the last one).</summary>
-		public static void DrawSweep(Vector2 at, Func<float, float> angle, float t)
+		public override bool Lasts => true;
+		public override void Spawn() => Lifetime = Warning + Beams * Gap;
+		public override bool Tick() => npc.active && (npc.ai[0] is 2f or 3f);
+		public override void Draw() => DrawSweep(npc.Center + offset, angle, Time);
+
+		/// <summary>angle: the direction of the beam fired this many ticks into the sweep. time: ticks since the warning began.</summary>
+		public static void DrawSweep(Vector2 at, Func<float, float> angle, float time)
 		{
-			for (int i = 0; i <= 4; i++)
+			const float From = 40f, Length = 1100f;
+			for (int i = 0; i < Beams; i++)
 			{
-				float a = angle(i / 4f);
-				BossArt.DrawStretched(BossArt.AimLine, at + a.ToRotationVector2() * 95f - Main.screenPosition, Color.Gold with { A = 0 } * (0.35f * MathF.Min(1f, t * 3f)), a, new Vector2(130f / 256f, 0.6f));
+				float age = time - i * Gap;
+				if (age < 0f || age >= Warning)
+					continue;
+				float a = angle(i * Gap);
+				BossArt.DrawStretched(BossArt.AimLine, at + a.ToRotationVector2() * (From + Length / 2f) - Main.screenPosition,
+					Color.Gold with { A = 0 } * (0.45f * MathF.Min(1f, age / 8f)), a, new Vector2(Length / 256f, 0.6f));
 			}
-			BossArt.Pointer(at, angle(t), Color.Gold, 0.5f + 0.5f * t, 30f, 130f);
 		}
 	}
 
