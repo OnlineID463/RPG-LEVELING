@@ -219,20 +219,20 @@ namespace RPGLeveling.Common.Quests
 				"Guess what I dreamt about? Being late for something! It was great. Here, have my hat, I've got another one.")
 				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
 
-			q = New("nightshift", NPCID.Nurse, "The Nurse's Night Shift", null);
+			q = New("nightshift", NPCID.Nurse, "The Patient Who Got Up", null);
 			q.JournalReward = "healing potions";
 			q.Extra = () => (Main.hardMode ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, 15);
-			q.Step(QuestStage.Start, false, "Bring 10 Bottled Water and 5 Daybloom",
-				"I'm on nights this week and there's nothing in the cupboard. Get me some bottled water and Daybloom before someone comes in bleeding.",
-				"Okay, that'll do. Nobody's come in yet, so it's probably going to be a bad one.")
-				.Need(10, "Bottled Water", ItemID.BottledWater).Need(5, "Daybloom", ItemID.Daybloom);
+			q.Step(QuestStage.Start, false, "Defeat 15 Zombies",
+				"A patient of mine died last night. This morning his bed's empty and the window's open. Go and check the zombies for me, will you?",
+				"One of them had my bandage on? Then it's him. But he was dead, I checked! Nobody with a bite is leaving here until I work this out.")
+				.Kill(15, (n, _) => NPCID.Sets.Zombies[n]);
 			q.Step(QuestStage.PostEye, true, "Defeat 20 enemies during a Blood Moon",
-				"It's always packed in here on a Blood Moon. Go out and kill some of them before they send me more patients.",
-				"I had nobody in all night. I actually sat down! I don't think I've ever done that on a Blood Moon.")
+				"Two more of them got up last night, and they won't stop staring at the moon. If it turns red they'll all go at once. Keep the monsters off us!",
+				"They all lay back down at sunrise. It's something in their blood. So why haven't you caught it? You get bitten every day.")
 				.Kill(20, (_, _) => true, KillRule.BloodMoon);
 			q.Step(QuestStage.PostEvil, true, "Defeat 25 enemies without drinking a healing potion",
-				"Here's a tip: try not getting hit. Kill twenty-five things without drinking a healing potion. If you drink one you start again.",
-				"See? You didn't need me at all. Take some potions anyway, I know what you're like.")
+				"It's your blood, it kills the stuff! I need some for a cure, straight after a fight. No healing potions, though. Drink one and you start again.",
+				"It worked! He sat up and asked where his trousers were. They're all going home. Here, have some potions, you're allowed them again.")
 				.Kill(25, (_, _) => true, KillRule.NoPotion);
 
 			q = New("colour", NPCID.DyeTrader, "The Perfect Colour", () => ItemID.DyeTradersScimitar);

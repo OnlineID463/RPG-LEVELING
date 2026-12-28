@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.138)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.139)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.139
+
+- **The Nurse has a new quest chain story**, The Patient Who Got Up. Her first step is now 15 Zombies instead of Bottled Water and Daybloom. The other two steps and the reward are the same.
 
 ## What's new in 0.2.138
 
@@ -1133,7 +1137,7 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | **The Demolitionist's Big Bang** | 50 Gel and 20 Cobwebs; reach the Underworld (after the Eater of Worlds or Brain of Cthulhu); 50 kills with explosives | 30 Sticky Bombs, or 15 Sticky Dynamite in Hardmode |
 | **The Wizard's Lost Tome** (after Plantera) | 10 Ectoplasm; 3 Necromancers; the Lunatic Cultist (after Golem) | 15 Greater Mana Potions |
 | **The Guide's Bad Dream** (Guide) | Bring 5 Fallen Stars and 5 Moonglow (after evil boss); Bring a Guide Voodoo Doll (after evil boss); Defeat the Wall of Flesh (after Skeletron) | Green Cap (what they drop when killed) |
-| **The Nurse's Night Shift** (Nurse) | Bring 10 Bottled Water and 5 Daybloom; Defeat 20 enemies during a Blood Moon (after Eye of Cthulhu); Defeat 25 enemies without drinking a healing potion (after evil boss) | 15 Healing Potions, or 15 Greater Healing Potions in Hardmode |
+| **The Patient Who Got Up** (Nurse) | Defeat 15 Zombies; Defeat 20 enemies during a Blood Moon (after Eye of Cthulhu); Defeat 25 enemies without drinking a healing potion (after evil boss) | 15 Healing Potions, or 15 Greater Healing Potions in Hardmode |
 | **The Perfect Colour** (Dye Trader) | Bring 3 Red Husks or 3 Cyan Husks; Bring 3 Violet Husks or 3 Purple Mucus (after Eye of Cthulhu); Defeat 20 Pixies (Hardmode) | Exotic Scimitar (what they drop when killed) |
 | **The Arms Dealer's Special** (Arms Dealer) | Bring 10 Iron or Lead Bars and 5 Demonite or Crimtane Bars (after Eye of Cthulhu); Defeat 40 enemies with a gun (after evil boss); Bring 30 Bones and 5 Hellstone Bars (after Skeletron) | 200 bullets of one random kind, from Musket Balls to Luminite Bullets |
 | **The Missing Masterpiece** (Painter) | Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom; Visit a Marble Cave, a Granite Cave and a Glowing Mushroom biome; Defeat 30 enemies in the Dungeon (after Skeletron) | Paintball Gun (what they drop when killed) |
