@@ -242,7 +242,7 @@ namespace RPGLeveling.Common.Quests
 			q.CountNow = () => NeedsCrystals ? 3 : 1;
 			q.JournalReward = "healing potions, and Life Crystals or a Medicated Bandage";
 			q.Extra = () => (Main.hardMode ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, 15);
-			q.ExtraText = () => QuestChain.Name(Main.hardMode ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, 15) + ", maybe a Band of Regeneration";
+			q.ExtraText = () => QuestChain.Name(Main.hardMode ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, 15) + ", maybe a regen band";
 			q.Luck = () => Main.rand.NextBool(3) ? (ItemID.BandofRegeneration, 1) : (0, 0);
 			q.LuckLine = "And have this band, nobody's claimed it.";
 			q.Step(QuestStage.Start, false, "Defeat 15 Zombies",
@@ -256,7 +256,7 @@ namespace RPGLeveling.Common.Quests
 				.Named("Red Moon", "The Nurse's dead patient got up, and now others are doing the same. She thinks a Blood Moon will wake them all.", "They lay down again at sunrise. Whatever it is, it's in their blood, and you've never caught it.")
 				.Kill(20, (_, _) => true, KillRule.BloodMoon);
 			q.Step(QuestStage.PostEvil, true, "Defeat 25 enemies without drinking a healing potion",
-				"Your blood's the cure! I need some with no healing potions in it. Drink one and you start again.",
+				"Your blood's the cure! I need some with no potions in it. Drink one and you start again.",
 				"It worked! He sat up and asked where his trousers were. They're all going home. Here, have some potions, you're allowed them again.")
 				.Named("Clean Blood", "The Nurse's patients keep getting up after they die, and your blood is the cure. It only works with no healing potion in it.", "The cure worked. Her first patient sat up and asked for his trousers, and they all went home.")
 				.Kill(25, (_, _) => true, KillRule.NoPotion);
