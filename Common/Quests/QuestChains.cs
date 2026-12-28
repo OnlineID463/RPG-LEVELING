@@ -426,7 +426,7 @@ namespace RPGLeveling.Common.Quests
 				.Named("Something Just for Me", "The Mechanic designed a machine for herself while she was locked in the Dungeon. Now she wants to build it.", "It beeps when you walk past. It isn't meant to. She needed the rest of her plans.")
 				.Need(10, "Copper or Tin Bars", ItemID.CopperBar, ItemID.TinBar).Need(5, "Meteorite Bars", ItemID.MeteoriteBar);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat 30 enemies in the Dungeon",
-				"I left my plans in the cell and I don't want to go back there. Could you clear out some of the skeletons and grab them?",
+				"I left my plans in the cell and I really don't want to go back there. Could you clear out some of the skeletons and grab them?",
 				"You found them! Somebody's drawn on the back, though. It's three huge machines. Oh no. I think I helped with those.")
 				.Named("Left in the Cell", "The Mechanic can't finish her machine without her plans. She left them in her old cell in the Dungeon.", "You found the plans. Someone had drawn three huge machines on the back.")
 				.Kill(30, (_, p) => p.ZoneDungeon);
@@ -437,6 +437,8 @@ namespace RPGLeveling.Common.Quests
 				.Need(15, "Souls of Might, Sight or Fright", ItemID.SoulofMight, ItemID.SoulofSight, ItemID.SoulofFright);
 
 			q = New("suit", NPCID.Clothier, "The Old Man's Curse", () => ItemID.RedHat);
+			q.Extra = () => (ItemID.GoldenKey, 1); // Damar, 28 Dec
+			q.JournalReward = "a Red Hat and a Golden Key";
 			q.Step(QuestStage.PostSkeletron, false, "Bring 10 Silk and 30 Cobwebs",
 				"I still wake up cold, even now the curse is gone. Bring me some silk and cobwebs. My hands want to make something and I don't know what.",
 				"I woke up and I'd been knitting. I don't know how to knit. I think it's a hat.")
@@ -447,11 +449,11 @@ namespace RPGLeveling.Common.Quests
 				"My hands stopped this morning. I've got half a hat and it's stopped whispering.")
 				.Named("Someone Else's Pattern", "The Clothier has been knitting a hat in his sleep. The Dark Casters put the pattern in his head.", "His hands stopped. He was left with half a hat that no longer whispers.")
 				.Kill(5, QuestData.Types(NPCID.DarkCaster));
-			q.Step(QuestStage.PostSkeletron, true, "Bring 50 Bones and 1 Golden Key",
-				"I want to finish it myself this time. I need bones for needles and a Golden Key to lock the pattern away after.",
-				"There, all done! I was awake for all of it. You have it. I don't want to see it again.")
-				.Named("Awake This Time", "The Clothier has half a hat from a pattern he never chose. He wants to finish it himself, wide awake.", "He finished the hat and locked the pattern away. He gave it to you so he'd never see it again.")
-				.Need(50, "Bones", ItemID.Bone).Need(1, "Golden Key", ItemID.GoldenKey);
+			q.Step(QuestStage.PostSkeletron, true, "Bring 50 Bones",
+				"I want to finish it myself this time. I just need some bones to use as needles.",
+				"There, all done! I was awake for all of it. You have it, I don't want to see it again. Take this old Dungeon key too. I'm never going back there.")
+				.Named("Awake This Time", "The Clothier has half a hat from a pattern he never chose. He wants to finish it himself, wide awake.", "He finished the hat wide awake. He gave it to you so he'd never have to see it again.")
+				.Need(50, "Bones", ItemID.Bone);
 
 			q = New("cut", NPCID.Stylist, "A Cut Above", () => ItemID.StylistKilLaKillScissorsIWish);
 			q.Step(QuestStage.Start, false, "Bring 20 Cobwebs",

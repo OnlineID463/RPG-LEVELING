@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.145)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.146)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.146
+
+- **The Clothier gives Golden Keys.** His quest chain gives one with the Red Hat. His ordinary quests have a 1 in 4 chance of one, except the quest that asks you to bring one. The last step of the chain no longer asks you for a key.
 
 ## What's new in 0.2.145
 
@@ -1177,7 +1181,7 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | **The Tinkerer's Last Reforge** (Goblin Tinkerer) | Bring 20 Iron or Lead Bars (after Goblin Army); Defeat 60 goblins (after Goblin Army); Defeat a Goblin Warlock (Hardmode) | 3 random gems of the tier a hard quest gives at your level |
 | **The Silent Totem** (Witch Doctor) | Bring 10 Jungle Spores and 5 Vines (after Queen Bee); Defeat 40 enemies in the Underground Jungle (after Queen Bee); Defeat 25 enemies in the Jungle Temple (after Plantera) | 20 flasks of one random kind. Hardmode and Plantera add stronger kinds |
 | **The Unfinished Machine** (Mechanic) | Bring 10 Copper or Tin Bars and 5 Meteorite Bars (after Skeletron); Defeat 30 enemies in the Dungeon (after Skeletron); Bring 15 Souls of Might, Sight or Fright (after a mechanical boss) | Combat Wrench (what they drop when killed) |
-| **The Old Man's Curse** (Clothier) | Bring 10 Silk and 30 Cobwebs (after Skeletron); Defeat 5 Dark Casters (after Skeletron); Bring 50 Bones and 1 Golden Key (after Skeletron) | Red Hat (what they drop when killed) |
+| **The Old Man's Curse** (Clothier) | Bring 10 Silk and 30 Cobwebs (after Skeletron); Defeat 5 Dark Casters (after Skeletron); Bring 50 Bones (after Skeletron) | Red Hat (what they drop when killed) and a Golden Key |
 | **A Cut Above** (Stylist) | Bring 20 Cobwebs; Defeat 15 spiders in their caves (after Eye of Cthulhu); Bring 10 Spider Fangs (Hardmode) | Stylish Scissors (what they drop when killed) |
 | **The Party of the Century** (Party Girl) | Bring 10 Fallen Stars and 20 Gel; Defeat 30 enemies at night (after Eye of Cthulhu); Defeat 15 enemies during a Party (after evil boss) | 40 Happy Grenades (what they drop when killed) |
 | **The Unpaid Bill** (Tax Collector) | Bring 5 Gold Coins (Hardmode); Defeat 40 enemies in the Underworld (Hardmode); Bring 30 Gold Coins (after a mechanical boss) | Classy Cane (what they drop when killed) |

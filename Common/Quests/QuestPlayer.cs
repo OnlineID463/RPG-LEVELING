@@ -518,13 +518,21 @@ namespace RPGLeveling.Common.Quests
 		public static int Coins(QuestDef q) => QuestData.CoinReward(q.Stage) * (q.Hard ? 2 : 1) * Cfg.QuestCoinPercent / 100;
 		public static bool GivesGem(QuestDef q) => q.Hard && Cfg.QuestHardGivesGem;
 
-		public static string RewardText(QuestDef q)
+		/// <summary>Damar (28 Dec): the Clothier's ordinary quests have a chance to pay a Golden Key as well.</summary>
+		public const int ClothierKeyOneIn = 4;
+		private static bool MayGiveKey(QuestDef q) => q.Chain == null && q.Asker == NPCID.Clothier
+			&& !q.Options.Any(o => o.Any(r => r.Items.Contains(ItemID.GoldenKey))); // not for the quest that asks for one
+
+		public static string RewardText(QuestDef q) => MayGiveKey(q) ? RewardText(q, "maybe a Golden Key") : RewardText(q, null);
+
+		private static string RewardText(QuestDef q, string key)
 		{
 			var parts = new List<string>();
 			if (XPPercent(q) > 0) parts.Add($"{XPPercent(q)}% of a level");
 			if (Coins(q) > 0) parts.Add(CoinText(Coins(q)));
 			if (GivesGem(q)) parts.Add("a gem");
 			if (q.LastStep) parts.Add(q.Chain.RewardName);
+			if (key != null) parts.Add(key);
 			return parts.Count == 0 ? "nothing" : string.Join(", ", parts);
 		}
 
@@ -555,13 +563,20 @@ namespace RPGLeveling.Common.Quests
 			{
 				Player.QuickSpawnItem(src, RandomGem());
 			}
+			string key = null;
+			if (MayGiveKey(q) && Main.rand.NextBool(ClothierKeyOneIn))
+			{
+				Player.QuickSpawnItem(src, ItemID.GoldenKey);
+				key = QuestChain.Name(ItemID.GoldenKey, 1);
+			}
 			if (mult <= 1f)
-				return RewardText(q);
+				return RewardText(q, key);
 			// Hidden streak: the numbers aren't shown, only the bigger reward.
 			var parts = new List<string>();
 			if (XPPercent(q) > 0) parts.Add($"{XPPercent(q) * mult:0.#}% of a level");
 			if (Coins(q) > 0) parts.Add(CoinText((long)(Coins(q) * mult)));
 			if (GivesGem(q)) parts.Add("a gem");
+			if (key != null) parts.Add(key);
 			return string.Join(", ", parts);
 		}
 
