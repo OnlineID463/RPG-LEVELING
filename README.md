@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.147)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.148)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.148
+
+- **The Truffle gives an Autohammer** at the end of his quest chain, instead of mushroom seeds or glowing mushrooms. After Plantera there's still a 15% chance of 8 Shroomite Bars as well.
 
 ## What's new in 0.2.147
 
@@ -1191,7 +1195,7 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | **The Unpaid Bill** (Tax Collector) | Bring 5 Gold Coins (Hardmode); Defeat 40 enemies in the Underworld (Hardmode); Bring 30 Gold Coins (after a mechanical boss) | Classy Cane (what they drop when killed) |
 | **The Captain's Lost Medal** (Pirate) | Bring 10 Coral and 50 Rope (after Pirates); Defeat 40 Pirate Invasion enemies (after Pirates); Defeat the Flying Dutchman (after Pirates) | 100 Cannonballs, and a 15% chance of a Pirate Map |
 | **The First Clockwork Flight** (Steampunker) | Bring 20 Cogs (after a mechanical boss); Defeat 15 Harpies or Wyverns (after a mechanical boss); Bring 20 Souls of Flight and 5 Hallowed Bars (after Plantera) | Ivy (what they drop when killed) |
-| **The Truffle's Secret Garden** (Truffle) | Bring 50 Glowing Mushrooms (Hardmode); Defeat 40 enemies in a Glowing Mushroom biome (Hardmode); Bring 10 Mushroom Grass Seeds and 1 Glowing Snail (after a mechanical boss) | 25 Mushroom Grass Seeds or 50 Glowing Mushrooms, at random. After Plantera, also a 15% chance of 8 Shroomite Bars |
+| **The Truffle's Secret Garden** (Truffle) | Bring 50 Glowing Mushrooms (Hardmode); Defeat 40 enemies in a Glowing Mushroom biome (Hardmode); Bring 10 Mushroom Grass Seeds and 1 Glowing Snail (after a mechanical boss) | An Autohammer. After Plantera, also a 15% chance of 8 Shroomite Bars |
 | **Signal Lost** (Cyborg) | Bring 10 Chlorophyte Bars (after Plantera); Defeat 30 Martian enemies (after Golem); Defeat the Martian Saucer (after Golem) | 100 Rocket IIIs |
 | **The Naughty List** (Santa Claus) | Bring 10 Silk and 50 Wood (after Frost Legion); Defeat 40 enemies in the Snow biome (after Frost Legion); Defeat Everscream, Santa-NK1 or the Ice Queen (after Plantera) | 10 Presents |
 | **The Royal Garden Party** (Princess) | Bring 10 Sunflowers and 1 Jungle Rose (after Plantera); Defeat 40 enemies in the Hallow (after Plantera); Defeat the Empress of Light (after Plantera) | Resonance Scepter (what they drop when killed) |

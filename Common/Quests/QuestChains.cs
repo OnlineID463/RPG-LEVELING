@@ -546,9 +546,9 @@ namespace RPGLeveling.Common.Quests
 				.Need(20, "Souls of Flight", ItemID.SoulofFlight).Need(5, "Hallowed Bars", ItemID.HallowedBar);
 
 			q = New("garden", NPCID.Truffle, "The Truffle's Secret Garden", null);
-			q.JournalReward = "a share of the garden";
-			q.Extra = () => Main.rand.NextBool() ? (ItemID.MushroomGrassSeeds, 25) : (ItemID.GlowingMushroom, 50);
-			q.ExtraText = () => "mushroom seeds or glowing mushrooms" + (NPC.downedPlantBoss ? ", maybe Shroomite Bars" : "");
+			q.JournalReward = "an Autohammer";
+			q.Extra = () => (ItemID.Autohammer, 1); // Damar, 28 Dec
+			q.ExtraText = () => QuestChain.Name(ItemID.Autohammer, 1) + (NPC.downedPlantBoss ? ", maybe Shroomite Bars" : "");
 			q.LuckLine = "Take these Shroomite Bars too. I had a few just lying around.";
 			q.Luck = () => NPC.downedPlantBoss && Main.rand.NextFloat() < 0.15f ? (ItemID.ShroomiteBar, 8) : (0, 0);
 			q.Step(QuestStage.Hardmode, false, "Bring 50 Glowing Mushrooms",
@@ -563,8 +563,8 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, p) => p.ZoneGlowshroom);
 			q.Step(QuestStage.PostMech, true, "Bring 10 Mushroom Grass Seeds and 1 Glowing Snail",
 				"I've got room for one more bed. Can you find me some mushroom seeds? And a glowing snail, to keep them company.",
-				"It's finished! I'm not crying, I'm just damp. Here, this is your share.")
-				.Named("One More Bed", "The Truffle's secret garden has room for one last bed and a snail to keep it company.", "The garden is finished. The Truffle got a bit emotional and gave you a share.")
+				"It's finished! I'm not crying, I'm just damp. Here, you can have my Autohammer. I've got two.")
+				.Named("One More Bed", "The Truffle's secret garden has room for one last bed and a snail to keep it company.", "The garden is finished. The Truffle got a bit emotional and gave you an Autohammer.")
 				.Need(10, "Mushroom Grass Seeds", ItemID.MushroomGrassSeeds).Need(1, "Glowing Snail", ItemID.GlowingSnail);
 
 			q = New("signal", NPCID.Cyborg, "Signal Lost", null);
