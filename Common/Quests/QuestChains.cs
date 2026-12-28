@@ -222,18 +222,18 @@ namespace RPGLeveling.Common.Quests
 
 			q = New("dream", NPCID.Guide, "The Guide's Bad Dream", () => ItemID.GreenCap);
 			q.Step(QuestStage.PostEvil, false, "Bring 5 Fallen Stars and 5 Moonglow",
-				"I had that nightmare again. It's really hot, and there's this wall with a mouth. Can you get me stars and Moonglow? I just want one good night.",
-				"I slept, but it was the same dream... This time somebody was holding a doll and I think it was me...")
+				"I had that nightmare again. It's boiling hot and there's this massive wall with a mouth. Can you get me some stars and Moonglow? I'd love one good night's sleep.",
+				"Well, I slept! But it was the same dream... Somebody was holding a doll this time, and, uh, I think it was me...")
 				.Named("One Good Night", "The Guide keeps dreaming about heat and a wall with a mouth. He wants something to help him sleep.", "He slept, but the dream came back. This time somebody was holding a doll that looked like him.")
 				.Need(5, "Fallen Stars", ItemID.FallenStar).Need(5, "Moonglow", ItemID.Moonglow);
 			q.Step(QuestStage.PostEvil, true, "Bring a Guide Voodoo Doll",
-				"So the doll's real. The demons in the Underworld have got it. And it looks just like me! Can you get it? And please, please don't drop it in the lava.",
-				"Yep, that's my face. They even got the hair right. It's warm too... I don't like that at all. I think I know what the wall is now.")
+				"So, funny story, the doll's real. The demons in the Underworld have got it, and it looks just like me! Can you go and get it? And please, please don't drop it in the lava.",
+				"Oh wow, yep, that's my face. They even got the hair right! Why is it warm, though? I don't like that at all... I think I know what the wall is now.")
 				.Named("The Doll", "The doll from the Guide's nightmare is real. The demons in the Underworld are carrying it, and it has his face.", "You brought him the doll. It was warm, and he worked out what the wall in his dream was.")
 				.Need(1, "Guide Voodoo Doll", ItemID.GuideVoodooDoll);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat the Wall of Flesh",
-				"Okay, so the wall's real and it only turns up if I die. I know! You've got to do it anyway. Somebody else will move in, they always do.",
-				"Guess what I dreamt about? Being late for something! It was great. Here, have my hat, I've got another one.")
+				"Okay, so the wall's real, and it only turns up if I die. Yeah, I know! You've still got to do it, though. Somebody else will move in, they always do.",
+				"Guess what I dreamt about last night? Being late for work! It was brilliant. Here, have my hat. It's fine, I've got another one.")
 				.Named("The Wall With a Mouth", "The wall from the Guide's nightmare is the Wall of Flesh, and it only appears when he dies. He wants you to do it anyway.", "You killed the Wall of Flesh. The Guide sleeps fine now, and he gave you his hat.")
 				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
 
@@ -256,7 +256,7 @@ namespace RPGLeveling.Common.Quests
 				.Named("Red Moon", "The Nurse's dead patient got up, and now others are doing the same. She thinks a Blood Moon will wake them all.", "They lay down again at sunrise. Whatever it is, it's in their blood, and you've never caught it.")
 				.Kill(20, (_, _) => true, KillRule.BloodMoon);
 			q.Step(QuestStage.PostEvil, true, "Defeat 25 enemies without drinking a healing potion",
-				"It's your blood, it kills the stuff! I need some for a cure, but with no healing potions in it. Drink one and you start again.",
+				"Your blood's the cure! I need some with no healing potions in it. Drink one and you start again.",
 				"It worked! He sat up and asked where his trousers were. They're all going home. Here, have some potions, you're allowed them again.")
 				.Named("Clean Blood", "The Nurse's patients keep getting up after they die, and your blood is the cure. It only works with no healing potion in it.", "The cure worked. Her first patient sat up and asked for his trousers, and they all went home.")
 				.Kill(25, (_, _) => true, KillRule.NoPotion);
@@ -295,8 +295,8 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, _) => true, KillRule.WithGun);
 			q.Step(QuestStage.PostSkeletron, true, "Bring 30 Bones and 5 Hellstone Bars",
 				"Just two more things. I want bone for the grip, and Hellstone so the barrel doesn't melt. The last one did.",
-				"She's done, and she kicks like a mule. I'm keeping her, so I'll pay you in bullets.")
-				.Named("Bone and Hellstone", "The Arms Dealer's gun is nearly done. It still needs a proper grip and a barrel that won't melt.", "The gun is finished and he's keeping it. He paid you in bullets.")
+				"She's done, and she kicks like a mule. I'm keeping her. There's a box under the counter for you. Wait till you're home to open it.")
+				.Named("Bone and Hellstone", "The Arms Dealer's gun is nearly done. It still needs a proper grip and a barrel that won't melt.", "The gun is finished and he's keeping it. He gave you a box and told you not to say where it came from.")
 				.Need(30, "Bones", ItemID.Bone).Need(5, "Hellstone Bars", ItemID.HellstoneBar);
 
 			q = New("painting", NPCID.Painter, "The Missing Masterpiece", () => ItemID.PainterPaintballGun);
