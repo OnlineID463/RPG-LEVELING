@@ -128,6 +128,9 @@ namespace RPGLeveling.Common.Quests
 			return q;
 		}
 
+		/// <summary>Whether the player can still use Life Crystals. Counts crystals used, so life from stats and buffs doesn't matter.</summary>
+		private static bool NeedsCrystals => Main.LocalPlayer.ConsumedLifeCrystals < Player.LifeCrystalMax;
+
 		public static void Load()
 		{
 			All.Clear();
@@ -234,9 +237,14 @@ namespace RPGLeveling.Common.Quests
 				.Named("The Wall With a Mouth", "The wall from the Guide's nightmare is the Wall of Flesh, and it only appears when he dies. He wants you to do it anyway.", "You killed the Wall of Flesh. The Guide sleeps fine now, and he gave you his hat.")
 				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
 
-			q = New("nightshift", NPCID.Nurse, "The Patient Who Got Up", null);
-			q.JournalReward = "healing potions";
+			q = New("nightshift", NPCID.Nurse, "The Patient Who Got Up", () => NeedsCrystals ? ItemID.LifeCrystal : ItemID.MedicatedBandage);
+			// Damar, 28 Dec: Life Crystals until the player has 400 life, a Medicated Bandage after that, and maybe a Band of Regeneration.
+			q.CountNow = () => NeedsCrystals ? 3 : 1;
+			q.JournalReward = "healing potions, and Life Crystals or a Medicated Bandage";
 			q.Extra = () => (Main.hardMode ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, 15);
+			q.ExtraText = () => QuestChain.Name(Main.hardMode ? ItemID.GreaterHealingPotion : ItemID.HealingPotion, 15) + ", maybe a Band of Regeneration";
+			q.Luck = () => Main.rand.NextBool(3) ? (ItemID.BandofRegeneration, 1) : (0, 0);
+			q.LuckLine = "And have this band, nobody's claimed it.";
 			q.Step(QuestStage.Start, false, "Defeat 15 Zombies",
 				"A patient of mine died last night. This morning his bed's empty and the window's open. Go and check the zombies for me, will you?",
 				"One of them had my bandage on? Then it's him. But he was dead, I checked! Nobody with a bite is leaving here until I work this out.")
@@ -248,7 +256,7 @@ namespace RPGLeveling.Common.Quests
 				.Named("Red Moon", "The Nurse's dead patient got up, and now others are doing the same. She thinks a Blood Moon will wake them all.", "They lay down again at sunrise. Whatever it is, it's in their blood, and you've never caught it.")
 				.Kill(20, (_, _) => true, KillRule.BloodMoon);
 			q.Step(QuestStage.PostEvil, true, "Defeat 25 enemies without drinking a healing potion",
-				"It's your blood, it kills the stuff! I need some for a cure, straight after a fight. No healing potions, though. Drink one and you start again.",
+				"It's your blood, it kills the stuff! I need some for a cure, but with no healing potions in it. Drink one and you start again.",
 				"It worked! He sat up and asked where his trousers were. They're all going home. Here, have some potions, you're allowed them again.")
 				.Named("Clean Blood", "The Nurse's patients keep getting up after they die, and your blood is the cure. It only works with no healing potion in it.", "The cure worked. Her first patient sat up and asked for his trousers, and they all went home.")
 				.Kill(25, (_, _) => true, KillRule.NoPotion);
