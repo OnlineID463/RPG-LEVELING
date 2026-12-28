@@ -142,7 +142,7 @@ namespace RPGLeveling.Common.Quests
 				.Need(20, "Silk", ItemID.Silk);
 			m.Step(QuestStage.Start, true, "Defeat 30 enemies in the Underground Desert",
 				"They found the wagon next to a big hole in the desert. Go down there and kill whatever's eating my stock!",
-				"Empty, every crate! There was a note in one, though. Half of it went by boat, and the boat sank. Of course it did.")
+				"Empty! Every crate! There was a note in one, though. Half of it went by boat, and the boat sank. Of course it did.")
 				.Kill(30, (_, p) => p.ZoneUndergroundDesert);
 			m.Step(QuestStage.Start, true, "Bring a treasure from a Water Chest",
 				"Have a look in the chests on the sea floor. Boots, flippers, a trident, anything out of there is probably mine.",
