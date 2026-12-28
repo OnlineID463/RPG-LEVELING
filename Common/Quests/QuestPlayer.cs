@@ -521,15 +521,18 @@ namespace RPGLeveling.Common.Quests
 		}
 
 		public static int XPPercent(QuestDef q) => q.Hard ? Cfg.QuestHardXP : Cfg.QuestEasyXPPercent;
-		public static int Coins(QuestDef q) => QuestData.CoinReward(q.Stage) * (q.Hard ? 2 : 1) * Cfg.QuestCoinPercent / 100;
-		public static bool GivesGem(QuestDef q) => q.Hard && Cfg.QuestHardGivesGem;
+		public static int Coins(QuestDef q) => QuestTaxes.Boost(q) > 0 ? 0 : QuestData.CoinReward(q.Stage) * (q.Hard ? 2 : 1) * Cfg.QuestCoinPercent / 100;
+		public static bool GivesGem(QuestDef q) => q.Hard && QuestTaxes.Boost(q) == 0 && Cfg.QuestHardGivesGem;
 
 		/// <summary>Damar (28 Dec): the Clothier's ordinary quests have a chance to pay a Golden Key as well.</summary>
 		public const int ClothierKeyOneIn = 4;
 		private static bool MayGiveKey(QuestDef q) => q.Chain == null && q.Asker == NPCID.Clothier
 			&& !q.Options.Any(o => o.Any(r => r.Items.Contains(ItemID.GoldenKey))); // not for the quest that asks for one
 
-		public static string RewardText(QuestDef q) => RewardText(q, MayGiveKey(q) ? "maybe a Golden Key" : q.DyeText);
+		public static string RewardText(QuestDef q) => RewardText(q, MayGiveKey(q) ? "maybe a Golden Key" : q.DyeText ?? TaxText(q));
+
+		// The last story step says it as the story's reward.
+		private static string TaxText(QuestDef q) => QuestTaxes.Boost(q) > 0 && !q.LastStep ? QuestTaxes.Text(QuestTaxes.Boost(q)) : null;
 
 		private static string RewardText(QuestDef q, string extra)
 		{
@@ -569,7 +572,8 @@ namespace RPGLeveling.Common.Quests
 			{
 				Player.QuickSpawnItem(src, RandomGem());
 			}
-			string extra = null;
+			Player.GetModPlayer<QuestTaxes>().OnHandIn(q);
+			string extra = TaxText(q);
 			if (MayGiveKey(q) && Main.rand.NextBool(ClothierKeyOneIn))
 			{
 				Player.QuickSpawnItem(src, ItemID.GoldenKey);

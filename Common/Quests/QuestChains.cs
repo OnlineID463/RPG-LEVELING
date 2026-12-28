@@ -498,7 +498,9 @@ namespace RPGLeveling.Common.Quests
 				.Named("Save Me Some Cake", "The Party Girl's big party is about to start. Someone has to keep the monsters out.", "It was the best party ever. She gave you the leftover grenades.")
 				.Kill(15, (_, _) => true, KillRule.Party);
 
-			q = New("bill", NPCID.TaxCollector, "The Unpaid Bill", () => ItemID.TaxCollectorsStickOfDoom);
+			q = New("bill", NPCID.TaxCollector, "The Unpaid Bill", null); // no item, only taxes: see QuestTaxes
+			q.JournalReward = q.Secret = QuestTaxes.Text(100);
+			q.ExtraText = () => QuestTaxes.Text(100);
 			q.Step(QuestStage.Hardmode, false, "Bring 5 Gold Coins",
 				"There's one bill in my book that nobody's paid. It's, uh, mine. Don't you dare tell anyone. Lend me five gold.",
 				"I've written that down. I'm still not saying who I owe. All right, it's demons.")
@@ -511,8 +513,8 @@ namespace RPGLeveling.Common.Quests
 				.Kill(40, (_, p) => p.ZoneUnderworldHeight);
 			q.Step(QuestStage.PostMech, true, "Bring 30 Gold Coins",
 				"Thirty gold clears it. Yes, I'm asking you. Who else would lend me money?",
-				"Paid! I don't owe anybody a penny. Take my cane, I've got a spring in my step. It won't last.")
-				.Named("Paid in Full", "The Tax Collector has got the demons down to thirty gold. He wants you to lend it to him.", "The debt is paid. He gave you his cane and was nearly cheerful about it.")
+				"Paid! I don't owe anybody a penny. I'm in such a good mood I'll knock on every door in town twice. It won't last.")
+				.Named("Paid in Full", "The Tax Collector has got the demons down to thirty gold. He wants you to lend it to him.", "The debt is paid. He was nearly cheerful about it and is collecting twice the taxes for a day.")
 				.Coins(300000);
 
 			q = New("captain", NPCID.Pirate, "The Captain's Lost Medal", null);

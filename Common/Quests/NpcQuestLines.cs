@@ -25,7 +25,7 @@ namespace RPGLeveling.Common.Quests
 			[NPCID.Stylist] = ("You're a doll. See you soon!", "You did it, hon! Here, treat yourself."),
 			[NPCID.PartyGirl] = ("Yes! You're the best!", "Woo! You did it! Here!"),
 			[NPCID.Wizard] = ("Splendid! What was it I asked for?", "You did it! I'd forgotten I asked. Here you are."),
-			[NPCID.TaxCollector] = ("Hmph. Don't dawdle.", "About time. Here, don't spend it all."),
+			[NPCID.TaxCollector] = ("Hmph. Don't dawdle.", "About time. I'll go and knock on a few more doors."),
 			[NPCID.Pirate] = ("That be the spirit, matey!", "Arr, good work! Here's yer share!"),
 			[NPCID.Steampunker] = ("Brilliant! Off you go, then.", "Nice one! Here you go, love."),
 			[NPCID.Truffle] = ("Oh, thank you! I'll wait right here.", "You did it! Here, please take this."),
