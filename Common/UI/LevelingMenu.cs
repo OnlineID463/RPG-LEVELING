@@ -1898,13 +1898,38 @@ namespace RPGLeveling.Common.UI
 	public class ChainCard : Terraria.UI.UIElement
 	{
 		private readonly Quests.QuestChain chain;
-		private const float TextScale = 0.66f, LineHeight = 17f;
+		private const float TextScale = 0.66f, LineHeight = 17f, WrapWidth = 630f;
+		private readonly System.Collections.Generic.List<string> recap = new();
 
 		public ChainCard(Quests.QuestChain chain)
 		{
 			this.chain = chain;
+			int done = Terraria.Main.LocalPlayer.GetModPlayer<Quests.QuestPlayer>().StepsDone(chain);
+			for (int i = 0; i < done; i++)
+				recap.AddRange(Wrap($"{i + 1}. {chain.Steps[i].Name}: {chain.Steps[i].Recap}", WrapWidth, TextScale));
 			Width.Set(0f, 1f);
-			Height.Set(34f + (chain.Steps.Count + 1) * LineHeight, 0f);
+			Height.Set(36f + (recap.Count + 1) * LineHeight, 0f);
+		}
+
+		/// <summary>Breaks a text into lines that fit a width at a scale.</summary>
+		internal static System.Collections.Generic.List<string> Wrap(string text, float width, float scale)
+		{
+			var font = Terraria.GameContent.FontAssets.MouseText.Value;
+			var lines = new System.Collections.Generic.List<string>();
+			string line = "";
+			foreach (string word in text.Split(' '))
+			{
+				string longer = line == "" ? word : $"{line} {word}";
+				if (line != "" && font.MeasureString(longer).X * scale > width)
+				{
+					lines.Add(line);
+					line = word;
+				}
+				else
+					line = longer;
+			}
+			lines.Add(line);
+			return lines;
 		}
 
 		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
@@ -1925,12 +1950,17 @@ namespace RPGLeveling.Common.UI
 			Line(chain.Title, 6f, UIArt.Gold, 0.8f);
 			Terraria.Utils.DrawBorderString(sb, count, new Microsoft.Xna.Framework.Vector2(r.Right - 12 - font.MeasureString(count).X * 0.8f, r.Y + 6), finished ? green : UIArt.Gold, 0.8f);
 			float at = 29f;
-			for (int i = 0; i < done; i++, at += LineHeight)
-				Line($"{i + 1}. {chain.Quoted(i)}", at, UIArt.Muted, TextScale);
+			foreach (string line in recap)
+			{
+				Line(line, at, UIArt.Muted, TextScale);
+				at += LineHeight;
+			}
 			var active = qp.Board.FirstOrDefault(a => a.Active && a.Def.Chain == chain);
 			var offer = qp.Board.FirstOrDefault(a => a.Offered && a.Def.Chain == chain);
-			Line(finished ? $"Finished. You were given: {chain.JournalReward ?? chain.MainReward}" : active != null ? $"Now: {active.Def.Objective}"
+			Line(finished ? $"Finished. You were given: {chain.JournalReward ?? chain.MainReward}" : active != null ? $"Now, part {active.Def.Step + 1}: {active.Def.Name}. {active.Def.Objective}"
 				: offer != null ? $"{Quests.QuestPlayer.RequesterName(offer.Def)} has the next step for you." : qp.Waiting(chain), at, finished ? green : new Microsoft.Xna.Framework.Color(127, 214, 255), TextScale);
+			if (IsMouseHovering && done > 0) // what they said at the time
+				HoverBox.Set(string.Join("\n", Enumerable.Range(0, System.Math.Min(done, chain.Steps.Count)).Select(i => $"{i + 1}. {chain.Quoted(i)}")));
 		}
 	}
 
@@ -1938,13 +1968,15 @@ namespace RPGLeveling.Common.UI
 	public class QuestCard : Terraria.UI.UIElement
 	{
 		private readonly Quests.ActiveQuest quest;
+		private readonly System.Collections.Generic.List<string> about;
 		private Microsoft.Xna.Framework.Rectangle trackRect, abandonRect;
 
 		public QuestCard(Quests.ActiveQuest quest)
 		{
 			this.quest = quest;
+			about = ChainCard.Wrap(quest.Def.About, 590f, 0.66f);
 			Width.Set(0f, 1f);
-			Height.Set(76f, 0f);
+			Height.Set(94f + about.Count * 17f, 0f);
 		}
 
 		private static Quests.QuestPlayer QP => Terraria.Main.LocalPlayer.GetModPlayer<Quests.QuestPlayer>();
@@ -2012,16 +2044,22 @@ namespace RPGLeveling.Common.UI
 
 			// Title, shrunk to fit.
 			float left = r.X + 48;
-			float titleW = font.MeasureString(def.Objective).X;
+			float titleW = font.MeasureString(def.FullName).X;
 			float titleScale = System.Math.Min(0.8f, (textRight - left) / System.Math.Max(1f, titleW));
-			Terraria.Utils.DrawBorderString(sb, def.Objective, new Microsoft.Xna.Framework.Vector2(left, r.Y + 6 + (0.8f - titleScale) * 12f), open ? UIArt.Gold : UIArt.Muted, titleScale);
+			Terraria.Utils.DrawBorderString(sb, def.FullName, new Microsoft.Xna.Framework.Vector2(left, r.Y + 6 + (0.8f - titleScale) * 12f), open ? UIArt.Gold : UIArt.Muted, titleScale);
+
+			// What to do, then the overview.
+			float goalScale = System.Math.Min(0.72f, (r.Right - 8 - left) / System.Math.Max(1f, font.MeasureString(def.Objective).X));
+			Terraria.Utils.DrawBorderString(sb, def.Objective, new Microsoft.Xna.Framework.Vector2(left, r.Y + 30), open ? Microsoft.Xna.Framework.Color.White : UIArt.Muted, goalScale);
+			for (int i = 0; i < about.Count; i++)
+				Terraria.Utils.DrawBorderString(sb, about[i], new Microsoft.Xna.Framework.Vector2(left, r.Y + 49 + i * 17), UIArt.Muted, 0.66f);
 
 			string diff = def.Hard ? "Hard" : "Easy";
 			string kind = def.Kind switch { Quests.QuestKind.Fetch => "Fetch", Quests.QuestKind.Kill => "Kill", _ => "Explore" };
-			string line2 = (def.Chain != null ? $"Story {def.Step + 1}/{def.Chain.Steps.Count} · " : "") + $"From {Quests.QuestPlayer.RequesterName(def)} · {diff} · {kind} · Reward: {Quests.QuestPlayer.RewardText(def)}";
+			string line2 = (def.Chain != null ? "Story · " : "") + $"From {Quests.QuestPlayer.RequesterName(def)} · {diff} · {kind} · Reward: {Quests.QuestPlayer.RewardText(def)}";
 			float l2w = font.MeasureString(line2).X;
 			float l2s = System.Math.Min(0.62f, (r.Right - 8 - left) / System.Math.Max(1f, l2w));
-			Terraria.Utils.DrawBorderString(sb, line2, new Microsoft.Xna.Framework.Vector2(left, r.Y + 30), def.Hard ? new Microsoft.Xna.Framework.Color(255, 150, 100) : UIArt.Muted, l2s);
+			Terraria.Utils.DrawBorderString(sb, line2, new Microsoft.Xna.Framework.Vector2(left, r.Y + 52 + about.Count * 17), def.Hard ? new Microsoft.Xna.Framework.Color(255, 150, 100) : UIArt.Muted, l2s);
 
 			// Progress: bar with a count, or a found / not found box for single-place explore quests.
 			var (have, need, detail) = qp.Progress(quest);
@@ -2064,8 +2102,6 @@ namespace RPGLeveling.Common.UI
 			{
 				int asker = def.Requesters[0];
 				string tip = Terraria.ID.NPCID.Sets.IsTownPet[asker] || Terraria.ID.NPCID.Sets.IsTownSlime[asker] ? def.Voice : $"\"{def.Voice}\""; // pets and slimes can't talk
-				if (def.Chain != null)
-					tip = $"{def.Chain.Title}\n{tip}";
 				if (def.Kind == Quests.QuestKind.Fetch && !string.IsNullOrEmpty(detail) && def.CoinCost == 0)
 					tip += $"\nIn your inventory: {detail}";
 				if (open && def.Kind == Quests.QuestKind.Kill && def.Rule != Quests.KillRule.None)

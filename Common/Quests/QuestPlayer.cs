@@ -279,7 +279,7 @@ namespace RPGLeveling.Common.Quests
 					{
 						a.Progress |= mask;
 						if (Progress(a).have < a.Def.Count)
-							Main.NewText($"Quest progress: {a.Def.Objective} ({Progress(a).have}/{a.Def.Count})", new Color(226, 184, 90));
+							Main.NewText($"{a.Def.Name}: {a.Def.Objective} ({Progress(a).have}/{a.Def.Count})", new Color(226, 184, 90));
 					}
 				}
 				bool ready = IsReady(a);
@@ -287,7 +287,7 @@ namespace RPGLeveling.Common.Quests
 				{
 					a.Announced = true;
 					if (a.Tracked || a.Def.Kind != QuestKind.Fetch)
-						Main.NewText($"Quest ready: {a.Def.Objective}. Hand it in to {HandInTo(a.Def)}.", new Color(150, 255, 120));
+						Main.NewText($"Quest ready: {a.Def.Name}. Hand it in to {HandInTo(a.Def)}.", new Color(150, 255, 120));
 				}
 				else if (!ready)
 					a.Announced = false;
@@ -350,7 +350,7 @@ namespace RPGLeveling.Common.Quests
 				if (a.Active && (a.Def.Rule & KillRule.NoPotion) != 0 && a.Progress > 0)
 				{
 					a.Progress = 0;
-					Main.NewText($"Quest progress reset: {a.Def.Objective}", new Color(230, 110, 90));
+					Main.NewText($"Quest progress reset: {a.Def.Name}", new Color(230, 110, 90));
 					Version++;
 				}
 		}

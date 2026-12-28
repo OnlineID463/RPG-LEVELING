@@ -67,7 +67,7 @@ namespace RPGLeveling.Common.Quests
 				}
 				qp.Accept(offer);
 				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? "You're the best! Shout if you get stuck." : $"Great, I'll tell {QuestPlayer.RequesterName(offer.Def)} you're on it!";
-				Main.npcChatText = $"{from}\n\n[c/E2B85A:Quest accepted:] {offer.Def.Objective}\nIt's in your Journal (character panel, K).";
+				Main.npcChatText = $"{from}\n\n[c/E2B85A:Quest accepted:] {offer.Def.Name}\n{offer.Def.Objective}\nIt's in your Journal (character panel, K).";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
 			}
@@ -84,7 +84,7 @@ namespace RPGLeveling.Common.Quests
 					: ready.Def.Chain == null ? $"Nice work! {Capital(who)} left this for you."
 					: ready.Def.Chain.Narrated ? StoryLine(qp, ready.Def, false)
 					: $"Nice work! {Capital(who)} left you this, and a message:\n{StoryLine(qp, ready.Def, true)}";
-				Main.npcChatText = $"{thanks}{(ready.Def.Chain != null && !mine ? "\n" : "\n\n")}[c/96FF78:Quest complete:] {ready.Def.Objective}\nReward: {reward}{StoryNext(qp, ready.Def)}";
+				Main.npcChatText = $"{thanks}{(ready.Def.Chain != null && !mine ? "\n" : "\n\n")}[c/96FF78:Quest complete:] {ready.Def.Name}\nReward: {reward}{StoryNext(qp, ready.Def)}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
 			}
@@ -152,7 +152,7 @@ namespace RPGLeveling.Common.Quests
 		private static string StoryNext(QuestPlayer qp, QuestDef q) => q.Chain == null ? ""
 			: "\n" + (q.LastStep ? $"[c/96FF78:Story finished:] {q.Chain.Title}" : qp.Waiting(q.Chain));
 
-		private static string Difficulty(ActiveQuest q) => (q.Def.Chain == null ? "" : $"[c/7FD6FF:{q.Def.Chain.Title}, {q.Def.Step + 1}/{q.Def.Chain.Steps.Count}]\n") + (q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]");
+		private static string Difficulty(ActiveQuest q) => (q.Def.Chain == null ? $"[c/7FD6FF:{q.Def.Name}]\n" : $"[c/7FD6FF:{q.Def.Chain.Title}, {q.Def.Step + 1}/{q.Def.Chain.Steps.Count}: {q.Def.Name}]\n") + (q.Def.Hard ? "[c/FF8A5A:Hard]" : "[c/96FF78:Easy]");
 
 		private static string ProgressText(QuestPlayer qp, ActiveQuest q)
 		{
@@ -201,7 +201,7 @@ namespace RPGLeveling.Common.Quests
 			if (qp.IsReady(q))
 			{
 				string reward = qp.HandIn(q);
-				Main.npcChatText = $"{(q.Def.Chain != null ? StoryLine(qp, q.Def, false) : critter ? $"{npc.GivenOrTypeName} looks very happy with you." : NpcQuestLines.Thanks(npc.type))}\n\n[c/96FF78:Quest complete:] {q.Def.Objective}\nReward: {reward}{StoryNext(qp, q.Def)}";
+				Main.npcChatText = $"{(q.Def.Chain != null ? StoryLine(qp, q.Def, false) : critter ? $"{npc.GivenOrTypeName} looks very happy with you." : NpcQuestLines.Thanks(npc.type))}\n\n[c/96FF78:Quest complete:] {q.Def.Name}\nReward: {reward}{StoryNext(qp, q.Def)}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return;
 			}
@@ -214,7 +214,7 @@ namespace RPGLeveling.Common.Quests
 					return;
 				}
 				qp.Accept(q);
-				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} watches you go." : NpcQuestLines.Accept(npc.type))}\n\n[c/E2B85A:Quest accepted:] {q.Def.Objective}\nHand it in here or to the Guide. It's in your Journal (character panel, K).";
+				Main.npcChatText = $"{(critter ? $"{npc.GivenOrTypeName} watches you go." : NpcQuestLines.Accept(npc.type))}\n\n[c/E2B85A:Quest accepted:] {q.Def.Name}\n{q.Def.Objective}\nHand it in here or to the Guide. It's in your Journal (character panel, K).";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return;
 			}

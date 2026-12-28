@@ -2,10 +2,17 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.139)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.140)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.140
+
+- **Every quest has a name**: all 153 ordinary quests, and each of the three parts of all 28 quest chains.
+- **The Journal shows a short overview of each quest**, under its name and goal.
+- **Quest chains keep a recap.** Each finished part has a line on what happened, so the story still makes sense when the next part comes much later. Hover over a chain to read what the NPC said at the time.
+- Quest names also show in the chat window when a quest is offered, taken and handed in.
 
 ## What's new in 0.2.139
 
