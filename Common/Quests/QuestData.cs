@@ -203,31 +203,31 @@ namespace RPGLeveling.Common.Quests
 				Plant = QuestStage.PostPlantera, Golem = QuestStage.PostGolem;
 
 			// ---------- Guide ----------
-			Q(Guide, S, false, "Bring 50 Wood and 20 Gel", "We're running out of beds again. Get me some wood, and gel for the torches, and I'll start on another house. You're better at roofs, though.")
+			Q(Guide, S, false, "Bring 50 Wood and 20 Gel", "So, we've run out of beds again. Could you grab me some wood and gel? I'll do the walls if you do the roof.")
 				.Named("Not Enough Beds", "More people keep moving in and the town has run out of beds. The Guide wants to build another house.")
 				.Need(50, "Wood", ItemID.Wood).Need(20, "Gel", ItemID.Gel);
-			Q(Guide, S, false, "Defeat 15 slimes", "Is it me, or are there more slimes every day? One was sitting in my chair this morning. Go and squash a few, would you?")
+			Q(Guide, S, false, "Defeat 15 slimes", "There was a slime in my chair this morning. It was just sitting there! Can you get rid of some of them?")
 				.Named("Slime in My Chair", "Slimes are turning up all over town. One of them got into the Guide's house and sat in his chair.")
 				.Kill(15, (n, _) => n >= 0 && n < NPCID.Count && ContentSamples.NpcsByNetId.TryGetValue(n, out var s) && s.aiStyle == NPCAIStyleID.Slime && !s.boss);
-			Q(Guide, S, false, "Reach the Underground layer", "You've been up here a while, haven't you? Grab some torches and go and see what's underground. That's where all the good stuff is.")
+			Q(Guide, S, false, "Reach the Underground layer", "Have you been down the caves yet? You should! Take loads of torches, and dig straight up if you get lost.")
 				.Named("What's Down There", "You've only seen the surface so far. The Guide thinks it's time you had a look underground.")
 				.Reach(p => p.ZoneRockLayerHeight || p.ZoneDirtLayerHeight && TY(p) > Main.worldSurface + 30);
-			Q(Guide, S, true, "Bring 1 Life Crystal", "You know those big red hearts in the caves? Bring me one, will you? I've been telling people about them for years and I've never held one.")
+			Q(Guide, S, true, "Bring 1 Life Crystal", "I keep telling people to look for Life Crystals and I've never actually seen one. Could you bring me one?")
 				.Named("Never Held One", "The Guide tells everyone to look for Life Crystals, but he's never had one in his hands.")
 				.Need(1, "Life Crystal", ItemID.LifeCrystal);
-			Q(Guide, S, true, "Find a Living Tree's hidden room and open its chest", "Oh, here's a good one. Some of those giant trees have a room hidden under the roots, with a chest and everything. Go and find one!")
+			Q(Guide, S, true, "Find a Living Tree's hidden room and open its chest", "Did you know some of the giant trees have a room under them? There's even a chest in there. Go and have a look!")
 				.Named("Under the Roots", "Some giant trees have a secret room under their roots. The Guide wants you to find one and see what's in the chest.")
 				.Reach(p => OpenChestStyle(p) == 12);
-			Q(Guide, Eye, true, "Find a Shadow Orb or Crimson Heart", "So there's this thing at the bottom of the evil chasms, and it's got a pulse. I'm not going down there! You go. Oh, and take a hammer.")
+			Q(Guide, Eye, true, "Find a Shadow Orb or Crimson Heart", "There's something in those evil chasms and I swear it's got a heartbeat. Could you go and check? I'm, uh, busy.")
 				.Named("It Has a Pulse", "Something is beating at the bottom of the evil chasms. The Guide is far too scared to go and look himself.")
 				.Reach(p => NearTile(p, TileID.ShadowOrbs, 6));
-			Q(Guide, Eye, false, "Defeat 25 Demon Eyes at night", "Do you get Demon Eyes at your window too? One stared at me all night. I ended up sleeping in the cupboard. Please do something.")
+			Q(Guide, Eye, false, "Defeat 25 Demon Eyes at night", "I can't sleep. There's a Demon Eye at my window every night and it just stares at me. Can you do something?")
 				.Named("Eyes at the Window", "Demon Eyes stare in at the Guide's window every night. He's sleeping in a cupboard.")
 				.Kill(25, (n, _) => ContentSamples.NpcsByNetId.TryGetValue(n, out var s) && s.aiStyle == NPCAIStyleID.DemonEye, KillRule.Night);
-			Q(Guide, Skel, true, "Reach the Dungeon's lowest level", "The Dungeon's open! I've always wondered how far down it goes. I'm not going to go and look, but I really do want to know.")
+			Q(Guide, Skel, true, "Reach the Dungeon's lowest level", "So the Dungeon's open now. How deep do you think it goes? I'd go myself, but, you know. Skeletons.")
 				.Named("How Far Down", "Nobody could get into the Dungeon until now. The Guide has always wondered how deep it goes.")
 				.Reach(p => p.ZoneDungeon && TY(p) > Main.rockLayer);
-			Q(Guide, HM, true, "Reach the far edge of the Underworld", "The Underworld's gone a bit odd since the Wall came down. Fancy a walk to the far end? I'll put the kettle on for when you're back.")
+			Q(Guide, HM, true, "Reach the far edge of the Underworld", "The Underworld's gone weird since you killed the Wall. Could you go right to the end and tell me what's there?")
 				.Named("To the Far End", "The Underworld changed when the Wall of Flesh died. The Guide wants to know what it's like at the far end.")
 				.Reach(p => p.ZoneUnderworldHeight && (TX(p) < 250 || TX(p) > Main.maxTilesX - 250));
 
@@ -659,13 +659,13 @@ namespace RPGLeveling.Common.Quests
 				.Need(10, "Ectoplasm", ItemID.Ectoplasm);
 
 			// ---------- Beat the next boss (Damar, 23 Dec): offered only until the world has beaten it ----------
-			Q(Guide, S, true, "Defeat King Slime", "You're not going to believe this, but there's a slime with a crown on. It's huge! Somebody ought to fight it, and I'm looking at you.")
+			Q(Guide, S, true, "Defeat King Slime", "Okay, don't laugh, but there's a slime out there with a crown on. It's massive. You've got to go and fight it.")
 				.Named("A Slime With a Crown", "The slimes have a king, and he's enormous. The Guide thinks you're ready to fight him.")
 				.Boss(() => NPC.downedSlimeKing, NPCID.KingSlime);
-			Q(Guide, S, true, "Defeat the Eye of Cthulhu", "You know when you feel like you're being watched? It's a giant eye. Make a Suspicious Looking Eye, use it at night, and go get it!")
+			Q(Guide, S, true, "Defeat the Eye of Cthulhu", "You know that feeling that someone's watching you? Yeah, it's a giant eye. Use a Suspicious Looking Eye at night and it'll come down.")
 				.Named("Being Watched", "A giant eye has been watching the town at night. The Guide knows how to call it down.")
 				.Boss(() => NPC.downedBoss1, NPCID.EyeofCthulhu);
-			Q(Guide, Eye, true, "Defeat the Eater of Worlds or the Brain of Cthulhu", "Keep smashing those orbs or hearts and something big is going to come and complain. Put some better gear on first, all right?")
+			Q(Guide, Eye, true, "Defeat the Eater of Worlds or the Brain of Cthulhu", "If you keep breaking those orbs or hearts, something big is going to turn up. Get some better armour first, okay?")
 				.Named("They're Going to Complain", "Every orb or heart you smash makes something angrier. Sooner or later it will come to find you.")
 				.EvilBossQuest(() => NPC.downedBoss2);
 			Q(Merchant, Eye, true, "Defeat Queen Bee", "I can't keep honey on the shelf, and the Queen Bee is sitting on all of it. Do something about her, would you?")
@@ -677,7 +677,7 @@ namespace RPGLeveling.Common.Quests
 			Q(Merchant, Evil, true, "Defeat Skeletron", "There's an old man by the Dungeon who won't buy a thing. He says he's cursed. Go and see him at night, maybe you can fix it.")
 				.Named("The Old Man at the Door", "An old man stands outside the Dungeon and says he's cursed. The curse only shows itself at night.")
 				.Boss(() => NPC.downedBoss3, NPCID.SkeletronHead);
-			Q(Guide, Skel, true, "Defeat the Wall of Flesh", "Right, this one's awkward. There's a monster at the bottom of the world, and I'm sort of attached to it. Go and kill it. Don't worry about me.")
+			Q(Guide, Skel, true, "Defeat the Wall of Flesh", "So, there's a thing in the Underworld that needs killing. It's kind of linked to me, but don't worry about that. I'm trying not to.")
 				.Named("Don't Worry About Me", "A monster is waiting at the bottom of the world. It's tied to the Guide's life, and he wants you to kill it anyway.")
 				.Boss(() => Main.hardMode, NPCID.WallofFlesh);
 			Q(Mech, HM, true, "Defeat the Destroyer", "You know that giant mechanical worm? I may have helped draw it. They didn't give me a choice! Go and break it.")
@@ -704,7 +704,7 @@ namespace RPGLeveling.Common.Quests
 			Q(Wizard, Golem, true, "Defeat the Lunatic Cultist", "There are some men in hoods chanting outside the Dungeon. I asked if I could join in and they were very rude. Stop them, would you?")
 				.Named("Very Rude Men", "Men in hoods are chanting outside the Dungeon. They wouldn't let the Wizard join in.")
 				.Boss(() => NPC.downedAncientCultist, NPCID.CultistBoss);
-			Q(Guide, Golem, true, "Defeat the Moon Lord", "Well, this is it. It's the Moon Lord. I'd give you some advice, but you've been better at this than me for ages. Go get him!")
+			Q(Guide, Golem, true, "Defeat the Moon Lord", "This is the big one, the Moon Lord. I was going to give you some tips, but honestly, you know more than me now. Good luck!")
 				.Named("The Last One", "The Moon Lord is the last thing standing. The Guide has nothing left to teach you.")
 				.Boss(() => NPC.downedMoonlord, NPCID.MoonLordCore).When(() => NPC.downedTowers || NPC.downedAncientCultist);
 

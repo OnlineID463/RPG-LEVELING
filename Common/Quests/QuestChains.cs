@@ -219,18 +219,18 @@ namespace RPGLeveling.Common.Quests
 
 			q = New("dream", NPCID.Guide, "The Guide's Bad Dream", () => ItemID.GreenCap);
 			q.Step(QuestStage.PostEvil, false, "Bring 5 Fallen Stars and 5 Moonglow",
-				"I had that nightmare again. It's really hot, and there's this wall with a mouth. Can you get me stars and Moonglow? I just want one good night.",
+				"I had that dream again. It's boiling hot and there's a wall with a mouth. Can you get me some stars and Moonglow? I really need some sleep.",
 				"I slept, but it was the same dream. This time somebody was holding a doll and I think it was me.")
 				.Named("One Good Night", "The Guide keeps dreaming about heat and a wall with a mouth. He wants something to help him sleep.", "He slept, but the dream came back. This time somebody was holding a doll that looked like him.")
 				.Need(5, "Fallen Stars", ItemID.FallenStar).Need(5, "Moonglow", ItemID.Moonglow);
 			q.Step(QuestStage.PostEvil, true, "Bring a Guide Voodoo Doll",
-				"So the doll's real. The demons in the Underworld have got it, and it looks just like me! Can you get it? And please, please don't drop it in the lava.",
-				"Yep, that's my face. They even got the hair right. It's warm, too, and I don't like that at all. I think I know what the wall is now.")
+				"You know the doll from my dream? It's real. The demons in the Underworld have it. Can you get it for me? And don't drop it in the lava, please!",
+				"Yep, that's me. They got my hair right and everything. It's warm, though, which is horrible. I think I know what that wall is now.")
 				.Named("The Doll", "The doll from the Guide's nightmare is real. The demons in the Underworld are carrying it, and it has his face.", "You brought him the doll. It was warm, and he worked out what the wall in his dream was.")
 				.Need(1, "Guide Voodoo Doll", ItemID.GuideVoodooDoll);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat the Wall of Flesh",
-				"Okay, so the wall's real, and it only turns up if I die. I know! You've got to do it anyway. Somebody else will move in, they always do.",
-				"Guess what I dreamt about? Being late for something! It was great. Here, have my hat, I've got another one.")
+				"Right, so the wall's real, and it only shows up if I die. I know. I don't love it either. But you've got to do it, okay?",
+				"I finally had a normal dream! I was late for something and I had no shoes on. It was great. Here, have my hat.")
 				.Named("The Wall With a Mouth", "The wall from the Guide's nightmare is the Wall of Flesh, and it only appears when he dies. He wants you to do it anyway.", "You killed the Wall of Flesh. The Guide sleeps fine now, and he gave you his hat.")
 				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
 

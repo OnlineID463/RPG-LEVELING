@@ -66,7 +66,7 @@ namespace RPGLeveling.Common.Quests
 					return false;
 				}
 				qp.Accept(offer);
-				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? "You're the best! Shout if you get stuck." : $"Great, I'll tell {QuestPlayer.RequesterName(offer.Def)} you're on it!";
+				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? Pick(offer.Def, "Thanks! Good luck out there.", "Nice, thanks. Be careful, okay?", "You're a star. See you in a bit.") : Pick(offer.Def, "Nice one. I'll let {0} know.", "Great, I'll go and tell {0}.", "Cool, {0} will be happy.");
 				Main.npcChatText = $"{from}\n\n[c/E2B85A:Quest accepted:] {offer.Def.Name}\n{offer.Def.Objective}\nIt's in your Journal (character panel, K).";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
@@ -80,10 +80,10 @@ namespace RPGLeveling.Common.Quests
 				string who = QuestPlayer.RequesterName(ready.Def);
 				bool mine = QuestPlayer.RequesterType(ready.Def) == NPCID.Guide;
 				string reward = qp.HandIn(ready);
-				string thanks = mine ? ready.Def.Chain != null ? StoryLine(qp, ready.Def, false) : "Look at that, you did it! Here, this is for you."
-					: ready.Def.Chain == null ? $"Nice work! {Capital(who)} left this for you."
+				string thanks = mine ? ready.Def.Chain != null ? StoryLine(qp, ready.Def, false) : Pick(ready.Def, "You did it! Here, take this.", "Nice, I knew you'd sort it. Here you go.", "That was quick! This is yours.")
+					: ready.Def.Chain == null ? Pick(ready.Def, "Nice work! {0} left this for you.", "Here you go, {0} dropped this off for you.", "{0} was really pleased. This is yours.")
 					: ready.Def.Chain.Narrated ? StoryLine(qp, ready.Def, false)
-					: $"Nice work! {Capital(who)} left you this, and a message:\n{StoryLine(qp, ready.Def, true)}";
+					: $"Nice! {Capital(who)} left you this, and a note:\n{StoryLine(qp, ready.Def, true)}";
 				Main.npcChatText = $"{thanks}{(ready.Def.Chain != null && !mine ? "\n" : "\n\n")}[c/96FF78:Quest complete:] {ready.Def.Name}\nReward: {reward}{StoryNext(qp, ready.Def)}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
@@ -97,9 +97,9 @@ namespace RPGLeveling.Common.Quests
 			{
 				int done = qp.Board.Count(a => a.Done);
 				Main.npcChatText = full && done > 0
-					? "You've done loads today! Go and sit down for a bit. I'll have more for you after dawn."
-					: done > 0 ? "That's your lot for today! Come and find me after dawn, somebody always wants something."
-					: "Nobody wants anything right now, and that never lasts. Try me after dawn. You'll get more quests once more people move in, too.";
+					? "You've done loads today. Go and have a sit down! I'll have more for you after dawn."
+					: done > 0 ? "That's it for today. Come back after dawn, someone always wants something."
+					: "Nobody needs anything right now. Try me again after dawn. We get more quests when more people move in, too.";
 				return false;
 			}
 
@@ -112,7 +112,7 @@ namespace RPGLeveling.Common.Quests
 				if (help != null)
 					help.Invoke(help.IsStatic ? null : Main.instance, null);
 				else
-					Main.npcChatText = "That's all of them! Press Quests again and I'll go through them from the top.";
+					Main.npcChatText = "That's all of them! Press Quests again if you want to hear them again.";
 				return false;
 			}
 			var q = open[qp.GuideIndex++];
@@ -123,7 +123,7 @@ namespace RPGLeveling.Common.Quests
 			bool critter = NPCID.Sets.IsTownPet[asker] || NPCID.Sets.IsTownSlime[asker];
 			string intro = asker == NPCID.Guide ? q.Def.Voice
 				: critter ? q.Def.Voice
-				: $"{Capital(QuestPlayer.RequesterName(q.Def))} asked me to tell you this:\n\"{q.Def.Voice}\"";
+				: $"{Pick(q.Def, "{0} was looking for you:", "This one's from {0}:", "Oh, {0} could use a hand:", "{0} wanted me to ask you:")}\n\"{q.Def.Voice}\"";
 			string footer;
 			if (q.Offered)
 			{
@@ -138,6 +138,9 @@ namespace RPGLeveling.Common.Quests
 			SoundEngine.PlaySound(SoundID.MenuTick);
 			return false;
 		}
+
+		/// <summary>One of a few ways the Guide says something, always the same one for the same quest. {0} is who asked.</summary>
+		private static string Pick(QuestDef q, params string[] ways) => Capital(string.Format(ways[q.Id.Sum(c => c) % ways.Length], QuestPlayer.RequesterName(q)));
 
 		private const string SlotsFull = "You've got enough to do already. Finish or abandon a quest, and you can take another one after the next dawn.";
 
