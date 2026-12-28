@@ -173,10 +173,10 @@ namespace RPGLeveling.Common.Quests
 			b.Counter = "explosiveKills";
 			b.CounterAmount = 50;
 			b.Extra = () => Main.hardMode ? (ItemID.StickyDynamite, 15) : (ItemID.StickyBomb, 30);
-			b.Step(QuestStage.Start, false, "Bring 50 Bombs",
-				"I'm gonna make the biggest explosion ever! I need fifty bombs to start with. Don't run with them!",
+			b.Step(QuestStage.Start, false, "Bring 50 Gel and 20 Cobwebs",
+				"I'm gonna make the biggest explosion ever! I've got the bombs, but I need gel to stick them together and cobwebs for the fuse!",
 				"That's plenty! Well, no, but it's a start. Now where can I set it off without getting yelled at?")
-				.Need(50, "Bombs", ItemID.Bomb);
+				.Need(50, "Gel", ItemID.Gel).Need(20, "Cobwebs", ItemID.Cobweb);
 			b.Step(QuestStage.PostEvil, true, "Reach the Underworld",
 				"What's the Underworld like? If the ceiling's high enough I'll do it there. Go and have a look for me!",
 				"Nobody lives there and it's already on fire? That's perfect! Why didn't I think of that?")
@@ -254,18 +254,18 @@ namespace RPGLeveling.Common.Quests
 			q.Luck = () => (Main.rand.Next(Bullets), 200);
 			q.ExtraText = () => "200 bullets of a random kind";
 			q.LuckLine = "That's the top shelf stuff. Anyone asks, say you found it.";
-			q.Step(QuestStage.PostEye, false, "Bring 10 Iron or Lead Bars and 100 Musket Balls",
-				"I've been wanting to build my own gun for years. Get me some iron and a hundred rounds. I'll need to test it.",
+			q.Step(QuestStage.PostEye, false, "Bring 10 Iron or Lead Bars and 5 Demonite or Crimtane Bars",
+				"I've been wanting to build my own gun for years. I've got the bullets. Get me some iron, and a few of those evil bars for the barrel.",
 				"It shoots. It also took out my window, so it's not done yet.")
-				.Need(10, "Iron or Lead Bars", ItemID.IronBar, ItemID.LeadBar).Need(100, "Musket Balls", ItemID.MusketBall);
+				.Need(10, "Iron or Lead Bars", ItemID.IronBar, ItemID.LeadBar).Need(5, "Demonite or Crimtane Bars", ItemID.DemoniteBar, ItemID.CrimtaneBar);
 			q.Step(QuestStage.PostEvil, true, "Defeat 40 enemies with a gun",
 				"I need to know how it should sit in your hand. Go use a gun on forty of them and I'll look at your grip after.",
 				"You hold it too tight, but I can work with that. Give me a day.")
 				.Kill(40, (_, _) => true, KillRule.WithGun);
-			q.Step(QuestStage.PostSkeletron, true, "Bring Illegal Gun Parts and 5 Hellstone Bars",
-				"I need two more things. One's illegal and the other's in the Underworld. You didn't hear about either of them from me.",
+			q.Step(QuestStage.PostSkeletron, true, "Bring 30 Bones and 5 Hellstone Bars",
+				"Just two more things. I want bone for the grip, and Hellstone so the barrel doesn't melt. The last one did.",
 				"She's done, and she kicks like a mule. I'm keeping her, so I'll pay you in bullets.")
-				.Need(1, "Illegal Gun Parts", ItemID.IllegalGunParts).Need(5, "Hellstone Bars", ItemID.HellstoneBar);
+				.Need(30, "Bones", ItemID.Bone).Need(5, "Hellstone Bars", ItemID.HellstoneBar);
 
 			q = New("painting", NPCID.Painter, "The Missing Masterpiece", () => ItemID.PainterPaintballGun);
 			q.Step(QuestStage.Start, false, "Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom",
@@ -317,10 +317,10 @@ namespace RPGLeveling.Common.Quests
 				.Need(10, "Feathers", ItemID.Feather).Need(20, "Hay", ItemID.Hay);
 
 			q = New("cask", NPCID.DD2Bartender, "The Last Cask of Etheria", () => ItemID.AleThrowingGlove);
-			q.Step(QuestStage.PostEvil, false, "Bring 5 Ale",
-				"I've got one cask left from back home. I'm not opening it for just anyone. Get me some of the local ale first, so I can compare.",
-				"That's awful. How do you people drink it? No, the good cask stays shut.")
-				.Need(5, "Ale", ItemID.Ale);
+			q.Step(QuestStage.PostEvil, false, "Bring 5 Cooked Fish or 5 Bowls of Soup",
+				"I've got one cask left from back home, and I'm not opening it on an empty stomach. Bring me something hot to go with it.",
+				"That was good! I've eaten all of it, though, so now there's nothing to go with the cask. It stays shut.")
+				.Need(5, "Cooked Fish", ItemID.CookedFish).Or().Need(5, "Bowls of Soup", ItemID.BowlofSoup);
 			q.Step(QuestStage.PostEvil, true, "Defeat 40 of the Old One's Army",
 				"The Old One's Army burned the brewery down. I knew the people there. Go and kill forty of them, then we'll talk about a drink.",
 				"That's for the brewery. I had the mugs out and everything, and then the horns started again.")
@@ -365,10 +365,10 @@ namespace RPGLeveling.Common.Quests
 				.Kill(25, QuestData.Types(NPCID.Lihzahrd, NPCID.LihzahrdCrawler, NPCID.FlyingSnake));
 
 			q = New("machine", NPCID.Mechanic, "The Unfinished Machine", () => ItemID.CombatWrench);
-			q.Step(QuestStage.PostSkeletron, false, "Bring 50 Wire and 3 Switches or Levers",
-				"When I was locked up I designed something just for me. I never got to build it. Can you get me some wire and a few switches?",
+			q.Step(QuestStage.PostSkeletron, false, "Bring 10 Copper or Tin Bars and 5 Meteorite Bars",
+				"When I was locked up I designed something just for me. I've got the wire, but I need some copper and a bit of that space metal.",
 				"It beeps when you walk past! It's not supposed to do that. I need the rest of my plans.")
-				.Need(50, "Wire", ItemID.Wire).Need(3, "Switches or Levers", ItemID.Switch, ItemID.Lever);
+				.Need(10, "Copper or Tin Bars", ItemID.CopperBar, ItemID.TinBar).Need(5, "Meteorite Bars", ItemID.MeteoriteBar);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat 30 enemies in the Dungeon",
 				"I left my plans in the cell and I don't want to go back there. Could you clear out some of the skeletons and grab them?",
 				"You found them! Somebody's drawn on the back, though. It's three huge machines. Oh no. I think I helped with those.")

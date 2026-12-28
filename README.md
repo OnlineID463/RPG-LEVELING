@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.136)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.137)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.137
+
+- **Quest chains don't ask for things that NPC sells.** The Demolitionist wants Gel and Cobwebs instead of Bombs, the Arms Dealer wants Demonite or Crimtane Bars instead of Musket Balls and Bones instead of Illegal Gun Parts, the Tavernkeep wants Cooked Fish or Soup instead of Ale, and the Mechanic wants Copper or Tin Bars and Meteorite Bars instead of Wire and Switches. The Steampunker still asks for her own Cogs.
 
 ## What's new in 0.2.136
 
@@ -1122,19 +1126,19 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 |---|---|---|
 | **The Merchant's Lost Shipment** | 20 Silk; 30 kills in the Underground Desert; a treasure from a Water Chest | 10 gold, or 40 gold in Hardmode |
 | **The Dryad's Corruption** (Hardmode) | 5 Cursed Flames or 5 Ichor; 100 kills in the Corruption or Crimson; a mechanical boss | 50 Purification Powder. While the Steampunker lives in your world, also a 1 in 3 chance of 50 Green Solution |
-| **The Demolitionist's Big Bang** | 50 Bombs; reach the Underworld (after the Eater of Worlds or Brain of Cthulhu); 50 kills with explosives | 30 Sticky Bombs, or 15 Sticky Dynamite in Hardmode |
+| **The Demolitionist's Big Bang** | 50 Gel and 20 Cobwebs; reach the Underworld (after the Eater of Worlds or Brain of Cthulhu); 50 kills with explosives | 30 Sticky Bombs, or 15 Sticky Dynamite in Hardmode |
 | **The Wizard's Lost Tome** (after Plantera) | 10 Ectoplasm; 3 Necromancers; the Lunatic Cultist (after Golem) | 15 Greater Mana Potions |
 | **The Guide's Bad Dream** (Guide) | Bring 5 Fallen Stars and 5 Moonglow (after evil boss); Bring a Guide Voodoo Doll (after evil boss); Defeat the Wall of Flesh (after Skeletron) | Green Cap (what they drop when killed) |
 | **The Nurse's Night Shift** (Nurse) | Bring 10 Bottled Water and 5 Daybloom; Defeat 20 enemies during a Blood Moon (after Eye of Cthulhu); Defeat 25 enemies without drinking a healing potion (after evil boss) | 15 Healing Potions, or 15 Greater Healing Potions in Hardmode |
 | **The Perfect Colour** (Dye Trader) | Bring 3 Red Husks or 3 Cyan Husks; Bring 3 Violet Husks or 3 Purple Mucus (after Eye of Cthulhu); Defeat 20 Pixies (Hardmode) | Exotic Scimitar (what they drop when killed) |
-| **The Arms Dealer's Special** (Arms Dealer) | Bring 10 Iron or Lead Bars and 100 Musket Balls (after Eye of Cthulhu); Defeat 40 enemies with a gun (after evil boss); Bring Illegal Gun Parts and 5 Hellstone Bars (after Skeletron) | 200 bullets of one random kind, from Musket Balls to Luminite Bullets |
+| **The Arms Dealer's Special** (Arms Dealer) | Bring 10 Iron or Lead Bars and 5 Demonite or Crimtane Bars (after Eye of Cthulhu); Defeat 40 enemies with a gun (after evil boss); Bring 30 Bones and 5 Hellstone Bars (after Skeletron) | 200 bullets of one random kind, from Musket Balls to Luminite Bullets |
 | **The Missing Masterpiece** (Painter) | Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom; Visit a Marble Cave, a Granite Cave and a Glowing Mushroom biome; Defeat 30 enemies in the Dungeon (after Skeletron) | Paintball Gun (what they drop when killed) |
 | **The Perfect Round** (Golfer) | Defeat 15 enemies in the Snow biome; Defeat 25 enemies in the Jungle; Reach Space and the Underworld (after evil boss) | 5 Luck Potions, and a 10% chance of Golf Cart Keys |
 | **The Fallen Owlet** (Zoologist) | Bring 5 worms or grubs; Defeat 25 enemies on the surface at night; Bring 10 Feathers and 20 Hay (after Eye of Cthulhu) | 2 each of 3 random critters, and a gold critter 1 time in 4 |
-| **The Last Cask of Etheria** (Tavernkeep) | Bring 5 Ale (after evil boss); Defeat 40 of the Old One's Army (after evil boss); Defeat an Ogre of the Old One's Army (after a mechanical boss) | Ale Tosser (what they drop when killed) |
+| **The Last Cask of Etheria** (Tavernkeep) | Bring 5 Cooked Fish or 5 Bowls of Soup (after evil boss); Defeat 40 of the Old One's Army (after evil boss); Defeat an Ogre of the Old One's Army (after a mechanical boss) | Ale Tosser (what they drop when killed) |
 | **The Tinkerer's Last Reforge** (Goblin Tinkerer) | Bring 20 Iron or Lead Bars (after Goblin Army); Defeat 60 goblins (after Goblin Army); Defeat a Goblin Warlock (Hardmode) | 3 random gems of the tier a hard quest gives at your level |
 | **The Silent Totem** (Witch Doctor) | Bring 10 Jungle Spores and 5 Vines (after Queen Bee); Defeat 40 enemies in the Underground Jungle (after Queen Bee); Defeat 25 enemies in the Jungle Temple (after Plantera) | 20 flasks of one random kind. Hardmode and Plantera add stronger kinds |
-| **The Unfinished Machine** (Mechanic) | Bring 50 Wire and 3 Switches or Levers (after Skeletron); Defeat 30 enemies in the Dungeon (after Skeletron); Bring 15 Souls of Might, Sight or Fright (after a mechanical boss) | Combat Wrench (what they drop when killed) |
+| **The Unfinished Machine** (Mechanic) | Bring 10 Copper or Tin Bars and 5 Meteorite Bars (after Skeletron); Defeat 30 enemies in the Dungeon (after Skeletron); Bring 15 Souls of Might, Sight or Fright (after a mechanical boss) | Combat Wrench (what they drop when killed) |
 | **The Old Man's Curse** (Clothier) | Bring 10 Silk and 30 Cobwebs (after Skeletron); Defeat 5 Dark Casters (after Skeletron); Bring 50 Bones and 1 Golden Key (after Skeletron) | Red Hat (what they drop when killed) |
 | **A Cut Above** (Stylist) | Bring 20 Cobwebs; Defeat 15 spiders in their caves (after Eye of Cthulhu); Bring 10 Spider Fangs (Hardmode) | Stylish Scissors (what they drop when killed) |
 | **The Party of the Century** (Party Girl) | Bring 10 Fallen Stars and 20 Gel; Defeat 30 enemies at night (after Eye of Cthulhu); Defeat 15 enemies during a Party (after evil boss) | 40 Happy Grenades (what they drop when killed) |
