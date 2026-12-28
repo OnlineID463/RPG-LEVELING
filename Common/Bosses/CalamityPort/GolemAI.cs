@@ -1050,6 +1050,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     {
                         SparkleParticle eyeTele = new(spawnLocation, Vector2.Zero, Color.Yellow, Color.White, 1.25f * NPC.scale, telegraphTime, MathHelper.Pi * 0.02f, needed: true);
                         GeneralParticleHandler.SpawnParticle(eyeTele);
+                        float side = NPC.localAI[1], rate = death ? 2.35f : 2f;
+                        GeneralParticleHandler.SpawnParticle(new SweepTelegraph(NPC, spawnLocation - NPC.Center,
+                            k => Vector2.UnitY.RotatedBy(MathHelper.ToRadians((k * 60f + 20f) * rate) * -side).ToRotation(), telegraphTime));
                     }
 
                     NPC.ai[1]++;
@@ -1422,6 +1425,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                         var drawFade = (Color.Yellow with { A = 0 }) * Utils.GetLerpValue(0, 30, 60f - NPC.ai[1], true);
                         for (int k = 0; k < 2; k++)
                             spriteBatch.Draw(sparkle, sparkleDraw, null, drawFade, MathHelper.Pi * 0.02f * NPC.ai[1] * i + k * MathHelper.PiOver2, sparkle.Size() / 2f, 0.9f * NPC.scale, SpriteEffects.None, 0f);
+                        int side = i;
+                        SweepTelegraph.DrawSweep(NPC.Center + new Vector2(14f * i, -20f) * NPC.scale,
+                            k => (-Vector2.UnitY.RotatedBy(MathHelper.ToRadians((k * 60f + 20f) * 2f) * side)).ToRotation(), NPC.ai[1] / 60f);
                     }
                 }
                 return false;

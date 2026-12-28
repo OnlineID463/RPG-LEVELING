@@ -823,6 +823,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                         shouldFireLasers = false;
                 }
 
+                // Players on a server only see the eye's warning if they are sent its timers
+                if (Main.netMode == NetmodeID.Server && (Main.GameUpdateCount + NPC.whoAmI) % 15 == 0)
+                    NPC.SyncVanillaLocalAI();
+
                 // Fire lasers
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
@@ -902,6 +906,11 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     Color drawColor2 = new Color(128, 0, 255) * colorScale;
                     spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame,
                         drawColor2, NPC.rotation, halfSize, NPC.scale, spriteEffects, 0f);
+
+                    // Between the lasers of a barrage: point where the next one goes. It only fires at players in front of it.
+                    float ahead = NPC.HasValidTarget ? (Main.player[NPC.target].Center.X - NPC.Center.X) * (NPC.direction > 0 ? 1f : -1f) : 0f;
+                    if (NPC.localAI[2] > 0f && ahead > 0f)
+                        BossArt.PointAtTarget(NPC, new Color(190, 90, 255), NPC.localAI[1] / 45f, 60f);
                 }
             }
         }

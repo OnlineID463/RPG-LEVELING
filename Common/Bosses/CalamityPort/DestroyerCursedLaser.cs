@@ -50,7 +50,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
         public override bool PreDraw(ref Color lightColor)
         {
-            BossArt.Laser(Projectile, BossArt.LaserCursed, 0.8f);
+            BossArt.Laser(Projectile, BossArt.LaserCursed, 1.15f);
             return false;
         }
 

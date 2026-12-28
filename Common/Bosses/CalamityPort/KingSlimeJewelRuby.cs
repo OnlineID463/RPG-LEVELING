@@ -526,6 +526,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     alph = MathHelper.Lerp(0f, 1f, (NPC.ai[0] - currentColorTelegraphGateValue) / currentLightTelegraphDuration);
             }
 
+            // A bolt or a charge is coming: point where it will go.
+            if (alph > 0f)
+                BossArt.PointAtTarget(NPC, emeraldMode ? new Color(255, 60, 190) : Color.Red, alph, 26f, emeraldMode ? 80f : 50f);
+
             Main.EntitySpriteDraw(tex.Value, NPC.Center - screenPos, tex.Frame(), Color.White, NPC.rotation, tex.Frame().Center(), 1f, SpriteEffects.None);
             Main.EntitySpriteDraw(tex2.Value, NPC.Center - screenPos, tex2.Frame(), Color.Lerp(col, flashCol, alph).MultiplyRGBA(new Color(alph, alph, alph, 0f)), NPC.rotation, tex2.Frame().Center(), alph * 1.2f, SpriteEffects.None);
 

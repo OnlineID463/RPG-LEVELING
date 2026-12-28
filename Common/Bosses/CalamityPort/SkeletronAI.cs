@@ -760,6 +760,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame,
                         drawColor2, NPC.rotation, halfSize, NPC.scale, spriteEffects, 0f);
                 }
+
+                if (NPC.ai[1] == 0f)
+                    BossArt.PointAtTarget(NPC, new Color(230, 220, 190), colorScale, 62f);
             }
         }
 
@@ -1087,6 +1090,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
             public override void PostDraw(Mod mod, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
             {
+                // The hand is drawn back and about to swing at the player.
+                if (NPC.ai[2] == 1f || NPC.ai[2] == 4f)
+                    BossArt.PointAtTarget(NPC, new Color(230, 220, 190), 1f, 34f, 55f);
+
                 var calNPC = NPC.GetGlobalNPC<CalamityGlobalNPC>();
                 float beginTelegraphGateValue = HandSlapGateValue - HandSlapTelegraphTime;
                 if (calNPC.newAI[2] > beginTelegraphGateValue)

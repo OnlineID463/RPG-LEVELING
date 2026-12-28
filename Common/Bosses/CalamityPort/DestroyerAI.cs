@@ -856,6 +856,19 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
         public class ProbeAI : VanillaAIOverride
         {
+            /// <summary>The Probe loads its laser in plain sight for the last second before it fires.</summary>
+            public override void PostDraw(Mod mod, Microsoft.Xna.Framework.Graphics.SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+            {
+                float t = (NPC.localAI[0] - (ProbeLaserGateValue_Rev - ProbeLaserTelegraphTime)) / ProbeLaserTelegraphTime;
+                if (t <= 0f || NPC.IsMechQueenUp || !NPC.HasValidTarget)
+                    return;
+                Player p = Main.player[NPC.target];
+                if (!Collision.CanHit(NPC.position, NPC.width, NPC.height, p.position, p.width, p.height))
+                    return;
+                Vector2 to = NPC.DirectionTo(p.Center);
+                BossArt.Laser(NPC.Center + to * MathHelper.Lerp(30f, 46f, t), to.ToRotation(), BossArt.LaserRed, 0.45f + 0.35f * t, 0.2f + 0.6f * MathHelper.Clamp(t, 0f, 1f));
+            }
+
             public override bool AI(Mod mod)
             {
                 bool death = CalamityWorld.death || BossRushEvent.BossRushActive;
@@ -973,6 +986,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                     NPC.localAI[0] = 0f;
 
                 float laserGateValue = NPC.IsMechQueenUp ? ProbeLaserGateValue_Mechdusa : ProbeLaserGateValue_Rev;
+                // A player's own copy only counts for the warning, so it starts over by itself
+                if (Main.netMode == NetmodeID.MultiplayerClient && NPC.localAI[0] >= laserGateValue)
+                    NPC.localAI[0] = 0f;
                 if (Main.netMode != NetmodeID.MultiplayerClient && NPC.localAI[0] >= laserGateValue)
                 {
                     NPC.localAI[0] = 0f;

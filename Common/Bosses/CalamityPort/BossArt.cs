@@ -20,9 +20,10 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 		private static Asset<Texture2D> Get(ref Asset<Texture2D> slot, string name) => slot ??= ModContent.Request<Texture2D>(Path + name);
 
-		private static Asset<Texture2D> ring, glint, line, glow, red, cursed, electric, orb, smoke, circle, shadow, bolt, jewel, jewelPurple, bloodShot;
+		private static Asset<Texture2D> ring, glint, line, glow, red, cursed, electric, orb, smoke, circle, arrow, shadow, bolt, jewel, jewelPurple, bloodShot;
 		public static Asset<Texture2D> TargetRing => Get(ref ring, "TargetRing");
 		public static Asset<Texture2D> StarGlint => Get(ref glint, "StarGlint");
+		public static Asset<Texture2D> WarnArrow => Get(ref arrow, "WarnArrow");
 		public static Asset<Texture2D> AimLine => Get(ref line, "AimLine");
 		public static Asset<Texture2D> SoftGlow => Get(ref glow, "SoftGlow");
 		public static Asset<Texture2D> LaserRed => Get(ref red, "LaserRed");
@@ -62,8 +63,29 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 		/// <summary>A laser whose bright tip sits on the shot's small hitbox, with the rest trailing behind.</summary>
 		public static void Laser(Projectile p, Asset<Texture2D> art, float scale) =>
-			Main.EntitySpriteDraw(art.Value, p.Center - Main.screenPosition, null, Color.White with { A = 0 } * p.Opacity,
-				p.velocity.ToRotation() + MathHelper.PiOver2, new Vector2(art.Width() / 2f, 20f), scale, SpriteEffects.None);
+			Laser(p.Center, p.velocity.ToRotation(), art, scale, p.Opacity);
+
+		public static void Laser(Vector2 world, float rot, Asset<Texture2D> art, float scale, float opacity) =>
+			Main.EntitySpriteDraw(art.Value, world - Main.screenPosition, null, Color.White with { A = 110 } * opacity,
+				rot + MathHelper.PiOver2, new Vector2(art.Width() / 2f, 10f), scale, SpriteEffects.None);
+
+		/// <summary>A thin line with an arrowhead that says "this is coming, this way". It grows and brightens as t goes from 0 to 1.</summary>
+		public static void Pointer(Vector2 world, float rot, Color c, float t, float from, float length = 70f)
+		{
+			t = MathHelper.Clamp(t, 0f, 1f);
+			Vector2 dir = rot.ToRotationVector2(), at = world - Main.screenPosition;
+			Color light = Bright(c) with { A = 60 } * (0.25f + 0.65f * t);
+			float len = length * (0.35f + 0.65f * t);
+			DrawStretched(AimLine, at + dir * (from + len / 2f), light * 0.7f, rot, new Vector2(len / 210f, 0.6f));
+			Draw(WarnArrow, at + dir * (from + len), light, rot, 0.75f + 0.2f * t);
+		}
+
+		/// <summary>The same arrow from a boss to the player it is after.</summary>
+		public static void PointAtTarget(NPC npc, Color c, float t, float from, float length = 70f)
+		{
+			if (npc.HasValidTarget)
+				Pointer(npc.Center, npc.DirectionTo(Main.player[npc.target].Center).ToRotation(), c, t, from, length);
+		}
 
 		/// <summary>A four-frame fireball flying head first.</summary>
 		public static void Fireball(Projectile p, Asset<Texture2D> art, float scale)

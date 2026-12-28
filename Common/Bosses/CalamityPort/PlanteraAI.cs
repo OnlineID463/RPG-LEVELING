@@ -981,6 +981,9 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
                 float telegraphTimer = Math.Abs(NPC.ai[3]);
                 bool startChargeTelegraph = NPC.ai[3] > ChargeTelegraphColorChangeGateValue;
                 bool endChargeTelegraph = NPC.ai[3] <= -2f;
+                // Lining up a charge: point where it will go.
+                if (endChargeTelegraph && NPC.ai[3] > BeginChargeGateValue)
+                    BossArt.PointAtTarget(NPC, Color.Lime, (telegraphTimer - 2f) / (-BeginChargeGateValue - 2f), 80f, 90f);
                 if (startChargeTelegraph)
                 {
                     float telegraphScalar = MathHelper.Clamp((telegraphTimer - ChargeTelegraphColorChangeGateValue) / SeedGatlingColorChangeDuration, 0f, 1f);

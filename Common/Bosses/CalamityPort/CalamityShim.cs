@@ -933,19 +933,20 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 		}
 	}
 
-	/// <summary>The ring that closes in on a Destroyer segment before it fires, in the colour of the laser.</summary>
+	/// <summary>
+	/// The warning before a Destroyer segment fires: a faint copy of the very laser it is loading slides out toward its target,
+	/// growing and brightening until the shot. The laser's shape tells the three kinds apart even when the sky tints everything.
+	/// </summary>
 	public class DestroyerReticleTelegraph : Particle
 	{
 		private readonly NPC npc;
 		private readonly Color c;
-		private readonly float from, to;
+		private bool clear = true;
 
 		public DestroyerReticleTelegraph(NPC npc, Color c, float from, float to, int life)
 		{
 			this.npc = npc;
 			this.c = c;
-			this.from = from;
-			this.to = to;
 			Lifetime = life;
 		}
 
@@ -956,20 +957,28 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 			// It stops if the segment is gone, buried, or has let go of its Probe.
 			if (!npc.active || npc.type != NPCID.TheDestroyerBody || npc.ai[2] == 1f || Collision.SolidCollision(npc.Center, 1, 1))
 				return false;
+			// A segment without a clear shot doesn't fire, so it doesn't point either.
+			if (Time % 8 == 0 && npc.HasValidTarget)
+			{
+				Player p = Main.player[npc.target];
+				clear = Collision.CanHit(npc.position, npc.width, npc.height, p.position, p.width, p.height);
+			}
 			return true;
 		}
 
 		public override void Draw()
 		{
 			float t = MathHelper.Clamp(Time / (float)Lifetime, 0f, 1f);
-			float r = 48f * MathHelper.Lerp(from, to, 1f - MathF.Pow(1f - t, 4f)) + 14f;
-			Vector2 at = npc.Center - Main.screenPosition;
-			Color glow = BossArt.Bright(c) with { A = 0 } * Utils.GetLerpValue(0f, 0.15f, t, true);
-			BossArt.Draw(BossArt.SoftGlow, at, glow * 0.3f * t, 0f, r * 2.4f / 256f);
-			BossArt.Draw(BossArt.TargetRing, at, glow * 0.9f, Time * 0.03f, r / BossArt.RingRadius);
+			if (!npc.HasValidTarget || !clear)
+				return;
+			BossArt.Draw(BossArt.SoftGlow, npc.Center - Main.screenPosition, BossArt.Bright(c) with { A = 0 } * (0.55f * t), 0f, 0.2f + 0.16f * t);
+			Vector2 to = npc.DirectionTo(Main.player[npc.target].Center);
+			var art = c == Color.Green ? BossArt.LaserCursed : c == Color.Cyan ? BossArt.LaserElectric : BossArt.LaserRed;
+			BossArt.Laser(npc.Center + to * MathHelper.Lerp(38f, 74f, t), to.ToRotation(), art, 0.6f + 0.4f * t, 0.2f + 0.6f * t);
 		}
 	}
 
+	/// <summary>The last moment before a Destroyer segment fires: a star of light and an arrow along the shot's path.</summary>
 	public class DestroyerSparkTelegraph : Particle
 	{
 		private readonly NPC npc;
@@ -986,24 +995,34 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
 
 		public override bool Lasts => true;
 
-		public override bool Tick()
-		{
-			if (!npc.active || npc.ai[2] == 1f)
-				return false;
-			return true;
-		}
+		public override bool Tick() => npc.active && npc.ai[2] != 1f;
 
 		public override void Draw()
 		{
 			float t = MathHelper.Clamp(Time / (float)Lifetime, 0f, 1f);
-			Color bright = BossArt.Bright(c);
-			// A short line toward the player it is about to fire at.
-			if (npc.HasValidTarget)
+			if (npc.HasValidTarget && Collision.CanHit(npc.position, npc.width, npc.height, Main.player[npc.target].position, Main.player[npc.target].width, Main.player[npc.target].height))
+				BossArt.PointAtTarget(npc, c, t, 80f, 110f);
+			BossArt.Glint(npc.Center, BossArt.Bright(c), Color.White, 0.4f, spin * Time, t);
+		}
+	}
+
+	/// <summary>Golem's sweeping beams: faint lines over the whole fan, and an arrow that runs across it the way the beams will.</summary>
+	public class SweepTelegraph(NPC npc, Vector2 offset, Func<float, float> angle, int life) : Particle
+	{
+		public override bool Lasts => true;
+		public override void Spawn() => Lifetime = life;
+		public override bool Tick() => npc.active;
+		public override void Draw() => DrawSweep(npc.Center + offset, angle, Time / (float)Lifetime);
+
+		/// <summary>angle: the direction of the beams, from 0 (the first one) to 1 (the last one).</summary>
+		public static void DrawSweep(Vector2 at, Func<float, float> angle, float t)
+		{
+			for (int i = 0; i <= 4; i++)
 			{
-				Vector2 to = npc.DirectionTo(Main.player[npc.target].Center);
-				BossArt.DrawStretched(BossArt.AimLine, npc.Center + to * 130f - Main.screenPosition, bright with { A = 0 } * (0.55f * t), to.ToRotation(), new Vector2(180f / 256f, 0.6f));
+				float a = angle(i / 4f);
+				BossArt.DrawStretched(BossArt.AimLine, at + a.ToRotationVector2() * 95f - Main.screenPosition, Color.Gold with { A = 0 } * (0.35f * MathF.Min(1f, t * 3f)), a, new Vector2(130f / 256f, 0.6f));
 			}
-			BossArt.Glint(npc.Center, bright, Color.White, 0.55f, spin * Time, t);
+			BossArt.Pointer(at, angle(t), Color.Gold, 0.5f + 0.5f * t, 30f, 130f);
 		}
 	}
 

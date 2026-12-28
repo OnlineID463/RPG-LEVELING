@@ -1876,7 +1876,7 @@ namespace RPGLeveling.Common.Bosses.CalamityPort
             // The red lasers of the mechanical bosses and the Probes, and the Creepers' blood shots.
             if (projectile.type is ProjectileID.DeathLaser or ProjectileID.PinkLaser)
             {
-                BossArt.Laser(projectile, BossArt.LaserRed, projectile.type == ProjectileID.PinkLaser ? 0.65f : 0.8f);
+                BossArt.Laser(projectile, BossArt.LaserRed, projectile.type == ProjectileID.PinkLaser ? 0.85f : 1.15f);
                 return false;
             }
 

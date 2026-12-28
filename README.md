@@ -2,10 +2,21 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.152)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.153)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.153
+
+Clearer boss warnings on the Tempered and Arch Tempered bosses. Damage, hitboxes and timing are the same as before.
+
+- **Lasers are slim now.** Their soft glow used to be drawn as a solid block. The same fix covers every other boss glow, smoke, fire and Golem's circle.
+- **The three Destroyer lasers have their own shape:** red is straight, cursed is wavy, electric is a zigzag. You can tell them apart even under a Blood Moon.
+- **Destroyer:** the circles are gone. A segment now loads a faint copy of the laser it is about to fire, pointing at its target, then shows an arrow for the last 0.35 seconds. Segments without a clear shot show nothing.
+- **Probes** load their laser in plain sight for a second before they fire.
+- **Golem's beam sweep** shows the whole fan, with an arrow that runs the way the beams will.
+- **Skeletron, his hands, Plantera, the Wall of Flesh's eyes and the Crown Jewel** point an arrow at the player they are about to attack.
 
 ## What's new in 0.2.152
 
