@@ -397,7 +397,7 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Level(25), N("crits", 2000, "Land 2,000 critical hits"));
 			// Damar (23 Dec): People Person, "Social Butterfly" version: a little of everything per town NPC nearby.
 			Add(AbilityId.PeoplePerson, "People Person", U, 3, ItemID.Confetti, $"Each town NPC within 40 tiles (up to {TradeoffAbilitiesPlayer.PeoplePersonMax}): +1% XP, +1% damage and +0.5 life regen per second",
-				N("questsDone", 25, "Complete 25 Guide quests"));
+				N("questsDone", 40, "Complete 40 quests for any NPC"));
 			Add(AbilityId.HeartyMeals, "Hearty Meals", U, 1, ItemID.CookedFish, "Well Fed lasts 30% longer", N("foods", 50, "Eat 50 foods"));
 
 			// Events

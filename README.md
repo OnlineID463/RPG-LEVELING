@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.144)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.145)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.145
+
+- **People Person** now unlocks after 40 quests, and says that quests for any NPC count. If you've already unlocked it, you keep it.
 
 ## What's new in 0.2.144
 
@@ -896,7 +900,7 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Iron Will | Defense | 2 | After standing still for 1 second: +8 defense and +3% damage reduction (still within the damage reduction cap) | Endurance 10 + take 1,000 hits while standing still |
 | Stagger | Defense | 4 | Hits you take drain your life over 4 seconds instead of all at once, for 110% of the damage. New hits add to the drain. Knockback, invincibility and the damage reduction cap work as normal. The drain can still kill you (Guts and Lifeline still trigger) | Beat the Wall of Flesh + Vitality 20 + take 50,000 damage |
 | Field Medic | Support | 3 | Healing potions you drink also heal allies within 40 tiles for 65% of the potion's healing. Not you, and not Lifeline's emergency drink. Multiplayer only | Devotion 15 + drink 150 healing potions |
-| People Person | Support | 3 | Each town NPC within 40 tiles (pets and town slimes count, up to 5): +1% XP, +1% damage and +0.5 life regen per second | Complete 25 Guide quests (quests done before 0.2.52 count) |
+| People Person | Support | 3 | Each town NPC within 40 tiles (pets and town slimes count, up to 5): +1% XP, +1% damage and +0.5 life regen per second | Complete 40 quests for any NPC, quest chain steps included (quests done before 0.2.52 count) |
 | Last Stand | Combat | 3 | +6% damage while below 20% life | Beat a boss while below 20% life |
 | Aerial Ace | Combat | 2 | +5% damage while in the air | Kill 300 enemies while airborne + Agility 10 |
 | Battle Trance | Combat | 4 | 10 kills within 10 seconds gives +6% attack speed for 6 seconds | Defeat the Goblin Army + Agility 15 |
