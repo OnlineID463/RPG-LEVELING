@@ -155,10 +155,10 @@ namespace RPGLeveling.Common.Quests
 			d.LuckLine = "Oh, and have some Green Solution. The Steampunker came by and I've got extra.";
 			d.Luck = () => NPC.AnyNPCs(NPCID.Steampunker) && Main.rand.NextFloat() < 1f / 3f ? (ItemID.GreenSolution, 50) : (0, 0);
 			d.ExtraText = () => QuestChain.Name(ItemID.PurificationPowder, 50) + (NPC.AnyNPCs(NPCID.Steampunker) ? ", maybe Green Solution" : "");
-			d.Step(QuestStage.Hardmode, false, "Bring 30 Purification Powder",
-				"I haven't felt right since the Wall fell. I think the evil is getting into me. Purification Powder helps, can you bring me some?",
-				"Thank you, that's a bit better. It'll come back tonight, though. It always does.")
-				.Need(30, "Purification Powder", ItemID.PurificationPowder);
+			d.Step(QuestStage.Hardmode, false, "Bring 5 Cursed Flames or 5 Ichor",
+				"I haven't felt right since the Wall fell, and my powder isn't helping. Bring me Cursed Flames or Ichor, so I can see what I'm dealing with.",
+				"Ugh, it's the same stuff that's in me. I've made some medicine from it, but that only works until nightfall.")
+				.Need(5, "Cursed Flames", ItemID.CursedFlame).Or().Need(5, "Ichor", ItemID.Ichor);
 			d.Step(QuestStage.Hardmode, true, "Defeat 100 enemies in the Corruption or Crimson",
 				"I can't hear anything over all the monsters in there. Kill as many as you can and I'll try to find out what's doing this.",
 				"I can hear it now. It sounds like an engine. Who would put an engine in the ground?")

@@ -2,10 +2,14 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.134)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.135)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.135
+
+- **The Dryad's quest chain** starts with 5 Cursed Flames or 5 Ichor instead of 30 Purification Powder, which she sells herself.
 
 ## What's new in 0.2.134
 
@@ -1113,7 +1117,7 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | Chain | Steps | Reward |
 |---|---|---|
 | **The Merchant's Lost Shipment** | 20 Silk; 30 kills in the Underground Desert; a treasure from a Water Chest | 10 gold, or 40 gold in Hardmode |
-| **The Dryad's Corruption** (Hardmode) | 30 Purification Powder; 100 kills in the Corruption or Crimson; a mechanical boss | 50 Purification Powder. While the Steampunker lives in your world, also a 1 in 3 chance of 50 Green Solution |
+| **The Dryad's Corruption** (Hardmode) | 5 Cursed Flames or 5 Ichor; 100 kills in the Corruption or Crimson; a mechanical boss | 50 Purification Powder. While the Steampunker lives in your world, also a 1 in 3 chance of 50 Green Solution |
 | **The Demolitionist's Big Bang** | 50 Bombs; reach the Underworld (after the Eater of Worlds or Brain of Cthulhu); 50 kills with explosives | 30 Sticky Bombs, or 15 Sticky Dynamite in Hardmode |
 | **The Wizard's Lost Tome** (after Plantera) | 10 Ectoplasm; 3 Necromancers; the Lunatic Cultist (after Golem) | 15 Greater Mana Potions |
 | **The Guide's Bad Dream** (Guide) | Bring 5 Fallen Stars and 5 Moonglow (after evil boss); Bring a Guide Voodoo Doll (after evil boss); Defeat the Wall of Flesh (after Skeletron) | Green Cap (what they drop when killed) |
