@@ -8,7 +8,7 @@ using Terraria.ModLoader.IO;
 
 namespace RPGLeveling.Common.Quests
 {
-	/// <summary>The Tax Collector pays in taxes (Damar, 28 Dec): his quests raise what he collects for the next day and he gives nothing else.
+	/// <summary>The Tax Collector pays in taxes (Damar, 28 Dec): his quests raise what he collects for the next day. He gives no coins or gems, only his cane at the end of his story.
 	/// 50% for an ordinary quest, 75% for the first two story steps and 100% for the last one.</summary>
 	public class QuestTaxes : ModPlayer
 	{

@@ -567,15 +567,15 @@ namespace RPGLeveling.Common.Quests
 				.Kill(5, Types(NPCID.Necromancer, NPCID.NecromancerArmored, NPCID.RaggedCaster, NPCID.RaggedCasterOpenCoat));
 
 			// ---------- Tax Collector ----------
-			Q(Tax, HM, false, "Bring 5 Gold Coins for the town", "Your taxes are late. Five gold! Don't tell me you haven't got it. I can hear it jingling.")
-				.Named("Your Taxes Are Late", "The Tax Collector says you owe the town five gold. He can hear it in your pocket.")
-				.Coins(50000);
+			Q(Tax, HM, false, "Bring 50 Silver Coins for the town", "Your taxes are late. Fifty silver! Don't tell me you haven't got it. I can hear it jingling.")
+				.Named("Your Taxes Are Late", "The Tax Collector says you owe the town fifty silver. He can hear it in your pocket.")
+				.Coins(5000);
 			Q(Tax, HM, false, "Defeat 10 enemies during a Blood Moon", "Nobody answers the door on a Blood Moon! How am I meant to collect? Get those things off the street.")
 				.Named("Nobody Answers the Door", "The Tax Collector can't collect during a Blood Moon because everyone's hiding. He wants the monsters off the street.")
 				.Kill(10, Any, KillRule.BloodMoon);
-			Q(Tax, Mec, true, "Bring 25 Gold Coins", "There's a new tax, twenty-five gold. What's it for? It's for asking questions.")
+			Q(Tax, Mec, true, "Bring 1 Gold Coin", "There's a new tax, one gold. What's it for? It's for asking questions.")
 				.Named("The Question Tax", "There's a new tax on asking questions. If you ask what it's for, you've already paid it.")
-				.Coins(250000);
+				.Coins(10000);
 
 			// ---------- Pirate ----------
 			Q(Pirate, Pir, true, "Defeat 50 Pirate Invasion enemies", "Me old crew's back and they still say I owe 'em money! Sort 'em out, matey!")

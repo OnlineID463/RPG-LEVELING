@@ -498,24 +498,25 @@ namespace RPGLeveling.Common.Quests
 				.Named("Save Me Some Cake", "The Party Girl's big party is about to start. Someone has to keep the monsters out.", "It was the best party ever. She gave you the leftover grenades.")
 				.Kill(15, (_, _) => true, KillRule.Party);
 
-			q = New("bill", NPCID.TaxCollector, "The Unpaid Bill", null); // no item, only taxes: see QuestTaxes
-			q.JournalReward = q.Secret = QuestTaxes.Text(100);
+			q = New("bill", NPCID.TaxCollector, "The Unpaid Bill", () => ItemID.TaxCollectorsStickOfDoom); // and taxes: see QuestTaxes
+			q.JournalReward = $"a Classy Cane and {QuestTaxes.Text(100)}";
+			q.Secret = $"{q.MainReward}, {QuestTaxes.Text(100)}";
 			q.ExtraText = () => QuestTaxes.Text(100);
-			q.Step(QuestStage.Hardmode, false, "Bring 5 Gold Coins",
-				"There's one bill in my book that nobody's paid. It's, uh, mine. Don't you dare tell anyone. Lend me five gold.",
+			q.Step(QuestStage.Hardmode, false, "Bring 1 Gold Coin",
+				"There's one bill in my book that nobody's paid. It's, uh, mine. Don't you dare tell anyone. Lend me a gold coin.",
 				"I've written that down. I'm still not saying who I owe. All right, it's demons.")
-				.Named("My Own Bill", "One bill in the Tax Collector's book has never been paid. It's his. He wants to borrow five gold.", "He wrote down your loan and admitted who he owes. It's demons.")
-				.Coins(50000);
+				.Named("My Own Bill", "One bill in the Tax Collector's book has never been paid. It's his. He wants to borrow a gold coin.", "He wrote down your loan and admitted who he owes. It's demons.")
+				.Coins(10000);
 			q.Step(QuestStage.Hardmode, true, "Defeat 40 enemies in the Underworld",
 				"They've put the interest up again. Go down to the Underworld and get rid of some of them. That's how I'd do it, if I had the knees.",
 				"Ha! They've taken a bit off the bill. It's amazing how reasonable people get. They still want paying, mind.")
 				.Named("Talking Them Down", "The Tax Collector owes money to demons and they've put the interest up. He wants you to bargain for him.", "The demons took some off the bill. They still wanted the rest.")
 				.Kill(40, (_, p) => p.ZoneUnderworldHeight);
-			q.Step(QuestStage.PostMech, true, "Bring 30 Gold Coins",
-				"Thirty gold clears it. Yes, I'm asking you. Who else would lend me money?",
-				"Paid! I don't owe anybody a penny. I'm in such a good mood I'll knock on every door in town twice. It won't last.")
-				.Named("Paid in Full", "The Tax Collector has got the demons down to thirty gold. He wants you to lend it to him.", "The debt is paid. He was nearly cheerful about it and is collecting twice the taxes for a day.")
-				.Coins(300000);
+			q.Step(QuestStage.PostMech, true, "Bring 2 Gold Coins",
+				"Two gold clears it. Yes, I'm asking you. Who else would lend me money?",
+				"Paid! I don't owe anybody a penny. Take my cane. I'm in such a good mood I'll knock on every door in town twice. It won't last.")
+				.Named("Paid in Full", "The Tax Collector has got the demons down to two gold. He wants you to lend it to him.", "The debt is paid. He gave you his cane and is collecting twice the taxes for a day.")
+				.Coins(20000);
 
 			q = New("captain", NPCID.Pirate, "The Captain's Lost Medal", null);
 			q.JournalReward = "100 Cannonballs";

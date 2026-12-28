@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.151)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.152)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.152
+
+- **The Tax Collector gives his Classy Cane again** at the end of his quest chain, as well as the 100% tax boost for a day.
+- **The Tax Collector asks for less.** His ordinary quests want 50 silver and 1 gold, down from 5 and 25 gold. His quest chain wants 1 gold and then 2, down from 5 and 30. With about 20 townspeople, each boost earns back more than its quest costs. If you'd already picked up one of those two ordinary quests, it drops out of your list.
 
 ## What's new in 0.2.151
 
@@ -1209,7 +1214,7 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | **The Old Man's Curse** (Clothier) | Bring 10 Silk and 30 Cobwebs (after Skeletron); Defeat 5 Dark Casters (after Skeletron); Bring 50 Bones (after Skeletron) | Red Hat (what they drop when killed) and a Golden Key |
 | **A Cut Above** (Stylist) | Bring 20 Cobwebs; Defeat 15 spiders in their caves (after Eye of Cthulhu); Bring 10 Spider Fangs (Hardmode) | Stylish Scissors (what they drop when killed) |
 | **The Party of the Century** (Party Girl) | Bring 10 Fallen Stars and 20 Gel; Defeat 30 enemies at night (after Eye of Cthulhu); Defeat 15 enemies during a Party (after evil boss; picking it up starts a party that day, or the next morning if it's night) | 40 Happy Grenades (what they drop when killed) |
-| **The Unpaid Bill** (Tax Collector) | Bring 5 Gold Coins (Hardmode); Defeat 40 enemies in the Underworld (Hardmode); Bring 30 Gold Coins (after a mechanical boss) | +100% taxes for a day (+75% for each of the first two steps) |
+| **The Unpaid Bill** (Tax Collector) | Bring 1 Gold Coin (Hardmode); Defeat 40 enemies in the Underworld (Hardmode); Bring 2 Gold Coins (after a mechanical boss) | Classy Cane (what they drop when killed) and +100% taxes for a day (+75% for each of the first two steps) |
 | **The Captain's Lost Medal** (Pirate) | Bring 10 Coral and 50 Rope (after Pirates); Defeat 40 Pirate Invasion enemies (after Pirates); Defeat the Flying Dutchman (after Pirates) | 100 Cannonballs, and a 15% chance of a Pirate Map |
 | **The First Clockwork Flight** (Steampunker) | Bring 20 Cogs (after a mechanical boss); Defeat 15 Harpies or Wyverns (after a mechanical boss); Bring 20 Souls of Flight and 5 Hallowed Bars (after Plantera) | Ivy (what they drop when killed) |
 | **The Truffle's Secret Garden** (Truffle) | Bring 50 Glowing Mushrooms (Hardmode); Defeat 40 enemies in a Glowing Mushroom biome (Hardmode); Bring 10 Mushroom Grass Seeds and 1 Glowing Snail (after a mechanical boss) | An Autohammer. After Plantera, also a 15% chance of 8 Shroomite Bars |
