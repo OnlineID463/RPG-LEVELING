@@ -625,18 +625,18 @@ namespace RPGLeveling.Common.Quests
 			q = New("road", NPCID.TravellingMerchant, "The Long Road Home", () => ItemID.PeddlersHat);
 			q.Step(QuestStage.Start, false, "Bring 5 Leather and 50 Rope",
 				"I've been walking so long I've forgotten which way home is. My boots are done for, too. Get me leather and rope for the laces.",
-				"These are great. I set off home yesterday and ended up right back here. Good boots, though.")
-				.Named("New Boots", "The Travelling Merchant has been walking so long that they've forgotten the way home and their boots have worn out.", "The boots were great. They set off for home and ended up right back here.")
+				"These are great! I'll set off for home at sundown. If you see me back here selling things, it didn't work.")
+				.Named("New Boots", "The Travelling Merchant has been walking so long that they've forgotten the way home and their boots have worn out.", "The boots were great. They set off for home at sundown.")
 				.Need(5, "Leather", ItemID.Leather).Need(50, "Rope", ItemID.Rope);
 			q.Step(QuestStage.Start, true, "Reach a Floating Island",
-				"If I could see it from above I'd know it. Go up to one of those floating islands and tell me what's out there.",
-				"A crooked chimney, off to the east? That's my house! I built that chimney. I need to sit down.")
-				.Named("The View From Up There", "The Travelling Merchant is lost and trying to get home. They'd recognise it if they knew how it looked from above.", "You saw a crooked chimney to the east. They built that chimney themselves.")
+				"It didn't work. I walked all night and came out right back here. I'd know my house if I saw it from above. Go up to one of those floating islands and tell me what's out there.",
+				"A crooked chimney, off to the east? That's my house! I built that chimney! I'll go and look for it as soon as the sun's down.")
+				.Named("The View From Up There", "The Travelling Merchant walked all night and ended up right back in town. They'd know their house if they could see it from above.", "You saw a crooked chimney to the east. They built that chimney themselves. At sundown they went to look for it.")
 				.Reach(p => p.ZoneSkyHeight && QuestData.NearTile(p, TileID.Sunplate, 10));
 			q.Step(QuestStage.PostSkeletron, true, "Bring a Compass and a Depth Meter",
-				"So it's still there! Now I just need to find it. Get me a compass and a depth meter and I can't go wrong.",
-				"I made it home! I had some soup and got bored. Here, keep my hat, so I've got a reason to come back.")
-				.Named("Can't Go Wrong", "You spotted the Travelling Merchant's house from the sky. Now they need a compass and a depth meter to reach it.", "They made it home, had some soup and got bored. You were given their hat.")
+				"I went looking for that chimney. I head east every night and I get lost every night. Get me a compass and a depth meter and I can't go wrong.",
+				"So that's which way east is! I'll be home tonight. I'm going to have some soup and put my feet up. Here, keep my hat, so I've got a reason to come back.")
+				.Named("Can't Go Wrong", "You spotted the Travelling Merchant's house from the sky. They look for it every time they leave town and keep getting lost.", "They set off for home with the compass. They left you their hat, so they'd have a reason to come back.")
 				.Need(1, "Compass", ItemID.Compass).Need(1, "Depth Meter", ItemID.DepthMeter);
 
 			q = New("bone", new int[] { NPCID.TownCat, NPCID.TownDog, NPCID.TownBunny }, "The Buried Treasure", null);
