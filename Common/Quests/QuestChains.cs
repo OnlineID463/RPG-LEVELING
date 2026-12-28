@@ -23,10 +23,13 @@ namespace RPGLeveling.Common.Quests
 		public readonly List<string> Story = new();
 		/// <summary>Town pets and town slimes can't talk, so their story is told instead of quoted.</summary>
 		public bool Narrated => NPCID.Sets.IsTownPet[Asker] || NPCID.Sets.IsTownSlime[Asker];
+		/// <summary>What the NPC says at hand-in instead, once the world has changed (the Painter, when the Clothier lives in town).</summary>
+		public readonly Dictionary<int, (Func<bool> When, string Line)> StoryLater = new();
+		public string StoryAt(int step) => StoryLater.TryGetValue(step, out var l) && l.When() ? l.Line : Story[step];
 		/// <summary>A step's line as somebody else shows it: in quotes, unless a narrator tells it.</summary>
 		public string Quoted(int step, string more = null)
 		{
-			string line = more == null ? Story[step] : $"{Story[step]} {more}";
+			string line = more == null ? StoryAt(step) : $"{StoryAt(step)} {more}";
 			return Narrated ? line : $"\"{line}\"";
 		}
 		/// <summary>The NPC's own drop (or the Merchant's gold). Null when the reward is all in Extra, Luck, Gems or Bundle.</summary>
@@ -177,7 +180,8 @@ namespace RPGLeveling.Common.Quests
 				"It's one of those big machines. The evil has been getting stronger ever since they turned up. Please break one for me.",
 				"It's stopped. I feel like myself again! Take this powder, I won't need it now.")
 				.Named("The Engine", "The engine the Dryad heard belongs to one of the mechanical bosses. They're feeding the evil that's making her ill.", "You broke one of the machines and the Dryad got better.")
-				.Kill(1, MechBoss);
+				.Kill(1, MechBoss)
+				.Later(() => NPC.downedMechBossAny, "You've broken one of those big machines already, but I can still hear an engine. There must be more of them. Please break another one for me.", "The engine the Dryad heard belongs to one of the mechanical bosses. You've broken one before. Another one is still feeding the evil.");
 
 			var b = New("bigbang", NPCID.Demolitionist, "The Demolitionist's Big Bang", null);
 			b.JournalReward = "sticky explosives";
@@ -217,7 +221,8 @@ namespace RPGLeveling.Common.Quests
 				"That's my book he's chanting from! You'd better stop him. I never did find out what the last spell does.",
 				"Ooh, what a nice book. Who wrote it? Me? Well, there you go. Have some mana potions.")
 				.Named("The Last Spell", "The Lunatic Cultist is chanting out of the Wizard's lost book. Nobody knows what the last spell does, including the Wizard.", "You won the book back. The Wizard liked it so much that he had to be told he wrote it.")
-				.Kill(1, (n, _) => n == NPCID.CultistBoss);
+				.Kill(1, (n, _) => n == NPCID.CultistBoss)
+				.Later(() => NPC.downedAncientCultist, "There's another fellow in a hood out there and he's chanting from my book too! You'd better stop him. I never did find out what the last spell does.", "A new Lunatic Cultist is chanting out of the Wizard's lost book. Nobody knows what the last spell does, including the Wizard.");
 
 			QuestChain q;
 			// ---------- The other 24 (Damar, 26 Dec: "all of them") ----------
@@ -237,7 +242,8 @@ namespace RPGLeveling.Common.Quests
 				"Okay, so the wall's real and it only turns up if I die. Yeah, I know! You've still got to do it, though. Somebody else will move in, they always do.",
 				"Guess what I dreamt about last night? Being late for work! It was brilliant. Here, have my hat. It's fine, I've got another one.")
 				.Named("The Wall With a Mouth", "The wall from the Guide's nightmare is the Wall of Flesh. It only appears when he dies. He wants you to do it anyway.", "You killed the Wall of Flesh. The Guide sleeps fine now and he gave you his hat.")
-				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
+				.Kill(1, QuestData.Types(NPCID.WallofFlesh))
+				.Later(() => Main.hardMode, "Okay, so the wall's real. Yeah, I know, you've already killed it! I'm still dreaming about it, though. Can you do it one more time? Somebody else will move in, they always do.", "The wall from the Guide's nightmare is the Wall of Flesh. You've killed it before, but he's still dreaming about it.");
 
 			q = New("nightshift", NPCID.Nurse, "The Patient Who Got Up", () => NeedsCrystals ? ItemID.LifeCrystal : ItemID.MedicatedBandage);
 			// Damar, 28 Dec: Life Crystals until the player has 400 life, a Medicated Bandage after that, and maybe a Band of Regeneration.
@@ -299,7 +305,7 @@ namespace RPGLeveling.Common.Quests
 			q.Step(QuestStage.PostSkeletron, true, "Bring 30 Bones and 5 Hellstone Bars",
 				"Just two more things. I want bone for the grip and Hellstone so the barrel doesn't melt. The last one did.",
 				"She's done and she kicks like a mule. I'm keeping her. There's a box under the counter for you. Wait till you're home to open it.")
-				.Named("Bone and Hellstone", "The Arms Dealer's gun is nearly done. It still needs a proper grip and a barrel that won't melt.", "The gun is finished and he's keeping it. He gave you a box and told you not to say where it came from.")
+				.Named("Bone and Hellstone", "The Arms Dealer's gun is nearly done. It still needs a proper grip and a barrel that won't melt.", "The gun is finished and he's keeping it. He gave you a box and told you not to open it until you got home.")
 				.Need(30, "Bones", ItemID.Bone).Need(5, "Hellstone Bars", ItemID.HellstoneBar);
 
 			q = New("painting", NPCID.Painter, "The Missing Masterpiece", () => ItemID.PainterPaintballGun);
@@ -319,7 +325,9 @@ namespace RPGLeveling.Common.Quests
 				"It's in the Dungeon! It'll be getting all damp down there. Clear out some skeletons and get it back for me, please!",
 				"There it is! It's gone a bit mouldy but I sort of like it. Take my paintball gun and go make your own. This key was stuck to the back, so have that too.")
 				.Named("Behind the Bones", "The Painter's stolen painting went to a cursed tailor, so it must be hanging in the Dungeon.", "You brought the painting home. It's a bit mouldy. The Painter likes it that way.")
-				.Kill(30, (_, p) => p.ZoneDungeon);
+				.Kill(30, (_, p) => p.ZoneDungeon)
+				.Later(() => NPC.AnyNPCs(NPCID.Clothier), "I asked that tailor who moved in and he's got my painting! He hung it in the Dungeon when he was cursed. Clear out some skeletons and get it back for me, please!", "The tailor who had the Painter's masterpiece lives in town now. He says he hung it up in the Dungeon when he was cursed.");
+			q.StoryLater[1] = (() => NPC.AnyNPCs(NPCID.Clothier), "Yes, that's it! And I remember the man who bought the frame. He was a tailor and he looked cursed. Hang on, didn't a tailor just move in?");
 
 			q = New("round", NPCID.Golfer, "The Perfect Round", null);
 			q.JournalReward = "Luck Potions";

@@ -25,10 +25,26 @@ namespace RPGLeveling.Common.Quests
 		public QuestStage Stage;
 		public QuestKind Kind;
 		public bool Hard;
-		public string Objective, Voice;
+		public string Objective;
+		private string voice, about, laterVoice, laterAbout;
+		private Func<bool> later;
+		private bool IsLater => later != null && later();
+		/// <summary>What the NPC says when asking. Changes with the world when Later is set.</summary>
+		public string Voice { get => IsLater ? laterVoice : voice; set => voice = value; }
+		public string About { get => IsLater && laterAbout != null ? laterAbout : about; set => about = value; }
 		/// <summary>Damar (28 Dec): every quest has a name, and a short overview for the Journal. A story step also has a line
 		/// on how it ended, so the story still makes sense when the next step comes much later.</summary>
-		public string Name, About, Recap;
+		public string Name, Recap;
+		/// <summary>Damar (28 Dec): the Dye Trader's ordinary quests also pay dyes that match what was brought. Gets the items handed in.</summary>
+		public Func<Dictionary<int, int>, List<(int Type, int Count)>> Dyes;
+		public string DyeText;
+		public QuestDef PaysDye(string text, Func<Dictionary<int, int>, List<(int, int)>> dyes) { DyeText = text; Dyes = dyes; return this; }
+		/// <summary>Six of one dye, the number the Dye Trader gives for a Strange Plant.</summary>
+		public QuestDef PaysDye(int dye) => PaysDye(QuestChain.Name(dye, DyeTrades.PerDye), _ => new() { (dye, DyeTrades.PerDye) });
+		/// <summary>Damar (28 Dec): lines fit what has already happened. From then on the NPC says this instead.</summary>
+		public QuestDef Later(Func<bool> when, string voice, string about = null) { later = when; laterVoice = voice; laterAbout = about; return this; }
+		/// <summary>For a boss quest picked up earlier when this world has already beaten the boss.</summary>
+		public QuestDef Again(string voice, string about = null) => Later(Until, voice, about);
 		/// <summary>The name, with the story and the part for a story step.</summary>
 		public string FullName => Chain == null ? Name : $"{Chain.Title}, part {Step + 1}: {Name}";
 		public QuestDef Named(string name, string about, string recap = null) { Name = name; About = about; Recap = recap; return this; }
@@ -211,7 +227,8 @@ namespace RPGLeveling.Common.Quests
 				.Kill(15, (n, _) => n >= 0 && n < NPCID.Count && ContentSamples.NpcsByNetId.TryGetValue(n, out var s) && s.aiStyle == NPCAIStyleID.Slime && !s.boss);
 			Q(Guide, S, false, "Reach the Underground layer", "You haven't been down the caves yet? Oh, you've got to go, it's great! Take loads of torches, though. I got lost once and it was horrible.")
 				.Named("What's Down There", "You've only seen the surface so far. The Guide thinks it's time you had a look underground.")
-				.Reach(p => p.ZoneRockLayerHeight || p.ZoneDirtLayerHeight && TY(p) > Main.worldSurface + 30);
+				.Reach(p => p.ZoneRockLayerHeight || p.ZoneDirtLayerHeight && TY(p) > Main.worldSurface + 30)
+				.Later(() => NPC.downedBoss2 || Main.hardMode, "I finally went down the caves yesterday! For about a minute. Can you go down and see if my torch is still there?", "The Guide finally went down into the caves. He lasted about a minute and left his torch behind.");
 			Q(Guide, S, true, "Bring 1 Life Crystal", "Okay, this is embarrassing. I tell everybody to go and find Life Crystals and I've never even seen one. Can you get me one? Don't tell anyone.")
 				.Named("Never Held One", "The Guide tells everyone to look for Life Crystals, but he's never had one in his hands.")
 				.Need(1, "Life Crystal", ItemID.LifeCrystal);
@@ -226,15 +243,16 @@ namespace RPGLeveling.Common.Quests
 				.Kill(25, (n, _) => ContentSamples.NpcsByNetId.TryGetValue(n, out var s) && s.aiStyle == NPCAIStyleID.DemonEye, KillRule.Night);
 			Q(Guide, Skel, true, "Reach the Dungeon's lowest level", "The Dungeon's open! How deep do you reckon it goes? I'd come with you, but, you know... skeletons.")
 				.Named("How Far Down", "Nobody could get into the Dungeon until now. The Guide has always wondered how deep it goes.")
-				.Reach(p => p.ZoneDungeon && TY(p) > Main.rockLayer);
+				.Reach(p => p.ZoneDungeon && TY(p) > Main.rockLayer)
+				.Later(() => Main.hardMode, "You've been in and out of that Dungeon for ages and you've never told me how deep it goes! Can you go right to the bottom and have a look?", "You've been to the Dungeon plenty of times. The Guide still wants to know how deep it goes.");
 			Q(Guide, HM, true, "Reach the far edge of the Underworld", "Something's up with the Underworld. It's been weird ever since you killed the Wall. Can you go right to the far end and tell me what's there?")
 				.Named("To the Far End", "The Underworld changed when the Wall of Flesh died. The Guide wants to know what it's like at the far end.")
 				.Reach(p => p.ZoneUnderworldHeight && (TX(p) < 250 || TX(p) > Main.maxTilesX - 250));
 
 			// ---------- Merchant ----------
-			Q(Merchant, S, false, "Bring 99 Torches", "I'm out of torches and it's nearly dark! Get me a stack and I'll pay you properly.")
-				.Named("Out of Torches", "The Merchant sold his last torch and it's getting dark. He needs a full stack.")
-				.Need(99, "Torches", ItemID.Torch);
+			Q(Merchant, S, false, "Bring 40 Gel", "I'm out of torches and I've got no gel to make more! It's nearly dark! Get me some and I'll pay you properly.")
+				.Named("Out of Torches", "The Merchant sold his last torch and has no gel to make more. It's getting dark.")
+				.Need(40, "Gel", ItemID.Gel);
 			Q(Merchant, S, false, "Bring 15 Copper or Tin Bars", "Got any copper going spare? Tin's fine too. People keep asking and I hate saying no to money.")
 				.Named("Copper Going Spare", "Customers keep asking the Merchant for copper. He hates turning money away.")
 				.Need(15, "Copper or Tin Bars", ItemID.CopperBar, ItemID.TinBar);
@@ -256,6 +274,9 @@ namespace RPGLeveling.Common.Quests
 			Q(Merchant, HM, true, "Defeat 10 Mimics", "I bought a chest and it bit me! Go and kill some Mimics. No, I'm not getting my money back.")
 				.Named("No Refunds", "The Merchant bought a chest and it bit him. He wants the rest of the Mimics dealt with.")
 				.Kill(10, Types(Mimics));
+			Q(Merchant, Skel, false, "Bring 15 Silk", "That old man from the Dungeon's all better and he's a tailor now! He still won't buy a thing, but he might if I sold silk. Bring me some, would you?")
+				.Named("He Still Won't Buy", "The old man from the Dungeon is cured and has moved in as a tailor. The Merchant hopes to sell him some silk.")
+				.Need(15, "Silk", ItemID.Silk).When(() => NPC.AnyNPCs(NPCID.Clothier));
 
 			// ---------- Nurse ----------
 			Q(Nurse, S, false, "Bring 5 Lesser Healing Potions", "I've got one potion left and you people keep falling off things. Bring me some Lesser Healing Potions.")
@@ -281,18 +302,18 @@ namespace RPGLeveling.Common.Quests
 				.Kill(20, (_, p) => p.ZoneDungeon, KillRule.BelowHalfLife);
 
 			// ---------- Demolitionist ----------
-			Q(Demo, S, false, "Bring 20 Bombs", "I need twenty bombs! I want a door in this wall and I can't find my saw!")
-				.Named("A Door Would Be Nice", "The Demolitionist wants a door in his wall. He's lost his saw, so he's using bombs.")
-				.Need(20, "Bombs", ItemID.Bomb);
+			Q(Demo, S, false, "Bring 100 Stone Blocks", "I only wanted a door in this wall and now there's no wall! Get me some stone, quick, before anyone sees!")
+				.Named("A Door Would Be Nice", "The Demolitionist wanted a door in his wall, so he used a bomb. Now he needs stone for a new wall.")
+				.Need(100, "Stone Blocks", ItemID.StoneBlock);
 			Q(Demo, S, false, "Defeat 10 Antlions", "Antlions got into my powder kegs! Kill some for me, will ya? I'd do it, but I'd lose the kegs.")
 				.Named("Antlions in the Powder", "Antlions have got into the Demolitionist's powder kegs. He can't use bombs on them without losing the kegs.")
 				.Kill(10, Types(NPCID.Antlion, NPCID.WalkingAntlion, NPCID.GiantWalkingAntlion, NPCID.FlyingAntlion, NPCID.GiantFlyingAntlion));
-			Q(Demo, S, false, "Bring 5 Grenades and 5 Sticky Bombs", "I'm all out of grenades and the sticky bombs are stuck to something. Get me five of each!")
-				.Named("Five of Each", "The Demolitionist is out of grenades. His sticky bombs are stuck to something.")
-				.Need(5, "Grenades", ItemID.Grenade).Need(5, "Sticky Bombs", ItemID.StickyBomb);
-			Q(Demo, Skel, true, "Bring 10 Dynamite", "Ten sticks of dynamite, please! It's my birthday. All right, it isn't. Get me the dynamite anyway!")
-				.Named("It's Not My Birthday", "The Demolitionist wants dynamite for his birthday. It isn't his birthday.")
-				.Need(10, "Dynamite", ItemID.Dynamite);
+			Q(Demo, S, false, "Bring 60 Gel", "My sticky bombs ain't sticky enough! One fell off the ceiling! Get me some gel, loads of it!")
+				.Named("Not Sticky Enough", "One of the Demolitionist's sticky bombs fell off the ceiling. He wants more gel on the next batch.")
+				.Need(60, "Gel", ItemID.Gel);
+			Q(Demo, Skel, true, "Bring 10 Hellstone Bars", "I want to put Hellstone in my dynamite! Get me ten bars, please! It's my birthday. All right, it isn't. Get them anyway!")
+				.Named("It's Not My Birthday", "The Demolitionist wants Hellstone for his birthday, to put in his dynamite. It isn't his birthday.")
+				.Need(10, "Hellstone Bars", ItemID.HellstoneBar);
 			Q(Demo, Evil, false, "Reach the Underground Desert", "I dropped a bomb down a hole in the desert and never heard it land. Go see how deep it is down there!")
 				.Named("Never Heard It Land", "The Demolitionist dropped a bomb down a hole in the desert and never heard it land. He wants to know how deep it goes.")
 				.Reach(p => p.ZoneUndergroundDesert);
@@ -303,24 +324,26 @@ namespace RPGLeveling.Common.Quests
 			// ---------- Dye Trader ----------
 			Q(Dye, S, true, "Bring 5 Strange Plants", "Have you seen any Strange Plants, my friend? I pay very well for them. You will not know the name, but you will know it when you see one.")
 				.Named("Worth Every Coin", "Strange Plants make the rarest dyes. The Dye Trader pays well for any you find.")
-				.Need(5, "Strange Plants", ItemID.StrangePlant1, ItemID.StrangePlant2, ItemID.StrangePlant3, ItemID.StrangePlant4);
+				.Need(5, "Strange Plants", ItemID.StrangePlant1, ItemID.StrangePlant2, ItemID.StrangePlant3, ItemID.StrangePlant4)
+				.PaysDye("30 rare dyes", DyeTrades.Strange);
 			Q(Dye, S, false, "Bring 10 Orange Bloodroot or Teal Mushrooms", "Everyone wants brown this year. Brown! Bring me some orange bloodroot, or teal mushrooms, before I go mad.")
 				.Named("Anything but Brown", "Everyone is asking the Dye Trader for brown this year. He can't stand it and wants to work with a real colour.")
-				.Need(10, "Orange Bloodroot or Teal Mushrooms", ItemID.OrangeBloodroot, ItemID.TealMushroom);
+				.Need(10, "Orange Bloodroot or Teal Mushrooms", ItemID.OrangeBloodroot, ItemID.TealMushroom)
+				.PaysDye("6 Orange or Teal Dye", DyeTrades.OrangeOrTeal);
 			Q(Dye, S, false, "Bring 5 Yellow Marigolds and 5 Blue Berries", "I am out of green! No, no, you do not pick green. Bring me marigolds and blue berries. I will mix it.")
 				.Named("How to Make Green", "The Dye Trader has no green left. He mixes it himself from yellow and blue.")
-				.Need(5, "Yellow Marigolds", ItemID.YellowMarigold).Need(5, "Blue Berries", ItemID.BlueBerries);
+				.Need(5, "Yellow Marigolds", ItemID.YellowMarigold).Need(5, "Blue Berries", ItemID.BlueBerries).PaysDye(ItemID.GreenDye);
 			Q(Dye, HM, false, "Bring 10 Black Ink", "I need black ink. The squid will not like it, but the squid has no taste.")
 				.Named("Blacker Than Black", "The best black dye comes from squid. The Dye Trader isn't worried about what the squid think.")
-				.Need(10, "Black Ink", ItemID.BlackInk);
+				.Need(10, "Black Ink", ItemID.BlackInk).PaysDye(ItemID.BlackDye);
 			Q(Dye, HM, false, "Bring 5 Pink Prickly Pears", "There is a pink pear on the cactus in the desert. Bring me five, please. And wear gloves.")
 				.Named("Mind the Spines", "Pink pears grow on cactus in the desert. The Dye Trader wants them for a new pink.")
-				.Need(5, "Pink Prickly Pears", ItemID.PinkPricklyPear);
+				.Need(5, "Pink Prickly Pears", ItemID.PinkPricklyPear).PaysDye(ItemID.PinkDye);
 
 			// ---------- Arms Dealer ----------
-			Q(Arms, Eye, false, "Bring 200 Musket Balls", "Some guy bought every round I had. Get me two hundred Musket Balls, would you?")
-				.Named("Sold Out", "One customer bought every bullet in the shop. The Arms Dealer needs more to sell.")
-				.Need(200, "Musket Balls", ItemID.MusketBall);
+			Q(Arms, Eye, false, "Bring 20 Iron or Lead Bars", "Some guy bought every round I had. Get me some iron or lead and I'll make more.")
+				.Named("Sold Out", "One customer bought every bullet in the shop. The Arms Dealer needs metal to make more.")
+				.Need(20, "Iron or Lead Bars", ItemID.IronBar, ItemID.LeadBar);
 			Q(Arms, Eye, false, "Defeat 20 enemies with a gun", "You buy guns off me, but can you shoot? Go drop twenty of anything and I'll believe you.")
 				.Named("Prove It", "The Arms Dealer sells you guns, but he isn't sure you can hit anything.")
 				.Kill(20, Any, KillRule.WithGun);
@@ -333,32 +356,32 @@ namespace RPGLeveling.Common.Quests
 			Q(Arms, HM, true, "Defeat 5 Mimics", "I shot a chest yesterday. It started it. There's more of them down there, so watch yourself.")
 				.Named("It Started It", "A chest attacked the Arms Dealer, so he shot it. There are more like it underground.")
 				.Kill(5, Types(Mimics));
-			Q(Arms, HM, false, "Bring 200 Silver or Tungsten Bullets", "I need silver bullets, there's a werewolf hanging around. Tungsten if you're short.")
-				.Named("Werewolf Problem", "There's a werewolf hanging around town at night. The Arms Dealer has no silver bullets.")
-				.Need(200, "Silver or Tungsten Bullets", ItemID.SilverBullet, ItemID.TungstenBullet);
+			Q(Arms, HM, false, "Bring 15 Silver or Tungsten Bars", "There's a werewolf hanging around and I'm out of silver. Get me some bars and I'll make the bullets. Tungsten if you're short.")
+				.Named("Werewolf Problem", "There's a werewolf hanging around town at night. The Arms Dealer needs silver to make bullets.")
+				.Need(15, "Silver or Tungsten Bars", ItemID.SilverBar, ItemID.TungstenBar);
 			Q(Arms, Mec, true, "Defeat 50 enemies with a gun in one night", "I bet you can't shoot fifty of them in one night. When the sun's up, the bet's off.")
 				.Named("Fifty by Sunrise", "The Arms Dealer has bet that you can't shoot fifty enemies in one night.")
 				.Kill(50, Any, KillRule.WithGun | KillRule.OneNight);
 
 			// ---------- Dryad ----------
-			Q(Dryad, Evil, false, "Bring 15 Daybloom and 10 Sunflowers", "There was a meadow here before the evil got to it. Bring me some Daybloom and Sunflowers and I'll plant it again.")
+			Q(Dryad, Evil, false, "Bring 20 Daybloom", "There was a meadow here before the evil got to it. Bring me some Daybloom and I'll plant it again.")
 				.Named("The Old Meadow", "There was a meadow here before the evil reached it. The Dryad wants to plant it again.")
-				.Need(15, "Daybloom", ItemID.Daybloom).Need(10, "Sunflowers", ItemID.Sunflower);
+				.Need(20, "Daybloom", ItemID.Daybloom);
 			Q(Dryad, Evil, true, "Defeat 40 enemies in the Corruption or Crimson", "The evil is spreading faster than I can clean it up. Could you go in there and kill some of what lives in it?")
 				.Named("Holding It Back", "The evil is spreading faster than the Dryad can clean it up. She needs help thinning it out.")
 				.Kill(40, (_, p) => p.ZoneCorrupt || p.ZoneCrimson);
-			Q(Dryad, Evil, false, "Bring 30 Acorns", "You've cut down a lot of trees, you know. I counted. Bring me some acorns.")
-				.Named("I Counted", "You've cut down a lot of trees. The Dryad has been keeping count. She wants to plant some new ones.")
-				.Need(30, "Acorns", ItemID.Acorn);
+			Q(Dryad, Evil, false, "Bring 5 Worms", "You've cut down a lot of trees, you know. I counted. I'm planting new ones and they need better soil, so could you find me some worms?")
+				.Named("I Counted", "You've cut down a lot of trees. The Dryad has been keeping count. She's planting new ones and wants worms for the soil.")
+				.Need(5, "Worms", ItemID.Worm, ItemID.EnchantedNightcrawler);
 			Q(Dryad, Evil, false, "Bring 10 Blinkroot and 10 Moonglow", "I'm making medicine and I've run out of Blinkroot and Moonglow. You'll find one in the caves and the other in the jungle.")
 				.Named("Two Kinds of Root", "The Dryad is making medicine and needs herbs from the caves and the jungle.")
 				.Need(10, "Blinkroot", ItemID.Blinkroot).Need(10, "Moonglow", ItemID.Moonglow);
 			Q(Dryad, HM, false, "Stand in the Hallow at night", "Have you been to the Hallow at night yet? You should go. It's pretty, but don't sit down.")
 				.Named("Don't Sit Down", "The Hallow is beautiful at night. The Dryad thinks you should see it once, as long as you keep moving.")
 				.Reach(p => p.ZoneHallow && !Main.dayTime);
-			Q(Dryad, HM, false, "Bring 50 Pearlstone Blocks", "I'd like some Pearlstone to put around my trees. The evil doesn't like it much.")
-				.Named("A Ring of Pearlstone", "The evil has trouble getting past Pearlstone. The Dryad wants to put some around her trees.")
-				.Need(50, "Pearlstone Blocks", ItemID.PearlstoneBlock);
+			Q(Dryad, HM, false, "Bring 50 Clay Blocks", "I'm digging a ditch around my trees so the evil can't get to them. Could you bring me some clay to line it?")
+				.Named("A Ditch Round the Trees", "The evil can't spread through clay. The Dryad wants to line a ditch with it to protect her trees.")
+				.Need(50, "Clay Blocks", ItemID.ClayBlock);
 			Q(Dryad, HM, false, "Defeat 30 Hallow enemies", "People think the Hallow is the nice one. It spreads just the same. Kill some of what lives there, please.")
 				.Named("Not the Nice One", "People think the Hallow is harmless because it's pretty. The Dryad knows it spreads like the rest.")
 				.Kill(30, (_, p) => p.ZoneHallow);
@@ -415,9 +438,9 @@ namespace RPGLeveling.Common.Quests
 				.Need(5, "Fairies", ItemID.FairyCritterPink, ItemID.FairyCritterGreen, ItemID.FairyCritterBlue).Or().Need(20, "Pixie Dust", ItemID.PixieDust);
 
 			// ---------- Tavernkeep ----------
-			Q(Tavern, Evil, false, "Bring 10 Ale", "The regulars drank the lot and it's not even evening. Bring me some ale and you can have one of them.")
-				.Named("Drank the Lot", "The regulars have drunk everything in the bar. It isn't even evening yet.")
-				.Need(10, "Ale", ItemID.Ale);
+			Q(Tavern, Evil, false, "Bring 10 Mugs", "The regulars had a fight and smashed all my mugs. It's not even evening. Could you bring me ten new ones?")
+				.Named("Not Even Evening", "The regulars had a fight and smashed every mug in the bar. The Tavernkeep has nothing to pour drinks into.")
+				.Need(10, "Mugs", ItemID.Mug);
 			Q(Tavern, Evil, true, "Beat the Old One's Army (defeat the Dark Mage)", "The Old One's Army followed me here. Set up the crystal and keep it standing until you've dealt with their Dark Mage.")
 				.Named("They Followed Me", "The Old One's Army has followed the Tavernkeep to your world. A Dark Mage is leading the first attack.")
 				.Kill(1, Types(NPCID.DD2DarkMageT1, NPCID.DD2DarkMageT3));
@@ -429,18 +452,18 @@ namespace RPGLeveling.Common.Quests
 				.Kill(1, Types(NPCID.DD2OgreT2, NPCID.DD2OgreT3));
 
 			// ---------- Goblin Tinkerer ----------
-			Q(Goblin, Gob, false, "Bring 30 Spiky Balls", "My lot threw spiky balls everywhere and I stepped on one. Pick some up for me? I can melt them down.")
-				.Named("Watch Your Step", "The goblins left spiky balls everywhere and the Goblin Tinkerer stepped on one. He can melt them down for metal.")
-				.Need(30, "Spiky Balls", ItemID.SpikyBall);
+			Q(Goblin, Gob, false, "Bring 6 Leather", "My lot left spiky balls everywhere and I've stepped on three. Can you get me some leather? I need thicker soles.")
+				.Named("Watch Your Step", "The goblins left spiky balls everywhere and the Goblin Tinkerer keeps stepping on them. He wants thicker soles on his boots.")
+				.Need(6, "Leather", ItemID.Leather);
 			Q(Goblin, Gob, true, "Bring 5 Tattered Cloth", "Could you get me some Tattered Cloth? It's off the old uniforms. No reason. I just miss mine a bit.")
 				.Named("Old Uniforms", "The Goblin Tinkerer says there's no reason he wants cloth from goblin uniforms. He misses his own a bit.")
 				.Need(5, "Tattered Cloth", ItemID.TatteredCloth);
 			Q(Goblin, Gob, false, "Defeat 40 goblins", "The goblins still want me back. They aren't asking nicely. Could you get rid of some?")
 				.Named("They Want Me Back", "The goblin army wants the Goblin Tinkerer back. He doesn't want to go.")
 				.Kill(40, (n, _) => InSet(NPCID.Sets.BelongsToInvasionGoblinArmy, n));
-			Q(Goblin, Gob, true, "Bring Rocket Boots or Hermes Boots", "I had an idea about boots. Get me Rocket Boots, or Hermes Boots, anything quick. You might not get them back.")
+			Q(Goblin, Gob, true, "Bring Hermes Boots or a similar pair", "I've had an idea about boots. Get me a quick pair, Hermes Boots or something like that. You might not get them back.")
 				.Named("You Might Not Get Them Back", "The Goblin Tinkerer has an idea for new boots. He needs a fast pair to take apart.")
-				.Need(1, "Rocket Boots or Hermes Boots", ItemID.RocketBoots, ItemID.HermesBoots, ItemID.FlurryBoots, ItemID.SailfishBoots, ItemID.SandBoots);
+				.Need(1, "Hermes, Flurry, Sailfish or Dunerider Boots", ItemID.HermesBoots, ItemID.FlurryBoots, ItemID.SailfishBoots, ItemID.SandBoots);
 			Q(Goblin, HM, true, "Defeat a Goblin Summoner", "There's a Goblin Summoner with the army now. I went to school with her. Please get rid of her.")
 				.Named("An Old Classmate", "A Goblin Summoner has joined the army. The Goblin Tinkerer went to school with her and never liked her.")
 				.Kill(1, Types(NPCID.GoblinSummoner));
@@ -460,22 +483,22 @@ namespace RPGLeveling.Common.Quests
 				.Need(1, "Nature's Gift", ItemID.NaturesGift);
 			Q(Witch, HM, true, "Reach the Jungle Temple", "My people know of a temple under the jungle. I have never seen it. Find it and tell me it is real.")
 				.Named("Is It Real", "The Witch Doctor's people tell stories about a temple under the jungle. He has never seen it.")
-				.Reach(p => NearTile(p, TileID.LihzahrdBrick, 5));
+				.Reach(p => NearTile(p, TileID.LihzahrdBrick, 5))
+				.Later(() => NPC.downedGolemBoss, "I hear the stone thing in the temple is broken. I would like to visit, but I have never been there. Go and make sure it is still standing.", "The Witch Doctor has never seen his people's temple. Now that Golem is broken, he's thinking of visiting.");
 			Q(Witch, Plant, true, "Defeat 20 Lihzahrds", "The Lihzahrds will not let me into the temple. I asked politely. You do not have to.")
 				.Named("I Asked Politely", "The Witch Doctor wants to visit the Jungle Temple, but the Lihzahrds won't let him in.")
 				.Kill(20, Types(NPCID.Lihzahrd, NPCID.LihzahrdCrawler, NPCID.FlyingSnake));
 
 			// ---------- Mechanic ----------
-			Q(Mech, Skel, false, "Bring 100 Wire", "I'm redoing the wiring in here. Whoever did it last was an idiot. Can you get me some wire?")
-				.Named("Bad Wiring", "The last person to wire this place did a terrible job. The Mechanic is doing all of it again.")
-				.Need(100, "Wire", ItemID.Wire);
+			Q(Mech, Skel, false, "Bring 20 Copper or Tin Bars", "I'm redoing the wiring in here. Whoever did it last was an idiot. They used rope! Can you get me some copper? Tin's fine too.")
+				.Named("Bad Wiring", "The last person to wire this place used rope. The Mechanic is doing all of it again and needs copper.")
+				.Need(20, "Copper or Tin Bars", ItemID.CopperBar, ItemID.TinBar);
 			Q(Mech, Skel, false, "Defeat 20 Dungeon skeletons", "Those skeletons had me tied up down there for ages. Go smash some and tell them I said hi.")
 				.Named("Tell Them I Said Hi", "The skeletons kept the Mechanic tied up in the Dungeon. She'd like some of them smashed.")
 				.Kill(20, Types(NPCID.AngryBones, NPCID.AngryBonesBig, NPCID.AngryBonesBigMuscle, NPCID.AngryBonesBigHelmet));
-			Q(Mech, Skel, false, "Bring 5 Pressure Plates and 2 Timers", "I'm building something for the front door. Get me some pressure plates and two timers. Oh, use the back door from now on.")
+			Q(Mech, Skel, false, "Bring 3 Dart Traps", "I'm building something for the front door. Get me some dart traps out of the caves. Oh, use the back door from now on.")
 				.Named("Use the Back Door", "The Mechanic is building a trap for the front door. She suggests you stop using it.")
-				.Need(5, "Pressure Plates", ItemID.GrayPressurePlate, ItemID.BrownPressurePlate, ItemID.BluePressurePlate, ItemID.YellowPressurePlate, ItemID.RedPressurePlate, ItemID.GreenPressurePlate)
-				.Need(2, "Timers", ItemID.Timer1Second, ItemID.Timer3Second, ItemID.Timer5Second, ItemID.TimerOneFourthSecond, ItemID.TimerOneHalfSecond);
+				.Need(3, "Dart Traps", ItemID.DartTrap);
 			Q(Mech, Skel, false, "Defeat 5 Cursed Skulls", "Know what's worse than a skeleton? Just the skull, flying at you. Get rid of some for me?")
 				.Named("Just the Skull", "Cursed Skulls used to fly past the Mechanic's cell. She hated them more than the skeletons.")
 				.Kill(5, Types(NPCID.CursedSkull));
@@ -509,15 +532,16 @@ namespace RPGLeveling.Common.Quests
 				.Kill(15, Types(NPCID.BlackRecluse, NPCID.BlackRecluseWall, NPCID.WallCreeper, NPCID.WallCreeperWall));
 
 			// ---------- Party Girl ----------
-			Q(Party, S, false, "Bring 30 Confetti or 10 Balloons", "We're out of confetti! How are we out of confetti?! Balloons work too!")
-				.Named("How Are We Out", "The Party Girl has run out of confetti. She's never run out before.")
-				.Need(30, "Confetti", ItemID.Confetti).Or().Need(10, "Balloons", ItemID.SillyBalloonPink, ItemID.SillyBalloonPurple, ItemID.SillyBalloonGreen);
+			Q(Party, S, false, "Bring 5 Butterflies", "We're out of confetti! How are we out of confetti?! Catch me some butterflies and I'll let them all go at once instead!")
+				.Named("How Are We Out", "The Party Girl has run out of confetti. She's never run out before. She wants to let butterflies go instead.")
+				.Need(5, "Butterflies", ItemID.MonarchButterfly, ItemID.PurpleEmperorButterfly, ItemID.RedAdmiralButterfly, ItemID.UlyssesButterfly, ItemID.SulphurButterfly, ItemID.TreeNymphButterfly, ItemID.ZebraSwallowtailButterfly, ItemID.JuliaButterfly);
 			Q(Party, S, false, "Be in the world during a Party", "There's a party coming up and you have to be there! Everyone's going! Well, everyone who lives here!")
 				.Named("You Have to Be There", "There's a party coming up in town. The Party Girl won't let you miss it.")
 				.Reach(p => BirthdayParty.PartyIsUp);
-			Q(Party, S, false, "Bring 5 Fireworks", "I need fireworks! The Demolitionist offered to help and I said no, so please find me some!")
-				.Named("No Help Needed", "The Demolitionist offered to do the fireworks. The Party Girl would rather have ones that are safe.")
-				.Need(5, "Fireworks", ItemID.RedRocket, ItemID.GreenRocket, ItemID.BlueRocket, ItemID.YellowRocket);
+			Q(Party, S, false, "Bring 5 Fireflies", "I need something sparkly for tonight! The Demolitionist offered to help and I said no. Can you catch me some fireflies?")
+				.Named("No Help Needed", "The Demolitionist offered to do fireworks. The Party Girl would rather have fireflies.")
+				.Need(5, "Fireflies", ItemID.Firefly)
+				.Later(() => !NPC.AnyNPCs(NPCID.Demolitionist), "I need something sparkly for tonight! I tried fireworks once and we don't talk about it. Can you catch me some fireflies?", "The Party Girl isn't allowed fireworks any more, so she wants fireflies.");
 			Q(Party, HM, false, "Defeat 25 enemies during a Party", "Zombies keep coming to my parties. They never bring anything! Kick some out for me!")
 				.Named("Not on the List", "Monsters keep turning up at the Party Girl's parties without a present. She wants them thrown out.")
 				.Kill(25, Any, KillRule.Party);
@@ -535,9 +559,9 @@ namespace RPGLeveling.Common.Quests
 			Q(Wizard, HM, false, "Bring 5 Souls of Light and 5 Souls of Night", "I need Souls of Light and Souls of Night, five of each. Keep them in separate bags or you'll be sorry.")
 				.Named("Separate Bags", "The Wizard needs souls from both light and dark. They don't get on with each other.")
 				.Need(5, "Souls of Light", ItemID.SoulofLight).Need(5, "Souls of Night", ItemID.SoulofNight);
-			Q(Wizard, Mec, false, "Bring 1 Spell Tome", "I can't find my spell book. Bring me any Spell Tome, they all start the same way.")
-				.Named("They All Start the Same", "The Wizard can't find his spell book, so any Spell Tome will have to do.")
-				.Need(1, "Spell Tome", ItemID.SpellTome);
+			Q(Wizard, Mec, false, "Bring 5 Bowls of Soup", "I can't find my cookbook, so I've had nothing but crystals since Tuesday. Would you bring me some soup?")
+				.Named("Nothing but Crystals", "The Wizard has lost his cookbook and can't remember how to make anything you can eat.")
+				.Need(5, "Bowls of Soup", ItemID.BowlofSoup);
 			Q(Wizard, Plant, true, "Defeat 5 Necromancers or Ragged Casters", "Those casters in the Dungeon used to be in my class. They were awful then too. Go and stop a few of them.")
 				.Named("Bottom of the Class", "The casters in the Dungeon went to school with the Wizard. He says they were awful then too.")
 				.Kill(5, Types(NPCID.Necromancer, NPCID.NecromancerArmored, NPCID.RaggedCaster, NPCID.RaggedCasterOpenCoat));
@@ -574,12 +598,12 @@ namespace RPGLeveling.Common.Quests
 			Q(Steam, Mec, false, "Defeat 20 Hardmode Desert enemies", "I took the bike out in the desert and something ate the back wheel. Go and get even for me, love.")
 				.Named("Something Ate My Wheel", "A monster in the desert ate the back wheel of the Steampunker's bike.")
 				.Kill(20, (_, p) => Main.hardMode && (p.ZoneDesert || p.ZoneUndergroundDesert));
-			Q(Steam, Mec, false, "Bring 5 Solutions", "I've run out of solution for the Clentaminator. Any colour's fine, it's only for testing.")
-				.Named("Any Colour's Fine", "The Steampunker has run out of solution for her Clentaminator and she still has tests to do.")
-				.Need(5, "Solutions", ItemID.GreenSolution, ItemID.BlueSolution, ItemID.PurpleSolution, ItemID.DarkBlueSolution, ItemID.RedSolution, ItemID.SandSolution, ItemID.SnowSolution, ItemID.DirtSolution);
-			Q(Steam, Mec, false, "Bring 30 Cogs", "Have you got any cogs? I sold you mine, didn't I? Well, I want some back.")
-				.Named("I Want Them Back", "The Steampunker sold you too many of her cogs. Now she needs some.")
-				.Need(30, "Cogs", ItemID.Cog);
+			Q(Steam, Mec, false, "Bring 50 Ebonstone or Crimstone Blocks", "I'm testing the Clentaminator and I've run out of things to clean. Bring me some Ebonstone or Crimstone, love.")
+				.Named("Nothing Left to Clean", "The Steampunker is testing her Clentaminator and has already cleaned everything she had.")
+				.Need(50, "Ebonstone or Crimstone Blocks", ItemID.EbonstoneBlock, ItemID.CrimstoneBlock);
+			Q(Steam, Mec, false, "Bring 10 Adamantite or Titanium Bars", "I sold you all my good cogs, didn't I? Now I've got to make some more. Get me some adamantite or titanium, would you?")
+				.Named("I Sold You Mine", "The Steampunker sold you too many of her cogs. Now she has to make new ones.")
+				.Need(10, "Adamantite or Titanium Bars", ItemID.AdamantiteBar, ItemID.TitaniumBar);
 
 			// ---------- Truffle ----------
 			Q(Truffle, HM, false, "Bring 30 Glowing Mushrooms", "Could you fetch some Glowing Mushrooms? They're for company, not for eating! You weren't going to eat them, were you?")
@@ -593,15 +617,15 @@ namespace RPGLeveling.Common.Quests
 				.Need(3, "Glowing Snails", ItemID.GlowingSnail);
 
 			// ---------- Cyborg ----------
-			Q(Cyborg, Plant, true, "Defeat 10 Martian enemies", "There are Martians about and they keep trying to update me. Shoot some, will you?")
+			Q(Cyborg, Golem, true, "Defeat 10 Martian enemies", "There are Martians about and they keep trying to update me. Shoot some, will you?")
 				.Named("Update Required", "Martians keep trying to install an update in the Cyborg and it doesn't want one.")
 				.Kill(10, (n, _) => InSet(NPCID.Sets.BelongsToInvasionMartianMadness, n));
 			Q(Cyborg, Plant, false, "Bring 10 Chlorophyte Bars", "My left arm needs replacing. Ten Chlorophyte Bars should cover it. Eleven if you want it to wave.")
 				.Named("New Arm", "The Cyborg's left arm is worn out. Chlorophyte is good enough to build a new one.")
 				.Need(10, "Chlorophyte Bars", ItemID.ChlorophyteBar);
-			Q(Cyborg, Plant, false, "Bring 50 Rockets", "I'm down to my last rocket and I'm sitting on it. Bring me fifty more.")
+			Q(Cyborg, Plant, false, "Bring 30 Explosive Powder", "I'm down to my last rocket and I'm sitting on it. Bring me some Explosive Powder and I'll make more.")
 				.Named("Down to the Last One", "The Cyborg has one rocket left and is sitting on it so nobody takes it.")
-				.Need(50, "Rockets", ItemID.RocketI);
+				.Need(30, "Explosive Powder", ItemID.ExplosivePowder);
 			Q(Cyborg, Golem, true, "Defeat the Martian Saucer", "That saucer's been following me around for a week. Shoot it down. Aim for the guns first.")
 				.Named("Being Followed", "A Martian Saucer has been following the Cyborg around for a week.")
 				.Kill(1, Types(NPCID.MartianSaucerCore));
@@ -661,52 +685,68 @@ namespace RPGLeveling.Common.Quests
 			// ---------- Beat the next boss (Damar, 23 Dec): offered only until the world has beaten it ----------
 			Q(Guide, S, true, "Defeat King Slime", "Okay, don't laugh. There's a giant slime out there and it's wearing a crown. No, really! You've got to go and fight it.")
 				.Named("A Slime With a Crown", "The slimes have a king and he's enormous. The Guide thinks you're ready to fight him.")
-				.Boss(() => NPC.downedSlimeKing, NPCID.KingSlime);
+				.Boss(() => NPC.downedSlimeKing, NPCID.KingSlime)
+				.Again("So the giant slime's dead already? Huh. There's always another one, though. Can you go and get it? I'd like to stop checking under my bed.");
 			Q(Guide, S, true, "Defeat the Eye of Cthulhu", "You know when it feels like someone's watching you? Yeah, well, it's a giant eye. Use a Suspicious Looking Eye at night and it'll come and find you.")
 				.Named("Being Watched", "A giant eye has been watching the town at night. The Guide knows how to call it down.")
-				.Boss(() => NPC.downedBoss1, NPCID.EyeofCthulhu);
+				.Boss(() => NPC.downedBoss1, NPCID.EyeofCthulhu)
+				.Again("Somebody got the giant eye, but I still feel like I'm being watched. Can you use another Suspicious Looking Eye at night? Just to be sure.");
 			Q(Guide, Eye, true, "Defeat the Eater of Worlds or the Brain of Cthulhu", "You know those orbs and hearts you keep smashing? Yeah, something really big is going to turn up if you carry on. Maybe get some better armour first?")
 				.Named("They're Going to Complain", "Every orb or heart you smash makes something angrier. Sooner or later it will come to find you.")
-				.EvilBossQuest(() => NPC.downedBoss2);
+				.EvilBossQuest(() => NPC.downedBoss2)
+				.Again("That big thing in the evil's been beaten once, but there's definitely another one down there. Keep smashing those orbs and hearts and it'll turn up.");
 			Q(Merchant, Eye, true, "Defeat Queen Bee", "I can't keep honey on the shelf. The Queen Bee is sitting on all of it. Do something about her, would you?")
 				.Named("All of the Honey", "The Queen Bee has all the honey in the jungle. The Merchant has none to sell.")
-				.Boss(() => NPC.downedQueenBee, NPCID.QueenBee);
+				.Boss(() => NPC.downedQueenBee, NPCID.QueenBee)
+				.Again("There's another Queen Bee down there and my honey's gone again. Go and see to this one too, would you?");
 			Q(Zoo, S, true, "Defeat Deerclops", "There's a giant deer thing in the snow with one eye! I want to draw it, but it keeps trying to eat me!")
 				.Named("It Won't Sit Still", "The Zoologist wants to draw a giant one-eyed deer in the snow, but it keeps trying to eat her.")
-				.Boss(() => NPC.downedDeerclops, NPCID.Deerclops);
+				.Boss(() => NPC.downedDeerclops, NPCID.Deerclops)
+				.Again("The giant deer came back! I still haven't finished my drawing and it still keeps trying to eat me!");
 			Q(Merchant, Evil, true, "Defeat Skeletron", "There's an old man by the Dungeon who won't buy a thing. He says he's cursed. Go and see him at night, maybe you can fix it.")
 				.Named("The Old Man at the Door", "An old man stands outside the Dungeon and says he's cursed. The curse only shows itself at night.")
-				.Boss(() => NPC.downedBoss3, NPCID.SkeletronHead);
+				.Boss(() => NPC.downedBoss3, NPCID.SkeletronHead)
+				.Again("That old man's cured! He's a tailor now and he still won't buy a thing. He says there's a doll that brings Skeletron back, so finish it off, would you?", "The old man by the Dungeon is cured and works as a tailor now. Skeletron can still be brought back with a Clothier Voodoo Doll.");
 			Q(Guide, Skel, true, "Defeat the Wall of Flesh", "So there's this thing in the Underworld and you kind of need to kill it. It's sort of linked to me, but it's fine. Don't worry about it. I'm trying not to.")
 				.Named("Don't Worry About Me", "A monster is waiting at the bottom of the world. It's tied to the Guide's life but he wants you to kill it anyway.")
-				.Boss(() => Main.hardMode, NPCID.WallofFlesh);
+				.Boss(() => Main.hardMode, NPCID.WallofFlesh)
+				.Again("So the wall's dead, but it can come back. You'd have to do the doll thing again. And, uh, so would I. It's fine! I'm trying not to think about it.");
 			Q(Mech, HM, true, "Defeat the Destroyer", "You know that giant mechanical worm? I may have helped draw it. They didn't give me a choice! Go and break it.")
 				.Named("I May Have Drawn It", "Whoever locked up the Mechanic made her help design a giant mechanical worm. She wants it broken.")
-				.Boss(() => NPC.downedMechBoss1, NPCID.TheDestroyer);
+				.Boss(() => NPC.downedMechBoss1, NPCID.TheDestroyer)
+				.Again("Somebody's built another one of those giant worms. It wasn't me this time, I swear! Go and break it.");
 			Q(Mech, HM, true, "Defeat the Twins", "There's a pair of mechanical eyes out there and one shoots fire. Take out both or you'll be at it all night.")
 				.Named("Both of Them", "A pair of mechanical eyes hunts at night. The Mechanic says you'll have to take out both.")
-				.Boss(() => NPC.downedMechBoss2, NPCID.Retinazer, NPCID.Spazmatism);
+				.Boss(() => NPC.downedMechBoss2, NPCID.Retinazer, NPCID.Spazmatism)
+				.Again("The mechanical eyes are back. I don't know who keeps fixing them. Take out both or you'll be at it all night.");
 			Q(Mech, HM, true, "Defeat Skeletron Prime", "They rebuilt Skeletron with a saw and a cannon. Who does that? Go for the head if the arms get annoying.")
 				.Named("Saw and Cannon", "Somebody rebuilt Skeletron out of metal and gave him weapons. The Mechanic can't believe it.")
-				.Boss(() => NPC.downedMechBoss3, NPCID.SkeletronPrime);
+				.Boss(() => NPC.downedMechBoss3, NPCID.SkeletronPrime)
+				.Again("They've rebuilt Skeletron again! Who keeps paying for this? Go for the head if the arms get annoying.");
 			Q(Dryad, Mec, true, "Defeat Plantera", "The jungle woke up when you broke those machines. Look for a pink bulb down there. When you break it, start running.")
 				.Named("The Pink Bulb", "Breaking the machines woke something in the jungle. The Dryad says to look for a pink bulb.")
-				.Boss(() => NPC.downedPlantBoss, NPCID.Plantera).When(() => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3);
+				.Boss(() => NPC.downedPlantBoss, NPCID.Plantera).When(() => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3)
+				.Again("Another pink bulb has grown in the jungle. It's the same as last time. When you break it, start running.");
 			Q(Witch, Plant, true, "Defeat Golem", "The Lihzahrds pray to a stone thing in their temple. Put a power cell on the altar and it will wake. Then break it.")
 				.Named("The Stone Thing", "The Lihzahrds pray to a stone giant in their temple. The Witch Doctor wants you to wake it and break it.")
-				.Boss(() => NPC.downedGolemBoss, NPCID.Golem);
+				.Boss(() => NPC.downedGolemBoss, NPCID.Golem)
+				.Again("The Lihzahrds have put their stone thing back together. Put another power cell on the altar. Then break it again.");
 			Q(Pirate, HM, true, "Defeat Duke Fishron", "There be a pig in the sea with wings and teeth. I ain't been drinkin'! Fish for him with a Truffle Worm, ye'll see!")
 				.Named("Pig in the Sea", "The Pirate swears there's a flying pig in the ocean. You can catch it with a Truffle Worm.")
-				.Boss(() => NPC.downedFishron, NPCID.DukeFishron);
-			Q(Princess, HM, true, "Defeat the Empress of Light", "There's an Empress in the Hallow, but she only comes if you hurt one of her butterflies. I couldn't do it. Could you?")
+				.Boss(() => NPC.downedFishron, NPCID.DukeFishron)
+				.Again("There be another o' them flyin' pigs in the sea! I told ye I weren't drinkin'! Fish for him with a Truffle Worm!");
+			Q(Princess, Plant, true, "Defeat the Empress of Light", "There's an Empress in the Hallow, but she only comes if you hurt one of her butterflies. I couldn't do it. Could you?")
 				.Named("One of Her Butterflies", "An Empress lives in the Hallow and only comes if you hurt one of her butterflies. The Princess couldn't bring herself to do it.")
-				.Boss(() => NPC.downedEmpressOfLight, NPCID.HallowBoss);
+				.Boss(() => NPC.downedEmpressOfLight, NPCID.HallowBoss)
+				.Again("The Empress came back and she's still cross about the butterflies! I couldn't hurt one. Could you?");
 			Q(Wizard, Golem, true, "Defeat the Lunatic Cultist", "There are some men in hoods chanting outside the Dungeon. I asked if I could join in and they were very rude. Stop them, would you?")
 				.Named("Very Rude Men", "Men in hoods are chanting outside the Dungeon. They wouldn't let the Wizard join in.")
-				.Boss(() => NPC.downedAncientCultist, NPCID.CultistBoss);
+				.Boss(() => NPC.downedAncientCultist, NPCID.CultistBoss)
+				.Again("There are new men in hoods outside the Dungeon. It's the same chant and they're just as rude. Stop them, would you?");
 			Q(Guide, Golem, true, "Defeat the Moon Lord", "Well, this is it. The Moon Lord! I was going to give you some tips, but you know way more than me by now. Good luck, yeah?")
 				.Named("The Last One", "The Moon Lord is the last thing standing. The Guide has nothing left to teach you.")
-				.Boss(() => NPC.downedMoonlord, NPCID.MoonLordCore).When(() => NPC.downedTowers || NPC.downedAncientCultist);
+				.Boss(() => NPC.downedMoonlord, NPCID.MoonLordCore).When(() => NPC.downedTowers || NPC.downedAncientCultist)
+				.Again("The Moon Lord's been beaten once already, but that wasn't you, was it? So, uh, it's your turn! Good luck, yeah?");
 
 			// ---------- Town pets and slimes ----------
 			Q(Pets, S, false, "Bring 20 fish of any kind", "The pet pushes its empty bowl over to you and sits down next to it.")
@@ -717,7 +757,8 @@ namespace RPGLeveling.Common.Quests
 				.Need(50, "Gel", ItemID.Gel);
 			Q(Slimes, HM, true, "Take part in defeating Queen Slime", "The town slime is hiding under the table. Queen Slime wants it back.")
 				.Named("Under the Table", "Queen Slime wants the town slime back. It doesn't want to go.")
-				.Kill(1, Types(NPCID.QueenSlimeBoss));
+				.Kill(1, Types(NPCID.QueenSlimeBoss))
+				.Later(() => NPC.downedQueenSlime, "The town slime is hiding under the table again. Another Queen Slime has come to take it back.");
 
 			foreach (var q in All)
 			{

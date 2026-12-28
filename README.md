@@ -2,10 +2,18 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.149)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.150)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.150
+
+- **NPCs no longer ask for things they sell.** 19 ordinary quests ask for something else, like the Merchant, who wants gel to make torches instead of the torches themselves. The Dryad also asks for clay instead of Pearlstone, which spreads the Hallow she's trying to stop. If you'd already picked one of those up, it drops out of your list.
+- **NPCs keep up with your world.** If a boss is already beaten while its quest is still open, the NPC talks about it coming back instead. All 17 ordinary boss quests do this. So do three boss steps in the quest chains and a few lines about places or neighbours.
+- **New Merchant quest**: once the Clothier has moved in, the Merchant wants 15 Silk to sell him.
+- **The Dye Trader pays in dyes too.** His ordinary quests give dyes that match what you bring: 6 Orange or Teal, 6 Green, 6 Black or 6 Pink. Five Strange Plants give 5 different rare dyes, 6 of each.
+- Quests that couldn't be done yet now wait: the Cyborg's Martian quest until Golem is beaten, the Princess's Empress of Light quest until Plantera is beaten.
 
 ## What's new in 0.2.149
 

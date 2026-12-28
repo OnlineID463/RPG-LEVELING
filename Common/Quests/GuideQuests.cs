@@ -148,7 +148,7 @@ namespace RPGLeveling.Common.Quests
 		private static string StoryLine(QuestPlayer qp, QuestDef q, bool quoted)
 		{
 			string luck = q.LastStep ? qp.LuckSaid : null;
-			return quoted ? q.Chain.Quoted(q.Step, luck) : luck == null ? q.Chain.Story[q.Step] : $"{q.Chain.Story[q.Step]} {luck}";
+			return quoted ? q.Chain.Quoted(q.Step, luck) : luck == null ? q.Chain.StoryAt(q.Step) : $"{q.Chain.StoryAt(q.Step)} {luck}";
 		}
 
 		/// <summary>When the story goes on, or that it's finished. Empty for ordinary quests.</summary>

@@ -438,6 +438,7 @@ namespace RPGLeveling.Common.Quests
 		public string HandIn(ActiveQuest a)
 		{
 			var q = a.Def;
+			taken.Clear();
 			if (q.Kind == QuestKind.Fetch)
 			{
 				if (q.CoinCost > 0)
@@ -500,6 +501,9 @@ namespace RPGLeveling.Common.Quests
 			return reward;
 		}
 
+		/// <summary>What the current hand-in took from the player, by item type.</summary>
+		private readonly Dictionary<int, int> taken = new();
+
 		private void Take(int[] types, int count)
 		{
 			for (int i = 0; i < 58 && count > 0; i++)
@@ -508,6 +512,7 @@ namespace RPGLeveling.Common.Quests
 				if (it.IsAir || !types.Contains(it.type))
 					continue;
 				int take = Math.Min(count, it.stack);
+				taken[it.type] = taken.GetValueOrDefault(it.type) + take;
 				it.stack -= take;
 				count -= take;
 				if (it.stack <= 0)
@@ -524,16 +529,16 @@ namespace RPGLeveling.Common.Quests
 		private static bool MayGiveKey(QuestDef q) => q.Chain == null && q.Asker == NPCID.Clothier
 			&& !q.Options.Any(o => o.Any(r => r.Items.Contains(ItemID.GoldenKey))); // not for the quest that asks for one
 
-		public static string RewardText(QuestDef q) => MayGiveKey(q) ? RewardText(q, "maybe a Golden Key") : RewardText(q, null);
+		public static string RewardText(QuestDef q) => RewardText(q, MayGiveKey(q) ? "maybe a Golden Key" : q.DyeText);
 
-		private static string RewardText(QuestDef q, string key)
+		private static string RewardText(QuestDef q, string extra)
 		{
 			var parts = new List<string>();
 			if (XPPercent(q) > 0) parts.Add($"{XPPercent(q)}% of a level");
 			if (Coins(q) > 0) parts.Add(CoinText(Coins(q)));
 			if (GivesGem(q)) parts.Add("a gem");
 			if (q.LastStep) parts.Add(q.Chain.RewardName);
-			if (key != null) parts.Add(key);
+			if (extra != null) parts.Add(extra);
 			return parts.Count == 0 ? "nothing" : string.Join(", ", parts);
 		}
 
@@ -564,20 +569,27 @@ namespace RPGLeveling.Common.Quests
 			{
 				Player.QuickSpawnItem(src, RandomGem());
 			}
-			string key = null;
+			string extra = null;
 			if (MayGiveKey(q) && Main.rand.NextBool(ClothierKeyOneIn))
 			{
 				Player.QuickSpawnItem(src, ItemID.GoldenKey);
-				key = QuestChain.Name(ItemID.GoldenKey, 1);
+				extra = QuestChain.Name(ItemID.GoldenKey, 1);
+			}
+			if (q.Dyes != null)
+			{
+				var dyes = q.Dyes(taken);
+				foreach (var (type, count) in dyes)
+					Player.QuickSpawnItem(src, type, count);
+				extra = string.Join(", ", dyes.Select(d => QuestChain.Name(d.Type, d.Count)));
 			}
 			if (mult <= 1f)
-				return RewardText(q, key);
+				return RewardText(q, extra);
 			// Hidden streak: the numbers aren't shown, only the bigger reward.
 			var parts = new List<string>();
 			if (XPPercent(q) > 0) parts.Add($"{XPPercent(q) * mult:0.#}% of a level");
 			if (Coins(q) > 0) parts.Add(CoinText((long)(Coins(q) * mult)));
 			if (GivesGem(q)) parts.Add("a gem");
-			if (key != null) parts.Add(key);
+			if (extra != null) parts.Add(extra);
 			return string.Join(", ", parts);
 		}
 
