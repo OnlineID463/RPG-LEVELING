@@ -180,6 +180,7 @@ namespace RPGLeveling.Common.Quests
 			if (PendingOffer == a)
 				PendingOffer = null;
 			Version++;
+			QuestParty.OnAccept(a.Def);
 		}
 
 		// ---------- Board upkeep ----------

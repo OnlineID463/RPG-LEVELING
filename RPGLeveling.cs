@@ -32,7 +32,8 @@ namespace RPGLeveling
 			Rescue,
 			DeflectShot,
 			SoulLink,
-			BrainIllusionHit
+			BrainIllusionHit,
+			QuestParty
 		}
 
 		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
@@ -49,6 +50,11 @@ namespace RPGLeveling
 						if (Main.netMode == NetmodeID.Server)
 							Content.Bosses.TemperedSummon.Summon(whoAmI, boss);
 					}
+					break;
+				case MessageType.QuestParty:
+					// Client -> server: the Party Girl's last chain step was picked up.
+					if (Main.netMode == NetmodeID.Server)
+						Common.Quests.QuestParty.Plan();
 					break;
 				case MessageType.RushChampion:
 					// Server -> one client: you finished the boss rush.
