@@ -300,6 +300,8 @@ namespace RPGLeveling.Common.Quests
 				.Need(30, "Bones", ItemID.Bone).Need(5, "Hellstone Bars", ItemID.HellstoneBar);
 
 			q = New("painting", NPCID.Painter, "The Missing Masterpiece", () => ItemID.PainterPaintballGun);
+			q.Extra = () => (ItemID.GoldenKey, 1); // Damar, 28 Dec
+			q.JournalReward = "a Paintball Gun and a Golden Key";
 			q.Step(QuestStage.Start, false, "Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom",
 				"Somebody stole my best painting! I'll just have to do it again. Can you get me Blinkroot, Waterleaf and Daybloom for the paint?",
 				"The paint's perfect. Now I just have to remember what it was a painting of.")
@@ -312,7 +314,7 @@ namespace RPGLeveling.Common.Quests
 				.ReachBits(3, p => (p.ZoneMarble ? 1 : 0) | (p.ZoneGranite ? 2 : 0) | (p.ZoneGlowshroom ? 4 : 0));
 			q.Step(QuestStage.PostSkeletron, true, "Defeat 30 enemies in the Dungeon",
 				"It's in the Dungeon! It'll be getting all damp down there. Clear out some skeletons and get it back for me, please!",
-				"There it is! It's gone a bit mouldy, but I sort of like it. Take my paintball gun and go make your own.")
+				"There it is! It's gone a bit mouldy, but I sort of like it. Take my paintball gun and go make your own. Oh, and this key was stuck to the back.")
 				.Named("Behind the Bones", "The Painter's stolen painting went to a cursed tailor, so it must be hanging in the Dungeon.", "You brought the painting home. It's a bit mouldy, and the Painter likes it that way.")
 				.Kill(30, (_, p) => p.ZoneDungeon);
 
