@@ -207,16 +207,16 @@ namespace RPGLeveling.Common.Quests
 
 			q = New("dream", NPCID.Guide, "The Guide's Bad Dream", () => ItemID.GreenCap);
 			q.Step(QuestStage.PostEvil, false, "Bring 5 Fallen Stars and 5 Moonglow",
-				"I keep having the same nightmare. It's hot and there's a wall with a mouth. Could you get me some stars and Moonglow to help me sleep?",
-				"I slept, but it was the same dream. This time somebody was holding a doll, and I think it was me.")
+				"I had that nightmare again. It's really hot, and there's this wall with a mouth. Can you get me stars and Moonglow? I just want one good night.",
+				"I slept, but it was the same dream. This time somebody was holding a doll and I think it was me.")
 				.Need(5, "Fallen Stars", ItemID.FallenStar).Need(5, "Moonglow", ItemID.Moonglow);
 			q.Step(QuestStage.PostEvil, true, "Bring a Guide Voodoo Doll",
-				"There are demons in the Underworld carrying a doll that looks like me. Can you bring me one? And don't drop it in the lava. I mean it.",
-				"That's my face, all right. It's warm, too. I think I know what the wall is now.")
+				"So the doll's real. The demons in the Underworld have got it, and it looks just like me! Can you get it? And please, please don't drop it in the lava.",
+				"Yep, that's my face. They even got the hair right. It's warm, too, and I don't like that at all. I think I know what the wall is now.")
 				.Need(1, "Guide Voodoo Doll", ItemID.GuideVoodooDoll);
 			q.Step(QuestStage.PostSkeletron, true, "Defeat the Wall of Flesh",
-				"The wall is real, and it won't show up unless I die. So go and do it. Another guide will move in, they always do.",
-				"I had a normal dream last night. I was late for something. Here, have my hat, I've got another one.")
+				"Okay, so the wall's real, and it only turns up if I die. I know! You've got to do it anyway. Somebody else will move in, they always do.",
+				"Guess what I dreamt about? Being late for something! It was great. Here, have my hat, I've got another one.")
 				.Kill(1, QuestData.Types(NPCID.WallofFlesh));
 
 			q = New("nightshift", NPCID.Nurse, "The Nurse's Night Shift", null);

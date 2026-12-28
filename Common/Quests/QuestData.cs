@@ -197,23 +197,23 @@ namespace RPGLeveling.Common.Quests
 				Plant = QuestStage.PostPlantera, Golem = QuestStage.PostGolem;
 
 			// ---------- Guide ----------
-			Q(Guide, S, false, "Bring 50 Wood and 20 Gel", "I want to put up another house before more people show up. Can you get me some wood, and gel for the torches?")
+			Q(Guide, S, false, "Bring 50 Wood and 20 Gel", "We're running out of beds again. Get me some wood, and gel for the torches, and I'll start on another house. You're better at roofs, though.")
 				.Need(50, "Wood", ItemID.Wood).Need(20, "Gel", ItemID.Gel);
-			Q(Guide, S, false, "Defeat 15 slimes", "There are slimes all over the garden again. Can you deal with some of them?")
+			Q(Guide, S, false, "Defeat 15 slimes", "Is it me, or are there more slimes every day? One was sitting in my chair this morning. Go and squash a few, would you?")
 				.Kill(15, (n, _) => n >= 0 && n < NPCID.Count && ContentSamples.NpcsByNetId.TryGetValue(n, out var s) && s.aiStyle == NPCAIStyleID.Slime && !s.boss);
-			Q(Guide, S, false, "Reach the Underground layer", "You should have a look underground. The good ore isn't up here.")
+			Q(Guide, S, false, "Reach the Underground layer", "You've been up here a while, haven't you? Grab some torches and go and see what's underground. That's where all the good stuff is.")
 				.Reach(p => p.ZoneRockLayerHeight || p.ZoneDirtLayerHeight && TY(p) > Main.worldSurface + 30);
-			Q(Guide, S, true, "Bring 1 Life Crystal", "Have you found any of those heart crystals in the caves? Bring me one, I'd like a closer look.")
+			Q(Guide, S, true, "Bring 1 Life Crystal", "You know those big red hearts in the caves? Bring me one, will you? I've been telling people about them for years and I've never held one.")
 				.Need(1, "Life Crystal", ItemID.LifeCrystal);
-			Q(Guide, S, true, "Find a Living Tree's hidden room and open its chest", "Some of the really big trees are hollow, and there can be a room under the roots. If you find one, check the chest.")
+			Q(Guide, S, true, "Find a Living Tree's hidden room and open its chest", "Oh, here's a good one. Some of those giant trees have a room hidden under the roots, with a chest and everything. Go and find one!")
 				.Reach(p => OpenChestStyle(p) == 12);
-			Q(Guide, Eye, true, "Find a Shadow Orb or Crimson Heart", "There's something beating at the bottom of those evil chasms. I'd like to know what it is. Bring a hammer.")
+			Q(Guide, Eye, true, "Find a Shadow Orb or Crimson Heart", "So there's this thing at the bottom of the evil chasms, and it's got a pulse. I'm not going down there! You go. Oh, and take a hammer.")
 				.Reach(p => NearTile(p, TileID.ShadowOrbs, 6));
-			Q(Guide, Eye, false, "Defeat 25 Demon Eyes at night", "I had a Demon Eye bumping against my window all night. Get rid of a few so I can sleep?")
+			Q(Guide, Eye, false, "Defeat 25 Demon Eyes at night", "Do you get Demon Eyes at your window too? One stared at me all night. I ended up sleeping in the cupboard. Please do something.")
 				.Kill(25, (n, _) => ContentSamples.NpcsByNetId.TryGetValue(n, out var s) && s.aiStyle == NPCAIStyleID.DemonEye, KillRule.Night);
-			Q(Guide, Skel, true, "Reach the Dungeon's lowest level", "Now that the old man is free you can get into the Dungeon. How far down does it go?")
+			Q(Guide, Skel, true, "Reach the Dungeon's lowest level", "The Dungeon's open! I've always wondered how far down it goes. I'm not going to go and look, but I really do want to know.")
 				.Reach(p => p.ZoneDungeon && TY(p) > Main.rockLayer);
-			Q(Guide, HM, true, "Reach the far edge of the Underworld", "Things have changed in the Underworld since the Wall fell. Go right to the edge and tell me what's there.")
+			Q(Guide, HM, true, "Reach the far edge of the Underworld", "The Underworld's gone a bit odd since the Wall came down. Fancy a walk to the far end? I'll put the kettle on for when you're back.")
 				.Reach(p => p.ZoneUnderworldHeight && (TX(p) < 250 || TX(p) > Main.maxTilesX - 250));
 
 			// ---------- Merchant ----------
@@ -519,11 +519,11 @@ namespace RPGLeveling.Common.Quests
 				.Need(10, "Ectoplasm", ItemID.Ectoplasm);
 
 			// ---------- Beat the next boss (Damar, 23 Dec): offered only until the world has beaten it ----------
-			Q(Guide, S, true, "Defeat King Slime", "Somebody saw a slime wearing a crown. It's as big as this house, apparently. You should go and fight it.")
+			Q(Guide, S, true, "Defeat King Slime", "You're not going to believe this, but there's a slime with a crown on. It's huge! Somebody ought to fight it, and I'm looking at you.")
 				.Boss(() => NPC.downedSlimeKing, NPCID.KingSlime);
-			Q(Guide, S, true, "Defeat the Eye of Cthulhu", "There's a giant eye watching us at night. If you make a Suspicious Looking Eye you can call it down and fight it.")
+			Q(Guide, S, true, "Defeat the Eye of Cthulhu", "You know when you feel like you're being watched? It's a giant eye. Make a Suspicious Looking Eye, use it at night, and go get it!")
 				.Boss(() => NPC.downedBoss1, NPCID.EyeofCthulhu);
-			Q(Guide, Eye, true, "Defeat the Eater of Worlds or the Brain of Cthulhu", "If you break enough of those orbs or hearts, whatever guards them will come after you. Get some decent gear first.")
+			Q(Guide, Eye, true, "Defeat the Eater of Worlds or the Brain of Cthulhu", "Keep smashing those orbs or hearts and something big is going to come and complain. Put some better gear on first, all right?")
 				.EvilBossQuest(() => NPC.downedBoss2);
 			Q(Merchant, Eye, true, "Defeat Queen Bee", "I can't keep honey on the shelf, and the Queen Bee is sitting on all of it. Do something about her, would you?")
 				.Boss(() => NPC.downedQueenBee, NPCID.QueenBee);
@@ -531,7 +531,7 @@ namespace RPGLeveling.Common.Quests
 				.Boss(() => NPC.downedDeerclops, NPCID.Deerclops);
 			Q(Merchant, Evil, true, "Defeat Skeletron", "There's an old man by the Dungeon who won't buy a thing. He says he's cursed. Go and see him at night, maybe you can fix it.")
 				.Boss(() => NPC.downedBoss3, NPCID.SkeletronHead);
-			Q(Guide, Skel, true, "Defeat the Wall of Flesh", "There's something at the bottom of the world that has to die, and it's sort of tied to me. I'll explain later. If I can.")
+			Q(Guide, Skel, true, "Defeat the Wall of Flesh", "Right, this one's awkward. There's a monster at the bottom of the world, and I'm sort of attached to it. Go and kill it. Don't worry about me.")
 				.Boss(() => Main.hardMode, NPCID.WallofFlesh);
 			Q(Mech, HM, true, "Defeat the Destroyer", "You know that giant mechanical worm? I may have helped draw it. They didn't give me a choice! Go and break it.")
 				.Boss(() => NPC.downedMechBoss1, NPCID.TheDestroyer);
@@ -549,7 +549,7 @@ namespace RPGLeveling.Common.Quests
 				.Boss(() => NPC.downedEmpressOfLight, NPCID.HallowBoss);
 			Q(Wizard, Golem, true, "Defeat the Lunatic Cultist", "There are some men in hoods chanting outside the Dungeon. I asked if I could join in and they were very rude. Stop them, would you?")
 				.Boss(() => NPC.downedAncientCultist, NPCID.CultistBoss);
-			Q(Guide, Golem, true, "Defeat the Moon Lord", "The Moon Lord is coming, and I don't have any more advice for you. You know what you're doing by now. Good luck.")
+			Q(Guide, Golem, true, "Defeat the Moon Lord", "Well, this is it. It's the Moon Lord. I'd give you some advice, but you've been better at this than me for ages. Go get him!")
 				.Boss(() => NPC.downedMoonlord, NPCID.MoonLordCore).When(() => NPC.downedTowers || NPC.downedAncientCultist);
 
 			// ---------- Town pets and slimes ----------

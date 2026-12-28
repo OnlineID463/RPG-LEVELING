@@ -66,7 +66,7 @@ namespace RPGLeveling.Common.Quests
 					return false;
 				}
 				qp.Accept(offer);
-				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? "Thanks! I'll be here." : $"All right, I'll tell {QuestPlayer.RequesterName(offer.Def)} you're on it.";
+				string from = QuestPlayer.RequesterType(offer.Def) == NPCID.Guide ? "You're the best! Shout if you get stuck." : $"Great, I'll tell {QuestPlayer.RequesterName(offer.Def)} you're on it!";
 				Main.npcChatText = $"{from}\n\n[c/E2B85A:Quest accepted:] {offer.Def.Objective}\nIt's in your Journal (character panel, K).";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
@@ -80,7 +80,7 @@ namespace RPGLeveling.Common.Quests
 				string who = QuestPlayer.RequesterName(ready.Def);
 				bool mine = QuestPlayer.RequesterType(ready.Def) == NPCID.Guide;
 				string reward = qp.HandIn(ready);
-				string thanks = mine ? ready.Def.Chain != null ? StoryLine(qp, ready.Def, false) : "That's a big help, thanks. Here, this is for you."
+				string thanks = mine ? ready.Def.Chain != null ? StoryLine(qp, ready.Def, false) : "Look at that, you did it! Here, this is for you."
 					: ready.Def.Chain == null ? $"Nice work! {Capital(who)} left this for you."
 					: ready.Def.Chain.Narrated ? StoryLine(qp, ready.Def, false)
 					: $"Nice work! {Capital(who)} left you this, and a message:\n{StoryLine(qp, ready.Def, true)}";
@@ -97,9 +97,9 @@ namespace RPGLeveling.Common.Quests
 			{
 				int done = qp.Board.Count(a => a.Done);
 				Main.npcChatText = full && done > 0
-					? "You've done plenty for one day. Come and see me after dawn, I'll have more by then."
-					: done > 0 ? "That's everything for today. Come and see me after dawn, I'll have more by then."
-					: "Nobody needs anything right now. Ask me again after dawn. You'll get more requests once more people live here.";
+					? "You've done loads today! Go and sit down for a bit. I'll have more for you after dawn."
+					: done > 0 ? "That's your lot for today! Come and find me after dawn, somebody always wants something."
+					: "Nobody wants anything right now, and that never lasts. Try me after dawn. You'll get more quests once more people move in, too.";
 				return false;
 			}
 
@@ -112,7 +112,7 @@ namespace RPGLeveling.Common.Quests
 				if (help != null)
 					help.Invoke(help.IsStatic ? null : Main.instance, null);
 				else
-					Main.npcChatText = "That's all of them. Press Quests again if you want to hear them from the start.";
+					Main.npcChatText = "That's all of them! Press Quests again and I'll go through them from the top.";
 				return false;
 			}
 			var q = open[qp.GuideIndex++];
