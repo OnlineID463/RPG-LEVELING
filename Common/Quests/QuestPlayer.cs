@@ -492,7 +492,7 @@ namespace RPGLeveling.Common.Quests
 					}
 					if (q.Chain.Counter != null)
 						Player.GetModPlayer<Abilities.AbilityPlayer>().Add(q.Chain.Counter, q.Chain.CounterAmount);
-					string all = string.Join(", ", given);
+					string all = q.Chain.Secret ?? string.Join(", ", given);
 					reward = reward.Contains(q.Chain.RewardName) ? reward.Replace(q.Chain.RewardName, all) : $"{reward}, {all}";
 				}
 			}

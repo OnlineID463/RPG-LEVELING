@@ -10,6 +10,8 @@ Built and load-tested against tModLoader v2026.10.3.1 (the current stable releas
 ## What's new in 0.2.144
 
 - **The Painter's quest chain also gives a Golden Key**, which opens one locked Gold Chest in the Dungeon.
+- **The Arms Dealer's reward is a surprise.** The quest and the Journal no longer say what it is.
+- **NPC quest lines and quest overviews read more naturally.** About 150 of them were reworded.
 
 ## What's new in 0.2.143
 
@@ -1163,7 +1165,7 @@ A few quests from the same NPC that tell a short story. Each step also pays the 
 | **The Guide's Bad Dream** (Guide) | Bring 5 Fallen Stars and 5 Moonglow (after evil boss); Bring a Guide Voodoo Doll (after evil boss); Defeat the Wall of Flesh (after Skeletron) | Green Cap (what they drop when killed) |
 | **The Patient Who Got Up** (Nurse) | Defeat 15 Zombies; Defeat 20 enemies during a Blood Moon (after Eye of Cthulhu); Defeat 25 enemies without drinking a healing potion (after evil boss) | 3 Life Crystals, or a Medicated Bandage if you've used all 15 Life Crystals (400 life); 15 Healing Potions, or 15 Greater Healing Potions in Hardmode; 1 in 3 chance of a Band of Regeneration |
 | **The Perfect Colour** (Dye Trader) | Bring 3 Red Husks or 3 Cyan Husks; Bring 3 Violet Husks or 3 Purple Mucus (after Eye of Cthulhu); Defeat 20 Pixies (Hardmode) | Exotic Scimitar (what they drop when killed) |
-| **The Arms Dealer's Special** (Arms Dealer) | Bring 10 Iron or Lead Bars and 5 Demonite or Crimtane Bars (after Eye of Cthulhu); Defeat 40 enemies with a gun (after evil boss); Bring 30 Bones and 5 Hellstone Bars (after Skeletron) | 200 bullets of one random kind, from Musket Balls to Luminite Bullets |
+| **The Arms Dealer's Special** (Arms Dealer) | Bring 10 Iron or Lead Bars and 5 Demonite or Crimtane Bars (after Eye of Cthulhu); Defeat 40 enemies with a gun (after evil boss); Bring 30 Bones and 5 Hellstone Bars (after Skeletron) | A surprise |
 | **The Missing Masterpiece** (Painter) | Bring 5 Blinkroot, 5 Waterleaf and 5 Daybloom; Visit a Marble Cave, a Granite Cave and a Glowing Mushroom biome; Defeat 30 enemies in the Dungeon (after Skeletron) | Paintball Gun (what they drop when killed) and a Golden Key |
 | **The Perfect Round** (Golfer) | Defeat 15 enemies in the Snow biome; Defeat 25 enemies in the Jungle; Reach Space and the Underworld (after evil boss) | 5 Luck Potions, and a 10% chance of Golf Cart Keys |
 | **The Fallen Owlet** (Zoologist) | Bring 5 worms or grubs; Defeat 25 enemies on the surface at night; Bring 10 Feathers and 20 Hay (after Eye of Cthulhu) | 2 each of 3 random critters, and a gold critter 1 time in 4 |

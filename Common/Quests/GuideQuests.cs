@@ -83,7 +83,7 @@ namespace RPGLeveling.Common.Quests
 				string thanks = mine ? ready.Def.Chain != null ? StoryLine(qp, ready.Def, false) : Pick(ready.Def, "You did it! Here, take this.", "Nice, I knew you'd sort it. Here you go.", "Oh, that was quick! Here, this is yours.")
 					: ready.Def.Chain == null ? Pick(ready.Def, "Nice work! {0} left this for you.", "Here you go, {0} dropped this off for you.", "{0} was so happy! Here, this is yours.")
 					: ready.Def.Chain.Narrated ? StoryLine(qp, ready.Def, false)
-					: $"Nice! {Capital(who)} left you this, and a note:\n{StoryLine(qp, ready.Def, true)}";
+					: $"Nice! {Capital(who)} left you this and a note:\n{StoryLine(qp, ready.Def, true)}";
 				Main.npcChatText = $"{thanks}{(ready.Def.Chain != null && !mine ? "\n" : "\n\n")}[c/96FF78:Quest complete:] {ready.Def.Name}\nReward: {reward}{StoryNext(qp, ready.Def)}";
 				SoundEngine.PlaySound(SoundID.Grab);
 				return false;
@@ -99,7 +99,7 @@ namespace RPGLeveling.Common.Quests
 				Main.npcChatText = full && done > 0
 					? "Wow, you've done loads today. Go and have a sit down! I'll find you some more after dawn."
 					: done > 0 ? "Yep, that's the lot for today. Come back after dawn, somebody always wants something."
-					: "Nobody needs anything right now, sorry! Try me again after dawn. Oh, and we get more quests when more people move in.";
+					: "Nobody needs anything right now, sorry! Try me again after dawn. We get more quests when more people move in, too.";
 				return false;
 			}
 
@@ -142,7 +142,7 @@ namespace RPGLeveling.Common.Quests
 		/// <summary>One of a few ways the Guide says something, always the same one for the same quest. {0} is who asked.</summary>
 		private static string Pick(QuestDef q, params string[] ways) => Capital(string.Format(ways[q.Id.Sum(c => c) % ways.Length], QuestPlayer.RequesterName(q)));
 
-		private const string SlotsFull = "Whoa, you've got plenty on already! Finish or abandon a quest, and you can take another one after the next dawn.";
+		private const string SlotsFull = "Whoa, you've got plenty on already! Finish or abandon a quest first. You can take another one after the next dawn.";
 
 		/// <summary>What the asker says about a finished chain step, with the line for a lucky extra. Quoted when the Guide passes it on.</summary>
 		private static string StoryLine(QuestPlayer qp, QuestDef q, bool quoted)
