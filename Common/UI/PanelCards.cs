@@ -182,10 +182,12 @@ namespace RPGLeveling.Common.UI
 		/// <summary>Space above the first row, and how many of the top rows compete for "best" (the damage types).</summary>
 		public float RowTop = 36f;
 		public int Compete;
+		/// <summary>The label of the row to highlight, asked for each frame.</summary>
+		public Func<string> HotRow;
 		public string[] Heads;
 		/// <summary>The label of a row that also shows a bar, from "18% / 40%".</summary>
 		public string BarRow;
-		private static readonly float[] Rights = { 98f, 55f, 12f };
+		private static readonly float[] Rights = { 92f, 52f, 12f };
 
 		public StatCard(string title, int icon, Row[] rows, Func<string, string> value) : base("Card")
 		{
@@ -224,12 +226,14 @@ namespace RPGLeveling.Common.UI
 			for (int i = 0; i < Compete; i++)
 				if (PanelArt.Number(value(rows[i].Label).Split('|')[0]) is float v && v > bestValue)
 					(best, bestValue) = (i, v);
+			string hot = HotRow?.Invoke();
 			for (int i = 0; i < rows.Length; i++)
 			{
 				Row row = rows[i];
 				float top = r.Y + RowTop + step * i, mid = top + step / 2f;
 				var band = new Rectangle(r.X + 6, (int)top, r.Width - 12, (int)(top + step) - (int)top);
-				if (i == best)
+				bool lit = row.Label == hot;
+				if (lit)
 					sb.Draw(px, band, new Color(255, 190, 80) * 0.2f);
 				else if (i % 2 == 0)
 					sb.Draw(px, band, Color.Black * 0.24f);
@@ -237,12 +241,21 @@ namespace RPGLeveling.Common.UI
 				string text = value(row.Label);
 				string[] cells = text.Split('|');
 				float left = r.X + 31f + PanelArt.Width(row.Label, 0.7f) + 6f;
-				PanelArt.Text(sb, row.Label, r.X + 31f, mid, 0.7f, i == best ? UIArt.Gold : PanelArt.Soft);
+				PanelArt.Text(sb, row.Label, r.X + 31f, mid, 0.7f, lit ? UIArt.Gold : PanelArt.Soft);
+				if (i == best)
+				{
+					// Damar (29 Dec): the highlight follows the held weapon, a star marks the best damage type.
+					var star = new Vector2(left + 3f, mid);
+					PanelArt.Item(sb, Terraria.ID.ItemID.FallenStar, star, 13f, Color.White);
+					left += 11f;
+					if (IsMouseHovering && Vector2.Distance(Main.MouseScreen, star) < 10f)
+						HoverBox.Set("Your best damage type");
+				}
 				for (int c = 0; c < cells.Length; c++)
 				{
 					// One value sits in the last column. Each is kept clear of whatever is to its left.
 					float right = r.Right - Rights[Rights.Length - cells.Length + c];
-					Color color = i == best ? UIArt.Gold : cells.Length == 1 ? ColorOf(row, cells[c])
+					Color color = lit ? UIArt.Gold : cells.Length == 1 ? ColorOf(row, cells[c])
 						: cells[c] == "-" || PanelArt.Number(cells[c]) == 0f ? PanelArt.Dim : cells[c][0] == '-' ? PanelArt.Bad : Color.White;
 					PanelArt.Text(sb, cells[c], right, mid, 0.7f, color, 1f, Math.Max(20f, right - left));
 					left = right + 5f;

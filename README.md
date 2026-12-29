@@ -2,15 +2,19 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.166)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.167)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
 
+## What's new in v0.2.167
+
+- **Overview tab**: the highlighted row under "By damage type" is now the type of the weapon or tool you're holding. A star marks your best damage type.
+
 ## What's new in v0.2.166
 
 - **Proficiency tab**: the path you've taken glows gold and nodes you can take next have a soft blue glow. A card on top shows the weapon, its level, an XP bar and your unspent points, with the help text behind a "?". Each weapon in the list has its own small XP bar and a green badge for points to spend. Fury, Tempo and Guard have their own colours and show the points you've spent there. The webs, costs and bonuses are unchanged.
-- **Overview tab**: a card on top shows your character, level, title and four key numbers. Stats have icons, boosted values are green, normal ones are greyed out and your best damage type is highlighted. Your held weapon gets its own picture.
+- **Overview tab**: a card on top shows your character, level, title and four key numbers. Stats have icons, boosted values are green and normal ones are greyed out. Your held weapon gets its own picture.
 
 ## What's new in 0.2.165
 

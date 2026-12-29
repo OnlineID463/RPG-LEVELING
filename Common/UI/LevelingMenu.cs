@@ -685,6 +685,19 @@ namespace RPGLeveling.Common.UI
 
 		public void ShowOverview() => ShowTab(characterTab);
 
+		/// <summary>The "By damage type" row an item belongs to (tools count by their damage type), or "" for none.</summary>
+		public static string DamageTypeOf(Item item)
+		{
+			if (item == null || item.IsAir || item.damage <= 0 || item.ammo != AmmoID.None)
+				return "";
+			if (LevelPlayer.IsThrown(item))
+				return "Throwing";
+			DamageClass d = item.DamageType;
+			return d.CountsAsClass(DamageClass.Summon) ? "Summon" : d.CountsAsClass(DamageClass.Magic) ? "Magic"
+				: d.CountsAsClass(DamageClass.Ranged) ? "Ranged" : d.CountsAsClass(DamageClass.Melee) ? "Melee"
+				: d.CountsAsClass(DamageClass.Throwing) ? "Throwing" : "";
+		}
+
 		private UIElement BuildCharacterTab()
 		{
 			UIElement area = MakeTabArea();
@@ -723,6 +736,7 @@ namespace RPGLeveling.Common.UI
 			Lines("Held weapon", new (string, Func<string>)[]
 			{
 				("Item", () => $"{(P().HeldItem.damage > 0 ? P().HeldItem.type : 0)}"),
+				("Type", () => DamageTypeOf(P().HeldItem)),
 				("Proficiency", () => P().HeldItem.damage > 0 && ProficiencyData.Classify(P().HeldItem) is WeaponType w
 					? $"{ProficiencyData.Name(w)} proficiency {P().GetModPlayer<ProficiencyPlayer>().Level[(int)w]}" : ""),
 				("Weapon", () => P().HeldItem.damage > 0 ? Truncate(P().HeldItem.Name, 18) : "none"),
@@ -841,6 +855,7 @@ namespace RPGLeveling.Common.UI
 			types.RowTop = 47f;
 			types.Heads = new[] { "Dmg", "Crit", "Speed" };
 			types.Compete = classes.Length;
+			types.HotRow = () => Value("Held weapon/Type");
 
 			// Build shape: the five-sided chart of where your points went.
 			var chartBox = new OrnateBox("Card");
