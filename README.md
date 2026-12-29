@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.155)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.156)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.156
+
+- **A Quest button in the chat window.** Every NPC who gives quests now has it in the same row as Shop, Close and Happiness. It used to hang under the window and only showed while they had something for you. Now it's always there: gold for a new quest, green when it's ready to hand in, grey otherwise. It turns into Accept or Hand in when you need it. If the row is too full, it sits just under the window. The Guide keeps his Quests button.
+- **The menu has more depth.** Rows, buttons, tabs and cards have a lit top edge, soft shading and a shadow. Panels and progress bars look sunken. Same colours and layout as before.
 
 ## What's new in 0.2.155
 

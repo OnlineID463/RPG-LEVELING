@@ -39,6 +39,7 @@ namespace RPGLeveling.Common.UI
 			if (y + h > Main.screenHeight - 4)
 				y = Math.Max(4, Main.mouseY - h - 6); // no room below: go above the cursor instead of covering what's hovered
 
+			UIArt.Shadow(sb, new Rectangle(x, y, w, h), 6, 0.6f);
 			UIArt.Draw9(sb, UIArt.Tex("Card"), new Rectangle(x, y, w, h), 8, Color.White);
 			ChatManager.DrawColorCodedStringWithShadow(sb, font, shown, new Vector2(x + PadX, y + PadY), Color.White, 0f, Vector2.Zero, Vector2.One);
 

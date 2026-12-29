@@ -1824,7 +1824,7 @@ namespace RPGLeveling.Common.UI
 			if (earned && IsMouseHovering && !LevelingMenu.ReadOnly)
 				HoverBox.Set(on ? "Click to turn this banner's effects off" : "Click to turn this banner's effects on");
 			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
-			sb.Draw(px, r, (on ? new Microsoft.Xna.Framework.Color(70, 52, 20) : earned ? new Microsoft.Xna.Framework.Color(44, 34, 20) : new Microsoft.Xna.Framework.Color(30, 22, 14)) * (IsMouseHovering && earned ? 1f : 0.85f));
+			UIArt.Raised(sb, r, on ? new Microsoft.Xna.Framework.Color(70, 52, 20) : earned ? new Microsoft.Xna.Framework.Color(44, 34, 20) : new Microsoft.Xna.Framework.Color(30, 22, 14), IsMouseHovering && earned ? 1.4f : on ? 1f : earned ? 0.8f : 0.5f);
 
 			Terraria.Main.instance.LoadItem(ItemType);
 			var tex = Terraria.GameContent.TextureAssets.Item[ItemType].Value;
@@ -1843,10 +1843,8 @@ namespace RPGLeveling.Common.UI
 
 			// Progress bar along the bottom of the row.
 			var barRect = new Microsoft.Xna.Framework.Rectangle(r.X + 40, r.Bottom - 8, r.Width - 48, 4);
-			sb.Draw(px, barRect, new Microsoft.Xna.Framework.Color(18, 12, 7));
 			int w = (int)(barRect.Width * System.Math.Clamp(kills / (float)need, 0f, 1f));
-			if (w > 0)
-				sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(barRect.X, barRect.Y, w, barRect.Height), earned ? new Microsoft.Xna.Framework.Color(150, 255, 120) : new Microsoft.Xna.Framework.Color(226, 184, 90));
+			UIArt.Groove(sb, barRect, w, earned ? new Microsoft.Xna.Framework.Color(150, 255, 120) : new Microsoft.Xna.Framework.Color(226, 184, 90));
 		}
 	}
 }
@@ -1939,7 +1937,7 @@ namespace RPGLeveling.Common.UI
 			var font = Terraria.GameContent.FontAssets.MouseText.Value;
 			int done = qp.StepsDone(chain);
 			bool finished = done >= chain.Steps.Count;
-			sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value, r, (finished ? new Microsoft.Xna.Framework.Color(26, 20, 14) : new Microsoft.Xna.Framework.Color(24, 34, 44)) * 0.9f);
+			UIArt.Raised(sb, r, finished ? new Microsoft.Xna.Framework.Color(26, 20, 14) : new Microsoft.Xna.Framework.Color(24, 34, 44), finished ? 0.6f : 1f);
 			var green = new Microsoft.Xna.Framework.Color(150, 255, 120);
 			void Line(string text, float y, Microsoft.Xna.Framework.Color c, float scale)
 			{
@@ -2001,9 +1999,8 @@ namespace RPGLeveling.Common.UI
 
 		private static void Button(Microsoft.Xna.Framework.Graphics.SpriteBatch sb, Microsoft.Xna.Framework.Rectangle r, string text, bool on)
 		{
-			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
 			bool hover = r.Contains(Terraria.Main.MouseScreen.ToPoint());
-			sb.Draw(px, r, on ? new Microsoft.Xna.Framework.Color(226, 184, 90) : new Microsoft.Xna.Framework.Color(60, 44, 24) * (hover ? 1f : 0.85f));
+			UIArt.Raised(sb, r, on ? new Microsoft.Xna.Framework.Color(226, 184, 90) : hover ? new Microsoft.Xna.Framework.Color(88, 64, 34) : new Microsoft.Xna.Framework.Color(62, 45, 25), hover ? 1.4f : 1f);
 			var size = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * 0.62f;
 			Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.Center.X - size.X / 2f, r.Y + 3), on ? new Microsoft.Xna.Framework.Color(40, 26, 10) : UIArt.Gold, 0.62f);
 		}
@@ -2017,7 +2014,7 @@ namespace RPGLeveling.Common.UI
 			var font = Terraria.GameContent.FontAssets.MouseText.Value;
 			bool open = quest.Open;
 			bool ready = qp.IsReady(quest);
-			sb.Draw(px, r, (quest.Tracked ? new Microsoft.Xna.Framework.Color(64, 48, 22) : open ? new Microsoft.Xna.Framework.Color(40, 30, 18) : new Microsoft.Xna.Framework.Color(26, 20, 14)) * 0.9f);
+			UIArt.Raised(sb, r, quest.Tracked ? new Microsoft.Xna.Framework.Color(64, 48, 22) : open ? new Microsoft.Xna.Framework.Color(44, 33, 20) : new Microsoft.Xna.Framework.Color(26, 20, 14), open ? 1f : 0.6f);
 			if (quest.Tracked)
 				sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(r.X, r.Y, 3, r.Height), UIArt.Gold);
 
@@ -2077,10 +2074,8 @@ namespace RPGLeveling.Common.UI
 			if (showBar)
 			{
 				var barRect = new Microsoft.Xna.Framework.Rectangle((int)left, r.Bottom - 16, (int)(r.Right - 16 - statusSize.X - left), 6);
-				sb.Draw(px, barRect, new Microsoft.Xna.Framework.Color(18, 12, 7));
 				int w = (int)(barRect.Width * System.Math.Clamp(have / (float)System.Math.Max(1, need), 0f, 1f));
-				if (w > 0)
-					sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(barRect.X, barRect.Y, w, barRect.Height), ready ? new Microsoft.Xna.Framework.Color(150, 255, 120) : new Microsoft.Xna.Framework.Color(226, 184, 90));
+				UIArt.Groove(sb, barRect, w, ready ? new Microsoft.Xna.Framework.Color(150, 255, 120) : new Microsoft.Xna.Framework.Color(226, 184, 90));
 				Terraria.Utils.DrawBorderString(sb, status, new Microsoft.Xna.Framework.Vector2(r.Right - 8 - statusSize.X, r.Bottom - 22), statusColor, 0.62f);
 			}
 			else
@@ -2089,7 +2084,7 @@ namespace RPGLeveling.Common.UI
 				if (open)
 				{
 					var box = new Microsoft.Xna.Framework.Rectangle((int)left, r.Bottom - 22, 14, 14);
-					sb.Draw(px, box, new Microsoft.Xna.Framework.Color(18, 12, 7));
+					UIArt.Groove(sb, box, 0, default);
 					if (ready)
 						sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(box.X + 3, box.Y + 3, 8, 8), new Microsoft.Xna.Framework.Color(150, 255, 120));
 					Terraria.Utils.DrawBorderString(sb, status, new Microsoft.Xna.Framework.Vector2(left + 22, r.Bottom - 22), statusColor, 0.62f);

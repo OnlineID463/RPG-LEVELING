@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Microsoft.Xna.Framework;
@@ -8,6 +9,7 @@ using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameInput;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI.Chat;
 
@@ -15,7 +17,8 @@ namespace RPGLeveling.Common.Quests
 {
 	/// <summary>The Guide's "Quests" button, presented like the Angler's: each press shows the next request in the voice of
 	/// the NPC who asked, and hands in a quest when it's ready. The vanilla Help button's tips come after the last request.
-	/// Damar (25 Dec): everyone else has a Quest button of their own, under the chat window, for their own quest only.</summary>
+	/// Damar (25 Dec): everyone else has a Quest button of their own, for their own quest only.
+	/// Damar (29 Dec): a proper button beside Shop, Close and Happiness, always there.</summary>
 	public class GuideQuests : GlobalNPC
 	{
 		private delegate void SetButtonsOrig(ref string button, ref string button2);
@@ -29,7 +32,7 @@ namespace RPGLeveling.Common.Quests
 			On_Main.DrawNPCChatButtons += (orig, superColor, chatColor, numLines, focusText, focusText3) =>
 			{
 				orig(superColor, chatColor, numLines, focusText, focusText3);
-				DrawQuestButton(numLines);
+				DrawQuestButton(superColor, numLines, focusText, focusText3);
 			};
 			var help = typeof(Main).GetMethod("HelpText", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance);
 			Mod.Logger.Info($"Guide quests: chat button hook {(m != null ? "on" : "MISSING")}, help tips {(help != null ? "found" : "missing")}, {QuestData.All.Count} quests");
@@ -163,38 +166,86 @@ namespace RPGLeveling.Common.Quests
 			return q.Def.Kind == QuestKind.Fetch ? detail : q.Def.Kind == QuestKind.Kill || need > 1 ? $"{have} / {need}" : "not yet";
 		}
 
-		/// <summary>The Quest button of every NPC but the Guide. It hangs under the chat window because some NPCs already use
-		/// all of the vanilla buttons. Shown only while they have something for the player.</summary>
-		private static void DrawQuestButton(int numLines)
+		private static bool questHover;
+		private static HashSet<int> givers;
+
+		/// <summary>Everyone who ever asks for something, so the Old Man and the like get no button.</summary>
+		internal static bool GivesQuests(int npcType)
+		{
+			givers ??= QuestData.All.SelectMany(q => q.Requesters).Concat(QuestChains.All.SelectMany(c => c.Requesters)).ToHashSet();
+			return givers.Contains(npcType);
+		}
+
+		public override void Unload() => givers = null;
+
+		/// <summary>The Quest button of every NPC but the Guide, drawn like the game's own and after the last of them in the row.
+		/// If the row is too full for it, it goes on the line below, at the right end of the window.</summary>
+		private static void DrawQuestButton(int superColor, int numLines, string first, string second)
 		{
 			Player p = Main.LocalPlayer;
-			if (!QuestPlayer.Enabled || p.talkNPC < 0 || Main.npc[p.talkNPC].type == NPCID.Guide)
+			if (!QuestPlayer.Enabled || p.talkNPC < 0 || Main.npc[p.talkNPC].type == NPCID.Guide || !GivesQuests(Main.npc[p.talkNPC].type))
+			{
+				questHover = false;
 				return;
+			}
 			NPC npc = Main.npc[p.talkNPC];
 			var qp = p.GetModPlayer<QuestPlayer>();
 			var q = qp.From(npc);
-			if (q == null)
-				return;
-			bool ready = qp.IsReady(q), pending = qp.PendingOffer == q;
-			string label = ready ? "Hand in quest" : pending ? "Accept quest" : q.Accepted ? "Quest progress" : "Quest";
+			bool ready = q != null && qp.IsReady(q);
+			string label = ready ? "Hand in" : q != null && qp.PendingOffer == q ? "Accept" : "Quest";
 
 			var font = FontAssets.MouseText.Value;
+			float Width(string t) => ChatManager.GetStringSize(font, t, new Vector2(0.9f)).X;
+			// The same steps as Main.DrawNPCChatButtons: 30 pixels between buttons, the first one at most 260 wide.
+			float x = 180 + (Main.screenWidth - 800) / 2 + Math.Min(260f, Width(first ?? "")) + 30f + Width(Lang.inter[52].Value) + 30f;
+			if (!string.IsNullOrWhiteSpace(second))
+				x += Width(second) + 30f;
+			if (!Main.remixWorld && p.currentShoppingSettings.HappinessReport != "")
+				x += Width(Language.GetTextValue("UI.NPCCheckHappiness")) + 30f;
+			float y = 130 + numLines * 30;
 			Vector2 size = ChatManager.GetStringSize(font, label, new Vector2(0.9f));
 			int right = Main.screenWidth / 2 + TextureAssets.ChatBack.Width() / 2;
-			var box = new Rectangle(right - (int)size.X - 32, 100 + (numLines + 2) * 30 + 4, (int)size.X + 32, 34);
-			bool hover = box.Contains(Main.mouseX, Main.mouseY) && !PlayerInput.IgnoreMouseInterface;
-			Utils.DrawInvBG(Main.spriteBatch, box, new Color(63, 65, 151, 255) * (hover ? 1f : 0.8f));
-			Color text = hover ? Color.White : ready ? new Color(150, 255, 120) : q.Accepted ? new Color(200, 200, 200) : new Color(226, 184, 90);
-			ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, font, label, new Vector2(box.X + 16, box.Y + 7), text, 0f, Vector2.Zero, new Vector2(0.9f));
+			if (x + size.X > right - 10)
+			{
+				var box = new Rectangle(right - (int)size.X - 32, 100 + (numLines + 2) * 30 + 4, (int)size.X + 32, 34);
+				Utils.DrawInvBG(Main.spriteBatch, box, new Color(63, 65, 151, 255) * 0.9f);
+				x = box.X + 16;
+				y = box.Y + 5;
+			}
+			var at = new Vector2(x, y);
+			bool hover = Main.MouseScreen.Between(at, at + size) && !PlayerInput.IgnoreMouseInterface;
+			if (hover != questHover)
+				SoundEngine.PlaySound(SoundID.MenuTick);
+			questHover = hover;
+			// Gold with something to offer, green when it's ready, grey with nothing new. It pulses like the others.
+			Color color = (ready ? new Color(150, 255, 120) : q != null && !q.Accepted ? new Color(255, 205, 90) : new Color(190, 190, 190)) * (superColor / 255f);
+			color.A = (byte)superColor;
+			ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, font, label, at + size * 0.5f, color, hover ? Color.Brown : Color.Black, 0f, size * 0.5f / 0.9f, new Vector2(hover ? 1.08f : 0.9f));
 			if (!hover)
 				return;
 			p.mouseInterface = true;
+			p.releaseUseItem = false;
 			if (!Main.mouseLeft || !Main.mouseLeftRelease)
 				return;
 			Main.mouseLeftRelease = false;
-			p.releaseUseItem = false;
-			PressQuest(qp, npc, q);
+			if (q == null)
+			{
+				qp.Fill(); // somebody who has only just arrived
+				q = qp.From(npc);
+			}
+			if (q != null)
+				PressQuest(qp, npc, q);
+			else
+			{
+				Main.npcChatCornerItem = 0;
+				Main.npcChatText = NothingToday(npc);
+				SoundEngine.PlaySound(SoundID.MenuTick);
+			}
 		}
+
+		internal static string NothingToday(NPC npc) => NPCID.Sets.IsTownPet[npc.type] || NPCID.Sets.IsTownSlime[npc.type]
+			? $"{npc.GivenOrTypeName} has nothing for you today. Try again after dawn."
+			: "I have nothing for you today. Ask me again after dawn.";
 
 		/// <summary>One press of an NPC's Quest button: hand in, accept the offer on show, or read it out.</summary>
 		internal static void PressQuest(QuestPlayer qp, NPC npc, ActiveQuest q)
@@ -230,7 +281,7 @@ namespace RPGLeveling.Common.Quests
 			{
 				qp.PendingOffer = q;
 				qp.PendingNpc = npc.whoAmI;
-				footer += $"\nReward: {QuestPlayer.RewardText(q.Def)}\n[c/E2B85A:Press Accept quest to take it on.]";
+				footer += $"\nReward: {QuestPlayer.RewardText(q.Def)}\n[c/E2B85A:Press Accept to take it on.]";
 			}
 			Main.npcChatText = $"{q.Def.Voice}\n\n{footer}";
 			SoundEngine.PlaySound(SoundID.MenuTick);

@@ -50,6 +50,65 @@ namespace RPGLeveling.Common.UI
 				}
 		}
 
+		// ---------- Depth (Damar, 28 Dec: the menu looked "just a little flat") ----------
+
+		private static readonly Color RimLight = new(255, 222, 150);
+
+		/// <summary>A soft shadow under something raised, spreading that many pixels past its edges.</summary>
+		public static void Shadow(SpriteBatch sb, Rectangle r, int spread, float opacity, int drop = 2)
+		{
+			var o = new Rectangle(r.X - spread, r.Y - spread + drop, r.Width + spread * 2, r.Height + spread * 2);
+			if (o.Width >= 32 && o.Height >= 32)
+				Draw9(sb, Tex("Shadow"), o, 16, Color.White * opacity);
+			else
+				sb.Draw(Tex("Shadow"), o, Color.White * opacity);
+		}
+
+		/// <summary>Darkens the inside of a sunken area toward its rim.</summary>
+		public static void InnerShadow(SpriteBatch sb, Rectangle r, float opacity)
+		{
+			if (r.Width >= 32 && r.Height >= 32)
+				Draw9(sb, Tex("InnerShadow"), r, 16, Color.White * opacity, false);
+		}
+
+		/// <summary>Light from above on a raised surface: a sheen over the top half, a darker lower half, a lit top edge and a dark bottom one.</summary>
+		public static void Bevel(SpriteBatch sb, Rectangle r, float strength)
+		{
+			if (r.Width < 4 || r.Height < 6)
+				return;
+			Texture2D px = TextureAssets.MagicPixel.Value;
+			int half = r.Height / 2;
+			sb.Draw(Tex("ShineDown"), new Rectangle(r.X, r.Y, r.Width, half), RimLight * (0.10f * strength));
+			sb.Draw(Tex("ShadeDown"), new Rectangle(r.X, r.Y + half, r.Width, r.Height - half), Color.White * (0.38f * strength));
+			sb.Draw(px, new Rectangle(r.X, r.Y, r.Width, 1), RimLight * (0.28f * strength));
+			sb.Draw(px, new Rectangle(r.X, r.Bottom - 1, r.Width, 1), Color.Black * (0.45f * strength));
+		}
+
+		/// <summary>A raised row or small button in one colour, with a thin dark outline and a shadow.</summary>
+		public static void Raised(SpriteBatch sb, Rectangle r, Color fill, float strength = 1f)
+		{
+			Texture2D px = TextureAssets.MagicPixel.Value;
+			Shadow(sb, r, 5, 0.6f * strength);
+			sb.Draw(px, r, new Color(12, 8, 5));
+			var inner = new Rectangle(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2);
+			sb.Draw(px, inner, fill);
+			Bevel(sb, inner, strength);
+		}
+
+		/// <summary>A thin groove for a progress bar or tick box, with its filled part standing out a little.</summary>
+		public static void Groove(SpriteBatch sb, Rectangle r, int filled, Color fill)
+		{
+			Texture2D px = TextureAssets.MagicPixel.Value;
+			sb.Draw(px, new Rectangle(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2), new Color(6, 4, 2));
+			sb.Draw(px, new Rectangle(r.X - 1, r.Bottom + 1, r.Width + 2, 1), RimLight * 0.16f);
+			sb.Draw(px, r, new Color(18, 12, 7));
+			if (filled <= 0)
+				return;
+			sb.Draw(px, new Rectangle(r.X, r.Y, filled, r.Height), fill);
+			sb.Draw(px, new Rectangle(r.X, r.Y, filled, 1), Color.White * 0.35f);
+			sb.Draw(px, new Rectangle(r.X, r.Bottom - 1, filled, 1), Color.Black * 0.35f);
+		}
+
 		/// <summary>Repeats a texture over a rectangle (no stretching, so pixels stay crisp).</summary>
 		public static void Tile(SpriteBatch sb, Texture2D t, Rectangle r, Color color)
 		{
@@ -93,7 +152,10 @@ namespace RPGLeveling.Common.UI
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			Rectangle r = GetDimensions().ToRectangle();
-			sb.Draw(UIArt.Tex("Wood"), new Rectangle(r.X + 8, r.Y + 8, r.Width - 16, r.Height - 16), Color.White);
+			UIArt.Shadow(sb, r, 14, 0.75f, 5);
+			var wood = new Rectangle(r.X + 8, r.Y + 8, r.Width - 16, r.Height - 16);
+			sb.Draw(UIArt.Tex("Wood"), wood, Color.White);
+			UIArt.InnerShadow(sb, wood, 0.7f);
 			UIArt.Draw9(sb, UIArt.Tex("Frame"), r, 16, Color.White, false);
 		}
 	}
@@ -114,7 +176,16 @@ namespace RPGLeveling.Common.UI
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			bool hot = HoverTexture != null && (IsMouseHovering || (Highlight?.Invoke() ?? false));
-			UIArt.Draw9(sb, UIArt.Tex(hot ? HoverTexture : Texture), GetDimensions().ToRectangle(), Corner, Color.White);
+			var r = GetDimensions().ToRectangle();
+			var inside = new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6);
+			bool raised = Texture is "Card" or "Button";
+			if (raised)
+				UIArt.Shadow(sb, r, 5, 0.6f);
+			UIArt.Draw9(sb, UIArt.Tex(hot ? HoverTexture : Texture), r, Corner, Color.White);
+			if (raised || Texture == "Tab")
+				UIArt.Bevel(sb, inside, hot ? 1.2f : 0.9f);
+			else if (Texture == "Inset")
+				UIArt.InnerShadow(sb, inside, 0.8f);
 		}
 	}
 
