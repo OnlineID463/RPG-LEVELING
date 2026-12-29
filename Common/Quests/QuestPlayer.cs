@@ -18,7 +18,7 @@ namespace RPGLeveling.Common.Quests
 	{
 		public QuestDef Def;
 		public int Progress;
-		public bool Tracked, Done, Abandoned, Announced;
+		public bool Done, Abandoned, Announced;
 		/// <summary>Damar (23 Dec): quests are offers until picked up at the Guide; only accepted ones count and show in the Journal.</summary>
 		public bool Accepted;
 		/// <summary>Damar (25 Dec): the Guide passes this offer on today. Every offer can be picked up from the NPC who made it.</summary>
@@ -287,8 +287,7 @@ namespace RPGLeveling.Common.Quests
 				if (ready && !a.Announced)
 				{
 					a.Announced = true;
-					if (a.Tracked || a.Def.Kind != QuestKind.Fetch)
-						Main.NewText($"Quest ready: {a.Def.Name}. Hand it in to {HandInTo(a.Def)}.", new Color(150, 255, 120));
+					Main.NewText($"Quest ready: {a.Def.Name}. Hand it in to {HandInTo(a.Def)}.", new Color(150, 255, 120));
 				}
 				else if (!ready)
 					a.Announced = false;
@@ -451,7 +450,6 @@ namespace RPGLeveling.Common.Quests
 				}
 			}
 			a.Done = true;
-			a.Tracked = false;
 			TotalCompleted++;
 			Version++;
 			Player.GetModPlayer<Abilities.AbilityPlayer>().Add("questsDone");
@@ -534,10 +532,18 @@ namespace RPGLeveling.Common.Quests
 		// The last story step says it as the story's reward.
 		private static string TaxText(QuestDef q) => QuestTaxes.Boost(q) > 0 && !q.LastStep ? QuestTaxes.Text(QuestTaxes.Boost(q)) : null;
 
-		private static string RewardText(QuestDef q, string extra)
+		/// <summary>The experience a quest gives this player now, before the town bonus. It's a share of the current level, so it grows with you.</summary>
+		private static long BaseXP(LevelPlayer lp, QuestDef q, float mult)
+			=> (long)((lp.AtMaxLevel ? LevelPlayer.XPToNext(Cfg.MaxLevel) : lp.XPNeeded) * XPPercent(q) / 100.0 * Cfg.XPMultiplier * mult);
+
+		/// <summary>Damar (29 Dec): the exact experience instead of a percentage.</summary>
+		internal static string XPText(LevelPlayer lp, QuestDef q, float mult = 1f)
+			=> lp.XPBlocked is string why ? $"no XP ({why})" : $"{lp.WithTownBonus(BaseXP(lp, q, mult)):N0} XP";
+
+		private static string RewardText(QuestDef q, string extra, string xp = null)
 		{
 			var parts = new List<string>();
-			if (XPPercent(q) > 0) parts.Add($"{XPPercent(q)}% of a level");
+			if (XPPercent(q) > 0) parts.Add(xp ?? XPText(Main.LocalPlayer.GetModPlayer<LevelPlayer>(), q));
 			if (Coins(q) > 0) parts.Add(CoinText(Coins(q)));
 			if (GivesGem(q)) parts.Add("a gem");
 			if (q.LastStep) parts.Add(q.Chain.RewardName);
@@ -555,8 +561,8 @@ namespace RPGLeveling.Common.Quests
 		private string PayReward(QuestDef q, float mult)
 		{
 			var lp = Player.GetModPlayer<LevelPlayer>();
-			long level = lp.AtMaxLevel ? LevelPlayer.XPToNext(Cfg.MaxLevel) : lp.XPNeeded;
-			long xp = (long)(level * XPPercent(q) / 100.0 * Cfg.XPMultiplier * mult);
+			string xpText = XPText(lp, q, mult); // before a level-up changes it
+			long xp = BaseXP(lp, q, mult);
 			if (xp > 0)
 				lp.GainXP(xp);
 			int coins = (int)(Coins(q) * mult);
@@ -587,10 +593,10 @@ namespace RPGLeveling.Common.Quests
 				extra = string.Join(", ", dyes.Select(d => QuestChain.Name(d.Type, d.Count)));
 			}
 			if (mult <= 1f)
-				return RewardText(q, extra);
-			// Hidden streak: the numbers aren't shown, only the bigger reward.
+				return RewardText(q, extra, xpText);
+			// Hidden streak: it isn't explained, the reward is just bigger.
 			var parts = new List<string>();
-			if (XPPercent(q) > 0) parts.Add($"{XPPercent(q) * mult:0.#}% of a level");
+			if (XPPercent(q) > 0) parts.Add(xpText);
 			if (Coins(q) > 0) parts.Add(CoinText((long)(Coins(q) * mult)));
 			if (GivesGem(q)) parts.Add("a gem");
 			if (extra != null) parts.Add(extra);
@@ -614,9 +620,8 @@ namespace RPGLeveling.Common.Quests
 
 		// ---------- Journal actions ----------
 
-		public void ToggleTrack(ActiveQuest a) { a.Tracked = !a.Tracked; a.Announced = false; Version++; }
 
-		public void Abandon(ActiveQuest a) { a.Abandoned = true; a.Tracked = false; Version++; }
+		public void Abandon(ActiveQuest a) { a.Abandoned = true; Version++; }
 
 		// ---------- Saving ----------
 
@@ -633,7 +638,6 @@ namespace RPGLeveling.Common.Quests
 			{
 				["id"] = a.Def.Id,
 				["p"] = a.Progress,
-				["t"] = a.Tracked,
 				["d"] = a.Done,
 				["a"] = a.Abandoned,
 				["seen"] = a.Seen.ToList(),
@@ -662,7 +666,7 @@ namespace RPGLeveling.Common.Quests
 			{
 				if (!QuestData.ById.TryGetValue(t.GetString("id"), out var def))
 					continue; // a quest that no longer exists
-				var a = new ActiveQuest { Def = def, Progress = t.GetInt("p"), Tracked = t.GetBool("t"), Done = t.GetBool("d"), Abandoned = t.GetBool("a") };
+				var a = new ActiveQuest { Def = def, Progress = t.GetInt("p"), Done = t.GetBool("d"), Abandoned = t.GetBool("a") };
 				// 0.2.50 had no pick-up step: keep quests with progress, the rest become offers again.
 				a.Accepted = t.ContainsKey("acc") ? t.GetBool("acc") : a.Progress > 0 || a.Done;
 				a.AtGuide = t.GetBool("guide");

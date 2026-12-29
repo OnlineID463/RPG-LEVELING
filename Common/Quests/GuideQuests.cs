@@ -76,8 +76,8 @@ namespace RPGLeveling.Common.Quests
 			}
 			qp.Fill();
 
-			// A ready quest is handed in first (tracked ones before the rest), like the Angler taking your fish.
-			var ready = qp.Board.Where(qp.IsReady).OrderByDescending(a => a.Tracked).FirstOrDefault();
+			// A ready quest is handed in first like the Angler taking your fish.
+			var ready = qp.Board.FirstOrDefault(qp.IsReady);
 			if (ready != null)
 			{
 				string who = QuestPlayer.RequesterName(ready.Def);

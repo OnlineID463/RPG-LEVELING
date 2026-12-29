@@ -1019,7 +1019,7 @@ namespace RPGLeveling.Common.UI
 				list.Clear();
 				if (ReadOnly || !Quests.QuestPlayer.Enabled)
 					return;
-				var order = qp.Board.Where(a => a.Accepted).OrderBy(a => a.Open ? (a.Tracked ? 0 : 1) : 2).ToList();
+				var order = qp.Board.Where(a => a.Accepted).OrderBy(a => a.Open ? 0 : 1).ToList();
 				foreach (var a in order)
 					list.Add(new QuestCard(a));
 				if (order.Count == 0)
@@ -1962,12 +1962,12 @@ namespace RPGLeveling.Common.UI
 		}
 	}
 
-	/// <summary>One quest in the Journal: who asked, what for, a progress bar, and Track / Abandon buttons.</summary>
+	/// <summary>One quest in the Journal: who asked, what for, a progress bar, and an Abandon button.</summary>
 	public class QuestCard : Terraria.UI.UIElement
 	{
 		private readonly Quests.ActiveQuest quest;
 		private readonly System.Collections.Generic.List<string> about;
-		private Microsoft.Xna.Framework.Rectangle trackRect, abandonRect;
+		private Microsoft.Xna.Framework.Rectangle abandonRect;
 
 		public QuestCard(Quests.ActiveQuest quest)
 		{
@@ -1985,24 +1985,19 @@ namespace RPGLeveling.Common.UI
 			if (!quest.Open || LevelingMenu.ReadOnly)
 				return;
 			var m = evt.MousePosition.ToPoint();
-			if (trackRect.Contains(m))
-			{
-				QP.ToggleTrack(quest);
-				Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuTick);
-			}
-			else if (abandonRect.Contains(m))
+			if (abandonRect.Contains(m))
 			{
 				QP.Abandon(quest);
 				Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuClose);
 			}
 		}
 
-		private static void Button(Microsoft.Xna.Framework.Graphics.SpriteBatch sb, Microsoft.Xna.Framework.Rectangle r, string text, bool on)
+		private static void Button(Microsoft.Xna.Framework.Graphics.SpriteBatch sb, Microsoft.Xna.Framework.Rectangle r, string text)
 		{
 			bool hover = r.Contains(Terraria.Main.MouseScreen.ToPoint());
-			UIArt.Raised(sb, r, on ? new Microsoft.Xna.Framework.Color(226, 184, 90) : hover ? new Microsoft.Xna.Framework.Color(88, 64, 34) : new Microsoft.Xna.Framework.Color(62, 45, 25), hover ? 1.4f : 1f);
+			UIArt.Raised(sb, r, hover ? new Microsoft.Xna.Framework.Color(88, 64, 34) : new Microsoft.Xna.Framework.Color(62, 45, 25), hover ? 1.4f : 1f);
 			var size = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * 0.62f;
-			Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.Center.X - size.X / 2f, r.Y + 3), on ? new Microsoft.Xna.Framework.Color(40, 26, 10) : UIArt.Gold, 0.62f);
+			Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.Center.X - size.X / 2f, r.Y + 3), UIArt.Gold, 0.62f);
 		}
 
 		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
@@ -2014,9 +2009,7 @@ namespace RPGLeveling.Common.UI
 			var font = Terraria.GameContent.FontAssets.MouseText.Value;
 			bool open = quest.Open;
 			bool ready = qp.IsReady(quest);
-			UIArt.Raised(sb, r, quest.Tracked ? new Microsoft.Xna.Framework.Color(64, 48, 22) : open ? new Microsoft.Xna.Framework.Color(44, 33, 20) : new Microsoft.Xna.Framework.Color(26, 20, 14), open ? 1f : 0.6f);
-			if (quest.Tracked)
-				sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(r.X, r.Y, 3, r.Height), UIArt.Gold);
+			UIArt.Raised(sb, r, open ? new Microsoft.Xna.Framework.Color(44, 33, 20) : new Microsoft.Xna.Framework.Color(26, 20, 14), open ? 1f : 0.6f);
 
 			// The asking NPC's head.
 			int npcType = Quests.QuestPlayer.RequesterType(def);
@@ -2031,13 +2024,9 @@ namespace RPGLeveling.Common.UI
 			// Buttons (open quests only).
 			int bw = 66, bh = 20;
 			abandonRect = new Microsoft.Xna.Framework.Rectangle(r.Right - 8 - bw, r.Y + 6, bw, bh);
-			trackRect = new Microsoft.Xna.Framework.Rectangle(abandonRect.X - 6 - bw, r.Y + 6, bw, bh);
-			float textRight = open && !LevelingMenu.ReadOnly ? trackRect.X - 8 : r.Right - 8;
+			float textRight = open && !LevelingMenu.ReadOnly ? abandonRect.X - 8 : r.Right - 8;
 			if (open && !LevelingMenu.ReadOnly)
-			{
-				Button(sb, trackRect, quest.Tracked ? "Tracked" : "Track", quest.Tracked);
-				Button(sb, abandonRect, "Abandon", false);
-			}
+				Button(sb, abandonRect, "Abandon");
 
 			// Title, shrunk to fit.
 			float left = r.X + 48;
@@ -2093,7 +2082,7 @@ namespace RPGLeveling.Common.UI
 					Terraria.Utils.DrawBorderString(sb, status, new Microsoft.Xna.Framework.Vector2(left, r.Bottom - 22), statusColor, 0.62f);
 			}
 
-			if (IsMouseHovering && !trackRect.Contains(Terraria.Main.MouseScreen.ToPoint()) && !abandonRect.Contains(Terraria.Main.MouseScreen.ToPoint()))
+			if (IsMouseHovering && !abandonRect.Contains(Terraria.Main.MouseScreen.ToPoint()))
 			{
 				int asker = def.Requesters[0];
 				string tip = Terraria.ID.NPCID.Sets.IsTownPet[asker] || Terraria.ID.NPCID.Sets.IsTownSlime[asker] ? def.Voice : $"\"{def.Voice}\""; // pets and slimes can't talk

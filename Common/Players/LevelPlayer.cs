@@ -149,16 +149,24 @@ namespace RPGLeveling.Common.Players
 			GainXP((long)(level * Cfg.AnglerQuestPercentOfLevel / 100.0 * insight * Cfg.XPMultiplier));
 		}
 
+		/// <summary>Why no experience can be earned right now, or null.</summary>
+		public string XPBlocked => ImbueTotals[(int)ImbueType.Stasis] > 0f ? "Stasis gem" : Synced ? "synced to world cap"
+			: !AtMaxLevel && Level >= CurrentLevelCap && XP >= XPNeeded ? "level cap reached" : null;
+
+		/// <summary>People Person: +1% XP per town NPC nearby.</summary>
+		public long WithTownBonus(long amount)
+		{
+			int town = Player.GetModPlayer<Abilities.TradeoffAbilitiesPlayer>().TownNPCsNear();
+			return town > 0 ? (long)Math.Ceiling(amount * (1f + 0.01f * town)) : amount;
+		}
+
 		public void GainXP(long amount)
 		{
 			// A Stasis gem in any gear in use stops all experience, Insight included.
 			if (amount <= 0 || ImbueTotals[(int)ImbueType.Stasis] > 0f || Synced)
 				return;
 
-			// People Person: +1% XP per town NPC nearby.
-			int town = Player.GetModPlayer<Abilities.TradeoffAbilitiesPlayer>().TownNPCsNear();
-			if (town > 0)
-				amount = (long)Math.Ceiling(amount * (1f + 0.01f * town));
+			amount = WithTownBonus(amount);
 
 			// A floating "+X XP" number over the player, like vanilla damage numbers.
 			if (Player.whoAmI == Main.myPlayer && Main.netMode != NetmodeID.Server && LevelingClientConfig.Instance.ShowXPPopups)
