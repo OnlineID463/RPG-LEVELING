@@ -84,15 +84,26 @@ namespace RPGLeveling.Common.UI
 			sb.Draw(px, new Rectangle(r.X, r.Bottom - 1, r.Width, 1), Color.Black * (0.45f * strength));
 		}
 
-		/// <summary>A raised row or small button in one colour, with a thin dark outline and a shadow.</summary>
-		public static void Raised(SpriteBatch sb, Rectangle r, Color fill, float strength = 1f)
+		/// <summary>Any of the menu's framed boxes with its shading. The one way they're all drawn, so rows match across tabs.</summary>
+		public static void Box(SpriteBatch sb, Rectangle r, string texture, string hoverTexture, bool hot, int corner = 8)
 		{
-			Texture2D px = TextureAssets.MagicPixel.Value;
-			Shadow(sb, r, 5, 0.6f * strength);
-			sb.Draw(px, r, new Color(12, 8, 5));
-			var inner = new Rectangle(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2);
-			sb.Draw(px, inner, fill);
-			Bevel(sb, inner, strength);
+			var inside = new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6);
+			bool raised = texture is "Card" or "Button";
+			if (raised)
+				Shadow(sb, r, 5, 0.6f);
+			Draw9(sb, Tex(hot ? hoverTexture : texture), r, corner, Color.White);
+			if (raised || texture == "Tab")
+				Bevel(sb, inside, hot ? 1.2f : 0.9f);
+			else if (texture == "Inset")
+				InnerShadow(sb, inside, 0.8f);
+		}
+
+		/// <summary>A card row drawn by hand: gold rim under the mouse, darker when it's finished or not earned.</summary>
+		public static void CardRow(SpriteBatch sb, Rectangle r, bool hover, bool dim)
+		{
+			Box(sb, r, "Card", "CardHover", hover);
+			if (dim)
+				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6), new Color(8, 6, 10) * 0.4f);
 		}
 
 		/// <summary>A thin groove for a progress bar or tick box, with its filled part standing out a little.</summary>
@@ -176,16 +187,7 @@ namespace RPGLeveling.Common.UI
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			bool hot = HoverTexture != null && (IsMouseHovering || (Highlight?.Invoke() ?? false));
-			var r = GetDimensions().ToRectangle();
-			var inside = new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6);
-			bool raised = Texture is "Card" or "Button";
-			if (raised)
-				UIArt.Shadow(sb, r, 5, 0.6f);
-			UIArt.Draw9(sb, UIArt.Tex(hot ? HoverTexture : Texture), r, Corner, Color.White);
-			if (raised || Texture == "Tab")
-				UIArt.Bevel(sb, inside, hot ? 1.2f : 0.9f);
-			else if (Texture == "Inset")
-				UIArt.InnerShadow(sb, inside, 0.8f);
+			UIArt.Box(sb, GetDimensions().ToRectangle(), Texture, HoverTexture, hot, Corner);
 		}
 	}
 
@@ -771,10 +773,7 @@ namespace RPGLeveling.Common.UI
 		protected override void DrawSelf(SpriteBatch sb)
 		{
 			Rectangle r = GetDimensions().ToRectangle();
-			sb.Draw(TextureAssets.MagicPixel.Value, r, new Color(18, 12, 7));
-			int w = (int)(r.Width * MathHelper.Clamp(fill(), 0f, 1f));
-			if (w > 0)
-				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(r.X, r.Y, w, r.Height), FillColor);
+			UIArt.Groove(sb, r, (int)(r.Width * MathHelper.Clamp(fill(), 0f, 1f)), FillColor);
 		}
 	}
 

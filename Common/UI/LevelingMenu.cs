@@ -1824,7 +1824,7 @@ namespace RPGLeveling.Common.UI
 			if (earned && IsMouseHovering && !LevelingMenu.ReadOnly)
 				HoverBox.Set(on ? "Click to turn this banner's effects off" : "Click to turn this banner's effects on");
 			var px = Terraria.GameContent.TextureAssets.MagicPixel.Value;
-			UIArt.Raised(sb, r, on ? new Microsoft.Xna.Framework.Color(70, 52, 20) : earned ? new Microsoft.Xna.Framework.Color(44, 34, 20) : new Microsoft.Xna.Framework.Color(30, 22, 14), IsMouseHovering && earned ? 1.4f : on ? 1f : earned ? 0.8f : 0.5f);
+			UIArt.CardRow(sb, r, IsMouseHovering && earned, !on);
 
 			Terraria.Main.instance.LoadItem(ItemType);
 			var tex = Terraria.GameContent.TextureAssets.Item[ItemType].Value;
@@ -1937,7 +1937,7 @@ namespace RPGLeveling.Common.UI
 			var font = Terraria.GameContent.FontAssets.MouseText.Value;
 			int done = qp.StepsDone(chain);
 			bool finished = done >= chain.Steps.Count;
-			UIArt.Raised(sb, r, finished ? new Microsoft.Xna.Framework.Color(26, 20, 14) : new Microsoft.Xna.Framework.Color(24, 34, 44), finished ? 0.6f : 1f);
+			UIArt.CardRow(sb, r, IsMouseHovering, finished);
 			var green = new Microsoft.Xna.Framework.Color(150, 255, 120);
 			void Line(string text, float y, Microsoft.Xna.Framework.Color c, float scale)
 			{
@@ -1995,9 +1995,9 @@ namespace RPGLeveling.Common.UI
 		private static void Button(Microsoft.Xna.Framework.Graphics.SpriteBatch sb, Microsoft.Xna.Framework.Rectangle r, string text)
 		{
 			bool hover = r.Contains(Terraria.Main.MouseScreen.ToPoint());
-			UIArt.Raised(sb, r, hover ? new Microsoft.Xna.Framework.Color(88, 64, 34) : new Microsoft.Xna.Framework.Color(62, 45, 25), hover ? 1.4f : 1f);
+			UIArt.Box(sb, r, "Button", "ButtonHover", hover);
 			var size = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * 0.62f;
-			Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.Center.X - size.X / 2f, r.Y + 3), UIArt.Gold, 0.62f);
+			Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.Center.X - size.X / 2f, r.Y + 4), UIArt.Gold, 0.62f);
 		}
 
 		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
@@ -2009,21 +2009,22 @@ namespace RPGLeveling.Common.UI
 			var font = Terraria.GameContent.FontAssets.MouseText.Value;
 			bool open = quest.Open;
 			bool ready = qp.IsReady(quest);
-			UIArt.Raised(sb, r, open ? new Microsoft.Xna.Framework.Color(44, 33, 20) : new Microsoft.Xna.Framework.Color(26, 20, 14), open ? 1f : 0.6f);
+			UIArt.CardRow(sb, r, IsMouseHovering, !open);
 
-			// The asking NPC's head.
+			// The asking NPC's head, in the same round frame as the icons on the other tabs.
+			sb.Draw(UIArt.Tex("IconBubble"), new Microsoft.Xna.Framework.Rectangle(r.X + 5, r.Y + 7, 38, 38), Microsoft.Xna.Framework.Color.White * (open ? 1f : 0.6f));
 			int npcType = Quests.QuestPlayer.RequesterType(def);
 			int head = Terraria.NPC.TypeToDefaultHeadIndex(npcType);
 			if (head >= 0 && head < Terraria.GameContent.TextureAssets.NpcHead.Length)
 			{
 				var tex = Terraria.GameContent.TextureAssets.NpcHead[head].Value;
-				float sc = System.Math.Min(32f / tex.Width, 32f / tex.Height);
+				float sc = System.Math.Min(1f, System.Math.Min(28f / tex.Width, 28f / tex.Height));
 				sb.Draw(tex, new Microsoft.Xna.Framework.Vector2(r.X + 24, r.Y + 26), null, Microsoft.Xna.Framework.Color.White * (open ? 1f : 0.5f), 0f, tex.Size() / 2f, sc, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
 			}
 
 			// Buttons (open quests only).
-			int bw = 66, bh = 20;
-			abandonRect = new Microsoft.Xna.Framework.Rectangle(r.Right - 8 - bw, r.Y + 6, bw, bh);
+			int bw = 68, bh = 22;
+			abandonRect = new Microsoft.Xna.Framework.Rectangle(r.Right - 9 - bw, r.Y + 7, bw, bh);
 			float textRight = open && !LevelingMenu.ReadOnly ? abandonRect.X - 8 : r.Right - 8;
 			if (open && !LevelingMenu.ReadOnly)
 				Button(sb, abandonRect, "Abandon");
@@ -2073,7 +2074,8 @@ namespace RPGLeveling.Common.UI
 				if (open)
 				{
 					var box = new Microsoft.Xna.Framework.Rectangle((int)left, r.Bottom - 22, 14, 14);
-					UIArt.Groove(sb, box, 0, default);
+					sb.Draw(px, box, UIArt.Gold);
+					sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(box.X + 1, box.Y + 1, 12, 12), new Microsoft.Xna.Framework.Color(20, 14, 9));
 					if (ready)
 						sb.Draw(px, new Microsoft.Xna.Framework.Rectangle(box.X + 3, box.Y + 3, 8, 8), new Microsoft.Xna.Framework.Color(150, 255, 120));
 					Terraria.Utils.DrawBorderString(sb, status, new Microsoft.Xna.Framework.Vector2(left + 22, r.Bottom - 22), statusColor, 0.62f);
