@@ -578,7 +578,7 @@ namespace RPGLeveling.Common.Players
 
 		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter || FargosBosses.IsDummy(target))
+			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter || ModSupport.IsDummy(target))
 				return;
 			if (IsSummonHit(proj, out Proficiency.ProficiencyGlobalProjectile g) && g.SourceItem != null)
 			{
@@ -649,7 +649,7 @@ namespace RPGLeveling.Common.Players
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter || FargosBosses.IsDummy(target))
+			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter || ModSupport.IsDummy(target))
 				return;
 
 			float steal = Math.Min(Imbue(ImbueType.Lifesteal) + Res(ResonanceType.Lifesteal) * 0.001f, ImbueCap(ImbueType.Lifesteal));

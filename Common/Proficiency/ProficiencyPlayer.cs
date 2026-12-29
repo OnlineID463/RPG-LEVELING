@@ -251,7 +251,7 @@ namespace RPGLeveling.Common.Proficiency
 			if (type == null || Player.whoAmI != Main.myPlayer)
 				return;
 			if (target.friendly || target.immortal || target.dontTakeDamage || target.CountsAsACritter || target.lifeMax <= 5
-				|| NPCs.FargosBosses.IsDummy(target) || target.SpawnedFromStatue)
+				|| NPCs.ModSupport.IsDummy(target) || target.SpawnedFromStatue)
 				return;
 
 			float speed = Math.Clamp(useTicks / Math.Max(1f, Cfg.ProficiencyStandardUseTicks),

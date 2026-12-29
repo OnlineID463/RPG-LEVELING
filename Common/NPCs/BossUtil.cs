@@ -6,8 +6,8 @@ namespace RPGLeveling.Common.NPCs
 	/// <summary>Small questions about bosses that several parts of the mod ask.</summary>
 	public static class BossUtil
 	{
-		/// <summary>A boss, counting Fargo's Champions, which aren't flagged as bosses in their own mod.</summary>
-		public static bool IsBoss(NPC npc) => npc.boss && !FargosBosses.IsPart(npc.type) || FargosBosses.IsBoss(npc.type);
+		/// <summary>A boss, counting those an add-on lists that aren't flagged as bosses in their own mod.</summary>
+		public static bool IsBoss(NPC npc) => npc.boss && !ModSupport.IsPart(npc.type) || ModSupport.IsBoss(npc.type);
 
 		/// <summary>The main NPC of a listed boss (not a part).</summary>
 		public static bool IsMainBoss(NPC npc) => npc.boss && MobLevels.BossKey(npc.type) != null && !LevelGlobalNPC.IsBossPart(npc);

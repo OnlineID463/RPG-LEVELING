@@ -129,8 +129,8 @@ namespace RPGLeveling.Common
 		public static int? BossLevel(NPC npc)
 		{
 			var cfg = LevelingConfig.Instance;
-			if (NPCs.FargosBosses.Level(npc.type) is int fargos)
-				return fargos;
+			if (NPCs.ModSupport.Level(npc.type) is int modded)
+				return modded;
 			string key = BossKey(npc.type);
 			if (key == null)
 			{
@@ -165,9 +165,9 @@ namespace RPGLeveling.Common
 			string key = BossKey(npc.type);
 			bool boss = global::RPGLeveling.Common.NPCs.LevelGlobalNPC.IsBossLike(npc);
 			float damage = key != null ? BossFactor(LevelingConfig.Instance.BossDamage, key, level) : DamageMultiplier(level, boss);
-			// Eternity Mode's boss attacks are harder to dodge, so only part of our extra damage applies there (Damar, 29 Dec).
-			if (damage > 1f && (boss || key != null) && global::RPGLeveling.Common.NPCs.FargosBosses.Eternity)
-				damage = 1f + (damage - 1f) * LevelingConfig.Instance.EternityBossDamagePercent / 100f;
+			// An add-on can ask for less of our extra damage, for a mod that already makes bosses harder.
+			if (damage > 1f && (boss || key != null) && global::RPGLeveling.Common.NPCs.ModSupport.BossDamageShare is { } share)
+				damage = 1f + (damage - 1f) * share();
 			return damage;
 		}
 

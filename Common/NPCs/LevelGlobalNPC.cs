@@ -56,25 +56,24 @@ namespace RPGLeveling.Common.NPCs
 
 		public override bool InstancePerEntity => true;
 
-		private float eternityHealth = 1f;
-
-		public override void SetDefaults(NPC npc) => eternityHealth = FargosBosses.EternityHealth(npc);
-
 		/// <summary>
-		/// Our level health for this NPC. Eternity Mode gives bosses extra health of its own, so there a boss ends up with the
-		/// bigger of the two boosts instead of both multiplied (Damar, 29 Dec).
+		/// Our level health for this NPC. If another mod has already given a boss extra health, it ends up with the bigger of
+		/// the two boosts instead of both multiplied (Damar, 29 Dec).
 		/// </summary>
 		private float LevelHealth(NPC npc)
 		{
 			float ours = MobLevels.HealthFor(npc, Level);
-			return eternityHealth > 1f && IsBossLike(npc) ? Math.Max(1f, ours / eternityHealth) : ours;
+			if (ModSupport.BossHealthAlready == null || !IsBossLike(npc))
+				return ours;
+			float already = ModSupport.BossHealthAlready(npc);
+			return already > 1f ? Math.Max(1f, ours / already) : ours;
 		}
 
 		private static LevelingConfig Cfg => LevelingConfig.Instance;
 
 		public static int LevelOf(NPC npc) => npc.TryGetGlobalNPC(out LevelGlobalNPC g) ? g.Level : 0;
 
-		public static bool IsBossPart(NPC npc) => MobLevels.BossPartTypes.Contains(npc.type) || FargosBosses.IsPart(npc.type);
+		public static bool IsBossPart(NPC npc) => MobLevels.BossPartTypes.Contains(npc.type) || ModSupport.IsPart(npc.type);
 
 		/// <summary>
 		/// Damar 23 Dec: a boss has less health for each level the players fighting it are under the current level cap
@@ -85,8 +84,8 @@ namespace RPGLeveling.Common.NPCs
 			if (!IsBossLike(npc) || Cfg.BossHealthOffPerLevelUnderCap <= 0f)
 				return 1f;
 			int cap = Progression.LevelCap(Progression.CurrentTier);
-			// The extra levels Fargo's Souls adds don't make a level 80 player "under the cap" for bosses made for level 80.
-			if (FargosBosses.Loaded)
+			// Extra levels from an add-on don't make a level 80 player "under the cap" for bosses made for level 80.
+			if (ModSupport.ExtraLevels > 0)
 				cap = Math.Min(cap, Math.Max(Cfg.MaxLevel, Level));
 			float gap = 0f, near = 0f, all = 0f;
 			int nNear = 0, nAll = 0;
@@ -111,7 +110,7 @@ namespace RPGLeveling.Common.NPCs
 		public static bool IsBossLike(NPC npc) => BossUtil.IsBoss(npc) || IsBossPart(npc);
 
 		private static bool CanHaveLevel(NPC npc) =>
-			!npc.friendly && !npc.townNPC && !npc.CountsAsACritter && npc.lifeMax > 5 && !FargosBosses.IsDummy(npc);
+			!npc.friendly && !npc.townNPC && !npc.CountsAsACritter && npc.lifeMax > 5 && !ModSupport.IsDummy(npc);
 
 		public override void OnSpawn(NPC npc, IEntitySource source) => Assign(npc, source, alive: true);
 
@@ -177,7 +176,7 @@ namespace RPGLeveling.Common.NPCs
 				return;
 			// Taken before any health changes, so an Elite still spawns at full health.
 			float lifeFraction = npc.lifeMax > 0 ? Math.Clamp((float)npc.life / npc.lifeMax, 0.01f, 1f) : 1f;
-			if (!IsBossLike(npc) && FargosBosses.Level(npc.type) == null && npc.realLife < 0 && !(source is EntitySource_Parent { Entity: NPC })
+			if (!IsBossLike(npc) && ModSupport.Level(npc.type) == null && npc.realLife < 0 && !(source is EntitySource_Parent { Entity: NPC })
 				&& Main.rand.NextFloat() * 100f < Cfg.EliteChancePercent)
 			{
 				Elite = true;
