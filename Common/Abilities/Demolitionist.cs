@@ -32,7 +32,7 @@ namespace RPGLeveling.Common.Abilities
 		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			if (Player.whoAmI == Main.myPlayer && target.life <= 0 && target.lifeMax > 5 && !target.friendly && !target.SpawnedFromStatue
-				&& target.type != NPCID.TargetDummy && IsOwnExplosive(proj, Player.whoAmI))
+				&& !NPCs.FargosBosses.IsDummy(target) && IsOwnExplosive(proj, Player.whoAmI))
 				Player.GetModPlayer<AbilityPlayer>().Add("explosiveKills");
 		}
 	}

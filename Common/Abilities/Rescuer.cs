@@ -47,7 +47,7 @@ namespace RPGLeveling.Common.Abilities
 		private static bool BossAlive()
 		{
 			foreach (NPC n in Main.ActiveNPCs)
-				if (n.boss || n.type is NPCID.EaterofWorldsHead)
+				if (NPCs.BossUtil.IsBoss(n) || n.type is NPCID.EaterofWorldsHead)
 					return true;
 			return false;
 		}

@@ -272,6 +272,10 @@ namespace RPGLeveling.Common.Configs
 		[Range(10, 200)]
 		public int MaxLevel;
 
+		[DefaultValue(20)]
+		[Range(0, 100)]
+		public int FargosExtraLevels;
+
 		[DefaultValue(2)]
 		[Range(1, 10)]
 		public int PointsPerLevel;
@@ -609,6 +613,8 @@ namespace RPGLeveling.Common.Configs
 
 		public BossLevels Bosses = new();
 
+		public FargosBossLevels FargosBosses = new();
+
 		// Damar (20 Dec, balancing): retuned from the balancing model; renamed from BossHealth so old saved values drop.
 		public BossHealthPercents BossHealthByBoss = new(); // renamed 20 Dec (v0.2.37) so older saved values drop
 
@@ -882,6 +888,35 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(160)] [Range(50, 2000)] public int EmpressOfLight;
 		[DefaultValue(160)] [Range(50, 2000)] public int LunaticCultist;
 		[DefaultValue(160)] [Range(50, 2000)] public int MoonLord;
+	}
+
+	/// <summary>Levels of the bosses of Fargo's Souls, in the order that mod lists them.</summary>
+	public class FargosBossLevels
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is FargosBossLevels other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(6)] [Range(1, 200)] public int TrojanSquirrel;
+		[DefaultValue(12)] [Range(1, 200)] public int Escarghost;
+		[DefaultValue(13)] [Range(1, 200)] public int Tyrantlion;
+		[DefaultValue(14)] [Range(1, 200)] public int CursedCoffin;
+		[DefaultValue(17)] [Range(1, 200)] public int DragonSnatcher;
+		[DefaultValue(29)] [Range(1, 200)] public int Deviantt;
+		[DefaultValue(38)] [Range(1, 200)] public int BanishedBaron;
+		[DefaultValue(50)] [Range(1, 200)] public int Lifelight;
+		[DefaultValue(80)] [Range(1, 200)] public int ChampionOfTimber;
+		[DefaultValue(84)] [Range(1, 200)] public int ChampionOfTerra;
+		[DefaultValue(88)] [Range(1, 200)] public int ChampionOfEarth;
+		[DefaultValue(92)] [Range(1, 200)] public int ChampionOfNature;
+		[DefaultValue(96)] [Range(1, 200)] public int ChampionOfLife;
+		[DefaultValue(100)] [Range(1, 200)] public int ChampionOfShadow;
+		[DefaultValue(104)] [Range(1, 200)] public int ChampionOfSpirit;
+		[DefaultValue(108)] [Range(1, 200)] public int ChampionOfWill;
+		[DefaultValue(112)] [Range(1, 200)] public int Eridanus;
+		[DefaultValue(116)] [Range(1, 200)] public int Abominationn;
+		[DefaultValue(120)] [Range(1, 200)] public int Mutant;
 	}
 
 	public class BossLevels

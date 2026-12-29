@@ -66,11 +66,15 @@ namespace RPGLeveling.Common
 			_ => "the Moon Lord",
 		};
 
+		/// <summary>The highest level there is: the config's, plus 20 with Fargo's Souls, whose last bosses come after the Moon Lord
+		/// (Damar, 29 Dec: "raise the cap to 100"). The caps before the Moon Lord don't move.</summary>
+		public static int MaxLevel => LevelingConfig.Instance.MaxLevel + (NPCs.FargosBosses.Loaded ? LevelingConfig.Instance.FargosExtraLevels : 0);
+
 		public static int LevelCap(int tier)
 		{
 			var cfg = LevelingConfig.Instance;
 			if (!cfg.ProgressionLevelCap || tier >= MaxTier)
-				return cfg.MaxLevel;
+				return MaxLevel;
 			return Math.Clamp((int)Math.Round(LevelCapByTier[tier] * cfg.MaxLevel / 80.0), 1, cfg.MaxLevel);
 		}
 

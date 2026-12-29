@@ -38,7 +38,7 @@ namespace RPGLeveling.Common.Abilities
 			if (Kills < KillsNeeded)
 				Kills++;
 			// A boss can't be raised, so the ghost waits for the next normal enemy.
-			if (Kills < KillsNeeded || target.boss || NPCID.Sets.ShouldBeCountedAsBoss[target.type] || (target.realLife >= 0 && Main.npc[target.realLife].boss))
+			if (Kills < KillsNeeded || NPCs.LevelGlobalNPC.IsBossLike(target) || NPCID.Sets.ShouldBeCountedAsBoss[target.type] || (target.realLife >= 0 && Main.npc[target.realLife].boss))
 				return;
 			Kills = 0;
 			int ghost = ModContent.ProjectileType<RaisedGhost>();

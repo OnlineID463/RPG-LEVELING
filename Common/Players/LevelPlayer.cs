@@ -48,14 +48,14 @@ namespace RPGLeveling.Common.Players
 			(long)Math.Round(MobLevels.KillXP(level) * (Cfg.KillsPerLevelBase + Cfg.KillsPerLevelGrowth * Math.Max(1, level)));
 
 		public long XPNeeded => XPToNext(Level);
-		public bool AtMaxLevel => Level >= Cfg.MaxLevel;
+		public bool AtMaxLevel => Level >= Progression.MaxLevel;
 		public int CurrentLevelCap => Progression.LevelCap(Progression.CurrentTier);
 		public int CurrentStatCap => Progression.StatCap(Progression.CurrentTier);
 		public int TotalPoints => (Level - 1) * Cfg.PointsPerLevel;
 		public int UnspentPoints => TotalPoints - Stats.Sum();
 		public int UnspentResonance => ResonanceEarned - Resonance.Sum();
 		/// <summary>Each Resonance point costs a few max-level level-ups, and every point costs more than the last.</summary>
-		public long ResonanceXPNeeded => (long)(XPToNext(Cfg.MaxLevel) * Cfg.ResonanceXPCost * (1 + ResonanceEarned * Cfg.AscensionCostGrowthPercent / 100.0));
+		public long ResonanceXPNeeded => (long)(XPToNext(Progression.MaxLevel) * Cfg.ResonanceXPCost * (1 + ResonanceEarned * Cfg.AscensionCostGrowthPercent / 100.0));
 
 		/// <summary>
 		/// Damar (18 Dec): with "Sync levels to the world cap" on, a character above this world's level cap plays at the cap.
@@ -143,7 +143,7 @@ namespace RPGLeveling.Common.Players
 		{
 			if (Player.whoAmI != Main.myPlayer || Cfg.AnglerQuestPercentOfLevel <= 0)
 				return;
-			long level = AtMaxLevel ? XPToNext(Cfg.MaxLevel) : XPNeeded;
+			long level = AtMaxLevel ? XPToNext(Progression.MaxLevel) : XPNeeded;
 			float insight = 1f + Imbue(ImbueType.Experience);
 			insight *= 1f + FishingWebBonus;
 			GainXP((long)(level * Cfg.AnglerQuestPercentOfLevel / 100.0 * insight * Cfg.XPMultiplier));
@@ -188,7 +188,7 @@ namespace RPGLeveling.Common.Players
 
 		private void TryLevelUp()
 		{
-			int cap = Math.Min(CurrentLevelCap, Cfg.MaxLevel);
+			int cap = Math.Min(CurrentLevelCap, Progression.MaxLevel);
 			int gained = 0;
 			while (Level < cap && XP >= XPNeeded)
 			{
@@ -578,7 +578,7 @@ namespace RPGLeveling.Common.Players
 
 		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter)
+			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter || FargosBosses.IsDummy(target))
 				return;
 			if (IsSummonHit(proj, out Proficiency.ProficiencyGlobalProjectile g) && g.SourceItem != null)
 			{
@@ -635,11 +635,11 @@ namespace RPGLeveling.Common.Players
 		{
 			modifiers.CritDamage += Imbue(ImbueType.CritDamage) + Res(ResonanceType.CritDamage) * 0.02f;
 
-			if (target.boss || LevelGlobalNPC.IsBossPart(target))
+			if (LevelGlobalNPC.IsBossLike(target))
 				modifiers.FinalDamage *= 1f + Res(ResonanceType.BossSlayer) * 0.01f;
 
 			// Fighting above your level: your hits are weaker.
-			int gap = LevelGlobalNPC.LevelOf(target) - EffectiveLevel;
+			int gap = Math.Min(LevelGlobalNPC.LevelOf(target), Progression.MaxLevel) - EffectiveLevel; // no penalty for levels nobody can reach
 			if (Cfg.EnableMobLevels && gap > 0)
 			{
 				float penalty = Math.Min(gap * Cfg.UnderlevelDamageDealtPenaltyPercentPerLevel, Cfg.UnderlevelDamageDealtMaxPenaltyPercent) / 100f;
@@ -649,7 +649,7 @@ namespace RPGLeveling.Common.Players
 
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter)
+			if (Player.whoAmI != Main.myPlayer || target.friendly || target.immortal || target.CountsAsACritter || FargosBosses.IsDummy(target))
 				return;
 
 			float steal = Math.Min(Imbue(ImbueType.Lifesteal) + Res(ResonanceType.Lifesteal) * 0.001f, ImbueCap(ImbueType.Lifesteal));
@@ -677,7 +677,7 @@ namespace RPGLeveling.Common.Players
 
 		private float DamageTakenMultiplier(int mobLevel)
 		{
-			int gap = mobLevel - EffectiveLevel;
+			int gap = Math.Min(mobLevel, Progression.MaxLevel) - EffectiveLevel;
 			if (!Cfg.EnableMobLevels || gap <= 0)
 				return 1f;
 			// The first few levels of gap are mild; every level past that hurts a lot more.

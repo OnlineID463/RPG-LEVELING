@@ -251,7 +251,7 @@ namespace RPGLeveling.Common.Proficiency
 			if (type == null || Player.whoAmI != Main.myPlayer)
 				return;
 			if (target.friendly || target.immortal || target.dontTakeDamage || target.CountsAsACritter || target.lifeMax <= 5
-				|| target.type == NPCID.TargetDummy || target.SpawnedFromStatue)
+				|| NPCs.FargosBosses.IsDummy(target) || target.SpawnedFromStatue)
 				return;
 
 			float speed = Math.Clamp(useTicks / Math.Max(1f, Cfg.ProficiencyStandardUseTicks),
@@ -406,7 +406,7 @@ namespace RPGLeveling.Common.Proficiency
 
 			float targetLife = target.lifeMax > 0 ? (float)target.life / target.lifeMax : 1f;
 			float tiles = Vector2.Distance(Player.Center, target.Center) / 16f;
-			if (target.boss || NPCID.Sets.ShouldBeCountedAsBoss[target.type])
+			if (NPCs.BossUtil.IsBoss(target) || NPCID.Sets.ShouldBeCountedAsBoss[target.type])
 				damage += V(t, mask, NodeEffect.BossDamage);
 			if (targetLife < 0.25f)
 				damage += Value(t, NodeEffect.FinisherDamage);

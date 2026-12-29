@@ -536,7 +536,7 @@ namespace RPGLeveling.Common.Quests
 
 		/// <summary>The experience a quest gives this player now, before the town bonus. It's a share of the current level, so it grows with you.</summary>
 		private static long BaseXP(LevelPlayer lp, QuestDef q, float mult)
-			=> (long)((lp.AtMaxLevel ? LevelPlayer.XPToNext(Cfg.MaxLevel) : lp.XPNeeded) * XPPercent(q) / 100.0 * Cfg.XPMultiplier * mult);
+			=> (long)((lp.AtMaxLevel ? LevelPlayer.XPToNext(Progression.MaxLevel) : lp.XPNeeded) * XPPercent(q) / 100.0 * Cfg.XPMultiplier * mult);
 
 		/// <summary>Damar (29 Dec): the exact experience instead of a percentage.</summary>
 		internal static string XPText(LevelPlayer lp, QuestDef q, float mult = 1f)

@@ -93,7 +93,7 @@ namespace RPGLeveling.Common.Commands
 					case "help": ShowHelp(caller, a); break;
 					case "info": ShowInfo(caller, lp, ap); break;
 					case "level":
-						lp.Level = Math.Clamp(Int(a, 0), 1, LevelingConfig.Instance.MaxLevel);
+						lp.Level = Math.Clamp(Int(a, 0), 1, Progression.MaxLevel);
 						lp.XP = 0;
 						caller.Reply($"Level {lp.Level}. {lp.UnspentPoints} stat points to spend.", Ok);
 						break;

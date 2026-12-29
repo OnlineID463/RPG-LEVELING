@@ -129,6 +129,8 @@ namespace RPGLeveling.Common
 		public static int? BossLevel(NPC npc)
 		{
 			var cfg = LevelingConfig.Instance;
+			if (NPCs.FargosBosses.Level(npc.type) is int fargos)
+				return fargos;
 			string key = BossKey(npc.type);
 			if (key == null)
 			{

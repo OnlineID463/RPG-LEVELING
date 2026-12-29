@@ -107,7 +107,7 @@ namespace RPGLeveling.Common.Abilities
 				if (!modifiers.DamageType.CountsAsClass(DamageClass.Summon) && Main.rand.NextFloat() < 0.05f)
 					modifiers.SetCrit();
 			}
-			if (Has(AbilityId.Slayer) && (target.boss || NPCID.Sets.ShouldBeCountedAsBoss[target.type]))
+			if (Has(AbilityId.Slayer) && (NPCs.BossUtil.IsBoss(target) || NPCID.Sets.ShouldBeCountedAsBoss[target.type]))
 				modifiers.SourceDamage *= 1.08f;
 		}
 
@@ -212,7 +212,7 @@ namespace RPGLeveling.Common.Abilities
 			if (trackedBoss < 0)
 			{
 				for (int i = 0; i < Main.maxNPCs; i++)
-					if (Main.npc[i].active && Main.npc[i].boss) { trackedBoss = i; trackedBossType = Main.npc[i].type; lastAliveDuringBoss = false; break; }
+					if (Main.npc[i].active && NPCs.BossUtil.IsBoss(Main.npc[i])) { trackedBoss = i; trackedBossType = Main.npc[i].type; lastAliveDuringBoss = false; break; }
 				return;
 			}
 			NPC b = Main.npc[trackedBoss];

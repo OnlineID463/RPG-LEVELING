@@ -1101,7 +1101,7 @@ namespace RPGLeveling.Common.UI
 				LevelPlayer lp = LP;
 				info.SetText(lp.AtMaxLevel
 					? $"Ascension points earned: {lp.ResonanceEarned}. Next point: {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0} XP"
-					: $"Unlocks at level {LevelingConfig.Instance.MaxLevel}. After that, XP earns Ascension points.");
+					: $"Unlocks at level {Progression.MaxLevel}. After that, XP earns Ascension points.");
 			});
 
 			int index = 0;

@@ -395,6 +395,11 @@ Configs: {
 			Tooltip: After this level, XP earns Ascension points.
 		}
 
+		FargosExtraLevels: {
+			Label: Extra levels with Fargo's Souls
+			Tooltip: Added to the max level while Fargo's Souls is on, for its bosses after the Moon Lord (80 + 20 = 100).
+		}
+
 		PointsPerLevel: {
 			Label: Stat points per level
 			Tooltip: ""
@@ -708,6 +713,11 @@ Configs: {
 		Bosses: {
 			Label: Boss levels (recommended player level)
 			Tooltip: ""
+		}
+
+		FargosBosses: {
+			Label: Fargo's Souls boss levels
+			Tooltip: Only used while Fargo's Souls is on.
 		}
 
 		BossHealthByBoss: {
@@ -1535,6 +1545,105 @@ Configs: {
 
 		MoonLord: {
 			Label: Moon Lord
+			Tooltip: ""
+		}
+	}
+
+	FargosBossLevels: {
+		Tooltip: ""
+
+		TrojanSquirrel: {
+			Label: Trojan Squirrel
+			Tooltip: ""
+		}
+
+		Escarghost: {
+			Label: Escarghost
+			Tooltip: ""
+		}
+
+		Tyrantlion: {
+			Label: Tyrantlion
+			Tooltip: ""
+		}
+
+		CursedCoffin: {
+			Label: Cursed Coffin
+			Tooltip: ""
+		}
+
+		DragonSnatcher: {
+			Label: Dragon Snatcher
+			Tooltip: ""
+		}
+
+		Deviantt: {
+			Label: Deviantt
+			Tooltip: ""
+		}
+
+		BanishedBaron: {
+			Label: Banished Baron
+			Tooltip: ""
+		}
+
+		Lifelight: {
+			Label: Lifelight
+			Tooltip: ""
+		}
+
+		ChampionOfTimber: {
+			Label: Champion of Timber
+			Tooltip: ""
+		}
+
+		ChampionOfTerra: {
+			Label: Champion of Terra
+			Tooltip: ""
+		}
+
+		ChampionOfEarth: {
+			Label: Champion of Earth
+			Tooltip: ""
+		}
+
+		ChampionOfNature: {
+			Label: Champion of Nature
+			Tooltip: ""
+		}
+
+		ChampionOfLife: {
+			Label: Champion of Life
+			Tooltip: ""
+		}
+
+		ChampionOfShadow: {
+			Label: Champion of Shadow
+			Tooltip: ""
+		}
+
+		ChampionOfSpirit: {
+			Label: Champion of Spirit
+			Tooltip: ""
+		}
+
+		ChampionOfWill: {
+			Label: Champion of Will
+			Tooltip: ""
+		}
+
+		Eridanus: {
+			Label: Eridanus
+			Tooltip: ""
+		}
+
+		Abominationn: {
+			Label: Abominationn
+			Tooltip: ""
+		}
+
+		Mutant: {
+			Label: Mutant
 			Tooltip: ""
 		}
 	}

@@ -236,7 +236,7 @@ namespace RPGLeveling.Common.Abilities
 
 		public override void PostAI(NPC npc)
 		{
-			if (!npc.boss && npc.realLife < 0 && !NPCID.Sets.ShouldBeCountedAsBoss[npc.type] && npc.knockBackResist > 0f && npc.HasBuff<SluggishBrew>())
+			if (!NPCs.LevelGlobalNPC.IsBossLike(npc) && npc.realLife < 0 && !NPCID.Sets.ShouldBeCountedAsBoss[npc.type] && npc.knockBackResist > 0f && npc.HasBuff<SluggishBrew>())
 				npc.position -= npc.velocity * Slow;
 		}
 	}

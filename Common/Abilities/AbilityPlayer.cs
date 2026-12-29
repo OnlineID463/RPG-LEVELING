@@ -139,7 +139,7 @@ namespace RPGLeveling.Common.Abilities
 					bossCheckTick = Main.GameUpdateCount;
 					bossAlive = false;
 					for (int i = 0; i < Main.maxNPCs; i++)
-						if (Main.npc[i].active && Main.npc[i].boss)
+						if (Main.npc[i].active && NPCs.BossUtil.IsBoss(Main.npc[i]))
 						{
 							bossAlive = true;
 							break;

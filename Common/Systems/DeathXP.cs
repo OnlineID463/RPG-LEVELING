@@ -178,7 +178,7 @@ namespace RPGLeveling.Common.Systems
 			if (held.Count == 0 || NPCs.LevelGlobalNPC.IsBossPart(npc))
 				return false;
 			int at = npc.realLife >= 0 && npc.realLife < Main.maxNPCs ? npc.realLife : npc.whoAmI; // all of a worm stays
-			if (npc.boss || Main.npc[at].boss)
+			if (NPCs.BossUtil.IsBoss(npc) || NPCs.BossUtil.IsBoss(Main.npc[at]))
 				return false;
 			foreach (Entry e in held)
 				if (e.Npc == at)

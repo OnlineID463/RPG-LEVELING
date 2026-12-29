@@ -43,13 +43,13 @@ namespace RPGLeveling.Common.NPCs
 			NPCID.QueenSlimeMinionPurple, NPCID.MoonLordFreeEye, NPCID.WallofFleshEye,
 		};
 
-		public static bool IsBossMinion(NPC npc) => !npc.boss && (MinionTypes.Contains(npc.type) || IsBossPart(npc)
+		public static bool IsBossMinion(NPC npc) => !BossUtil.IsBoss(npc) && (MinionTypes.Contains(npc.type) || IsBossPart(npc)
 			|| (npc.TryGetGlobalNPC(out LevelGlobalNPC g) && g.BossMinion));
 
 		private static bool AnyBossAlive()
 		{
 			foreach (NPC n in Main.ActiveNPCs)
-				if (n.boss)
+				if (BossUtil.IsBoss(n))
 					return true;
 			return false;
 		}
@@ -60,7 +60,7 @@ namespace RPGLeveling.Common.NPCs
 
 		public static int LevelOf(NPC npc) => npc.TryGetGlobalNPC(out LevelGlobalNPC g) ? g.Level : 0;
 
-		public static bool IsBossPart(NPC npc) => MobLevels.BossPartTypes.Contains(npc.type);
+		public static bool IsBossPart(NPC npc) => MobLevels.BossPartTypes.Contains(npc.type) || FargosBosses.IsPart(npc.type);
 
 		/// <summary>
 		/// Damar 23 Dec: a boss has less health for each level the players fighting it are under the current level cap
@@ -71,6 +71,9 @@ namespace RPGLeveling.Common.NPCs
 			if (!IsBossLike(npc) || Cfg.BossHealthOffPerLevelUnderCap <= 0f)
 				return 1f;
 			int cap = Progression.LevelCap(Progression.CurrentTier);
+			// The extra levels Fargo's Souls adds don't make a level 80 player "under the cap" for bosses made for level 80.
+			if (FargosBosses.Loaded)
+				cap = Math.Min(cap, Math.Max(Cfg.MaxLevel, Level));
 			float gap = 0f, near = 0f, all = 0f;
 			int nNear = 0, nAll = 0;
 			foreach (Player p in Main.ActivePlayers)
@@ -91,10 +94,10 @@ namespace RPGLeveling.Common.NPCs
 			return 1f - off / 100f;
 		}
 
-		public static bool IsBossLike(NPC npc) => npc.boss || IsBossPart(npc);
+		public static bool IsBossLike(NPC npc) => BossUtil.IsBoss(npc) || IsBossPart(npc);
 
 		private static bool CanHaveLevel(NPC npc) =>
-			!npc.friendly && !npc.townNPC && !npc.CountsAsACritter && npc.lifeMax > 5 && npc.type != NPCID.TargetDummy;
+			!npc.friendly && !npc.townNPC && !npc.CountsAsACritter && npc.lifeMax > 5 && !FargosBosses.IsDummy(npc);
 
 		public override void OnSpawn(NPC npc, IEntitySource source) => Assign(npc, source, alive: true);
 
@@ -160,7 +163,7 @@ namespace RPGLeveling.Common.NPCs
 				return;
 			// Taken before any health changes, so an Elite still spawns at full health.
 			float lifeFraction = npc.lifeMax > 0 ? Math.Clamp((float)npc.life / npc.lifeMax, 0.01f, 1f) : 1f;
-			if (!IsBossLike(npc) && npc.realLife < 0 && !(source is EntitySource_Parent { Entity: NPC })
+			if (!IsBossLike(npc) && FargosBosses.Level(npc.type) == null && npc.realLife < 0 && !(source is EntitySource_Parent { Entity: NPC })
 				&& Main.rand.NextFloat() * 100f < Cfg.EliteChancePercent)
 			{
 				Elite = true;
@@ -238,7 +241,7 @@ namespace RPGLeveling.Common.NPCs
 			bool evilBossDown = npc.type == NPCID.BrainofCthulhu
 				|| (npc.type is NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail
 					&& NPC.CountNPCS(NPCID.EaterofWorldsHead) + NPC.CountNPCS(NPCID.EaterofWorldsBody) + NPC.CountNPCS(NPCID.EaterofWorldsTail) <= 1);
-			int flags = (npc.boss ? 1 : 0) | (Elite ? 2 : 0) | (evilBossDown ? 4 : 0);
+			int flags = (BossUtil.IsBoss(npc) ? 1 : 0) | (Elite ? 2 : 0) | (evilBossDown ? 4 : 0);
 			for (int i = 0; i < Main.maxPlayers; i++)
 				if (Main.player[i].active && Helped(i))
 					global::RPGLeveling.Common.Abilities.AbilityPlayer.SendCredit(i, global::RPGLeveling.Common.Abilities.AbilityPlayer.CreditKind.Kill, npc.type, Level, flags);
@@ -276,7 +279,7 @@ namespace RPGLeveling.Common.NPCs
 				BossMinionXPPool += MobLevels.KillXP(Level) * (evilSegment ? 1.0 : toughnessM) * Cfg.XPMultiplier;
 				return;
 			}
-			if (npc.boss)
+			if (BossUtil.IsBoss(npc))
 			{
 				// A boss at its own level gives a set share of a level. Split bosses share it.
 				xp = LevelPlayer.XPToNext(Level) * Cfg.BossXPPercentOfLevel / 100.0 * Cfg.BossXPMultiplier;
@@ -292,7 +295,7 @@ namespace RPGLeveling.Common.NPCs
 			if (Elite)
 				xp *= Cfg.EliteXPMultiplier;
 			xp *= Cfg.XPMultiplier;
-			if (npc.boss && BossMinionXPPool > 0)
+			if (BossUtil.IsBoss(npc) && BossMinionXPPool > 0)
 			{
 				xp += Math.Min(BossMinionXPPool, xp * Cfg.BossMinionXPCapPercent / 100.0);
 				BossMinionXPPool = 0;
@@ -312,7 +315,7 @@ namespace RPGLeveling.Common.NPCs
 				if (global::RPGLeveling.Common.Abilities.AbilityPlayer.Has(p, global::RPGLeveling.Common.Abilities.AbilityId.BountyHunter))
 				{
 					if (Elite) share = share * 5 / 4;       // +25% from Elites
-					if (npc.boss) share = share * 115 / 100; // +15% from bosses
+					if (BossUtil.IsBoss(npc)) share = share * 115 / 100; // +15% from bosses
 				}
 
 				if (Main.netMode == NetmodeID.Server)
@@ -367,7 +370,7 @@ namespace RPGLeveling.Common.NPCs
 
 		private void DropGems(NPC npc)
 		{
-			if (!npc.boss)
+			if (!BossUtil.IsBoss(npc))
 			{
 				// Damar (24 Dec): enemies drop no gems until a boss has been beaten (bosses always drop theirs).
 				if (!AnyBossBeaten)
@@ -384,10 +387,10 @@ namespace RPGLeveling.Common.NPCs
 
 			int count = 0;
 			float normalChance = (Cfg.EnemyGemChancePercent + Level * Cfg.EnemyGemChancePerLevelPercent) / 100f;
-			ImbueType[] theme = npc.boss ? null : GemThemes.For(npc);
+			ImbueType[] theme = BossUtil.IsBoss(npc) ? null : GemThemes.For(npc);
 			if (Elite)
 				count = 1; // elites always drop a gem, one tier better than usual
-			else if (npc.boss && Cfg.BossesAlwaysDropImbues)
+			else if (BossUtil.IsBoss(npc) && Cfg.BossesAlwaysDropImbues)
 				count = Main.hardMode ? Cfg.HardmodeBossGemDrops : 1;
 			else if (Main.rand.NextFloat() < normalChance)
 				count = 1;
@@ -396,7 +399,7 @@ namespace RPGLeveling.Common.NPCs
 			// normal gem chance (a separate roll, gem type by the same drop weights).
 			if (NPC.downedPlantBoss && Level >= Cfg.CursedGemMinEnemyLevel)
 			{
-				float baseChance = Elite || npc.boss && Cfg.BossesAlwaysDropImbues ? 1f : normalChance;
+				float baseChance = Elite || BossUtil.IsBoss(npc) && Cfg.BossesAlwaysDropImbues ? 1f : normalChance;
 				if (Main.rand.NextFloat() < baseChance * Cfg.CursedGemDropPercentOfNormal / 100f)
 					Item.NewItem(npc.GetSource_Loot(), npc.getRect(), ImbueItem.GetType(RollGemType(null, theme), ImbueData.CursedTier));
 			}
@@ -447,7 +450,7 @@ namespace RPGLeveling.Common.NPCs
 			if (LevelGlobalNPC.BossMinionXPPool <= 0)
 				return;
 			foreach (Terraria.NPC n in Terraria.Main.ActiveNPCs)
-				if (n.boss)
+				if (BossUtil.IsBoss(n))
 					return;
 			LevelGlobalNPC.BossMinionXPPool = 0;
 		}
