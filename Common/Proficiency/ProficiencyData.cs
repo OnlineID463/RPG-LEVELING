@@ -316,7 +316,7 @@ namespace RPGLeveling.Common.Proficiency
 		public static long XPToNext(int level) => (long)(40 * System.Math.Pow(level + 1, 1.3));
 
 		/// <summary>Damar (22 Dec): weapon webs level much slower, base x (level+1)^exponent from the config
-		/// (default 80 and 1.45, about 3.7x the XP of 0.2.42). Mining and Fishing keep the gentler 40 x (level+1)^1.3.</summary>
+		/// (default 160 and 1.5 since 0.2.160, plus the flat 5,000 below: about 2.3x the XP of 0.2.159). Mining and Fishing keep the gentler 40 x (level+1)^1.3.</summary>
 		public static long XPToNext(WeaponType t, int level)
 		{
 			if (t is WeaponType.Mining or WeaponType.Fishing)
@@ -324,7 +324,7 @@ namespace RPGLeveling.Common.Proficiency
 			var c = Configs.LevelingConfig.Instance;
 			// Damar (23 Dec): early levels were still too quick (tier 1 filled before King Slime), so every level also
 			// costs a flat amount on top, which mostly slows the first tiers.
-			return (long)(c.ProficiencyWeaponXPBase * System.Math.Pow(level + 1, c.ProficiencyWeaponXPExponent)) + c.ProficiencyWeaponXPFlat;
+			return (long)(c.ProficiencyWeaponCostBase * System.Math.Pow(level + 1, c.ProficiencyWeaponCostExponent)) + c.ProficiencyWeaponCostFlat;
 		}
 	}
 }

@@ -425,20 +425,21 @@ namespace RPGLeveling.Common.Configs
 		[Increment(0.5f)]
 		public float ProficiencyBaseXPPerHit;
 
-		// Damar (22 Dec): weapon proficiency needs far more XP per level.
-		[DefaultValue(80)]
+		// Damar (29 Dec): a weapon should only reach its cap for the level with real grinding (was 80, 1.45 and 4000).
+		// The three settings are renamed so old saved values don't stick.
+		[DefaultValue(160)]
 		[Range(10, 1000)]
-		public int ProficiencyWeaponXPBase;
+		public int ProficiencyWeaponCostBase;
 
-		[DefaultValue(1.45f)]
+		[DefaultValue(1.5f)]
 		[Range(1f, 2.5f)]
 		[Increment(0.05f)]
-		public float ProficiencyWeaponXPExponent;
+		public float ProficiencyWeaponCostExponent;
 
 		// Damar (23 Dec): a flat XP cost added to every weapon proficiency level, so the early tiers fill slower.
-		[DefaultValue(4000)]
+		[DefaultValue(5000)]
 		[Range(0, 50000)]
-		public int ProficiencyWeaponXPFlat;
+		public int ProficiencyWeaponCostFlat;
 
 		[DefaultValue(30)]
 		[Range(5, 120)]
