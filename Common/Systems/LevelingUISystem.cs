@@ -538,14 +538,15 @@ namespace RPGLeveling.Common.Systems
 				syncHover = new Rectangle((int)pos.X - 2, (int)pos.Y - 2, (int)(icon.Width * s) + 4, (int)(icon.Height * s) + 4).Contains(Main.MouseScreen.ToPoint());
 			}
 
-			string note = lp.Level >= lp.CurrentLevelCap && !lp.AtMaxLevel ? "Level cap: beat a boss" : "";
+			string note = lp.Level >= lp.CurrentLevelCap && !lp.AtMaxLevel ? $"Level cap: beat {Progression.NextBoss(Progression.CurrentTier)}" : "";
 			int spend = lp.UnspentPoints + lp.UnspentResonance;
 			if (spend > lastSpend || lp != lastSpendPlayer)
 				spendTextUntil = Main.gameTimeCache.TotalGameTime.TotalSeconds + 5;
 			lastSpend = spend;
 			lastSpendPlayer = lp;
 			if (lp.Synced)
-				note = $"Synced to world cap: Lv {lp.Level} plays as Lv {lp.EffectiveLevel}, no XP";
+				note = hovered || syncHover ? $"You're Lv {lp.Level}. This world's cap is {lp.EffectiveLevel}, so you play at that level and earn no XP."
+					: $"Synced to Lv {lp.EffectiveLevel}";
 			if (hovered && !lp.Synced)
 				note = lp.AtMaxLevel ? $"Ascension {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0}" : $"{lp.XP:N0} / {lp.XPNeeded:N0} XP ({progress:P0})";
 			if (spend > 0 && !lp.Synced && !hovered)

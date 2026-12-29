@@ -51,6 +51,21 @@ namespace RPGLeveling.Common
 			}
 		}
 
+		/// <summary>Who to beat to raise the level cap at this tier, worded to follow "beat".</summary>
+		public static string NextBoss(int tier) => tier switch
+		{
+			0 => "the Eye of Cthulhu",
+			1 => WorldGen.crimson ? "the Brain of Cthulhu" : "the Eater of Worlds",
+			2 => "Skeletron",
+			3 => "the Wall of Flesh",
+			4 => "a mechanical boss",
+			5 => "all three mechanical bosses",
+			6 => "Plantera",
+			7 => "Golem",
+			8 => "the Lunatic Cultist",
+			_ => "the Moon Lord",
+		};
+
 		public static int LevelCap(int tier)
 		{
 			var cfg = LevelingConfig.Instance;
