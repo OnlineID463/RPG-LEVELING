@@ -56,6 +56,20 @@ namespace RPGLeveling.Common.NPCs
 
 		public override bool InstancePerEntity => true;
 
+		private float eternityHealth = 1f;
+
+		public override void SetDefaults(NPC npc) => eternityHealth = FargosBosses.EternityHealth(npc);
+
+		/// <summary>
+		/// Our level health for this NPC. Eternity Mode gives bosses extra health of its own, so there a boss ends up with the
+		/// bigger of the two boosts instead of both multiplied (Damar, 29 Dec).
+		/// </summary>
+		private float LevelHealth(NPC npc)
+		{
+			float ours = MobLevels.HealthFor(npc, Level);
+			return eternityHealth > 1f && IsBossLike(npc) ? Math.Max(1f, ours / eternityHealth) : ours;
+		}
+
 		private static LevelingConfig Cfg => LevelingConfig.Instance;
 
 		public static int LevelOf(NPC npc) => npc.TryGetGlobalNPC(out LevelGlobalNPC g) ? g.Level : 0;
@@ -172,7 +186,7 @@ namespace RPGLeveling.Common.NPCs
 				npc.value *= 3f;
 				ApplyEliteScale(npc);
 			}
-			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * UnderCapHealth(npc)));
+			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * LevelHealth(npc) * UnderCapHealth(npc)));
 			npc.life = Math.Max(1, (int)(npc.lifeMax * lifeFraction));
 			npc.netUpdate = true;
 		}

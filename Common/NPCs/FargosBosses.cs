@@ -41,11 +41,17 @@ namespace RPGLeveling.Common.NPCs
 
 		public static bool Loaded { get; private set; }
 
+		private static Mod soulsMod;
+
+		/// <summary>Whether this world is in Fargo's Eternity Mode, asked through the call Fargo's offers other mods.</summary>
+		public static bool Eternity => soulsMod?.Call("EternityMode") is true;
+
 		public override void PostSetupContent()
 		{
 			found.Clear();
 			superDummy = -1;
 			Loaded = ModLoader.TryGetMod("FargowiltasSouls", out Mod souls);
+			soulsMod = Loaded ? souls : null;
 			if (Loaded)
 				foreach (var (npc, key, role) in List)
 				{
@@ -62,12 +68,27 @@ namespace RPGLeveling.Common.NPCs
 		{
 			found.Clear();
 			superDummy = -1;
+			soulsMod = null;
 			Loaded = false;
 		}
 
 		/// <summary>The level of one of Fargo's bosses, parts and minibosses included, or null.</summary>
 		public static int? Level(int type) => found.TryGetValue(type, out var f)
 			? (int)typeof(FargosBossLevels).GetField(f.Key).GetValue(LevelingConfig.Instance.FargosBosses) : null;
+
+		/// <summary>
+		/// How many times its normal health Eternity Mode has just given this NPC (1 = no more than usual). Only right inside
+		/// SetDefaults, before the game's difficulty scaling; build.txt sorts this mod after Fargo's Souls so its change is in.
+		/// </summary>
+		public static float EternityHealth(NPC npc)
+		{
+			if (!Eternity || !ContentSamples.NpcsByNetId.TryGetValue(npc.type, out NPC normal) || normal.lifeMax <= 0)
+				return 1f;
+			float boost = (float)npc.lifeMax / normal.lifeMax;
+			if (npc.type is NPCID.Retinazer or NPCID.Spazmatism)
+				boost /= 2f; // Eternity's Twins share one health bar, doubled to hold both, so that isn't extra health
+			return System.Math.Max(1f, boost);
+		}
 
 		public static bool IsBoss(int type) => found.TryGetValue(type, out var f) && f.Role == Role.Boss;
 		public static bool IsPart(int type) => found.TryGetValue(type, out var f) && f.Role == Role.Part;

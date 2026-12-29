@@ -163,8 +163,12 @@ namespace RPGLeveling.Common
 		public static float DamageFor(NPC npc, int level)
 		{
 			string key = BossKey(npc.type);
-			return key != null ? BossFactor(LevelingConfig.Instance.BossDamage, key, level)
-				: DamageMultiplier(level, global::RPGLeveling.Common.NPCs.LevelGlobalNPC.IsBossLike(npc));
+			bool boss = global::RPGLeveling.Common.NPCs.LevelGlobalNPC.IsBossLike(npc);
+			float damage = key != null ? BossFactor(LevelingConfig.Instance.BossDamage, key, level) : DamageMultiplier(level, boss);
+			// Eternity Mode's boss attacks are harder to dodge, so only part of our extra damage applies there (Damar, 29 Dec).
+			if (damage > 1f && (boss || key != null) && global::RPGLeveling.Common.NPCs.FargosBosses.Eternity)
+				damage = 1f + (damage - 1f) * LevelingConfig.Instance.EternityBossDamagePercent / 100f;
+			return damage;
 		}
 
 		/// <summary>Defense multiplier: listed bosses only, other enemies keep their own defense.</summary>

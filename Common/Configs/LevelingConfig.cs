@@ -276,6 +276,10 @@ namespace RPGLeveling.Common.Configs
 		[Range(0, 100)]
 		public int FargosExtraLevels;
 
+		[DefaultValue(50)]
+		[Range(0, 100)]
+		public int EternityBossDamagePercent;
+
 		[DefaultValue(2)]
 		[Range(1, 10)]
 		public int PointsPerLevel;

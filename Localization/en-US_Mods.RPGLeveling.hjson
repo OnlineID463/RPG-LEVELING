@@ -400,6 +400,11 @@ Configs: {
 			Tooltip: Added to the max level while Fargo's Souls is on, for its bosses after the Moon Lord (80 + 20 = 100).
 		}
 
+		EternityBossDamagePercent: {
+			Label: Extra boss damage kept in Eternity Mode (%)
+			Tooltip: How much of the extra damage bosses get from their level still applies in Fargo's Eternity Mode. 100 = all of it, 0 = none.
+		}
+
 		PointsPerLevel: {
 			Label: Stat points per level
 			Tooltip: ""
