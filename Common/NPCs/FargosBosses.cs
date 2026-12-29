@@ -74,7 +74,7 @@ namespace RPGLeveling.Common.NPCs
 
 		/// <summary>The level of one of Fargo's bosses, parts and minibosses included, or null.</summary>
 		public static int? Level(int type) => found.TryGetValue(type, out var f)
-			? (int)typeof(FargosBossLevels).GetField(f.Key).GetValue(LevelingConfig.Instance.FargosBosses) : null;
+			? (int)typeof(FargosBossLevels).GetField(f.Key).GetValue(LevelingConfig.Instance.FargosLevels) : null;
 
 		/// <summary>
 		/// How many times its normal health Eternity Mode has just given this NPC (1 = no more than usual). Only right inside

@@ -720,7 +720,7 @@ Configs: {
 			Tooltip: ""
 		}
 
-		FargosBosses: {
+		FargosLevels: {
 			Label: Fargo's Souls boss levels
 			Tooltip: Only used while Fargo's Souls is on.
 		}

@@ -617,7 +617,7 @@ namespace RPGLeveling.Common.Configs
 
 		public BossLevels Bosses = new();
 
-		public FargosBossLevels FargosBosses = new();
+		public FargosBossLevels FargosLevels = new(); // renamed in v0.2.172 so saved 104 to 120 values drop
 
 		// Damar (20 Dec, balancing): retuned from the balancing model; renamed from BossHealth so old saved values drop.
 		public BossHealthPercents BossHealthByBoss = new(); // renamed 20 Dec (v0.2.37) so older saved values drop
@@ -916,11 +916,11 @@ namespace RPGLeveling.Common.Configs
 		[DefaultValue(92)] [Range(1, 200)] public int ChampionOfNature;
 		[DefaultValue(96)] [Range(1, 200)] public int ChampionOfLife;
 		[DefaultValue(100)] [Range(1, 200)] public int ChampionOfShadow;
-		[DefaultValue(104)] [Range(1, 200)] public int ChampionOfSpirit;
-		[DefaultValue(108)] [Range(1, 200)] public int ChampionOfWill;
-		[DefaultValue(112)] [Range(1, 200)] public int Eridanus;
-		[DefaultValue(116)] [Range(1, 200)] public int Abominationn;
-		[DefaultValue(120)] [Range(1, 200)] public int Mutant;
+		[DefaultValue(103)] [Range(1, 200)] public int ChampionOfSpirit;
+		[DefaultValue(106)] [Range(1, 200)] public int ChampionOfWill;
+		[DefaultValue(109)] [Range(1, 200)] public int Eridanus;
+		[DefaultValue(112)] [Range(1, 200)] public int Abominationn;
+		[DefaultValue(115)] [Range(1, 200)] public int Mutant;
 	}
 
 	public class BossLevels
