@@ -46,7 +46,7 @@ namespace RPGLeveling.Common.Quests
 		public int Version;
 		/// <summary>Which open quest the Guide shows next.</summary>
 		public int GuideIndex;
-		/// <summary>The offer being shown right now by the NPC in PendingNpc: their button reads Accept while it's set.</summary>
+		/// <summary>The offer being shown right now by the NPC in PendingNpc: Accept and Decline show while it's set.</summary>
 		public ActiveQuest PendingOffer;
 		public int PendingNpc = -1;
 
