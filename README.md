@@ -366,7 +366,7 @@ Code from the [Calamity Mod](https://github.com/CalamityTeam/CalamityModPublic),
 - **Every quest chain now gives something extra.** The last nine: the Merchant pays more gold, and the Witch Doctor, the Golfer, the Zoologist, the Pirate, the Cyborg, Santa, the town pets and the town slimes each add something of their own. See [Quest chains](#quest-chains).
 
 ## What's new in 0.2.106
-- **Quest chains also give the NPC's own item.** Twelve NPCs drop something when they're killed; finishing their chain now gives you that item too, on top of the chain's reward. The Nurse gives healing potions, the Wizard mana potions, the Demolitionist explosives, the Dryad Purification Powder, the Arms Dealer bullets, the Goblin Tinkerer gems and the Truffle something from his garden. See [Quest chains](#quest-chains).
+- **Quest chains also give the NPC's own item.** Twelve NPCs drop something when they're killed; finishing their chain now gives you that item too, on top of the chain's reward. The Nurse gives healing potions, the Wizard mana potions, the Demolitionist explosives, the Dryad Purification Powder, the Goblin Tinkerer gems and the Truffle something from his garden. See [Quest chains](#quest-chains).
 
 ## What's new in 0.2.105
 - **Every quest-giver has a quest chain.** 24 more stories, for 28 in all: every NPC who gives quests, plus the town pets and the town slimes. Each ends in its own reward: accessories, weapons, a sentry, a pet, a dye and a painting. See [Quest chains](#quest-chains).
