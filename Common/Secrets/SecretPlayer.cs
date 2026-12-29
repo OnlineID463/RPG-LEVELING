@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using RPGLeveling.Common.Abilities;
-using RPGLeveling.Common.Bosses;
 using RPGLeveling.Common.NPCs;
 using RPGLeveling.Common.Players;
 using RPGLeveling.Common.Quests;
@@ -319,7 +318,7 @@ namespace RPGLeveling.Common.Secrets
 				return;
 			if (Has(AbilityId.Scan) && (target.type == NPCID.Guide && Player.killGuide || target.type == NPCID.Clothier && Player.killClothier))
 				Find(SecretId.VoodooScan);
-			bool boss = target.boss || BossVariantSystem.IsEater(target.type);
+			bool boss = target.boss || BossUtil.IsEater(target.type);
 			foughtBoss |= boss;
 			// The Moon Lord's core doesn't die at 0 life: it starts its death scene (ai[0] = 2) instead.
 			bool final = target.life <= 0 || target.type == NPCID.MoonLordCore && target.ai[0] == 2f;
@@ -342,12 +341,12 @@ namespace RPGLeveling.Common.Secrets
 		/// <summary>Not while the other Twin or another piece of the Eater of Worlds still fights on.</summary>
 		private static bool LastOfItsFight(NPC npc)
 		{
-			bool eater = BossVariantSystem.IsEater(npc.type);
+			bool eater = BossUtil.IsEater(npc.type);
 			int twin = npc.type == NPCID.Retinazer ? NPCID.Spazmatism : npc.type == NPCID.Spazmatism ? NPCID.Retinazer : 0;
 			if (!eater && twin == 0)
 				return true;
 			foreach (NPC n in Main.ActiveNPCs)
-				if (n.whoAmI != npc.whoAmI && n.life > 0 && (eater ? BossVariantSystem.IsEater(n.type) : n.type == twin))
+				if (n.whoAmI != npc.whoAmI && n.life > 0 && (eater ? BossUtil.IsEater(n.type) : n.type == twin))
 					return false;
 			return true;
 		}
@@ -373,7 +372,7 @@ namespace RPGLeveling.Common.Secrets
 			bossesNow.Clear();
 			foreach (NPC n in Main.ActiveNPCs)
 			{
-				if (!BossVariantSystem.IsMainBoss(n) && n.type != NPCID.EaterofWorldsHead)
+				if (!BossUtil.IsMainBoss(n) && n.type != NPCID.EaterofWorldsHead)
 					continue;
 				if (bossesNow.Add(n.type) && !bossesHere.Contains(n.type))
 				{

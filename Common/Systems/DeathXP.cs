@@ -280,11 +280,11 @@ namespace RPGLeveling.Common.Systems
 			if (held.Count == 0)
 				return null;
 			int at = npc.realLife >= 0 ? npc.realLife : npc.whoAmI;
-			bool eater = Bosses.BossVariantSystem.IsEater(npc.type);
+			bool eater = NPCs.BossUtil.IsEater(npc.type);
 			string other = null;
 			foreach (Entry e in held)
 			{
-				if (e.Npc != at && !(eater && Bosses.BossVariantSystem.IsEater(Main.npc[e.Npc].type)))
+				if (e.Npc != at && !(eater && NPCs.BossUtil.IsEater(Main.npc[e.Npc].type)))
 					continue;
 				if (e.Owner == Main.myPlayer)
 					return $"Holding {e.Amount:N0} XP";

@@ -7,7 +7,7 @@ using Terraria.ID;
 
 namespace RPGLeveling.Common.Secrets
 {
-	/// <summary>Damar's easter eggs (24 Dec). The numbers match the design doc; 25 and 36 were cut. They are saved by
+	/// <summary>Damar's easter eggs (24 Dec). The numbers match the design doc; 25 and 36 were cut, and 40 and 42 left with the Tempered bosses. They are saved by
 	/// number, so never renumber them. Keep them out of tooltips, the Journal and the patch notes.</summary>
 	public enum SecretId : byte
 	{
@@ -95,7 +95,7 @@ namespace RPGLeveling.Common.Secrets
 		{
 			All.Clear();
 			byId.Clear();
-			Func<bool> hm = () => Main.hardMode, rush = () => NPC.downedMoonlord, multi = () => Main.netMode != NetmodeID.SinglePlayer;
+			Func<bool> hm = () => Main.hardMode, multi = () => Main.netMode != NetmodeID.SinglePlayer;
 
 			Add(SecretId.SecretTitles, NPCID.Stylist, "Wear the right things together and people start calling you names.", "Equip abilities that share a theme. All of them.", "your boots, then your hat");
 			Add(SecretId.VoodooScan, NPCID.WitchDoctor, "Look closely at the one the doll resembles.", "Wear a voodoo doll, equip Scan, then hit whoever it looks like.", "a small doll, then at the Guide", null, AbilityId.Scan);
@@ -138,9 +138,7 @@ namespace RPGLeveling.Common.Secrets
 
 			Add(SecretId.RemembersYou, NPCID.Mechanic, "Beat a machine often enough and it keeps a file on you.", "Wear the ability you earned from a boss, and call that boss.", "a heap of scrap metal", null, AbilityId.Borer);
 			Add(SecretId.LooksBack, NPCID.Guide, "Some eyes are only shy because it's daytime.", "Watchful Eye. Try a Suspicious Looking Eye by day.", "you, without blinking", null, AbilityId.WatchfulEye);
-			Add(SecretId.SlurredSummons, NPCID.DD2Bartender, "Never announce anything important after an ale.", "Use a Tempering Stone while tipsy.", "an empty mug");
 			Add(SecretId.Starving, NPCID.BestiaryGirl, "The big antlered one gets so jealous at dinner time.", "Be well fed, with Hearty Meals on, when Deerclops arrives.", "your lunch, then at the snow", null, AbilityId.HeartyMeals);
-			Add(SecretId.DressCode, NPCID.Princess, "If eighteen guests are coming, wear a hat!", "Start the gauntlet in a Party Hat.", "a party hat", rush);
 			Add(SecretId.QuestCancelled, NPCID.Clothier, "Ask the new Guide what happened to the old one.", "Take on a favour for the Guide, then wake the Wall of Flesh.", "the Guide, then at the lava");
 			Add(SecretId.Untouched, NPCID.ArmsDealer, "Flawless work leaves a mark on them, not you.", "Beat a boss of level thirty or more without being hit. Watch its face on Scan.", "you, then looks away, blushing", hm, AbilityId.Scan);
 

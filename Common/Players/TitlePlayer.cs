@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using RPGLeveling.Common.Abilities;
-using RPGLeveling.Common.Bosses;
 using RPGLeveling.Common.Secrets;
 using Terraria;
 using Terraria.ModLoader;
@@ -64,8 +63,6 @@ namespace RPGLeveling.Common.Players
 			foreach (var (title, set) in SecretData.TitleSets)
 				if (set.All(ap.Has))
 					Earn(title);
-			if (Player.GetModPlayer<RushChampionPlayer>().Champion)
-				Earn(RushChampionPlayer.TitleName);
 
 			string now = BuildTitle.FromBuild(Player);
 			held = now == building ? held + 1 : 0;

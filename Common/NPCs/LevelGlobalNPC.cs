@@ -22,95 +22,7 @@ namespace RPGLeveling.Common.NPCs
 
 		/// <summary>A rare, tougher version of a normal enemy: higher level, more health, more XP, a better gem.</summary>
 		public bool Elite;
-		private bool eliteScaled, variantScaled;
-
-		/// <summary>
-		/// Damar (24 Dec): Tempered bosses weren't fast enough. A boss's own body (not its parts, which follow it)
-		/// travels further along its own path each tick, without touching its velocity, so it never compounds.
-		/// Left out: the Wall of Flesh (own speed rule), Golem, Moon Lord, and the bosses that fight with Calamity's moves
-		/// (King Slime, the Eye, the Eater and the Brain), which already have their own speeds.
-		/// </summary>
-		public override void PostAI(NPC npc)
-		{
-			KeepSize(npc);
-		}
-
-		/// <summary>Damar (26 Dec): a Tempered or Arch Tempered Destroyer's Probes have 3 times the health.</summary>
-		private static float ProbeLife(NPC npc) => npc.type == NPCID.Probe
-			&& global::RPGLeveling.Common.Bosses.CalamityPort.CalamityGlobalNPC.VariantFor(npc) != global::RPGLeveling.Common.Bosses.BossVariant.Normal ? 3f : 1f;
-
-		private float keptScale;
-
-		/// <summary>
-		/// Queen Slime sets her own size every tick, which wiped out the bigger Tempered size. This puts it back after
-		/// her AI, growing up from the ground. (King Slime's own code does it for him.)
-		/// </summary>
-		private void KeepSize(NPC npc)
-		{
-			if (!variantScaled || npc.type != NPCID.QueenSlimeBoss || npc.scale == keptScale)
-				return;
-			Grow(npc, Cfg.TemperedBossSizePercent / 100f, true);
-			keptScale = npc.scale;
-		}
-
-		private static void Grow(NPC npc, float f, bool fromFeet)
-		{
-			if (f <= 1f)
-				return;
-			Vector2 c = npc.Center, feet = npc.Bottom;
-			npc.scale *= f;
-			npc.width = (int)(npc.width * f);
-			npc.height = (int)(npc.height * f);
-			if (!fromFeet)
-				npc.Center = c;
-			else
-				npc.Bottom = feet; // from the feet up, or it starts out stuck in the ground
-		}
-
-		/// <summary>Damar (23 Dec): Tempered or Arch Tempered boss (and its parts). Set on the server.</summary>
-		public global::RPGLeveling.Common.Bosses.BossVariant Variant;
-
-		/// <summary>The hardest a Tempered or Arch Tempered boss can hit by touch in a Classic world, before defenses.</summary>
-		private const float MostTouch = 850f;
-
-		private static float RushExtra => 1f + Cfg.BossRushExtraPercent / 100f;
-
-		/// <summary>Damar (24 Dec): every Tempered boss is this level, and as strong as Moon Lord before its own buffs.</summary>
-		public const int TemperedLevel = 75;
-
-		/// <summary>Extra health for a Tempered or Arch Tempered boss, on top of its normal scaling.</summary>
-		public static float VariantHealth(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) =>
-			VariantHealthBase(npc, v) * (v == global::RPGLeveling.Common.Bosses.BossVariant.Normal ? 1f
-				: global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type) ? EaterSegmentExtra
-				: Cfg.TemperedBossHealthPercent / 100f); // Damar (24 Dec): mechs died too fast for test 3; the Eater has its own
-
-		/// <summary>Damar (24 Dec): Tempered and Arch Tempered Eater segments get extra health, so a maxed
-		/// character can't cut through one per hit.</summary>
-		private const float EaterSegmentExtra = 5.6f; // Damar wanted 140 segments at x2.5; Calamity's worm has 62 or 57, so the same total health
-
-		private static float VariantHealthBase(NPC npc, global::RPGLeveling.Common.Bosses.BossVariant v) => v switch
-		{
-			global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, true, true) * Cfg.TemperedHealthPercent / 100f,
-			global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.Lift(npc, true, true) * Cfg.ArchHealthPercent / 100f * RushExtra,
-			_ => 1f,
-		};
-
-		/// <summary>Extra damage (contact and projectiles) for a Tempered or Arch Tempered boss.</summary>
-		public static float VariantDamage(NPC npc)
-		{
-			if (!npc.TryGetGlobalNPC(out LevelGlobalNPC _))
-				return 1f;
-			// A helper without its own variant (a hook, a bubble) goes by the boss it serves.
-			return global::RPGLeveling.Common.Bosses.CalamityPort.CalamityGlobalNPC.VariantFor(npc) switch
-			{
-				global::RPGLeveling.Common.Bosses.BossVariant.Tempered => MobLevels.Lift(npc, true, false) * Cfg.TemperedDamagePercent / 100f,
-				global::RPGLeveling.Common.Bosses.BossVariant.Arch => MobLevels.Lift(npc, true, false) * Cfg.ArchDamagePercent / 100f * RushExtra,
-				_ => 1f,
-			};
-		}
-
-		public static global::RPGLeveling.Common.Bosses.BossVariant VariantOf(NPC npc) =>
-			npc.TryGetGlobalNPC(out LevelGlobalNPC g) ? g.Variant : global::RPGLeveling.Common.Bosses.BossVariant.Normal;
+		private bool eliteScaled;
 
 		/// <summary>Spawned by a boss or part of one (Probes, The Hungry, Leeches, Creepers, Bees...). Set on the server.</summary>
 		public bool BossMinion;
@@ -154,10 +66,9 @@ namespace RPGLeveling.Common.NPCs
 		/// Damar 23 Dec: a boss has less health for each level the players fighting it are under the current level cap
 		/// (average of players within 250 tiles, or of everyone if none are near). Players at the cap change nothing.
 		/// </summary>
-		private float UnderCapHealth(NPC npc)
+		public float UnderCapHealth(NPC npc)
 		{
-			if (!(IsBossLike(npc) || global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type))
-				|| Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal || Cfg.BossHealthOffPerLevelUnderCap <= 0f)
+			if (!IsBossLike(npc) || Cfg.BossHealthOffPerLevelUnderCap <= 0f)
 				return 1f;
 			int cap = Progression.LevelCap(Progression.CurrentTier);
 			float gap = 0f, near = 0f, all = 0f;
@@ -247,15 +158,6 @@ namespace RPGLeveling.Common.NPCs
 			Level = Math.Max(1, Level);
 			if (!alive)
 				return;
-			if (IsBossLike(npc) && Variant == global::RPGLeveling.Common.Bosses.BossVariant.Normal)
-			{
-				Variant = global::RPGLeveling.Common.Bosses.BossVariantSystem.Decide(npc, source);
-				if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
-					Level = TemperedLevel; // Damar (24 Dec): level 75 is the level a Tempered boss is meant to be beaten at
-				else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
-					Level = Math.Max(Level, MobLevels.TableLevel("MoonLord"));
-				ApplyVariantScale(npc);
-			}
 			// Taken before any health changes, so an Elite still spawns at full health.
 			float lifeFraction = npc.lifeMax > 0 ? Math.Clamp((float)npc.life / npc.lifeMax, 0.01f, 1f) : 1f;
 			if (!IsBossLike(npc) && npc.realLife < 0 && !(source is EntitySource_Parent { Entity: NPC })
@@ -267,8 +169,7 @@ namespace RPGLeveling.Common.NPCs
 				npc.value *= 3f;
 				ApplyEliteScale(npc);
 			}
-			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * VariantHealth(npc, Variant) * UnderCapHealth(npc)
-				* ProbeLife(npc)));
+			npc.lifeMax = Math.Max(1, (int)(npc.lifeMax * MobLevels.HealthFor(npc, Level) * UnderCapHealth(npc)));
 			npc.life = Math.Max(1, (int)(npc.lifeMax * lifeFraction));
 			npc.netUpdate = true;
 		}
@@ -277,7 +178,6 @@ namespace RPGLeveling.Common.NPCs
 		{
 			binaryWriter.Write((short)Level);
 			binaryWriter.Write(Elite);
-			binaryWriter.Write((byte)Variant);
 			// The game's own sync sends an enemy's life but not its max life, which each client works out itself
 			// without the level scaling. Without this, clients saw scaled life over unscaled max (150/100) and the
 			// bar didn't move until the enemy fell below its unscaled max.
@@ -288,8 +188,6 @@ namespace RPGLeveling.Common.NPCs
 		{
 			Level = binaryReader.ReadInt16();
 			Elite = binaryReader.ReadBoolean();
-			Variant = (global::RPGLeveling.Common.Bosses.BossVariant)binaryReader.ReadByte();
-			ApplyVariantScale(npc);
 			if (Elite)
 				ApplyEliteScale(npc);
 			int lifeMax = binaryReader.ReadInt32();
@@ -304,16 +202,6 @@ namespace RPGLeveling.Common.NPCs
 				modifiers.SourceDamage *= MobLevels.DamageFor(npc, Level);
 			if (Elite)
 				modifiers.SourceDamage *= Cfg.EliteDamageMultiplier;
-			float extra = VariantDamage(npc);
-			if (extra != 1f)
-			{
-				modifiers.SourceDamage *= extra;
-				// Some of Calamity's charges hit for double. On top of the Tempered numbers that kills outright, so a touch has a ceiling.
-				float hit = npc.damage * extra * (Level > 0 ? MobLevels.DamageFor(npc, Level) : 1f);
-				float most = MostTouch * Main.GameModeInfo.EnemyDamageMultiplier;
-				if (hit > most)
-					modifiers.SourceDamage *= most / hit;
-			}
 		}
 
 		// Boss defense scales with the boss tables. Done per hit so bosses that change their own defense mid-fight
@@ -322,10 +210,6 @@ namespace RPGLeveling.Common.NPCs
 		{
 			if (Level > 0)
 				modifiers.Defense *= MobLevels.DefenseFor(npc, Level);
-			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
-				modifiers.Defense.Flat += Cfg.TemperedExtraDefense;
-			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
-				modifiers.Defense.Flat += Cfg.ArchExtraDefense;
 		}
 
 		// ---------- Rewards ----------
@@ -349,8 +233,6 @@ namespace RPGLeveling.Common.NPCs
 			if (!global::RPGLeveling.Common.Systems.EventXP.RecordKill(npc, Helped))
 				GiveXP(npc);
 			DropGems(npc);
-			if (Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal && FightOver(npc))
-				VariantRewards(npc);
 			// Ability unlock credit for everyone who took part, whether or not they landed the last hit.
 			// Flag 4: this kill ended an Eater of Worlds or Brain of Cthulhu fight (EoW: its last segment).
 			bool evilBossDown = npc.type == NPCID.BrainofCthulhu
@@ -409,12 +291,6 @@ namespace RPGLeveling.Common.NPCs
 			}
 			if (Elite)
 				xp *= Cfg.EliteXPMultiplier;
-			// Damar (24 Dec): Tempered bosses give 120% of a level at level 75, Arch Tempered 300% of a level at 80
-			// (a normal boss gives 60% of a level at its own level).
-			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
-				xp *= 2.0;
-			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
-				xp *= 5.0;
 			xp *= Cfg.XPMultiplier;
 			if (npc.boss && BossMinionXPPool > 0)
 			{
@@ -498,16 +374,13 @@ namespace RPGLeveling.Common.NPCs
 					return;
 				// Damar (24 Dec, "my inventory keeps getting full of them"): nothing a boss brings drops gems: its
 				// parts and segments, its minions, or anything killed while a boss is alive.
-				if (IsBossLike(npc) || global::RPGLeveling.Common.Bosses.BossVariantSystem.AnyBossAlive(npc.whoAmI))
+				if (IsBossLike(npc) || BossUtil.AnyBossAlive(npc.whoAmI))
 					return;
 			}
 			int maxTier = Progression.MaxImbueTier;
 			// Drops stop one tier below what can be crafted, so the top tier always needs the boss materials.
 			int dropCap = Math.Max(1, maxTier - 1);
 			int tier = Math.Clamp(1 + Level / 10 - Main.rand.Next(2) + (Elite ? 1 : 0), 1, dropCap);
-			// Tempered and Arch Tempered bosses drop gems two tiers better (up to the best tier the world allows).
-			if (Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal)
-				tier = Math.Min(tier + 2, maxTier);
 
 			int count = 0;
 			float normalChance = (Cfg.EnemyGemChancePercent + Level * Cfg.EnemyGemChancePerLevelPercent) / 100f;
@@ -535,80 +408,6 @@ namespace RPGLeveling.Common.NPCs
 			}
 		}
 
-		/// <summary>True when this kill ends the boss fight (the last Twin, the last Eater of Worlds segment).</summary>
-		private static bool FightOver(NPC npc)
-		{
-			if (global::RPGLeveling.Common.Bosses.BossVariantSystem.IsEater(npc.type))
-				return NPC.CountNPCS(NPCID.EaterofWorldsHead) + NPC.CountNPCS(NPCID.EaterofWorldsBody) + NPC.CountNPCS(NPCID.EaterofWorldsTail) <= 1;
-			return npc.boss && !global::RPGLeveling.Common.Bosses.BossVariantSystem.AnyBossAlive(npc.whoAmI);
-		}
-
-		/// <summary>
-		/// Damar (23 Dec). Tempered: a Tempered Trophy, and 1 in 5 an extra Treasure Bag (Expert and Master) or an extra
-		/// gem (Classic). Arch Tempered: a tier X gem and a 25% chance of a Cursed gem, on top of the normal loot.
-		/// </summary>
-		private void VariantRewards(NPC npc)
-		{
-			var src = npc.GetSource_Loot();
-			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
-			{
-				Item.NewItem(src, npc.getRect(), ModContent.ItemType<global::RPGLeveling.Content.Bosses.TemperedTrophy>());
-				if (Main.rand.NextBool(5))
-				{
-					int bag = BagOf(npc.type);
-					if (Main.expertMode && bag > 0)
-						npc.DropItemInstanced(npc.position, npc.Size, bag);
-					else
-						Item.NewItem(src, npc.getRect(), ImbueItem.GetType(RollGemType(), Math.Max(1, Progression.MaxImbueTier)));
-				}
-			}
-			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
-			{
-				Item.NewItem(src, npc.getRect(), ImbueItem.GetType(RollGemType(), ImbueData.MaxTier));
-				if (Main.rand.NextBool(4))
-					Item.NewItem(src, npc.getRect(), ImbueItem.GetType(RollGemType(), ImbueData.CursedTier));
-			}
-		}
-
-		private static int BagOf(int type) => MobLevels.BossKey(type) switch
-		{
-			"KingSlime" => ItemID.KingSlimeBossBag,
-			"EyeOfCthulhu" => ItemID.EyeOfCthulhuBossBag,
-			"EaterOfWorlds" => ItemID.EaterOfWorldsBossBag,
-			"BrainOfCthulhu" => ItemID.BrainOfCthulhuBossBag,
-			"QueenBee" => ItemID.QueenBeeBossBag,
-			"Deerclops" => ItemID.DeerclopsBossBag,
-			"Skeletron" => ItemID.SkeletronBossBag,
-			"WallOfFlesh" => ItemID.WallOfFleshBossBag,
-			"QueenSlime" => ItemID.QueenSlimeBossBag,
-			"TheDestroyer" => ItemID.DestroyerBossBag,
-			"TheTwins" => ItemID.TwinsBossBag,
-			"SkeletronPrime" => ItemID.SkeletronPrimeBossBag,
-			"Plantera" => ItemID.PlanteraBossBag,
-			"Golem" => ItemID.GolemBossBag,
-			"DukeFishron" => ItemID.FishronBossBag,
-			"EmpressOfLight" => ItemID.FairyQueenBossBag,
-			"MoonLord" => ItemID.MoonLordBossBag,
-			_ => 0,
-		};
-
-		/// <summary>
-		/// Damar (24 Dec): Tempered and Arch Tempered bosses are bigger, picture and hitbox, grown around their middle.
-		/// Done once on every side from the synced variant. The Wall of Flesh and Moon Lord are left alone: their
-		/// parts sit at fixed places that a bigger hitbox would not match.
-		/// </summary>
-		private void ApplyVariantScale(NPC npc)
-		{
-			if (variantScaled || Variant == global::RPGLeveling.Common.Bosses.BossVariant.Normal)
-				return;
-			variantScaled = true;
-			if (npc.type is NPCID.WallofFlesh or NPCID.WallofFleshEye or NPCID.MoonLordCore or NPCID.MoonLordHand
-				or NPCID.MoonLordHead or NPCID.MoonLordFreeEye or NPCID.MoonLordLeechBlob)
-				return;
-			Grow(npc, Cfg.TemperedBossSizePercent / 100f, !npc.noTileCollide);
-			keptScale = npc.scale;
-		}
-
 		private void ApplyEliteScale(NPC npc)
 		{
 			if (eliteScaled)
@@ -621,26 +420,11 @@ namespace RPGLeveling.Common.NPCs
 		{
 			if (Elite)
 				typeName = "Elite " + typeName;
-			if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Tempered)
-				typeName = "Tempered " + typeName;
-			else if (Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch)
-				typeName = "Arch Tempered " + typeName;
 		}
 
 		// Elites glow gold and shed sparkles so they stand out.
 		public override void DrawEffects(NPC npc, ref Color drawColor)
 		{
-			// Tempered bosses are tinted ember orange, Arch Tempered ones violet.
-			if (Variant != global::RPGLeveling.Common.Bosses.BossVariant.Normal)
-			{
-				bool arch = Variant == global::RPGLeveling.Common.Bosses.BossVariant.Arch;
-				drawColor = Color.Lerp(drawColor, arch ? new Color(190, 110, 255) : new Color(255, 130, 60), 0.4f);
-				if (Main.rand.NextBool(arch ? 3 : 5))
-				{
-					Dust d = Dust.NewDustDirect(npc.position, npc.width, npc.height, arch ? DustID.PurpleTorch : DustID.Torch, 0f, -1.5f, 100, default, 1.4f);
-					d.noGravity = true;
-				}
-			}
 			if (!Elite)
 				return;
 			drawColor = Color.Lerp(drawColor, new Color(255, 215, 110), 0.35f);

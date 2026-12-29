@@ -1,8 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using RPGLeveling.Common.Bosses;
-using RPGLeveling.Common.Bosses.Arch;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -20,9 +18,8 @@ namespace RPGLeveling.Common.NPCs
 
 		public override bool PreDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
 		{
-			// Tempered Brains draw their own illusions (CalamityPort).
-			if (npc.IsABestiaryIconDummy || LevelGlobalNPC.VariantOf(npc) != BossVariant.Normal
-				|| !Main.expertMode || npc.life >= npc.lifeMax || ArchUtil.LocalScan)
+			if (npc.IsABestiaryIconDummy
+				|| !Main.expertMode || npc.life >= npc.lifeMax || ScanVisibility.CanSeeEnemyLife)
 				return true;
 			Texture2D tex = TextureAssets.Npc[npc.type].Value;
 			Vector2 origin = npc.frame.Size() / 2f;
@@ -38,7 +35,7 @@ namespace RPGLeveling.Common.NPCs
 				Vector2 at = new Vector2(me.Center.X + (i == 0 || i == 2 ? dx : -dx), me.Center.Y + (i < 2 ? dy : -dy));
 				Draw(at, npc.GetAlpha(Lighting.GetColor(at.ToTileCoordinates())) * fade);
 			}
-			if (ArchUtil.TellShowing(1.1f, 0.35f))
+			if (ScanVisibility.TellShowing(1.1f, 0.35f))
 				Draw(npc.Center, npc.GetAlpha(drawColor));
 			return false;
 		}

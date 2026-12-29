@@ -22,6 +22,13 @@ namespace RPGLeveling.Common.NPCs
 			}
 		}
 
+		/// <summary>
+		/// The Scan rule for illusions (Damar, 24 Dec): with Scan the tell is always shown; without it the same tell
+		/// only flashes for <paramref name="on"/> seconds every <paramref name="period"/> seconds.
+		/// </summary>
+		public static bool TellShowing(float period, float on, float offset = 0f) =>
+			CanSeeEnemyLife || (Main.GlobalTimeWrappedHourly + offset) % period < on;
+
 		public static bool IsEnemy(NPC npc) => npc != null && !npc.friendly && !npc.townNPC && npc.lifeMax > 5;
 	}
 

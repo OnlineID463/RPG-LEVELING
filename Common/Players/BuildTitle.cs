@@ -73,19 +73,17 @@ namespace RPGLeveling.Common.Players
 		/// <summary>Music builds (Pitch Perfect equipped): Damar's Bard subclass leans magic, Devotion and crit.</summary>
 		static readonly string[] Bard = { "Busker", "Bard", "Virtuoso", "Maestro" };
 
-		/// <summary>The title to show: the one the player picked, else a secret or rush title, else the build's.</summary>
+		/// <summary>The title to show: the one the player picked, else a secret title, else the build's.</summary>
 		public static string For(Player p)
 		{
 			if (p.GetModPlayer<TitlePlayer>().Chosen is string chosen)
 				return chosen;
 			if (p.GetModPlayer<Secrets.SecretPlayer>().Title is string secret)
 				return secret;
-			if (p.GetModPlayer<Bosses.RushChampionPlayer>().Champion)
-				return Bosses.RushChampionPlayer.TitleName;
 			return FromBuild(p);
 		}
 
-		/// <summary>The title from where the points went, ignoring picked, secret and rush titles.</summary>
+		/// <summary>The title from where the points went, ignoring picked and secret titles.</summary>
 		public static string FromBuild(Player p)
 		{
 			float[] w = Weights(p);

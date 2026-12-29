@@ -21,62 +21,27 @@ namespace RPGLeveling
 			DebuffOwner,
 			SyncProficiency,
 			PotionShare,
-			TemperArm,
-			RushStart,
-			RushState,
 			Secret,
-			RushChampion,
-			TemperedSummon,
 			DeathXPLost,
 			DeathXPNote,
 			Rescue,
 			DeflectShot,
 			SoulLink,
-			BrainIllusionHit,
 			QuestParty
 		}
-
-		public override void Load() => Content.Bosses.TemperedSummon.LoadAll(this);
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
 		{
 			MessageType msg = (MessageType)reader.ReadByte();
 			switch (msg)
 			{
-				case MessageType.TemperedSummon:
-					// Client -> server: a Tempered summon was used.
-					{
-						int boss = reader.ReadInt32();
-						if (Main.netMode == NetmodeID.Server)
-							Content.Bosses.TemperedSummon.Summon(whoAmI, boss);
-					}
-					break;
 				case MessageType.QuestParty:
 					// Client -> server: the Party Girl's last chain step was picked up.
 					if (Main.netMode == NetmodeID.Server)
 						Common.Quests.QuestParty.Plan();
 					break;
-				case MessageType.RushChampion:
-					// Server -> one client: you finished the boss rush.
-					if (Main.netMode == NetmodeID.MultiplayerClient)
-						Main.LocalPlayer.GetModPlayer<Common.Bosses.RushChampionPlayer>().Award();
-					break;
 				case MessageType.Secret:
 					Common.Secrets.SecretNet.Receive(reader, whoAmI);
-					break;
-				case MessageType.TemperArm:
-					// Client -> server: a Tempering Stone was used.
-					if (Main.netMode == NetmodeID.Server)
-						Common.Bosses.BossVariantSystem.Arm(whoAmI);
-					break;
-				case MessageType.RushStart:
-					// Client -> server: a Gauntlet Sigil was used (and confirmed).
-					if (Main.netMode == NetmodeID.Server)
-						Common.Bosses.BossRushSystem.Start(whoAmI);
-					break;
-				case MessageType.RushState:
-					// Server -> clients: the boss rush phase, for the build-up effect.
-					Common.Bosses.BossRushSystem.ReceiveState(reader);
 					break;
 				case MessageType.DeathXPLost:
 				{
@@ -202,10 +167,6 @@ namespace RPGLeveling
 				case MessageType.DeflectShot:
 					// Deflect: client -> server, an enemy shot was sent back.
 					Common.Abilities.DeflectPlayer.ReceiveShot(reader.ReadInt16(), reader.ReadByte());
-					break;
-				case MessageType.BrainIllusionHit:
-					// Client -> server: an illusion of the Tempered Brain was hit.
-					Common.Bosses.CalamityPort.FalseBrain.ReceiveHit(reader.ReadInt16(), whoAmI);
 					break;
 				case MessageType.SoulLink:
 					Common.Abilities.SoulLinkPlayer.Receive(reader);

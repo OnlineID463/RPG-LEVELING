@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using RPGLeveling.Common.Bosses.Arch;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -20,7 +19,7 @@ namespace RPGLeveling.Common.NPCs
 		public override void PostAI(NPC npc)
 		{
 			if (!Main.dedServ)
-				npc.ShowNameOnHover = !NPC.AnyNPCs(NPCID.CultistBossClone) || ArchUtil.LocalScan;
+				npc.ShowNameOnHover = !NPC.AnyNPCs(NPCID.CultistBossClone) || ScanVisibility.CanSeeEnemyLife;
 		}
 
 		public override bool PreDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
@@ -32,7 +31,7 @@ namespace RPGLeveling.Common.NPCs
 			Texture2D tex = TextureAssets.Npc[NPCID.CultistBoss].Value;
 			Rectangle f = npc.frame;
 			float alpha = 1f;
-			if (npc.type == NPCID.CultistBossClone && ArchUtil.TellShowing(1.6f, 0.25f, npc.whoAmI * 0.37f))
+			if (npc.type == NPCID.CultistBossClone && ScanVisibility.TellShowing(1.6f, 0.25f, npc.whoAmI * 0.37f))
 				alpha = 0.45f;
 			Color c = Lighting.GetColor(npc.Center.ToTileCoordinates()) * alpha;
 			spriteBatch.Draw(tex, npc.Center - screenPos + new Vector2(0f, npc.gfxOffY), f, c, npc.rotation, f.Size() / 2f, npc.scale,
