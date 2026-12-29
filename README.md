@@ -2,10 +2,15 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.162)](release/RPGLeveling.tmod?raw=1)
+### ⬇️ [Download RPGLeveling.tmod (v0.2.163)](release/RPGLeveling.tmod?raw=1)
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in 0.2.163
+
+- **Quest tracker:** press Track on a quest in the Journal and it shows on a small see-through card under the map, with who asked, the goal and your progress. You can track up to 3 at once. The card sits just below the time, weather and other lines from your accessories. It hides while your inventory is open. A finished quest turns green and says who to talk to.
+- **Slimmer text above the XP bar:** the wooden sign is gone. It's small gold text between two little gems. "Points to spend" shows for 5 seconds after you earn a point, then only the number stays.
 
 ## What's new in 0.2.162
 

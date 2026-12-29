@@ -177,6 +177,7 @@ namespace RPGLeveling.Common.Systems
 				{
 					DrawXPBar();
 					DrawScan();
+					UI.QuestTracker.Draw(Main.spriteBatch);
 					return true;
 				}, InterfaceScaleType.UI));
 			}
@@ -483,7 +484,7 @@ namespace RPGLeveling.Common.Systems
 			if (!client.ShowXPBar)
 				return Main.screenHeight;
 			int height = Math.Max(2, (int)Math.Round(4 * client.HudScale));
-			return Main.screenHeight - client.XPBarOffsetFromBottom - height - 32; // room for the "points to spend" sign
+			return Main.screenHeight - client.XPBarOffsetFromBottom - height - 24; // room for the text above it
 		}
 
 		private static void DrawXPBar()
@@ -539,51 +540,55 @@ namespace RPGLeveling.Common.Systems
 
 			string note = lp.Level >= lp.CurrentLevelCap && !lp.AtMaxLevel ? "Level cap: beat a boss" : "";
 			int spend = lp.UnspentPoints + lp.UnspentResonance;
+			if (spend > lastSpend || lp != lastSpendPlayer)
+				spendTextUntil = Main.gameTimeCache.TotalGameTime.TotalSeconds + 5;
+			lastSpend = spend;
+			lastSpendPlayer = lp;
 			if (lp.Synced)
 				note = $"Synced to world cap: Lv {lp.Level} plays as Lv {lp.EffectiveLevel}, no XP";
 			if (hovered && !lp.Synced)
 				note = lp.AtMaxLevel ? $"Ascension {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0}" : $"{lp.XP:N0} / {lp.XPNeeded:N0} XP ({progress:P0})";
 			if (spend > 0 && !lp.Synced && !hovered)
-				DrawBarSign(sb, bar, $"{spend} {(lp.UnspentPoints == 0 ? "Ascension " : "")}{(spend == 1 ? "point" : "points")} to spend", KeyName);
+			{
+				if (Main.gameTimeCache.TotalGameTime.TotalSeconds < spendTextUntil)
+					DrawBarText(sb, bar, $"{spend} {(lp.UnspentPoints == 0 ? "Ascension " : "")}{(spend == 1 ? "point" : "points")} to spend", KeyName);
+				else
+					DrawBarText(sb, bar, spend.ToString(), null);
+			}
 			else if (note.Length > 0)
-				DrawBarSign(sb, bar, note, null);
+				DrawBarText(sb, bar, note, null);
 		}
 
-		/// <summary>
-		/// Damar (29 Dec): the text above the XP bar should stand out but stay in theme. A small wooden sign in the
-		/// panel's own art with a gold gem at each end. "Points to spend" also shows the menu key on a keycap and its rim
-		/// slowly brightens and dims; the other texts (no key) stay steady.
-		/// </summary>
-		private static void DrawBarSign(SpriteBatch sb, Rectangle bar, string text, string keyName)
-		{
-			const float ts = 0.75f, ks = 0.65f;
-			const int height = 26;
-			var font = FontAssets.MouseText.Value;
-			Vector2 size = font.MeasureString(text) * ts, key = keyName == null ? Vector2.Zero : font.MeasureString(keyName) * ks;
-			int keyWidth = keyName == null ? 0 : Math.Max(20, (int)key.X + 12);
-			int width = (int)size.X + (keyName == null ? 28 : keyWidth + 40);
-			var r = new Rectangle(bar.Center.X - width / 2, bar.Y - height - 4, width, height);
-			float pulse = keyName == null ? 0f : 0.5f + 0.5f * (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.5f);
+		// The full "points to spend" text shows for 5 seconds after earning a point, then only the number stays.
+		private static int lastSpend;
+		private static LevelPlayer lastSpendPlayer;
+		private static double spendTextUntil;
 
-			UI.UIArt.Box(sb, r, "Button", "ButtonHover", false);
-			UI.UIArt.Draw9(sb, UI.UIArt.Tex("ButtonHover"), r, 8, Color.White * pulse);
-			Gem(new Vector2(r.X, r.Center.Y));
-			Gem(new Vector2(r.Right, r.Center.Y));
-			Color gold = Color.Lerp(UI.UIArt.Gold, new Color(255, 250, 215), pulse * 0.6f);
-			Utils.DrawBorderString(sb, text, new Vector2(r.X + 14, r.Center.Y - size.Y / 2f + 3), gold, ts);
-			if (keyName == null)
-				return;
-			var cap = new Rectangle(r.Right - 14 - keyWidth, r.Y + 4, keyWidth, height - 8);
-			UI.UIArt.Draw9(sb, UI.UIArt.Tex("Inset"), cap, 8, Color.White);
-			Utils.DrawBorderString(sb, keyName, new Vector2(cap.Center.X - key.X / 2f, cap.Center.Y - key.Y / 2f + 3), Color.White, ks);
+		/// <summary>
+		/// Damar (29 Dec): the text above the XP bar should stand out but stay in theme, without being bulky or distracting.
+		/// Small gold text between two little gems; "points to spend" also names the menu key.
+		/// </summary>
+		private static void DrawBarText(SpriteBatch sb, Rectangle bar, string text, string keyName)
+		{
+			const float ts = 0.65f, ks = 0.58f;
+			var font = FontAssets.MouseText.Value;
+			string key = keyName == null ? "" : $"[{keyName}]";
+			Vector2 size = font.MeasureString(text) * ts, keySize = font.MeasureString(key) * ks;
+			float width = size.X + (keyName == null ? 0f : keySize.X + 6f);
+			float x = bar.Center.X - width / 2f, mid = bar.Y - 12f;
+			Gem(new Vector2(x - 10f, mid));
+			Gem(new Vector2(x + width + 10f, mid));
+			Utils.DrawBorderString(sb, text, new Vector2(x, mid - size.Y / 2f + 3f), UI.UIArt.Gold, ts);
+			if (keyName != null)
+				Utils.DrawBorderString(sb, key, new Vector2(x + size.X + 6f, mid - keySize.Y / 2f + 3f), UI.UIArt.Muted, ks);
 
 			void Gem(Vector2 at)
 			{
 				Texture2D px = TextureAssets.MagicPixel.Value;
 				void Diamond(float side, Color c) => sb.Draw(px, at, new Rectangle(0, 0, 1, 1), c, MathHelper.PiOver4, new Vector2(0.5f), side, SpriteEffects.None, 0f);
-				Diamond(12f, new Color(20, 12, 6));
-				Diamond(9f, new Color(200, 140, 50));
-				Diamond(5f, Color.Lerp(new Color(255, 220, 120), Color.White, pulse));
+				Diamond(7f, new Color(20, 12, 6));
+				Diamond(5f, new Color(200, 140, 50));
+				Diamond(3f, new Color(255, 220, 120));
 			}
 		}
 	}

@@ -19,6 +19,8 @@ namespace RPGLeveling.Common.Quests
 		public QuestDef Def;
 		public int Progress;
 		public bool Done, Abandoned, Announced;
+		/// <summary>Shown on the tracker under the map (Damar, 29 Dec).</summary>
+		public bool Tracked;
 		/// <summary>Damar (23 Dec): quests are offers until picked up at the Guide; only accepted ones count and show in the Journal.</summary>
 		public bool Accepted;
 		/// <summary>Damar (25 Dec): the Guide passes this offer on today. Every offer can be picked up from the NPC who made it.</summary>
@@ -623,6 +625,22 @@ namespace RPGLeveling.Common.Quests
 
 		public void Abandon(ActiveQuest a) { a.Abandoned = true; Version++; }
 
+		// ---------- Tracking ----------
+
+		public const int MaxTracked = 3;
+
+		/// <summary>The accepted quests on the tracker, in the Journal's order.</summary>
+		public IEnumerable<ActiveQuest> TrackedQuests => Board.Where(a => a.Active && a.Tracked);
+
+		/// <summary>Turns tracking on or off. False when three are tracked already.</summary>
+		public bool ToggleTrack(ActiveQuest a)
+		{
+			if (!a.Tracked && TrackedQuests.Count() >= MaxTracked)
+				return false;
+			a.Tracked = !a.Tracked;
+			return true;
+		}
+
 		// ---------- Saving ----------
 
 		public override void SaveData(TagCompound tag)
@@ -640,6 +658,7 @@ namespace RPGLeveling.Common.Quests
 				["p"] = a.Progress,
 				["d"] = a.Done,
 				["a"] = a.Abandoned,
+				["t"] = a.Tracked,
 				["seen"] = a.Seen.ToList(),
 				["acc"] = a.Accepted,
 				["guide"] = a.AtGuide,
@@ -666,7 +685,7 @@ namespace RPGLeveling.Common.Quests
 			{
 				if (!QuestData.ById.TryGetValue(t.GetString("id"), out var def))
 					continue; // a quest that no longer exists
-				var a = new ActiveQuest { Def = def, Progress = t.GetInt("p"), Done = t.GetBool("d"), Abandoned = t.GetBool("a") };
+				var a = new ActiveQuest { Def = def, Progress = t.GetInt("p"), Done = t.GetBool("d"), Abandoned = t.GetBool("a"), Tracked = t.GetBool("t") };
 				// 0.2.50 had no pick-up step: keep quests with progress, the rest become offers again.
 				a.Accepted = t.ContainsKey("acc") ? t.GetBool("acc") : a.Progress > 0 || a.Done;
 				a.AtGuide = t.GetBool("guide");

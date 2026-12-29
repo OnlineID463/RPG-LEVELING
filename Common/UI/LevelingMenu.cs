@@ -1967,7 +1967,7 @@ namespace RPGLeveling.Common.UI
 	{
 		private readonly Quests.ActiveQuest quest;
 		private readonly System.Collections.Generic.List<string> about;
-		private Microsoft.Xna.Framework.Rectangle abandonRect;
+		private Microsoft.Xna.Framework.Rectangle abandonRect, trackRect;
 
 		public QuestCard(Quests.ActiveQuest quest)
 		{
@@ -1990,14 +1990,16 @@ namespace RPGLeveling.Common.UI
 				QP.Abandon(quest);
 				Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuClose);
 			}
+			else if (trackRect.Contains(m) && QP.ToggleTrack(quest))
+				Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuTick);
 		}
 
-		private static void Button(Microsoft.Xna.Framework.Graphics.SpriteBatch sb, Microsoft.Xna.Framework.Rectangle r, string text)
+		private static void Button(Microsoft.Xna.Framework.Graphics.SpriteBatch sb, Microsoft.Xna.Framework.Rectangle r, string text, Microsoft.Xna.Framework.Color? color = null)
 		{
 			bool hover = r.Contains(Terraria.Main.MouseScreen.ToPoint());
 			UIArt.Box(sb, r, "Button", "ButtonHover", hover);
 			var size = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * 0.62f;
-			Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.Center.X - size.X / 2f, r.Y + 4), UIArt.Gold, 0.62f);
+			Terraria.Utils.DrawBorderString(sb, text, new Microsoft.Xna.Framework.Vector2(r.Center.X - size.X / 2f, r.Y + 4), color ?? UIArt.Gold, 0.62f);
 		}
 
 		protected override void DrawSelf(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
@@ -2025,9 +2027,16 @@ namespace RPGLeveling.Common.UI
 			// Buttons (open quests only).
 			int bw = 68, bh = 22;
 			abandonRect = new Microsoft.Xna.Framework.Rectangle(r.Right - 9 - bw, r.Y + 7, bw, bh);
-			float textRight = open && !LevelingMenu.ReadOnly ? abandonRect.X - 8 : r.Right - 8;
+			trackRect = new Microsoft.Xna.Framework.Rectangle(abandonRect.X - 6 - bw, abandonRect.Y, bw, bh);
+			float textRight = open && !LevelingMenu.ReadOnly ? trackRect.X - 8 : r.Right - 8;
 			if (open && !LevelingMenu.ReadOnly)
+			{
 				Button(sb, abandonRect, "Abandon");
+				bool full = !quest.Tracked && System.Linq.Enumerable.Count(qp.TrackedQuests) >= Quests.QuestPlayer.MaxTracked;
+				Button(sb, trackRect, quest.Tracked ? "Tracked" : "Track", quest.Tracked ? new Microsoft.Xna.Framework.Color(150, 255, 120) : full ? UIArt.Muted : null);
+				if (trackRect.Contains(Terraria.Main.MouseScreen.ToPoint()))
+					HoverBox.Set(quest.Tracked ? "Click to take it off the screen" : full ? $"You can track {Quests.QuestPlayer.MaxTracked} quests at once" : "Show this quest under the map");
+			}
 
 			// Title, shrunk to fit.
 			float left = r.X + 48;
