@@ -544,29 +544,26 @@ namespace RPGLeveling.Common.Systems
 			if (hovered && !lp.Synced)
 				note = lp.AtMaxLevel ? $"Ascension {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0}" : $"{lp.XP:N0} / {lp.XPNeeded:N0} XP ({progress:P0})";
 			if (spend > 0 && !lp.Synced && !hovered)
-				DrawSpendSign(sb, bar, spend, lp.UnspentPoints == 0);
+				DrawBarSign(sb, bar, $"{spend} {(lp.UnspentPoints == 0 ? "Ascension " : "")}{(spend == 1 ? "point" : "points")} to spend", KeyName);
 			else if (note.Length > 0)
-			{
-				Vector2 ns = FontAssets.MouseText.Value.MeasureString(note) * 0.7f;
-				Utils.DrawBorderString(sb, note, new Vector2(bar.Center.X - ns.X / 2f, bar.Y - ns.Y - 2), Color.White, 0.7f);
-			}
+				DrawBarSign(sb, bar, note, null);
 		}
 
 		/// <summary>
-		/// Damar (29 Dec): the "points to spend" line should stand out but stay in theme. A small wooden sign in the
-		/// panel's own art, with a gold gem at each end and the menu key on a keycap. Its rim slowly brightens and dims.
+		/// Damar (29 Dec): the text above the XP bar should stand out but stay in theme. A small wooden sign in the
+		/// panel's own art with a gold gem at each end. "Points to spend" also shows the menu key on a keycap and its rim
+		/// slowly brightens and dims; the other texts (no key) stay steady.
 		/// </summary>
-		private static void DrawSpendSign(SpriteBatch sb, Rectangle bar, int points, bool ascensionOnly)
+		private static void DrawBarSign(SpriteBatch sb, Rectangle bar, string text, string keyName)
 		{
 			const float ts = 0.75f, ks = 0.65f;
 			const int height = 26;
 			var font = FontAssets.MouseText.Value;
-			string text = $"{points} {(ascensionOnly ? "Ascension " : "")}{(points == 1 ? "point" : "points")} to spend";
-			Vector2 size = font.MeasureString(text) * ts, key = font.MeasureString(KeyName) * ks;
-			int keyWidth = Math.Max(20, (int)key.X + 12);
-			int width = (int)size.X + keyWidth + 40;
+			Vector2 size = font.MeasureString(text) * ts, key = keyName == null ? Vector2.Zero : font.MeasureString(keyName) * ks;
+			int keyWidth = keyName == null ? 0 : Math.Max(20, (int)key.X + 12);
+			int width = (int)size.X + (keyName == null ? 28 : keyWidth + 40);
 			var r = new Rectangle(bar.Center.X - width / 2, bar.Y - height - 4, width, height);
-			float pulse = 0.5f + 0.5f * (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.5f);
+			float pulse = keyName == null ? 0f : 0.5f + 0.5f * (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.5f);
 
 			UI.UIArt.Box(sb, r, "Button", "ButtonHover", false);
 			UI.UIArt.Draw9(sb, UI.UIArt.Tex("ButtonHover"), r, 8, Color.White * pulse);
@@ -574,9 +571,11 @@ namespace RPGLeveling.Common.Systems
 			Gem(new Vector2(r.Right, r.Center.Y));
 			Color gold = Color.Lerp(UI.UIArt.Gold, new Color(255, 250, 215), pulse * 0.6f);
 			Utils.DrawBorderString(sb, text, new Vector2(r.X + 14, r.Center.Y - size.Y / 2f + 3), gold, ts);
+			if (keyName == null)
+				return;
 			var cap = new Rectangle(r.Right - 14 - keyWidth, r.Y + 4, keyWidth, height - 8);
 			UI.UIArt.Draw9(sb, UI.UIArt.Tex("Inset"), cap, 8, Color.White);
-			Utils.DrawBorderString(sb, KeyName, new Vector2(cap.Center.X - key.X / 2f, cap.Center.Y - key.Y / 2f + 3), Color.White, ks);
+			Utils.DrawBorderString(sb, keyName, new Vector2(cap.Center.X - key.X / 2f, cap.Center.Y - key.Y / 2f + 3), Color.White, ks);
 
 			void Gem(Vector2 at)
 			{
