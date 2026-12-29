@@ -694,6 +694,15 @@ namespace RPGLeveling.Common.UI
 			Color dim = levelLocked ? new Color(78, 74, 84) : Color.White;
 			float scale = box.Width / (float)Math.Max(tex.Width, 1) * hover;
 			float detail = WebView.Detail(t);
+			// Nodes you own glow gold; the ones you can take next have a blue glow that slowly breathes.
+			if (rank > 0 && !sub)
+				PanelArt.Glow(sb, centre, box.Width * 2.1f, box.Width * 2.1f, new Color(255, 170, 60), 0.75f);
+			else if (state == "Open" && Shown(t) > 0f)
+			{
+				float breath = 0.5f + 0.5f * (float)Math.Sin(Main.timeForVisualEffects / 60.0 * 2.2);
+				float reach = Math.Max(box.Width * 2.1f, 22f * WebView.NodeScale);
+				PanelArt.Glow(sb, centre, reach, reach, new Color(110, 165, 255), MathHelper.Lerp(0.4f, 0.9f, breath));
+			}
 			if (sub)
 			{
 				float shown = Shown(t);

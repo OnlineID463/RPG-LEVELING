@@ -1,4 +1,4 @@
 displayName = Vanilla RPG Experience
 author = Damar
-version = 0.2.165
+version = 0.2.166
 side = Both

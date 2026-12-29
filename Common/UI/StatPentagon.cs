@@ -17,7 +17,9 @@ namespace RPGLeveling.Common.UI
 	public class StatPentagon : UIElement
 	{
 		public static readonly string[] Axes = { "Power", "Toughness", "Speed", "Magic", "Support" };
-		private static readonly Color Fill = new(150, 205, 70), Edge = new(205, 255, 120), Grid = new(255, 236, 170);
+		private static readonly Color Fill = new(240, 180, 70), Edge = new(255, 228, 140), Grid = new(255, 236, 170);
+
+		private static readonly Color[] AxisColors = { new(255, 140, 95), new(120, 185, 255), new(120, 225, 150), new(205, 150, 255), new(255, 215, 110) };
 
 		public static float[] Values(Player p)
 		{
@@ -69,11 +71,16 @@ namespace RPGLeveling.Common.UI
 			var poly = new Vector2[5];
 			for (int i = 0; i < 5; i++)
 				poly[i] = Pt(i, v[i]);
-			FillPolygon(sb, poly, Fill * 0.35f);
+			PanelArt.Glow(sb, c, r * 2.2f, r * 2.2f, new Color(255, 170, 60), 0.22f);
+			FillPolygon(sb, poly, Fill * 0.45f);
 			for (int i = 0; i < 5; i++)
-				Line(sb, poly[i], poly[(i + 1) % 5], Edge, 1.25f);
+				Line(sb, poly[i], poly[(i + 1) % 5], Edge, 1.6f);
 			for (int i = 0; i < 5; i++)
-				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle((int)Math.Round(poly[i].X) - 1, (int)Math.Round(poly[i].Y) - 1, 3, 3), Edge);
+			{
+				int x = (int)Math.Round(poly[i].X), y = (int)Math.Round(poly[i].Y);
+				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(x - 3, y - 3, 7, 7), new Color(20, 12, 6));
+				sb.Draw(TextureAssets.MagicPixel.Value, new Rectangle(x - 2, y - 2, 5, 5), AxisColors[i]);
+			}
 
 			// Axis labels just outside the outer ring.
 			var font = FontAssets.MouseText.Value;
@@ -81,7 +88,7 @@ namespace RPGLeveling.Common.UI
 			{
 				Vector2 at = Pt(i, 1.18f);
 				Vector2 size = font.MeasureString(Axes[i]) * 0.7f;
-				Utils.DrawBorderString(sb, Axes[i], at - size / 2f, UIArt.Gold, 0.7f);
+				Utils.DrawBorderString(sb, Axes[i], at - size / 2f, AxisColors[i], 0.7f);
 			}
 		}
 

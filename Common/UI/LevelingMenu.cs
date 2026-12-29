@@ -688,113 +688,24 @@ namespace RPGLeveling.Common.UI
 		private UIElement BuildCharacterTab()
 		{
 			UIElement area = MakeTabArea();
-			// Build title (cosmetic): what the character is building into, from every progression system.
-			var title = new UIText("", 0.85f) { TextColor = UIArt.Gold };
-			area.Append(title);
-			var note = new UIText("With your current gear, weapon and buffs", 0.7f) { TextColor = UIArt.Muted, HAlign = 1f };
-			note.Top.Set(3f, 0f);
-			area.Append(note);
-			// Viewing a party member's snapshot: their name and the time it was taken, plus a button back to your own.
-			var backToMine = new OrnateButton("Back to mine", 110f, 24f, 0.6f);
-			backToMine.Top.Set(-2f, 0f);
-			backToMine.OnLeftClick += (_, _) => { Players.OverviewSnapshot.Current = null; SoundEngine.PlaySound(SoundID.MenuTick); };
-			area.Append(backToMine);
-			// Damar (26 Dec): earned titles are kept, and this opens the list to pick one.
-			UIElement picker = BuildTitlePicker(area);
-			var change = new OrnateButton("Change", 64f, 22f, 0.6f);
-			change.Top.Set(-3f, 0f);
-			change.OnLeftClick += (_, _) => { area.Append(picker); area.Recalculate(); SoundEngine.PlaySound(SoundID.MenuTick); };
-			area.Append(change);
-			updaters.Add(() =>
-			{
-				var snap = Players.OverviewSnapshot.Current;
-				float changeLeft = snap != null ? -10000f : Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(title.Text).X * 0.85f + 10f;
-				if (Math.Abs(change.Left.Pixels - changeLeft) > 0.5f)
-				{
-					change.Left.Set(changeLeft, 0f);
-					change.Recalculate();
-				}
-				if (snap == null)
-				{
-					title.SetText($"Title: {Players.BuildTitle.For(Main.LocalPlayer)}");
-					title.TextColor = UIArt.Gold;
-					note.SetText("With your current gear, weapon and buffs");
-					note.Left.Set(0f, 0f);
-					backToMine.Left.Set(-10000f, 0f);
-				}
-				else
-				{
-					title.SetText($"{Truncate(snap.Name, 16)}'s title: {snap.Title}");
-					title.TextColor = new Color(140, 220, 255);
-					note.SetText($"Snapshot from {snap.At:HH:mm}, read-only");
-					note.Left.Set(0f, 0f);
-					backToMine.Left.Set(-10000f, 0f); // the panel-wide "Back to mine" button above the frame is used instead
-				}
-			});
-
 			Player P() => Main.LocalPlayer;
 			string Pct(float v) => $"{v * 100f:0.#}%";
 			string Signed(float v) => (v >= 0 ? "+" : "") + Pct(v);
-
-			UIElement Section(string title, float left, float width, float top, float height, (string label, Func<string> value)[] lines, float rowTop = 32f)
+			// Every line is kept by name, so a party member's snapshot can show the same tab.
+			void Lines(string section, IEnumerable<(string label, Func<string> value)> lines)
 			{
-				var box = new OrnateBox("Card");
-				box.Left.Set(left, 0f);
-				box.Top.Set(top, 0f);
-				box.Width.Set(width, 0f);
-				box.Height.Set(height, 0f);
-				box.Append(new UIText(title, 0.85f) { TextColor = UIArt.Gold, Left = { Pixels = 10f }, Top = { Pixels = 6f } });
-				for (int i = 0; i < lines.Length; i++)
-				{
-					var (label, value) = lines[i];
-					var l = new UIText(label, 0.72f) { TextColor = new Color(200, 220, 200) };
-					l.Left.Set(10f, 0f);
-					l.Top.Set(rowTop + i * 21f, 0f);
-					box.Append(l);
-					// A value written "a|b|c" goes into three fixed right-aligned columns (By damage type: damage, crit, speed),
-					// so long labels and numbers never run into each other (Damar, 19 Dec).
-					var cells = new UIText[ColumnRights.Length];
-					for (int c = 0; c < cells.Length; c++)
-					{
-						cells[c] = new UIText("", 0.7f) { HAlign = 1f };
-						cells[c].Left.Set(ColumnRights[c], 0f);
-						cells[c].Top.Set(rowTop + i * 21f, 0f);
-						box.Append(cells[c]);
-					}
-					string key = title + "/" + label;
-					OverviewLines[key] = value;
-					updaters.Add(() =>
-					{
-						var snap = Players.OverviewSnapshot.Current;
-						string text = snap == null ? value() : snap.Values.TryGetValue(key, out string sv) ? sv : "-";
-						string[] parts = text.Split('|');
-						// Damar (19 Dec): numbers still ran into the labels on narrow layouts, so each cell now shrinks
-						// to fit between the label (or the cell to its left) and its own right edge.
-						var font = Terraria.GameContent.FontAssets.MouseText.Value;
-						float inner = box.GetInnerDimensions().Width;
-						float leftLimit = 10f + font.MeasureString(label).X * 0.72f + 8f;
-						for (int c = 0; c < cells.Length; c++)
-						{
-							// One value sits in the last column; three values fill the columns right to left.
-							int from = parts.Length - (cells.Length - c);
-							string t = from >= 0 && from < parts.Length ? parts[from] : "";
-							float right = inner + ColumnRights[c];
-							float width = font.MeasureString(t).X;
-							float scale = 0.7f;
-							if (t.Length > 0 && inner > 0f && width * scale > right - leftLimit)
-								scale = Math.Max(0.45f, (right - leftLimit) / Math.Max(1f, width));
-							cells[c].SetText(t, scale, false);
-							if (t.Length > 0)
-								leftLimit = right + 6f;
-						}
-					});
-				}
-				area.Append(box);
-				return box;
+				foreach (var (label, value) in lines)
+					OverviewLines[section + "/" + label] = value;
+			}
+			string Value(string key)
+			{
+				var snap = Players.OverviewSnapshot.Current;
+				if (snap != null)
+					return snap.Values.TryGetValue(key, out string sv) ? sv : "-";
+				return OverviewLines.TryGetValue(key, out var f) ? f() : "-";
 			}
 
-			const float col = 222f, gap = 8f;
-			Section("Survival", 0f, col, 24f, 32f + 12 * 21f + 6f, new (string, Func<string>)[]
+			Lines("Survival", new (string, Func<string>)[]
 			{
 				("Max life", () => $"{P().statLifeMax2}"),
 				("Life regen", () => $"{P().lifeRegen / 2f:0.#}/s"),
@@ -809,9 +720,11 @@ namespace RPGLeveling.Common.UI
 				("Luck", () => $"{P().luck:0.00}"),
 				("Breath", () => $"{P().breathMax}"),
 			});
-
-			Section("Held weapon", col + gap, col, 24f, 32f + 7 * 21f + 6f, new (string, Func<string>)[]
+			Lines("Held weapon", new (string, Func<string>)[]
 			{
+				("Item", () => $"{(P().HeldItem.damage > 0 ? P().HeldItem.type : 0)}"),
+				("Proficiency", () => P().HeldItem.damage > 0 && ProficiencyData.Classify(P().HeldItem) is WeaponType w
+					? $"{ProficiencyData.Name(w)} proficiency {P().GetModPlayer<ProficiencyPlayer>().Level[(int)w]}" : ""),
 				("Weapon", () => P().HeldItem.damage > 0 ? Truncate(P().HeldItem.Name, 18) : "none"),
 				("Damage", () => P().HeldItem.damage > 0 ? $"{P().GetWeaponDamage(P().HeldItem)}" : "-"),
 				("Crit chance", () => P().HeldItem.damage > 0 ? $"{P().GetWeaponCrit(P().HeldItem)}%" : "-"),
@@ -820,15 +733,13 @@ namespace RPGLeveling.Common.UI
 				("Knockback", () => P().HeldItem.damage > 0 ? $"{P().GetWeaponKnockback(P().HeldItem):0.0}" : "-"),
 				("Armor penetration", () => P().HeldItem.damage > 0 ? $"{P().GetTotalArmorPenetration(P().HeldItem.DamageType):0}" : "-"),
 			});
-
-			Section("Mana and summons", col + gap, col, 24f + 32f + 7 * 21f + 6f + gap, 32f + 4 * 21f + 6f, new (string, Func<string>)[]
+			Lines("Mana and summons", new (string, Func<string>)[]
 			{
 				("Max mana", () => $"{P().statManaMax2}"),
 				("Mana cost", () => Pct(P().manaCost)),
 				("Minion slots", () => $"{P().maxMinions}"),
 				("Sentry slots", () => $"{P().maxTurrets}"),
 			});
-
 			var classes = new (string, DamageClass)[]
 			{
 				("Melee", DamageClass.Melee), ("Ranged", DamageClass.Ranged), ("Magic", DamageClass.Magic),
@@ -848,31 +759,100 @@ namespace RPGLeveling.Common.UI
 			}
 			classLines.Add(("Boss damage", () => Signed(LP.BossDamageBonus)));
 			classLines.Add(("Whip range", () => Pct(P().whipRangeMultiplier)));
-			// The Dmg / Crit / Speed heads get their own line under the title (Damar, 19 Dec: "Dmg" ran into the title).
-			const float typesRowTop = 50f;
-			float typesHeight = typesRowTop + classLines.Count * 21f + 6f;
-			var typesBox = Section("By damage type", 2 * (col + gap), -2 * (col + gap), 24f, typesHeight, classLines.ToArray(), typesRowTop);
-			typesBox.Width.Set(-2 * (col + gap), 1f);
-			string[] heads = { "Dmg", "Crit", "Speed" };
-			for (int c = 0; c < heads.Length; c++)
+			Lines("By damage type", classLines);
+
+			// The header card: head, name, level and title, and the four key numbers.
+			var header = new OverviewHeader(Value);
+			header.Width.Set(0f, 1f);
+			header.Height.Set(48f, 0f);
+			area.Append(header);
+			var who = new MarqueeText("", 0.88f) { TextColor = UIArt.Gold };
+			who.Left.Set(52f, 0f);
+			who.Top.Set(6f, 0f);
+			who.Width.Set(150f, 0f);
+			header.Append(who);
+			// Build title (cosmetic): what the character is building into, from every progression system.
+			var title = new MarqueeText("", 0.66f) { TextColor = PanelArt.Soft };
+			title.Left.Set(52f, 0f);
+			title.Top.Set(27f, 0f);
+			title.Width.Set(150f, 0f);
+			header.Append(title);
+			// Damar (26 Dec): earned titles are kept, and this opens the list to pick one.
+			UIElement picker = BuildTitlePicker(area);
+			var change = new OrnateButton("Change", 64f, 22f, 0.6f) { VAlign = 0.5f };
+			change.Left.Set(206f, 0f);
+			change.OnLeftClick += (_, _) => { area.Append(picker); area.Recalculate(); SoundEngine.PlaySound(SoundID.MenuTick); };
+			header.Append(change);
+			updaters.Add(() =>
 			{
-				var head = new UIText(heads[c], 0.6f) { HAlign = 1f, TextColor = UIArt.Muted };
-				head.Left.Set(ColumnRights[c], 0f);
-				head.Top.Set(30f, 0f);
-				typesBox.Append(head);
+				var snap = Players.OverviewSnapshot.Current;
+				who.SetText(snap?.Name ?? Main.LocalPlayer.name);
+				title.SetText(snap == null ? $"Level {LP.Level}  ·  {Players.BuildTitle.For(Main.LocalPlayer)}"
+					: $"Level {LP.Level}  ·  {snap.Title}  ·  Snapshot from {snap.At:HH:mm}, read-only");
+				float left = snap == null ? 206f : -10000f, width = snap == null ? 150f : 220f;
+				if (change.Left.Pixels != left)
+				{
+					change.Left.Set(left, 0f);
+					who.Width.Set(width, 0f);
+					title.Width.Set(width, 0f);
+					header.Recalculate();
+				}
+			});
+
+			const float col = 222f, gap = 8f, top = 56f;
+			StatCard Card(string section, int icon, float left, float cardTop, float height, params StatCard.Row[] rows)
+			{
+				var card = new StatCard(section, icon, rows, label => Value(section + "/" + label));
+				card.Left.Set(left, 0f);
+				card.Top.Set(cardTop, 0f);
+				card.Width.Set(left > col + gap ? -left : col, left > col + gap ? 1f : 0f);
+				card.Height.Set(height > 0f ? height : -cardTop, height > 0f ? 0f : 1f); // 0: down to the bottom
+				area.Append(card);
+				return card;
 			}
+
+			// The number after an icon is the normal value: above it is green, exactly it is greyed out.
+			Card("Survival", ItemID.LifeCrystal, 0f, top, 0f,
+				new("Max life", ItemID.LifeCrystal), new("Life regen", ItemID.BandofRegeneration, 0f), new("Defense", ItemID.CobaltShield),
+				new("Defense blocks per hit", ItemID.IronskinPotion), new("Damage reduction", ItemID.WormScarf), new("Dodge chance", ItemID.BlackBelt, 0f),
+				new("Healing received", ItemID.HealingPotion, 0f), new("Lifesteal", ItemID.VampireKnives, 0f), new("Movement speed", ItemID.HermesBoots, 100f),
+				new("Max run speed", ItemID.Aglet), new("Luck", ItemID.LuckyHorseshoe, 0f), new("Breath", ItemID.BreathingReed)).BarRow = "Damage reduction";
+
+			const float heldHeight = 214f;
+			var held = Card("Held weapon", ItemID.IronBroadsword, col + gap, top, heldHeight,
+				new("Damage", ItemID.AvengerEmblem), new("Crit chance", ItemID.EyeoftheGolem, 4f), new("Crit damage", ItemID.DestroyerEmblem, 200f),
+				new("Attacks per second", ItemID.FeralClaws), new("Knockback", ItemID.TitanGlove), new("Armor penetration", ItemID.SharkToothNecklace, 0f));
+			held.RowTop = 84f;
+			var plate = new HeldWeaponPlate(k => Value("Held weapon/" + k));
+			plate.Left.Set(10f, 0f);
+			plate.Top.Set(37f, 0f);
+			plate.Width.Set(-20f, 1f);
+			plate.Height.Set(40f, 0f);
+			held.Append(plate);
+
+			Card("Mana and summons", ItemID.ManaCrystal, col + gap, top + heldHeight + gap, 0f,
+				new("Max mana", ItemID.ManaCrystal), new("Mana cost", ItemID.ManaFlower, 100f, true), new("Minion slots", ItemID.PygmyNecklace, 1f), new("Sentry slots", ItemID.HuntressBuckler, 1f));
+
+			const float typesHeight = 196f;
+			var types = Card("By damage type", ItemID.AvengerEmblem, 2 * (col + gap), top, typesHeight,
+				new("Melee", Icons.Weapon(WeaponType.Melee)), new("Ranged", Icons.Weapon(WeaponType.Bows)), new("Magic", Icons.Weapon(WeaponType.Magic)),
+				new("Summon", Icons.Weapon(WeaponType.Minions)), new("Throwing", Icons.Weapon(WeaponType.Throwing)),
+				new("Boss damage", ItemID.SuspiciousLookingEye, 0f), new("Whip range", ItemID.BlandWhip, 100f));
+			types.RowTop = 47f;
+			types.Heads = new[] { "Dmg", "Crit", "Speed" };
+			types.Compete = classes.Length;
 
 			// Build shape: the five-sided chart of where your points went.
 			var chartBox = new OrnateBox("Card");
 			chartBox.Left.Set(2 * (col + gap), 0f);
-			chartBox.Top.Set(24f + typesHeight + gap, 0f);
+			chartBox.Top.Set(top + typesHeight + gap, 0f);
 			chartBox.Width.Set(-2 * (col + gap), 1f);
-			chartBox.Height.Set(-(24f + typesHeight + gap), 1f);
-			chartBox.Append(new UIText("Build shape", 0.85f) { TextColor = UIArt.Gold, Left = { Pixels = 10f }, Top = { Pixels = 6f } });
+			chartBox.Height.Set(-(top + typesHeight + gap), 1f);
+			chartBox.Append(new UIText("Build shape", 0.8f) { TextColor = UIArt.Gold, Left = { Pixels = 10f }, Top = { Pixels = 7f } });
 			var chart = new StatPentagon();
-			chart.Top.Set(26f, 0f);
+			chart.Top.Set(18f, 0f);
 			chart.Width.Set(0f, 1f);
-			chart.Height.Set(-26f, 1f);
+			chart.Height.Set(-18f, 1f);
 			chartBox.Append(chart);
 			area.Append(chartBox);
 			return area;
@@ -883,9 +863,9 @@ namespace RPGLeveling.Common.UI
 		private UIElement BuildTitlePicker(UIElement area)
 		{
 			var box = new OrnateBox("Card");
-			box.Top.Set(24f, 0f);
+			box.Top.Set(56f, 0f);
 			box.Width.Set(0f, 1f);
-			box.Height.Set(-24f, 1f);
+			box.Height.Set(-56f, 1f);
 			box.Append(new UIText("Your titles", 0.85f) { TextColor = UIArt.Gold, Left = { Pixels = 10f }, Top = { Pixels = 8f } });
 			var close = new OrnateButton("Close", 70f, 24f, 0.65f);
 			close.Left.Set(-78f, 1f);
@@ -962,9 +942,6 @@ namespace RPGLeveling.Common.UI
 			});
 			return box;
 		}
-
-		/// <summary>Right edges of the value columns in the Overview boxes (last one is the normal value column).</summary>
-		private static readonly float[] ColumnRights = { -116f, -64f, -8f };
 
 		/// <summary>Journal tab (Damar, 23 Dec): the Guide's quests, with progress bars, Track and Abandon.</summary>
 		private UIElement BuildJournalTab()
@@ -1164,42 +1141,30 @@ namespace RPGLeveling.Common.UI
 				if (!ProficiencyData.InUse(t))
 					continue;
 				int row = i > (int)WeaponType.Sentries ? i - 1 : i;
-				var btn = new OrnateButton(ProficiencyData.Name(t), listWidth, 32f, 0.78f).WithIcon(Icons.Weapon(t));
-				btn.Highlight = () => selectedTree == t;
+				var btn = new WeaponRow(t) { Highlight = () => selectedTree == t };
+				btn.Width.Set(listWidth, 0f);
+				btn.Height.Set(32f, 0f);
 				// Mining and Fishing sit below the weapons, with a small gap.
 				btn.Top.Set(row * 35f + (ProficiencyData.IsGathering(t) ? 8f : 0f), 0f);
 				btn.OnLeftClick += (_, _) => { selectedTree = t; SoundEngine.PlaySound(SoundID.MenuTick); };
 				area.Append(btn);
-				updaters.Add(() =>
-				{
-					ProficiencyPlayer pp = PP;
-					int unspent = ReadOnly ? 0 : pp.Unspent(t);
-					btn.SetText($"{ProficiencyData.Name(t)} {pp.Level[(int)t]}{(unspent > 0 ? $" (+{unspent})" : "")}");
-					btn.TextColor = selectedTree == t ? UIArt.Gold : unspent > 0 ? new Color(180, 255, 140) : UIArt.Muted;
-				});
 			}
 
-			var title = new UIText("", 0.85f) { TextColor = UIArt.Gold };
-			title.Left.Set(webLeft, 0f);
-			area.Append(title);
+			var header = new WebHeader(() => selectedTree);
+			header.Left.Set(webLeft, 0f);
+			header.Width.Set(-webLeft, 1f);
+			header.Height.Set(48f, 0f);
+			area.Append(header);
+			const string noteText = "Click a node to rank it up. Nodes with a blue glow can be taken next.\nSmall dots on the links are 1-point bonuses for one kind of weapon. Take one to reach the next node.\nHexagon keystones need both links. Only one diamond capstone per web.\nDrag to look around, scroll to zoom. Zoom in to see every dot.";
+			var help = new OrnateButton("?", 24f, 26f, 0.8f);
+			help.Left.Set(-32f, 1f);
+			help.VAlign = 0.5f;
+			header.Append(help);
 			updaters.Add(() =>
 			{
-				ProficiencyPlayer pp = PP;
-				int t = (int)selectedTree;
-				string xp = pp.Level[t] >= ProficiencyPlayer.MaxLevelFor(selectedTree) ? "MAX"
-					: pp.Level[t] >= pp.CapFor(selectedTree) ? $"tier cap, reach level {pp.NextTierLevel(selectedTree)}"
-					: $"{pp.XP[t]:N0} / {ProficiencyData.XPToNext(selectedTree, pp.Level[t]):N0} XP";
-				title.SetText($"{ProficiencyData.Name(selectedTree)} proficiency {pp.Level[t]}  ({xp}){(ReadOnly ? "" : $"   Points: {pp.Unspent(selectedTree)}")}");
+				if (help.IsMouseHovering)
+					hoverText = ReadOnly ? "A snapshot of this web. Drag to look around and hover a node for details." : noteText;
 			});
-
-			var note = new UIText("", 0.6f)
-			{ TextColor = UIArt.Muted, IsWrapped = true };
-			note.Left.Set(webLeft, 0f);
-			note.Top.Set(20f, 0f);
-			note.Width.Set(-webLeft, 1f);
-			area.Append(note);
-			const string noteText = "Click a node to rank it up. Small dots on the links are 1-point bonuses for one kind of weapon; take one to reach the next node. Hexagon keystones need both links; only one diamond capstone per web. Zoom in to see every dot.";
-			updaters.Add(() => note.SetText(ReadOnly ? "A snapshot of this web. Drag to look around and hover a node for details." : noteText));
 
 			// The web: a starry field with the links drawn first and the nodes on top.
 			// Drag to pan, + and - buttons to zoom, "Reset view" fits the whole web again (WebView).
@@ -1210,6 +1175,11 @@ namespace RPGLeveling.Common.UI
 			field.Height.Set(-54f, 1f);
 			area.Append(field);
 			field.Append(new TreeLines(() => selectedTree));
+			var nextTier = new UIText("", 0.62f) { TextColor = new Color(185, 198, 240), VAlign = 1f, IgnoresMouseInteraction = true };
+			nextTier.Left.Set(14f, 0f);
+			nextTier.Top.Set(-8f, 0f);
+			field.Append(nextTier);
+			updaters.Add(() => nextTier.SetText(PP.NextTierLevel(selectedTree) is > 0 and int level ? $"Next tier opens at character level {level}" : ""));
 			WebView.Field = field;
 			WeaponType viewFor = selectedTree;
 			updaters.Add(() =>
@@ -1527,6 +1497,13 @@ namespace RPGLeveling.Common.UI
 			// Thinner links for the big weapon webs, so 112 nodes stay readable when zoomed out.
 			float z = WebView.NodeScale * (layout.Length > 40 ? 0.5f : 0.75f);
 			float detail = WebView.Detail(t);
+			// Each branch has its own faint colour behind it, moving with the web.
+			for (int n = 0; n < layout.Length; n++)
+				if (layout[n].Kind == 2 && layout[n].Branch >= 0)
+				{
+					Vector2 at = origin + WebView.Map(size / 2f + (NodeCenter(t, n, size) - size / 2f) * 0.72f, size);
+					PanelArt.Glow(spriteBatch, at, 330f * WebView.Zoom, 250f * WebView.Zoom, PanelArt.BranchGlow[layout[n].Branch % 3], 0.24f);
+				}
 			// Closed links first, so the path taken is never crossed by them. They are thin and faint while zoomed out.
 			foreach (bool open in new[] { false, true })
 				for (int n = 0; n < layout.Length; n++)
@@ -1539,34 +1516,47 @@ namespace RPGLeveling.Common.UI
 						Vector2 from = origin + WebView.Map(NodeCenter(t, p, size), size);
 						if (detail > 0f)
 							UIArt.Line(spriteBatch, from, to, new Color(13, 8, 5) * detail, 8f * z);
-						if (open)
-							UIArt.Line(spriteBatch, from, to, new Color(226, 184, 90), 4f * z);
+						if (open && n < ranks.Length && ranks[n] > 0)
+						{
+							// The path taken glows gold.
+							PanelArt.GlowLine(spriteBatch, from, to, new Color(255, 165, 50), 20f * z + 4f, 0.55f);
+							UIArt.Line(spriteBatch, from, to, new Color(240, 190, 80), 4.6f * z);
+							UIArt.Line(spriteBatch, from, to, new Color(255, 244, 200), 1.6f * z);
+						}
+						else if (open)
+							UIArt.Line(spriteBatch, from, to, new Color(150, 185, 255) * 0.85f, 3f * z);
 						else
-							UIArt.Line(spriteBatch, from, to, new Color(90, 96, 130) * MathHelper.Lerp(0.5f, 1f, detail), Math.Max(1f, MathHelper.Lerp(2.2f, 4f, detail) * z));
+							UIArt.Line(spriteBatch, from, to, new Color(120, 128, 175) * MathHelper.Lerp(0.5f, 1f, detail), Math.Max(1f, MathHelper.Lerp(2.2f, 4f, detail) * z));
 					}
 				}
 
-			// Branch names just outside each branch's capstone.
+			// A name plate by each branch's capstone, with the points spent in that branch.
 			string[] branches = ProficiencyData.BranchNames[(int)t];
-			float textScale = 0.8f * MathHelper.Clamp(WebView.Zoom, 0.75f, 1f);
+			float ps = MathHelper.Clamp(WebView.Zoom, 0.75f, 1f), textScale = 0.65f * ps;
 			for (int n = 0; n < layout.Length; n++)
 			{
 				if (layout[n].Kind != 2 || layout[n].Branch < 0)
 					continue;
-				Vector2 dir = Vector2.Normalize(new Vector2(layout[n].X, layout[n].Y));
-				Vector2 at = origin + WebView.Map(NodeCenter(t, n, size), size) + dir * 30f * WebView.NodeScale;
-				string text = branches[layout[n].Branch].ToUpperInvariant();
-				Vector2 ts = Terraria.GameContent.FontAssets.MouseText.Value.MeasureString(text) * textScale;
+				int branch = layout[n].Branch, spent = 0;
+				for (int k = 0; k < layout.Length && k < ranks.Length; k++)
+					if (layout[k].Branch == branch)
+						spent += ranks[k];
+				string text = branches[branch].ToUpperInvariant();
+				float nameWidth = PanelArt.Width(text, textScale);
+				int w = (int)(nameWidth + PanelArt.Width(spent.ToString(), textScale) + 28f * ps), h = (int)(20f * ps);
+				Vector2 at = origin + WebView.Map(NodeCenter(t, n, size), size);
+				// Beside a capstone at the bottom, above one at the side.
+				at += layout[n].Y > 0.7f ? new Vector2(16f * WebView.NodeScale + w / 2f, 0f) : new Vector2(0f, -26f * WebView.NodeScale);
 				if (WebView.Zoom <= 1f && WebView.Pan == Vector2.Zero)
 				{
-					// Keep the whole name inside the box in the default view; one with no room beside its capstone goes above it.
-					float x = MathHelper.Clamp(at.X, origin.X + ts.X / 2f + 4f, origin.X + size.X - ts.X / 2f - 4f);
-					if (Math.Abs(x - at.X) > 6f)
-						at.Y -= 26f * WebView.NodeScale;
-					at.X = x;
-					at.Y = MathHelper.Clamp(at.Y, origin.Y + ts.Y / 2f, origin.Y + size.Y - ts.Y / 2f + 6f);
+					// The whole plate stays inside the box in the default view.
+					at.X = MathHelper.Clamp(at.X, origin.X + w / 2f + 10f, origin.X + size.X - w / 2f - 10f);
+					at.Y = MathHelper.Clamp(at.Y, origin.Y + h / 2f + 6f, origin.Y + size.Y - h / 2f - 6f);
 				}
-				Utils.DrawBorderString(spriteBatch, text, at - ts / 2f, new Color(226, 184, 90) * 0.85f, textScale);
+				var plate = new Rectangle((int)at.X - w / 2, (int)at.Y - h / 2, w, h);
+				UIArt.Box(spriteBatch, plate, "Card", null, false, 6);
+				PanelArt.Text(spriteBatch, text, plate.X + 9f * ps, plate.Center.Y, textScale, PanelArt.BranchText[branch % 3]);
+				PanelArt.Text(spriteBatch, spent.ToString(), plate.Right - 9f * ps, plate.Center.Y, textScale, PanelArt.Soft, 1f);
 			}
 		}
 	}
