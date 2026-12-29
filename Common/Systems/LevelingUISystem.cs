@@ -571,17 +571,21 @@ namespace RPGLeveling.Common.Systems
 		/// </summary>
 		private static void DrawBarText(SpriteBatch sb, Rectangle bar, string text, string keyName)
 		{
-			const float ts = 0.65f, ks = 0.58f;
+			const float ts = 0.65f, ks = 0.65f;
 			var font = FontAssets.MouseText.Value;
-			string key = keyName == null ? "" : $"[{keyName}]";
-			Vector2 size = font.MeasureString(text) * ts, keySize = font.MeasureString(key) * ks;
-			float width = size.X + (keyName == null ? 0f : keySize.X + 6f);
+			Vector2 size = font.MeasureString(text) * ts, keySize = font.MeasureString(keyName ?? "") * ks;
+			int cap = keyName == null ? 0 : Math.Max(20, (int)keySize.X + 12); // the keycap Damar liked on the old sign
+			float width = size.X + (keyName == null ? 0f : cap + 8f);
 			float x = bar.Center.X - width / 2f, mid = bar.Y - 12f;
 			Gem(new Vector2(x - 10f, mid));
 			Gem(new Vector2(x + width + 10f, mid));
 			Utils.DrawBorderString(sb, text, new Vector2(x, mid - size.Y / 2f + 3f), UI.UIArt.Gold, ts);
 			if (keyName != null)
-				Utils.DrawBorderString(sb, key, new Vector2(x + size.X + 6f, mid - keySize.Y / 2f + 3f), UI.UIArt.Muted, ks);
+			{
+				var r = new Rectangle((int)(x + size.X + 8f), (int)mid - 9, cap, 18);
+				UI.UIArt.Draw9(sb, UI.UIArt.Tex("Inset"), r, 8, Color.White);
+				Utils.DrawBorderString(sb, keyName, new Vector2(r.Center.X - keySize.X / 2f, r.Center.Y - keySize.Y / 2f + 3f), Color.White, ks);
+			}
 
 			void Gem(Vector2 at)
 			{
