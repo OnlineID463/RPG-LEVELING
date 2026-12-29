@@ -639,7 +639,7 @@ namespace RPGLeveling.Common.Players
 				modifiers.FinalDamage *= 1f + Res(ResonanceType.BossSlayer) * 0.01f;
 
 			// Fighting above your level: your hits are weaker.
-			int gap = Math.Min(LevelGlobalNPC.LevelOf(target), Progression.MaxLevel) - EffectiveLevel; // no penalty for levels nobody can reach
+			int gap = LevelGlobalNPC.LevelOf(target) - EffectiveLevel; // Damar, 29 Dec: also counts for bosses above the level cap
 			if (Cfg.EnableMobLevels && gap > 0)
 			{
 				float penalty = Math.Min(gap * Cfg.UnderlevelDamageDealtPenaltyPercentPerLevel, Cfg.UnderlevelDamageDealtMaxPenaltyPercent) / 100f;
@@ -677,7 +677,7 @@ namespace RPGLeveling.Common.Players
 
 		private float DamageTakenMultiplier(int mobLevel)
 		{
-			int gap = Math.Min(mobLevel, Progression.MaxLevel) - EffectiveLevel;
+			int gap = mobLevel - EffectiveLevel;
 			if (!Cfg.EnableMobLevels || gap <= 0)
 				return 1f;
 			// The first few levels of gap are mild; every level past that hurts a lot more.

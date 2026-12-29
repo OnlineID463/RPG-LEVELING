@@ -1,5 +1,5 @@
 displayName = Vanilla RPG Experience
 author = Damar
-version = 0.2.170
+version = 0.2.171
 sortAfter = FargowiltasSouls
 side = Both
