@@ -483,7 +483,7 @@ namespace RPGLeveling.Common.Systems
 			if (!client.ShowXPBar)
 				return Main.screenHeight;
 			int height = Math.Max(2, (int)Math.Round(4 * client.HudScale));
-			return Main.screenHeight - client.XPBarOffsetFromBottom - height - 24; // room for the "points to spend" line
+			return Main.screenHeight - client.XPBarOffsetFromBottom - height - 32; // room for the "points to spend" sign
 		}
 
 		private static void DrawXPBar()
@@ -538,16 +538,53 @@ namespace RPGLeveling.Common.Systems
 			}
 
 			string note = lp.Level >= lp.CurrentLevelCap && !lp.AtMaxLevel ? "Level cap: beat a boss" : "";
-			if (lp.UnspentPoints > 0 || lp.UnspentResonance > 0)
-				note = $"[{KeyName}] points to spend!";
+			int spend = lp.UnspentPoints + lp.UnspentResonance;
 			if (lp.Synced)
 				note = $"Synced to world cap: Lv {lp.Level} plays as Lv {lp.EffectiveLevel}, no XP";
 			if (hovered && !lp.Synced)
 				note = lp.AtMaxLevel ? $"Ascension {lp.ResonanceXP:N0} / {lp.ResonanceXPNeeded:N0}" : $"{lp.XP:N0} / {lp.XPNeeded:N0} XP ({progress:P0})";
-			if (note.Length > 0)
+			if (spend > 0 && !lp.Synced && !hovered)
+				DrawSpendSign(sb, bar, spend, lp.UnspentPoints == 0);
+			else if (note.Length > 0)
 			{
 				Vector2 ns = FontAssets.MouseText.Value.MeasureString(note) * 0.7f;
-				Utils.DrawBorderString(sb, note, new Vector2(bar.Center.X - ns.X / 2f, bar.Y - ns.Y - 2), note.StartsWith("[") ? new Color(180, 255, 140) : Color.White, 0.7f);
+				Utils.DrawBorderString(sb, note, new Vector2(bar.Center.X - ns.X / 2f, bar.Y - ns.Y - 2), Color.White, 0.7f);
+			}
+		}
+
+		/// <summary>
+		/// Damar (29 Dec): the "points to spend" line should stand out but stay in theme. A small wooden sign in the
+		/// panel's own art, with a gold gem at each end and the menu key on a keycap. Its rim slowly brightens and dims.
+		/// </summary>
+		private static void DrawSpendSign(SpriteBatch sb, Rectangle bar, int points, bool ascensionOnly)
+		{
+			const float ts = 0.75f, ks = 0.65f;
+			const int height = 26;
+			var font = FontAssets.MouseText.Value;
+			string text = $"{points} {(ascensionOnly ? "Ascension " : "")}{(points == 1 ? "point" : "points")} to spend";
+			Vector2 size = font.MeasureString(text) * ts, key = font.MeasureString(KeyName) * ks;
+			int keyWidth = Math.Max(20, (int)key.X + 12);
+			int width = (int)size.X + keyWidth + 40;
+			var r = new Rectangle(bar.Center.X - width / 2, bar.Y - height - 4, width, height);
+			float pulse = 0.5f + 0.5f * (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.5f);
+
+			UI.UIArt.Box(sb, r, "Button", "ButtonHover", false);
+			UI.UIArt.Draw9(sb, UI.UIArt.Tex("ButtonHover"), r, 8, Color.White * pulse);
+			Gem(new Vector2(r.X, r.Center.Y));
+			Gem(new Vector2(r.Right, r.Center.Y));
+			Color gold = Color.Lerp(UI.UIArt.Gold, new Color(255, 250, 215), pulse * 0.6f);
+			Utils.DrawBorderString(sb, text, new Vector2(r.X + 14, r.Center.Y - size.Y / 2f + 3), gold, ts);
+			var cap = new Rectangle(r.Right - 14 - keyWidth, r.Y + 4, keyWidth, height - 8);
+			UI.UIArt.Draw9(sb, UI.UIArt.Tex("Inset"), cap, 8, Color.White);
+			Utils.DrawBorderString(sb, KeyName, new Vector2(cap.Center.X - key.X / 2f, cap.Center.Y - key.Y / 2f + 3), Color.White, ks);
+
+			void Gem(Vector2 at)
+			{
+				Texture2D px = TextureAssets.MagicPixel.Value;
+				void Diamond(float side, Color c) => sb.Draw(px, at, new Rectangle(0, 0, 1, 1), c, MathHelper.PiOver4, new Vector2(0.5f), side, SpriteEffects.None, 0f);
+				Diamond(12f, new Color(20, 12, 6));
+				Diamond(9f, new Color(200, 140, 50));
+				Diamond(5f, Color.Lerp(new Color(255, 220, 120), Color.White, pulse));
 			}
 		}
 	}
