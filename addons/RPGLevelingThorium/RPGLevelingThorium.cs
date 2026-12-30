@@ -5,26 +5,35 @@ using Terraria.ModLoader;
 
 namespace RPGLevelingThorium
 {
+	/// <summary>What a healer tells the player they healed. Healer -> server -> that player.</summary>
+	public enum ThoriumMessage : byte { Guard, Soothe }
+
 	public class RPGLevelingThorium : Mod
 	{
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
 		{
-			// The one message: Guardian Angel. Healer -> server -> the healed player.
+			var kind = (ThoriumMessage)reader.ReadByte();
 			int target = reader.ReadByte();
-			float reduction = reader.ReadSingle();
+			float value = reader.ReadSingle();
 			if (Main.netMode == NetmodeID.Server)
-				SendGuard(target, reduction);
+				Send(kind, target, value);
 			else if (target == Main.myPlayer)
-				Main.LocalPlayer.GetModPlayer<SupportPlayer>().Guard(reduction);
+			{
+				if (kind == ThoriumMessage.Guard)
+					Main.LocalPlayer.GetModPlayer<SupportPlayer>().Guard(value);
+				else
+					Main.LocalPlayer.GetModPlayer<ThoriumAbilitiesPlayer>().Soothe();
+			}
 		}
 
-		internal void SendGuard(int target, float reduction)
+		internal void Send(ThoriumMessage kind, int target, float value = 0f)
 		{
 			if (Main.netMode == NetmodeID.SinglePlayer)
 				return;
 			ModPacket p = GetPacket();
+			p.Write((byte)kind);
 			p.Write((byte)target);
-			p.Write(reduction);
+			p.Write(value);
 			p.Send(Main.netMode == NetmodeID.Server ? target : -1);
 		}
 	}

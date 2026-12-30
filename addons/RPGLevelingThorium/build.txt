@@ -1,5 +1,5 @@
 displayName = Vanilla RPG Experience: Thorium Support
 author = Damar
-version = 0.1
+version = 0.2
 side = Both
 modReferences = RPGLeveling@0.2.181, ThoriumMod

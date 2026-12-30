@@ -136,7 +136,24 @@ namespace RPGLevelingThorium
 
 		private static Mod thorium;
 		private static ModPlayer template;
-		private static Action<ModPlayer> giveInspiration;
+		private static Action<ModPlayer, int> giveInspiration;
+
+		/// <summary>Whether heals between players can be followed. Set in Load, so other systems can ask in PostSetupContent.</summary>
+		public static bool HealingFound { get; private set; }
+
+		public override void Load()
+		{
+			// Every heal from one player to another goes through this method, on the healer's own client. It returns the life healed.
+			var heal = ModLoader.GetMod("ThoriumMod").Code.GetType("ThoriumMod.Utilities.PlayerHelper")?.GetMethod("HealLife",
+				new[] { typeof(Player), typeof(int), typeof(Player), typeof(bool), typeof(bool) });
+			if (heal != null && heal.ReturnType == typeof(int))
+			{
+				MonoModHooks.Add(heal, OnHeal);
+				HealingFound = true;
+			}
+			else
+				Mod.Logger.Warn("Thorium's healing wasn't found, so healing gives no proficiency and the nodes about healing teammates do nothing.");
+		}
 
 		public override void PostSetupContent()
 		{
@@ -146,33 +163,32 @@ namespace RPGLevelingThorium
 					template = p;
 			try
 			{
-				ParameterExpression player = Expression.Parameter(typeof(ModPlayer));
-				giveInspiration = Expression.Lambda<Action<ModPlayer>>(Expression.Call(Expression.Convert(player, template.GetType()), "HealInspiration", null,
-					Expression.Constant(1), Expression.Constant(false)), player).Compile();
+				ParameterExpression player = Expression.Parameter(typeof(ModPlayer)), amount = Expression.Parameter(typeof(int));
+				giveInspiration = Expression.Lambda<Action<ModPlayer, int>>(Expression.Call(Expression.Convert(player, template.GetType()), "HealInspiration", null,
+					amount, Expression.Constant(false)), player, amount).Compile();
 			}
 			catch (Exception e) when (e is ArgumentException or InvalidOperationException or NullReferenceException)
 			{
-				Mod.Logger.Warn("Thorium's Inspiration wasn't found, so Standing Ovation does nothing.");
+				Mod.Logger.Warn("Thorium's Inspiration wasn't found, so Standing Ovation and Encore do nothing.");
 			}
-
-			// Every heal from one player to another goes through this method, on the healer's own client. It returns the life healed.
-			var heal = thorium.Code.GetType("ThoriumMod.Utilities.PlayerHelper")?.GetMethod("HealLife",
-				new[] { typeof(Player), typeof(int), typeof(Player), typeof(bool), typeof(bool) });
-			if (heal != null && heal.ReturnType == typeof(int))
-				MonoModHooks.Add(heal, OnHeal);
-			else
-				Mod.Logger.Warn("Thorium's healing wasn't found, so healing gives no proficiency and the nodes about healing teammates do nothing.");
 		}
 
 		private static int OnHeal(HealLife orig, Player target, int amount, Player healer, bool healOverMax, bool statistics)
 		{
+			bool teammate = healer != null && healer.whoAmI == Main.myPlayer && target.whoAmI != healer.whoAmI;
+			bool rescue = target.statLife < target.statLifeMax2 * 0.05f;
+			if (teammate)
+				amount = ThoriumAbilities.Boost(healer, target, amount);
 			int healed = orig(target, amount, healer, healOverMax, statistics);
-			if (healed > 0 && healer != null && healer.whoAmI == Main.myPlayer && target.whoAmI != healer.whoAmI)
+			if (healed > 0 && teammate)
+			{
+				ThoriumAbilities.Healed(healer, healed, rescue);
 				healer.GetModPlayer<SupportPlayer>().HealedTeammate(target, healed);
+			}
 			return healed;
 		}
 
-		public static void GiveInspiration(Player p) => giveInspiration?.Invoke(p.GetModPlayer(template));
+		public static void GiveInspiration(Player p, int amount) => giveInspiration?.Invoke(p.GetModPlayer(template), amount);
 
 		/// <summary>Thorium's own calls for other mods, for bonuses that last until the next tick.</summary>
 		public static void Bonus(string call, Player p, object value) => thorium.Call(call, p, value);
@@ -182,6 +198,7 @@ namespace RPGLevelingThorium
 			thorium = null;
 			template = null;
 			giveInspiration = null;
+			HealingFound = false;
 		}
 	}
 
@@ -192,6 +209,7 @@ namespace RPGLevelingThorium
 
 		private int hitsForOvation, priestHits, lifeBackTimer, healXPTimer, guardTimer, teammates;
 		private float guard, healCarry;
+		private readonly uint[] soothed = new uint[Main.maxPlayers + 1]; // Bedside Manner: when each player was last soothed
 
 		private ProficiencyPlayer Web => Player.GetModPlayer<ProficiencyPlayer>();
 
@@ -256,7 +274,8 @@ namespace RPGLevelingThorium
 		private void AddStageBonus(int buckets, ref NPC.HitModifiers modifiers)
 		{
 			if (Has(buckets, SupportWeb.Bard))
-				modifiers.SourceDamage += teammates == 0 ? Node(SupportWeb.SoloSpot) : Node(SupportWeb.Ensemble) * Math.Min(teammates, 3);
+				modifiers.SourceDamage += (teammates == 0 ? Node(SupportWeb.SoloSpot) : Node(SupportWeb.Ensemble) * Math.Min(teammates, 3))
+					+ Player.GetModPlayer<ThoriumAbilitiesPlayer>().FullHouseBonus;
 		}
 
 		public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone) => AfterHit(ModSupport.AddedWeaponMask(item.type), target);
@@ -269,15 +288,21 @@ namespace RPGLevelingThorium
 
 		private void AfterHit(int buckets, NPC target)
 		{
-			if (Player.whoAmI != Main.myPlayer || target.immortal || ModSupport.IsDummy(target))
+			if (Player.whoAmI != Main.myPlayer)
 				return;
+			if (ModSupport.IsDummy(target) && target.type != NPCID.TargetDummy && Has(buckets, SupportWeb.Bard))
+				Player.GetModPlayer<ThoriumSecretsPlayer>().OnDummyHit(target);
+			if (target.immortal || ModSupport.IsDummy(target))
+				return;
+			if (Has(buckets, SupportWeb.Bard))
+				Player.GetModPlayer<ThoriumAbilitiesPlayer>().HitWithInstrument(buckets, target);
 			if (Has(buckets, SupportWeb.Healer))
 				priestHits = Math.Min(priestHits + 1, 5);
 			if (Has(buckets, SupportWeb.Bard) && ++hitsForOvation >= 10)
 			{
 				hitsForOvation = 0;
 				if (Main.rand.NextFloat() < Node(SupportWeb.Ovation))
-					ThoriumLink.GiveInspiration(Player);
+					ThoriumLink.GiveInspiration(Player, 1);
 			}
 		}
 
@@ -313,7 +338,12 @@ namespace RPGLevelingThorium
 
 			float angel = Node(SupportWeb.GuardianAngel);
 			if (angel > 0f)
-				((RPGLevelingThorium)Mod).SendGuard(target.whoAmI, angel);
+				((RPGLevelingThorium)Mod).Send(ThoriumMessage.Guard, target.whoAmI, angel);
+			if (ThoriumAbilities.Has(Player, ThoriumAbilities.BedsideManner) && Main.GameUpdateCount - soothed[target.whoAmI] >= 60)
+			{
+				soothed[target.whoAmI] = Main.GameUpdateCount;
+				((RPGLevelingThorium)Mod).Send(ThoriumMessage.Soothe, target.whoAmI);
+			}
 		}
 
 		/// <summary>Guardian Angel, on the healed player's own client.</summary>

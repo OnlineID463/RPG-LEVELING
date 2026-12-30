@@ -19,6 +19,11 @@ An add-on for [Vanilla RPG Experience](../../README.md) that adds support for th
 | Brass | Wrath, Titan, Ironskin |
 | Electronic | Shine, Rage, Swiftness |
 
+- **Four abilities** in the Abilities tab:
+  - *Encore* (3 AP, Bard): running out of Inspiration for your instrument gives a quarter of it back. 20 second cooldown. Unlock: run out of Inspiration 100 times.
+  - *Full House* (3 AP, Bard): +2% symphonic damage for each different empowerment on you, up to +10%. Unlock: play 1,000 notes.
+  - *Triage* (3 AP, Healer): your heals are 25% stronger on allies below 30% life. Unlock: heal allies for 10,000 life.
+  - *Bedside Manner* (2 AP, Healer): healing an ally also takes 1 second off their debuffs, at most once a second for each ally. Potion Sickness stays. Unlock: heal allies 500 times.
 - **Overview** gets rows for Symphonic and Radiant damage.
 - **Boss Dummy:** no XP or weapon proficiency.
 
