@@ -1,0 +1,116 @@
+Configs: {
+	ThoriumConfig: {
+		DisplayName: Thorium Support
+
+		ExtraLevelsMoonLord: {
+			Label: Extra levels after the Moon Lord
+			Tooltip: The level cap is the max level plus this (80 + 10 = 90).
+		}
+
+		AquaticDepthsMin: {
+			Label: Aquatic Depths: lowest enemy level
+			Tooltip: ""
+		}
+
+		AquaticDepthsMax: {
+			Label: Aquatic Depths: highest enemy level
+			Tooltip: ""
+		}
+
+		AquaticDepthsHardmodeMin: {
+			Label: Aquatic Depths in Hardmode: lowest enemy level
+			Tooltip: ""
+		}
+
+		AquaticDepthsHardmodeMax: {
+			Label: Aquatic Depths in Hardmode: highest enemy level
+			Tooltip: ""
+		}
+
+		BossLevels: {
+			Label: Boss levels
+			Tooltip: Recommended player level for each of Thorium's bosses.
+		}
+	}
+
+	ThoriumBossLevels: {
+		Tooltip: ""
+
+		TheGrandThunderBird: {
+			Label: The Grand Thunder Bird
+			Tooltip: ""
+		}
+
+		PatchWerk: {
+			Label: Patch Werk (miniboss)
+			Tooltip: ""
+		}
+
+		QueenJellyfish: {
+			Label: The Queen Jellyfish
+			Tooltip: ""
+		}
+
+		CorpseBloom: {
+			Label: Corpse Bloom (miniboss)
+			Tooltip: ""
+		}
+
+		Viscount: {
+			Label: Viscount
+			Tooltip: ""
+		}
+
+		GraniteEnergyStorm: {
+			Label: Granite Energy Storm
+			Tooltip: ""
+		}
+
+		BuriedChampion: {
+			Label: Buried Champion
+			Tooltip: ""
+		}
+
+		Illusionist: {
+			Label: Illusionist (miniboss)
+			Tooltip: ""
+		}
+
+		StarScouter: {
+			Label: Star Scouter
+			Tooltip: ""
+		}
+
+		BoreanStrider: {
+			Label: Borean Strider
+			Tooltip: ""
+		}
+
+		FallenBeholder: {
+			Label: Fallen Beholder
+			Tooltip: ""
+		}
+
+		Lich: {
+			Label: The Lich
+			Tooltip: ""
+		}
+
+		ForgottenOne: {
+			Label: The Forgotten One
+			Tooltip: ""
+		}
+
+		Primordials: {
+			Label: The Primordials
+			Tooltip: ""
+		}
+	}
+}
+
+Buffs: {
+	GuardianAngelBuff: {
+		DisplayName: Guardian Angel
+		Description: You take less damage
+	}
+}

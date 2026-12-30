@@ -513,7 +513,7 @@ namespace RPGLeveling.Common.Players
 		// ---------- Minions and sentries (Damar, 19 Dec) ----------
 
 		public static bool IsSummonStaff(Item item) =>
-			Proficiency.ProficiencyData.Classify(item) is Proficiency.WeaponType.Minions or Proficiency.WeaponType.Sentries;
+			Proficiency.ProficiencyData.Classify(item) == Proficiency.WeaponType.Minions;
 
 		private readonly System.Collections.Generic.List<Item> staffsOut = new();
 
@@ -547,7 +547,7 @@ namespace RPGLeveling.Common.Players
 
 		/// <summary>True for a minion or sentry and the shots they make (not whips).</summary>
 		private static bool IsSummonHit(Projectile proj, out Proficiency.ProficiencyGlobalProjectile g) =>
-			proj.TryGetGlobalProjectile(out g) && g.Type is Proficiency.WeaponType.Minions or Proficiency.WeaponType.Sentries
+			proj.TryGetGlobalProjectile(out g) && g.Type == Proficiency.WeaponType.Minions
 			&& !ProjectileID.Sets.IsAWhip[proj.type];
 
 		public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)

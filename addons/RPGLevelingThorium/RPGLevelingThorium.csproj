@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\tModLoader.targets" />
+
+  <PropertyGroup>
+    <AssemblyName>RPGLevelingThorium</AssemblyName>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Build RPGLeveling first: this reads its compiled code from the folder next door. -->
+  <ItemGroup>
+    <Reference Include="RPGLeveling">
+      <HintPath>..\RPGLeveling\bin\Release\net8.0\RPGLeveling.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

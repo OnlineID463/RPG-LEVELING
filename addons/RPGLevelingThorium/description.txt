@@ -1,0 +1,8 @@
+Thorium support for Vanilla RPG Experience (RPGLeveling). Needs both mods. Not made or endorsed by the Thorium team.
+
+- Every Thorium boss and miniboss has its own level, from 6 to 90.
+- The level cap rises to 90 after the Moon Lord.
+- Bards and Healers get the Support web in the Proficiency tab. Healing teammates earns proficiency too.
+- Devotion raises symphonic and radiant damage and makes your heals stronger. Wisdom raises symphonic crit chance.
+- Thrower weapons are sorted into the branches of the Throwing web.
+- Pitch Perfect works with Thorium's instruments.

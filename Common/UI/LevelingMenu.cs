@@ -688,7 +688,11 @@ namespace RPGLeveling.Common.UI
 		/// <summary>The "By damage type" row an item belongs to (tools count by their damage type), or "" for none.</summary>
 		public static string DamageTypeOf(Item item)
 		{
-			if (item == null || item.IsAir || item.damage <= 0 || item.ammo != AmmoID.None)
+			if (item == null || item.IsAir)
+				return "";
+			if (item.useStyle > 0 && NPCs.ModSupport.DamageTypeOf(item.DamageType) is string added)
+				return added; // first, as an add-on's tools may deal no damage
+			if (item.damage <= 0 || item.ammo != AmmoID.None)
 				return "";
 			if (LevelPlayer.IsThrown(item))
 				return NPCs.ModSupport.ThrowingName;
@@ -754,11 +758,23 @@ namespace RPGLeveling.Common.UI
 				("Minion slots", () => $"{P().maxMinions}"),
 				("Sentry slots", () => $"{P().maxTurrets}"),
 			});
-			var classes = new (string, DamageClass)[]
+			var classes = new List<(string, DamageClass)>
 			{
 				("Melee", DamageClass.Melee), ("Ranged", DamageClass.Ranged), ("Magic", DamageClass.Magic),
 				("Summon", DamageClass.Summon), (NPCs.ModSupport.ThrowingName, DamageClass.Throwing),
 			};
+			var typeRows = new List<StatCard.Row>
+			{
+				new("Melee", Icons.Weapon(WeaponType.Melee)), new("Ranged", Icons.Weapon(WeaponType.Bows)), new("Magic", Icons.Weapon(WeaponType.Magic)),
+				new("Summon", Icons.Weapon(WeaponType.Minions)), new(NPCs.ModSupport.ThrowingName, Icons.Weapon(WeaponType.Throwing)),
+			};
+			foreach (var (name, type, _, icon) in NPCs.ModSupport.DamageTypes)
+			{
+				classes.Add((name, type));
+				typeRows.Add(new(name, icon));
+			}
+			typeRows.Add(new("Boss damage", ItemID.SuspiciousLookingEye, 0f));
+			typeRows.Add(new("Whip range", ItemID.BlandWhip, 100f));
 			var classLines = new List<(string, Func<string>)>();
 			foreach (var (name, dc) in classes)
 			{
@@ -847,14 +863,11 @@ namespace RPGLeveling.Common.UI
 			Card("Mana and summons", ItemID.ManaCrystal, col + gap, top + heldHeight + gap, 0f,
 				new("Max mana", ItemID.ManaCrystal), new("Mana cost", ItemID.ManaFlower, 100f, true), new("Minion slots", ItemID.PygmyNecklace, 1f), new("Sentry slots", ItemID.HuntressBuckler, 1f));
 
-			const float typesHeight = 196f;
-			var types = Card("By damage type", ItemID.AvengerEmblem, 2 * (col + gap), top, typesHeight,
-				new("Melee", Icons.Weapon(WeaponType.Melee)), new("Ranged", Icons.Weapon(WeaponType.Bows)), new("Magic", Icons.Weapon(WeaponType.Magic)),
-				new("Summon", Icons.Weapon(WeaponType.Minions)), new(NPCs.ModSupport.ThrowingName, Icons.Weapon(WeaponType.Throwing)),
-				new("Boss damage", ItemID.SuspiciousLookingEye, 0f), new("Whip range", ItemID.BlandWhip, 100f));
+			float typesHeight = 196f + 20f * NPCs.ModSupport.DamageTypes.Count;
+			var types = Card("By damage type", ItemID.AvengerEmblem, 2 * (col + gap), top, typesHeight, typeRows.ToArray());
 			types.RowTop = 47f;
 			types.Heads = new[] { "Dmg", "Crit", "Speed" };
-			types.Compete = classes.Length;
+			types.Compete = classes.Count;
 			types.HotRow = () => Value("Held weapon/Type");
 
 			// Build shape: the five-sided chart of where your points went.
@@ -1150,12 +1163,13 @@ namespace RPGLeveling.Common.UI
 			const float webLeft = listWidth + 10f;
 
 			// Weapon type list on the left, each with its icon.
+			int rows = 0;
 			for (int i = 0; i < ProficiencyData.TypeCount; i++)
 			{
 				WeaponType t = (WeaponType)i;
 				if (!ProficiencyData.InUse(t))
 					continue;
-				int row = i > (int)WeaponType.Sentries ? i - 1 : i;
+				int row = rows++;
 				var btn = new WeaponRow(t) { Highlight = () => selectedTree == t };
 				btn.Width.Set(listWidth, 0f);
 				btn.Height.Set(32f, 0f);
@@ -1288,7 +1302,7 @@ namespace RPGLeveling.Common.UI
 
 			// Two separate lines (title, cost), each placed inside the button, so neither sits on the button's edge.
 			var reset = new OrnateButton("", listWidth, 54f, 0.7f);
-			reset.Top.Set((ProficiencyData.TypeCount - 1) * 35f + 12f, 0f);
+			reset.Top.Set(rows * 35f + 12f, 0f);
 			var resetTitle = new UIText("Reset this web", 0.7f) { HAlign = 0.5f, TextColor = UIArt.Gold };
 			resetTitle.Top.Set(8f, 0f);
 			var resetCost = new UIText("", 0.7f) { HAlign = 0.5f, TextColor = UIArt.Gold };

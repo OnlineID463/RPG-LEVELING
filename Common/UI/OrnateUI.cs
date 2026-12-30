@@ -519,7 +519,7 @@ namespace RPGLeveling.Common.UI
 			WeaponType.Throwing => ItemID.ThrowingKnife,
 			WeaponType.Magic => ItemID.AmethystStaff,
 			WeaponType.Minions => ItemID.SlimeStaff,
-			WeaponType.Sentries => ItemID.QueenSpiderStaff,
+			WeaponType.Added => NPCs.ModSupport.AddedWebIcon,
 			WeaponType.Mining => ItemID.GoldPickaxe,
 			WeaponType.Fishing => ItemID.ReinforcedFishingPole,
 			_ => ItemID.CopperShortsword,

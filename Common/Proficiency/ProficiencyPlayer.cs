@@ -215,7 +215,7 @@ namespace RPGLeveling.Common.Proficiency
 					Node n = tree[i];
 					if (n.Effect == NodeEffect.StatPoint)
 						statBonus[n.Bucket] += (int)n.PerRank * ranks[i]; // stat points are not scaled by power
-					else if (layout[i].Kind == 3 && n.Bucket >= 0)
+					else if (n.Bucket >= 0 && (layout[i].Kind == 3 || t == (int)WeaponType.Added))
 						subCache[(t * ProficiencyData.MaxBuckets + n.Bucket) * EffectCount + (int)n.Effect] += n.PerRank * ranks[i];
 					else
 						valueCache[t * EffectCount + (int)n.Effect] += n.PerRank * ranks[i];
@@ -254,17 +254,25 @@ namespace RPGLeveling.Common.Proficiency
 				|| NPCs.ModSupport.IsDummy(target) || target.SpawnedFromStatue)
 				return;
 
-			float speed = Math.Clamp(useTicks / Math.Max(1f, Cfg.ProficiencyStandardUseTicks),
-				Cfg.ProficiencyMinHitXPPercent / 100f, Math.Max(Cfg.ProficiencyMinHitXPPercent, Cfg.ProficiencyMaxHitXPPercent) / 100f);
-			float xp = Cfg.ProficiencyBaseXPPerHit * speed * pierceFactor * Cfg.ProficiencyXPMultiplier;
+			float xp = pierceFactor;
 			if (Player.GetModPlayer<BannerPlayer>().Active(Item.NPCtoBanner(target.BannerID())))
 				xp *= 1f + BannerProficiencyBonus;
-			partialXP[(int)type.Value] += xp;
-			long whole = (long)partialXP[(int)type.Value];
+			EarnFromUse(type.Value, useTicks, xp);
+		}
+
+		/// <summary>Weapon XP for one use, as if it had hit an enemy. Add-ons call it for what doesn't hit, such as healing a teammate.</summary>
+		public void EarnFromUse(WeaponType type, float useTicks, float factor = 1f)
+		{
+			if (Player.whoAmI != Main.myPlayer)
+				return;
+			float speed = Math.Clamp(useTicks / Math.Max(1f, Cfg.ProficiencyStandardUseTicks),
+				Cfg.ProficiencyMinHitXPPercent / 100f, Math.Max(Cfg.ProficiencyMinHitXPPercent, Cfg.ProficiencyMaxHitXPPercent) / 100f);
+			partialXP[(int)type] += Cfg.ProficiencyBaseXPPerHit * speed * factor * Cfg.ProficiencyXPMultiplier;
+			long whole = (long)partialXP[(int)type];
 			if (whole <= 0)
 				return;
-			partialXP[(int)type.Value] -= whole;
-			AddProficiencyXP(type.Value, whole);
+			partialXP[(int)type] -= whole;
+			AddProficiencyXP(type, whole);
 		}
 
 		/// <summary>An earned banner gives this much more weapon XP against that mob, for its owner only.</summary>
@@ -293,7 +301,7 @@ namespace RPGLeveling.Common.Proficiency
 				XP[t] -= ProficiencyData.XPToNext(type, Level[t]);
 				Level[t]++;
 				SoundEngine.PlaySound(SoundID.Item35, Player.Center);
-				CombatText.NewText(Player.getRect(), new Color(180, 255, 140), $"{type} proficiency {Level[t]}" + (PointsPerLevel(type) > 1 ? $" (+{PointsPerLevel(type)} points)" : ""));
+				CombatText.NewText(Player.getRect(), new Color(180, 255, 140), $"{ProficiencyData.Name(type)} proficiency {Level[t]}" + (PointsPerLevel(type) > 1 ? $" (+{PointsPerLevel(type)} points)" : ""));
 			}
 		}
 
@@ -455,7 +463,7 @@ namespace RPGLeveling.Common.Proficiency
 				damage += Value(t, NodeEffect.PerMinionDamage) * Math.Clamp(used, 0f, 10f);
 			}
 			// Minions and sentries take their knockback bonus here (their weapon's knockback isn't used per hit).
-			if (t is WeaponType.Minions or WeaponType.Sentries)
+			if (t == WeaponType.Minions)
 				modifiers.Knockback += V(t, mask, NodeEffect.Knockback);
 			float focus = Value(t, NodeEffect.FocusStack);
 			if (focus > 0f)
@@ -937,8 +945,18 @@ namespace RPGLeveling.Common.Proficiency
 			tag["profLayoutV"] = LayoutVersion;
 			tag["profResetV"] = ResetVersion;
 			for (int t = 0; t < ProficiencyData.TypeCount; t++)
-				tag["profRanks" + t] = Ranks[t];
+				if (t != (int)WeaponType.Added)
+					tag["profRanks" + t] = Ranks[t];
+
+			// An add-on's web is saved under the add-on's name, so it's still there after playing without it.
+			int a = (int)WeaponType.Added;
+			if (NPCs.ModSupport.AddedWebKey is string key)
+				addedWebs[key] = new TagCompound { ["key"] = key, ["level"] = Level[a], ["xp"] = XP[a], ["ranks"] = Ranks[a] };
+			if (addedWebs.Count > 0)
+				tag["profAddedWebs"] = addedWebs.Values.ToList();
 		}
+
+		private readonly System.Collections.Generic.Dictionary<string, TagCompound> addedWebs = new();
 
 		public override void LoadData(TagCompound tag)
 		{
@@ -960,7 +978,7 @@ namespace RPGLeveling.Common.Proficiency
 			if (tag.GetInt("profLayoutV") < 5)
 			{
 				// Minions and Sentries merged into Summons: keep whichever of the two was further along.
-				int mi = (int)WeaponType.Minions, se = (int)WeaponType.Sentries;
+				int mi = (int)WeaponType.Minions, se = (int)WeaponType.Added; // Sentries, in those saves
 				if (Level[se] > Level[mi] || (Level[se] == Level[mi] && XP[se] > XP[mi]))
 				{
 					Level[mi] = Level[se];
@@ -969,6 +987,7 @@ namespace RPGLeveling.Common.Proficiency
 				Level[se] = 0;
 				XP[se] = 0;
 			}
+			LoadAddedWeb(tag);
 			if (tag.GetInt("profLayoutV") != LayoutVersion)
 			{
 				// The webs changed shape: every point comes back to spend again (Damar: free respec).
@@ -977,10 +996,29 @@ namespace RPGLeveling.Common.Proficiency
 			}
 			for (int t = 0; t < ProficiencyData.TypeCount; t++)
 			{
+				if (t == (int)WeaponType.Added)
+					continue;
 				int[] saved = tag.GetIntArray("profRanks" + t);
 				if (saved.Length == Ranks[t].Length)
 					Array.Copy(saved, Ranks[t], saved.Length);
 			}
+		}
+
+		private void LoadAddedWeb(TagCompound tag)
+		{
+			int a = (int)WeaponType.Added;
+			Level[a] = 0;
+			XP[a] = 0;
+			addedWebs.Clear();
+			foreach (TagCompound web in tag.GetList<TagCompound>("profAddedWebs"))
+				addedWebs[web.GetString("key")] = web;
+			if (NPCs.ModSupport.AddedWebKey is not string key || !addedWebs.TryGetValue(key, out TagCompound mine))
+				return;
+			Level[a] = mine.GetInt("level");
+			XP[a] = mine.GetLong("xp");
+			int[] ranks = mine.GetIntArray("ranks");
+			if (ranks.Length == Ranks[a].Length)
+				Array.Copy(ranks, Ranks[a], ranks.Length);
 		}
 
 		public override void OnEnterWorld()
@@ -1072,7 +1110,7 @@ namespace RPGLeveling.Common.Proficiency
 		/// </summary>
 		public float HitTicks(Projectile proj)
 		{
-			if (Type == WeaponType.Minions || Type == WeaponType.Sentries)
+			if (Type == WeaponType.Minions)
 			{
 				if (proj.usesLocalNPCImmunity && proj.localNPCHitCooldown > 0)
 					return proj.localNPCHitCooldown;
@@ -1086,7 +1124,7 @@ namespace RPGLeveling.Common.Proficiency
 		/// <summary>Each further hit from the same shot is worth less than the last, down to a floor. Minions and sentries keep full value.</summary>
 		public float PierceFactor()
 		{
-			if (Type == WeaponType.Minions || Type == WeaponType.Sentries || Hits == 0)
+			if (Type == WeaponType.Minions || Hits == 0)
 				return 1f;
 			var c = LevelingConfig.Instance;
 			return Math.Max(c.PierceXPFloorPercent / 100f, (float)Math.Pow(c.PierceXPFalloffPercent / 100f, Hits));
@@ -1100,7 +1138,7 @@ namespace RPGLeveling.Common.Proficiency
 			{
 				Type = ProficiencyData.Classify(use.Item);
 				Mask = ProficiencyData.BucketMask(use.Item);
-				if (Type is WeaponType.Minions or WeaponType.Sentries)
+				if (Type == WeaponType.Minions)
 					SourceItem = use.Item;
 				Player owner = use.Player ?? (projectile.owner >= 0 && projectile.owner < Main.maxPlayers ? Main.player[projectile.owner] : null);
 				UseTicks = owner != null && owner.itemTimeMax > 0 ? owner.itemTimeMax : use.Item.useTime;

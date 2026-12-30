@@ -242,7 +242,7 @@ namespace RPGLeveling.Common.Secrets
 				played.Clear();
 				Do(SecretId.Encore);
 			}
-			int item = Bard.Instruments[instrument].Item;
+			int item = Bard.Get(instrument).Item;
 			if (Player.GetModPlayer<TradeoffAbilitiesPlayer>().TownNPCsNear() >= TradeoffAbilitiesPlayer.PeoplePersonMax && OncePerDay(SecretId.ToughCrowd))
 			{
 				if (item == ItemID.TheAxe)

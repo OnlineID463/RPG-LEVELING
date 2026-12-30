@@ -367,7 +367,7 @@ namespace RPGLeveling.Common.Commands
 				return all;
 			if (s is "summons" or "summon" or "minions" or "sentries")
 				return new[] { WeaponType.Minions };
-			return all.Where(t => t.ToString().ToLowerInvariant() == s);
+			return all.Where(t => t.ToString().ToLowerInvariant() == s || ProficiencyData.Name(t).ToLowerInvariant() == s);
 		}
 
 		private static IEnumerable<int> BossTypes(string s)

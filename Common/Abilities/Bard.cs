@@ -11,7 +11,7 @@ namespace RPGLeveling.Common.Abilities
 	{
 		public record Entry(int Buff, string Name, int Weight);
 		public record Instrument(int Item, string Name, Entry[] Pool, int BuffTicks, int CooldownTicks,
-			int Heal = 0, bool OnHitBonus = false);
+			int Heal = 0, bool OnHitBonus = false, bool Quiet = false);
 
 		public const int Sec = 60;
 		public const float Range = 50 * 16f;               // 50 tiles
@@ -46,8 +46,31 @@ namespace RPGLeveling.Common.Abilities
 			new(ItemID.DrumStick, "Drum Set", Pool(E(BuffID.Heartreach, "Heartreach", 1), E(BuffID.Gravitation, "Gravitation", 1), E(BuffID.Featherfall, "Featherfall", 1)), 3 * 60 * Sec, 30 * Sec),
 		};
 
+		/// <summary>Instruments that add-ons bring, one entry for each kind of instrument. They come after the ones above.</summary>
+		private static readonly System.Collections.Generic.List<Instrument> added = new();
+		private static readonly System.Collections.Generic.Dictionary<int, int> addedItems = new();
+
+		public static int Count => Instruments.Length + added.Count;
+
+		public static Instrument Get(int index) => index < Instruments.Length ? Instruments[index] : added[index - Instruments.Length];
+
+		internal static void AddKind(string name, Entry[] pool, int[] items)
+		{
+			added.Add(new Instrument(ItemID.None, name, pool, 30 * Sec, 12 * Sec, Quiet: true));
+			foreach (int item in items)
+				addedItems[item] = Count - 1;
+		}
+
+		internal static void RemoveAdded()
+		{
+			added.Clear();
+			addedItems.Clear();
+		}
+
 		public static int IndexOf(int itemType)
 		{
+			if (addedItems.TryGetValue(itemType, out int kind))
+				return kind;
 			for (int i = 0; i < Instruments.Length; i++)
 				if (Instruments[i].Item == itemType)
 					return i;
@@ -75,12 +98,12 @@ namespace RPGLeveling.Common.Abilities
 		/// per heal by the Bard, 20% chance).</param>
 		public static void Hear(int instrument, int entry, bool heal, Vector2 from, bool own, bool ease = false)
 		{
-			if (instrument < 0 || instrument >= Instruments.Length || Main.netMode == NetmodeID.Server)
+			if (instrument < 0 || instrument >= Count || Main.netMode == NetmodeID.Server)
 				return;
 			Player me = Main.LocalPlayer;
 			if (!me.active || me.dead || (!own && Vector2.Distance(me.Center, from) > Range))
 				return;
-			Instrument ins = Instruments[instrument];
+			Instrument ins = Get(instrument);
 			if (heal && ins.Heal > 0)
 			{
 				me.Heal(ins.Heal); // shows the green number itself
@@ -105,9 +128,14 @@ namespace RPGLeveling.Common.Abilities
 
 	public class BardPlayer : ModPlayer
 	{
-		private readonly int[] cooldown = new int[Bard.Instruments.Length];
-		private readonly int[] healCooldown = new int[Bard.Instruments.Length];
+		private int[] cooldown, healCooldown;
 		private int onHitCooldown, countDelay, warnDelay;
+
+		public override void Initialize()
+		{
+			cooldown = new int[Bard.Count];
+			healCooldown = new int[Bard.Count];
+		}
 
 		public override void PostUpdate()
 		{
@@ -126,7 +154,7 @@ namespace RPGLeveling.Common.Abilities
 			if (Player.whoAmI != Main.myPlayer || !Player.ItemAnimationJustStarted)
 				return;
 			int idx = Bard.IndexOf(Player.HeldItem.type);
-			if (idx < 0)
+			if (idx < 0 || idx >= cooldown.Length)
 				return;
 
 			var ap = Player.GetModPlayer<AbilityPlayer>();
@@ -139,7 +167,7 @@ namespace RPGLeveling.Common.Abilities
 				return;
 
 			Player.GetModPlayer<Secrets.SecretPlayer>().OnInstrument(idx);
-			Bard.Instrument ins = Bard.Instruments[idx];
+			Bard.Instrument ins = Bard.Get(idx);
 			// The harps' party heal triggers on use, on its own 40 s timer.
 			bool heal = ins.Heal > 0 && healCooldown[idx] == 0;
 			if (heal)
@@ -151,7 +179,7 @@ namespace RPGLeveling.Common.Abilities
 				cooldown[idx] = ins.CooldownTicks;
 				entry = Bard.Roll(ins);
 			}
-			else if (!ins.OnHitBonus && warnDelay == 0)
+			else if (!ins.OnHitBonus && !ins.Quiet && warnDelay == 0)
 			{
 				// Damaging instruments are swung constantly, so only non-weapons show the cooldown.
 				CombatText.NewText(Player.getRect(), Color.Gray, $"{ins.Name}: {cooldown[idx] / 60 + 1}s");
@@ -167,7 +195,7 @@ namespace RPGLeveling.Common.Abilities
 			if (Player.whoAmI != Main.myPlayer || target.immortal)
 				return;
 			int idx = Bard.IndexOf(Player.HeldItem.type);
-			if (idx < 0 || !Bard.Instruments[idx].OnHitBonus || !Player.GetModPlayer<AbilityPlayer>().Has(AbilityId.Bard))
+			if (idx < 0 || !Bard.Get(idx).OnHitBonus || !Player.GetModPlayer<AbilityPlayer>().Has(AbilityId.Bard))
 				return;
 			// Every Magical Harp crit brings its party heal back 5 s sooner.
 			if (hit.Crit && Player.HeldItem.type == ItemID.MagicalHarp)
@@ -177,8 +205,8 @@ namespace RPGLeveling.Common.Abilities
 			if (Main.rand.NextFloat() >= (hit.Crit ? Bard.OnHitCritChance : Bard.OnHitChance))
 				return;
 			onHitCooldown = Bard.OnHitCooldownTicks;
-			cooldown[idx] = Bard.Instruments[idx].CooldownTicks;
-			Play(idx, Bard.Roll(Bard.Instruments[idx]), false);
+			cooldown[idx] = Bard.Get(idx).CooldownTicks;
+			Play(idx, Bard.Roll(Bard.Get(idx)), false);
 		}
 
 		private void Play(int idx, int entry, bool heal)

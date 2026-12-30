@@ -123,7 +123,59 @@ namespace RPGLeveling.Common.NPCs
 		/// player and the damage, and returns the new damage. Runs on that player's own client, never for PvP.</summary>
 		public static void AddHitChange(Func<Player, int, int> change) => hitChanges.Add(change);
 
+		/// <summary>
+		/// Adds a whole proficiency web in the two-sided shape of the Summons web, listed after it. There is room for one.
+		/// The key names it in save files, so never change it. nodes follow ProficiencyData.PairLayout. weapons gives each item
+		/// that uses the web its buckets, as bits, and a node with a bucket only works with those items. Tools that deal no
+		/// damage can be listed too. stat is the one the web counts as for the build title.
+		/// </summary>
+		public static void AddWeb(string key, string name, int iconItem, Players.StatType stat, string leftBranch, string rightBranch,
+			Proficiency.Node[] nodes, IEnumerable<KeyValuePair<int, int>> weapons)
+		{
+			if (AddedWebKey != null)
+				throw new InvalidOperationException($"There is already a web from an add-on: {AddedWebKey}.");
+			if (nodes.Length != Proficiency.ProficiencyData.PairLayout.Length)
+				throw new ArgumentException($"A web needs {Proficiency.ProficiencyData.PairLayout.Length} nodes, not {nodes.Length}.");
+			(AddedWebKey, AddedWebName, AddedWebIcon, AddedWebStat) = (key, name, iconItem, stat);
+			Proficiency.ProficiencyData.BranchNames[(int)Proficiency.WeaponType.Added] = new[] { leftBranch, rightBranch };
+			Proficiency.ProficiencyData.Trees[(int)Proficiency.WeaponType.Added] = nodes;
+			foreach (var (item, buckets) in weapons)
+				addedWeapons[item] = buckets;
+			Proficiency.ProficiencyData.ForgetBuckets();
+		}
+
+		/// <summary>Adds a kind of instrument for Pitch Perfect: three song buffs to roll from, for 30 seconds. Every item of the
+		/// kind shares one 12 second cooldown.</summary>
+		public static void AddInstruments(string kind, (int Buff, string Name)[] songs, int[] items) =>
+			Abilities.Bard.AddKind(kind, Array.ConvertAll(songs, s => new Abilities.Bard.Entry(s.Buff, s.Name, 1)), items);
+
+		/// <summary>Adds a row to the Overview's damage types. alsoCounts are other classes whose items light the same row.</summary>
+		public static void AddDamageType(string name, DamageClass type, int iconItem, params DamageClass[] alsoCounts) =>
+			damageTypes.Add((name, type, alsoCounts, iconItem));
+
 		// ---------- What this mod asks ----------
+
+		private static readonly Dictionary<int, int> addedWeapons = new();
+		private static readonly List<(string Name, DamageClass Type, DamageClass[] Also, int Icon)> damageTypes = new();
+
+		public static string AddedWebKey { get; private set; }
+		public static string AddedWebName { get; private set; } = "";
+		public static int AddedWebIcon { get; private set; } = ItemID.FallenStar;
+		public static Players.StatType AddedWebStat { get; private set; }
+
+		/// <summary>The buckets of an item in an add-on's web, or 0 if it doesn't use that web.</summary>
+		public static int AddedWeaponMask(int itemType) => addedWeapons.TryGetValue(itemType, out int mask) ? mask : 0;
+
+		public static IReadOnlyList<(string Name, DamageClass Type, DamageClass[] Also, int Icon)> DamageTypes => damageTypes;
+
+		/// <summary>The added Overview row for a damage class, or null.</summary>
+		public static string DamageTypeOf(DamageClass type)
+		{
+			foreach (var row in damageTypes)
+				if (type == row.Type || Array.IndexOf(row.Also, type) >= 0)
+					return row.Name;
+			return null;
+		}
 
 		internal static int ChangeHit(Player player, int damage)
 		{
@@ -247,13 +299,18 @@ namespace RPGLeveling.Common.NPCs
 			BossBeaten = null;
 			hitChanges.Clear();
 			Abilities.AbilityData.RemoveAddons();
+			Abilities.Bard.RemoveAdded();
+			addedWeapons.Clear();
+			damageTypes.Clear();
+			AddedWebKey = null;
+			Proficiency.ProficiencyData.Trees[(int)Proficiency.WeaponType.Added] = Array.Empty<Proficiency.Node>();
 		}
 	}
 
 	/// <summary>Tells a player running a mod we have an add-on for that the add-on is missing.</summary>
 	public class MissingAddonNotice : ModPlayer
 	{
-		private static readonly (string Mod, string Addon)[] Addons = { ("FargowiltasSouls", "RPGLevelingFargos"), ("CalamityMod", "RPGLevelingCalamity") };
+		private static readonly (string Mod, string Addon)[] Addons = { ("FargowiltasSouls", "RPGLevelingFargos"), ("CalamityMod", "RPGLevelingCalamity"), ("ThoriumMod", "RPGLevelingThorium") };
 
 		public override void OnEnterWorld()
 		{

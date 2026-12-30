@@ -15,7 +15,7 @@ namespace RPGLeveling.Common.Proficiency
 		Throwing,
 		Magic,
 		Minions,
-		Sentries,
+		Added,    // an add-on's own web, empty without one (Sentries before they joined Summons)
 		Mining,   // gathering web (smaller)
 		Fishing,  // gathering web (smaller)
 	}
@@ -114,7 +114,7 @@ namespace RPGLeveling.Common.Proficiency
 	}
 
 	/// <summary>A web node. Bucket is -1 for main nodes; for sub nodes it is the weapon bucket the bonus works with
-	/// (or the StatType for a "+1 stat" sub node).</summary>
+	/// (or the StatType for a "+1 stat" sub node). In an add-on's web a main node can have a bucket too.</summary>
 	public readonly record struct Node(string Name, NodeEffect Effect, float PerRank, string Text, int Bucket = -1);
 
 	/// <summary>
@@ -135,7 +135,11 @@ namespace RPGLeveling.Common.Proficiency
 
 		/// <summary>Weapon webs share the big radial layout (40 nodes, 72 sub nodes); Mining and Fishing the small one.</summary>
 		/// Summons (the Minions slot) has the two-sided layout (Damar, 20 Dec).
-		public static WebNode[] LayoutOf(WeaponType t) => IsGathering(t) ? SmallLayout : t == WeaponType.Minions ? PairLayout : BigLayout;
+		/// An add-on's web uses the two-sided layout too.
+		public static WebNode[] LayoutOf(WeaponType t) => IsGathering(t) ? SmallLayout : t == WeaponType.Minions ? PairLayout
+			: t == WeaponType.Added ? (InUse(t) ? PairLayout : NoLayout) : BigLayout;
+
+		private static readonly WebNode[] NoLayout = System.Array.Empty<WebNode>();
 
 		public static int NodeCount(WeaponType t) => LayoutOf(t).Length;
 
@@ -173,6 +177,8 @@ namespace RPGLeveling.Common.Proficiency
 
 		private static readonly System.Collections.Generic.Dictionary<int, int> bucketCache = new();
 
+		internal static void ForgetBuckets() => bucketCache.Clear();
+
 		/// <summary>
 		/// The buckets an item belongs to, as bits (Optic Staff, Cool Whip and Dark Harvest are in two). Read from the
 		/// item's own data (use style, tool power, ammo, projectile AI) plus a few named exceptions. 0 if none.
@@ -185,7 +191,8 @@ namespace RPGLeveling.Common.Proficiency
 				return 1;
 			if (bucketCache.TryGetValue(item.type, out int cached))
 				return cached;
-			int mask = Classify(item) is WeaponType t ? 1 << BucketOf(item, t) : 0;
+			int added = global::RPGLeveling.Common.NPCs.ModSupport.AddedWeaponMask(item.type);
+			int mask = added != 0 ? added : Classify(item) is WeaponType t ? 1 << BucketOf(item, t) : 0;
 			if (item.type is ItemID.OpticStaff)
 				mask = 0b11; // brawler and shooter
 			else if (item.type is ItemID.CoolWhip or ItemID.ScytheWhip)
@@ -271,9 +278,6 @@ namespace RPGLeveling.Common.Proficiency
 						or ItemID.StardustCellStaff) return 1;
 					if (id is ItemID.AbigailsFlower or ItemID.StormTigerStaff or ItemID.StardustDragonStaff) return 2;
 					return 0;
-				case WeaponType.Sentries:
-					return id is ItemID.DD2ExplosiveTrapT1Popper or ItemID.DD2ExplosiveTrapT2Popper or ItemID.DD2ExplosiveTrapT3Popper
-						or ItemID.DD2LightningAuraT1Popper or ItemID.DD2LightningAuraT2Popper or ItemID.DD2LightningAuraT3Popper ? 1 : 0;
 				case WeaponType.Mining:
 					return ItemID.Sets.IsDrill[id] || id is ItemID.LaserDrill ? 1 : 0;
 				default:
@@ -281,17 +285,22 @@ namespace RPGLeveling.Common.Proficiency
 			}
 		}
 
-		/// <summary>Player-facing web name. The Minions slot holds the merged Summons web; Sentries is no longer used.</summary>
+		/// <summary>Player-facing web name. The Minions slot holds the merged Summons web.</summary>
 		public static string Name(WeaponType t) => t == WeaponType.Minions ? "Summons"
-			: t == WeaponType.Throwing ? global::RPGLeveling.Common.NPCs.ModSupport.ThrowingName : t.ToString();
+			: t == WeaponType.Throwing ? global::RPGLeveling.Common.NPCs.ModSupport.ThrowingName
+			: t == WeaponType.Added ? global::RPGLeveling.Common.NPCs.ModSupport.AddedWebName : t.ToString();
 
-		/// <summary>Webs shown and trained. Sentries merged into Summons (Damar, 20 Dec).</summary>
-		public static bool InUse(WeaponType t) => t != WeaponType.Sentries;
+		/// <summary>Webs shown and trained: all of them, except the add-on slot while no add-on has filled it.</summary>
+		public static bool InUse(WeaponType t) => t != WeaponType.Added || Trees[(int)t].Length > 0;
 
 		/// <summary>Which proficiency an item trains, or null if it isn't a weapon.</summary>
 		public static WeaponType? Classify(Item item)
 		{
-			if (item == null || item.IsAir || item.damage <= 0 || item.accessory || item.ammo != AmmoID.None)
+			if (item == null || item.IsAir)
+				return null;
+			if (global::RPGLeveling.Common.NPCs.ModSupport.AddedWeaponMask(item.type) != 0)
+				return WeaponType.Added; // first, as an add-on's tools may deal no damage
+			if (item.damage <= 0 || item.accessory || item.ammo != AmmoID.None)
 				return null;
 			if (item.pick > 0)
 				return WeaponType.Mining; // pickaxes and drills, also when they hit enemies

@@ -148,7 +148,8 @@ namespace RPGLeveling.Common.Commands
 			// Weapon proficiency: every web at its max level, so the points are there to spend on the build's keystone.
 			var pp = player.GetModPlayer<ProficiencyPlayer>();
 			for (int t = 0; t < ProficiencyData.TypeCount; t++)
-				pp.Level[t] = ProficiencyPlayer.MaxLevelFor((WeaponType)t);
+				if (ProficiencyData.InUse((WeaponType)t))
+					pp.Level[t] = ProficiencyPlayer.MaxLevelFor((WeaponType)t);
 
 			// Abilities: unlocked and equipped. Boss credit for the slot unlocks too.
 			foreach (int boss in new[] { NPCID.KingSlime, NPCID.WallofFlesh, NPCID.TheDestroyer, NPCID.Spazmatism, NPCID.SkeletronPrime,
