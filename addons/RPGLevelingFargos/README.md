@@ -7,6 +7,7 @@ An add-on for [Vanilla RPG Experience](../../README.md) that adds support for **
 - **Champions count as bosses**, so they give boss XP and gems.
 - **Eternity Mode:** bosses get the bigger of the two health boosts instead of both. The extra damage from their level is halved.
 - **An ability** in the Abilities tab, *Unbroken Will* (3 AP): once a minute, a hit for more than 40% of your max life deals 25% less damage. Unlock: beat the Champion of Will.
+- **Another ability**, *Crowd Control* (3 AP): +1.5% damage for each summon used in the swarm you're fighting, or +3% for each extra copy of a boss alive, whichever is more, up to +15%. Unlock: beat swarms made with 50 summons in all.
 - **Super Dummy:** no XP or weapon proficiency.
 
 Everything can be changed in **Settings > Mod Configuration > Fargo's Support**.

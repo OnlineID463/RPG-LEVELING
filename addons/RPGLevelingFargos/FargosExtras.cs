@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using RPGLeveling.Common.Abilities;
 using RPGLeveling.Common.NPCs;
 using RPGLeveling.Common.Players;
@@ -22,7 +25,8 @@ namespace RPGLevelingFargos
 			new[] { "LifeChampion" }, new[] { "ShadowChampion" }, new[] { "SpiritChampion" }, new[] { "WillChampion" },
 		};
 
-		public static AbilityId? UnbrokenWill;
+		public static AbilityId? UnbrokenWill, CrowdControl;
+		public const string SwarmKey = "fargosSwarmSummons";
 
 		/// <summary>NPC types, or -1.</summary>
 		public static int MutantBoss { get; private set; } = -1;
@@ -41,11 +45,18 @@ namespace RPGLevelingFargos
 				UnbrokenWill = ModSupport.AddAbility(Mod, "UnbrokenWill", "Unbroken Will", AbilityCategory.Defense, AbilityTag.Defense, 3, ItemID.AnkhShield,
 					"Once a minute, a hit for more than 40% of your max life deals 25% less damage", true,
 					Requirement.Flag(AbilityData.BossKey(will), "Beat the Champion of Will"));
+			if (FargosSwarm.Find())
+				CrowdControl = ModSupport.AddAbility(Mod, "CrowdControl", "Crowd Control", AbilityCategory.Combat, AbilityTag.Offense | AbilityTag.Events, 3, ItemID.Megaphone,
+					"+1.5% damage for each summon used in the swarm you're fighting, or +3% for each extra copy of a boss alive, up to +15%", false,
+					Requirement.Count(SwarmKey, 50, "Beat swarms made with 50 summons in all"));
+			else
+				Mod.Logger.Warn("Fargo's swarm values weren't found, so Crowd Control is left out.");
 			ModSupport.AddHitChange((player, damage) => player.GetModPlayer<FargosPlayer>().TakeHit(damage));
 
 			string[][] keys = Champions.Select(forms => forms.Select(f => AbilityData.BossKey(TypeOf(souls, f))).ToArray()).ToArray();
 			ModSupport.BossBeaten += (player, type) =>
 			{
+				player.GetModPlayer<FargosPlayer>().BeatSwarm();
 				if (type == MutantBoss)
 					player.GetModPlayer<FargosPlayer>().BeatMutant();
 				var ap = player.GetModPlayer<AbilityPlayer>();
@@ -65,8 +76,36 @@ namespace RPGLevelingFargos
 
 		public override void Unload()
 		{
-			UnbrokenWill = null;
+			UnbrokenWill = CrowdControl = null;
 			MutantBoss = MutantTownie = -1;
+		}
+	}
+
+	/// <summary>Fargo's swarms: one boss, made stronger by using up to 10 of its summons at once.</summary>
+	public static class FargosSwarm
+	{
+		private static FieldInfo active, used;
+
+		public static bool Find()
+		{
+			Type mod = ModLoader.TryGetMod("Fargowiltas", out Mod fargowiltas) ? fargowiltas.GetType() : null;
+			active = mod?.GetField("SwarmActive", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+			used = mod?.GetField("SwarmItemsUsed", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+			return active?.FieldType == typeof(bool) && used?.FieldType == typeof(int);
+		}
+
+		/// <summary>Summons used in the swarm being fought, or 0. At least 1, as Fargo's doesn't send the number to other players.</summary>
+		public static int Size => (bool)active.GetValue(null) ? Math.Clamp((int)used.GetValue(null), 1, 10) : 0;
+
+		/// <summary>How many more of the same boss are alive than one of each.</summary>
+		public static int ExtraCopies()
+		{
+			int extra = 0;
+			var seen = new HashSet<int>();
+			foreach (NPC n in Main.ActiveNPCs)
+				if (BossUtil.IsBoss(n) && !LevelGlobalNPC.IsBossPart(n) && (n.realLife < 0 || n.realLife == n.whoAmI) && !seen.Add(n.type))
+					extra++;
+			return extra;
 		}
 	}
 
@@ -76,6 +115,12 @@ namespace RPGLevelingFargos
 		private const int BigHitRest = 60 * 60;
 		private const int DeathsToCount = 10;
 
+		private const float PerSummon = 0.015f, PerCopy = 0.03f, MostCrowd = 0.15f;
+		private const int SwarmGrace = 60;
+
+		private int swarmSize, swarmTimer;
+		private bool swarmCounted;
+		private float crowd;
 		private int hitRest;
 		private int deaths, wins;
 		private bool lostToMutant;
@@ -93,6 +138,38 @@ namespace RPGLevelingFargos
 		{
 			if (hitRest > 0)
 				hitRest--;
+			if (Player.whoAmI == Main.myPlayer && FargosExtras.CrowdControl is AbilityId id)
+				UpdateCrowd(id);
+		}
+
+		private void UpdateCrowd(AbilityId id)
+		{
+			int size = FargosSwarm.Size;
+			if (size > 0)
+			{
+				if (swarmTimer < SwarmGrace)
+					swarmCounted = false; // a new swarm
+				(swarmSize, swarmTimer) = (size, SwarmGrace);
+			}
+			else if (swarmTimer > 0)
+				swarmTimer--;
+			crowd = Player.GetModPlayer<AbilityPlayer>().Has(id)
+				? Math.Min(MostCrowd, Math.Max(size * PerSummon, FargosSwarm.ExtraCopies() * PerCopy)) : 0f;
+		}
+
+		/// <summary>A boss was beaten: if it was a swarm (which can already be over by a moment), its summons count once.</summary>
+		public void BeatSwarm()
+		{
+			if (swarmTimer <= 0 || swarmCounted)
+				return;
+			swarmCounted = true;
+			Player.GetModPlayer<AbilityPlayer>().Add(FargosExtras.SwarmKey, swarmSize);
+		}
+
+		public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+		{
+			if (crowd > 0f)
+				modifiers.SourceDamage *= 1f + crowd;
 		}
 
 		// Runs on the server too, which makes the tombstone right after.

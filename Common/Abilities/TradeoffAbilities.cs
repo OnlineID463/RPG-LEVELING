@@ -261,19 +261,22 @@ namespace RPGLeveling.Common.Abilities
 			}
 		}
 
+		/// <summary>The hit Stagger is about to spread out. Payback still counts all of it.</summary>
+		public int Staggered;
+
 		/// <summary>Stagger: the hit deals 1 now, and 110% of its damage drains over the next 4 seconds instead.
 		/// Knockback, invincibility and the damage reduction cap all happen as normal first.</summary>
 		public override void ModifyHurt(ref Player.HurtModifiers modifiers)
 		{
+			Staggered = 0;
 			if (Player.whoAmI != Main.myPlayer || !Has(AbilityId.Stagger))
 				return;
 			modifiers.ModifyHurtInfo += (ref Player.HurtInfo info) =>
 			{
+				Staggered = 0;
 				if (info.Damage <= 1)
 					return;
-				Player.GetModPlayer<ComboAbilitiesPlayer>().StaggeredHit = info.Damage; // Payback still counts the full hit
-				float total = info.Damage * StaggerSurcharge - 1f;
-				drains.Add(new[] { total, total / StaggerTicks });
+				Staggered = info.Damage; // the drain starts in OnHurt, as a hit can still be dodged after this
 				info.Damage = 1;
 			};
 		}
@@ -319,6 +322,12 @@ namespace RPGLeveling.Common.Abilities
 
 		public override void OnHurt(Player.HurtInfo info)
 		{
+			if (Staggered > 0)
+			{
+				float total = Staggered * StaggerSurcharge - 1f;
+				drains.Add(new[] { total, total / StaggerTicks });
+				Staggered = 0;
+			}
 			if (Player.whoAmI == Main.myPlayer)
 				AP.Add("damageTaken", info.Damage);
 			relentlessStacks = 0;

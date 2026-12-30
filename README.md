@@ -2,13 +2,20 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.179)](release/RPGLeveling.tmod?raw=1)
-Playing with Calamity? Also get the [Calamity add-on (v0.5)](release/RPGLevelingCalamity.tmod?raw=1).
-Playing with Fargo's Souls? Also get the [Fargo's add-on (v0.3)](release/RPGLevelingFargos.tmod?raw=1).
+### ⬇️ [Download RPGLeveling.tmod (v0.2.180)](release/RPGLeveling.tmod?raw=1)
+Playing with Calamity? Also get the [Calamity add-on (v0.6)](release/RPGLevelingCalamity.tmod?raw=1).
+Playing with Fargo's Souls? Also get the [Fargo's add-on (v0.4)](release/RPGLevelingFargos.tmod?raw=1).
 
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in v0.2.180
+
+- **Three new abilities:** Guard Dogs sends your minions after whoever hits you. Mana Ward takes a quarter of the damage you take from your mana. Grudge gives you +8% damage to the last boss that killed you, until you beat it.
+- **Two more with the Calamity add-on 0.6:** with Keep Your Cool, a hit never costs more than half of your Adrenaline. Shake It Off makes defense damage wear off twice as fast.
+- **One more with the Fargo's add-on 0.4:** Crowd Control gives up to +15% damage in Fargo's swarms.
+- **Fixed:** with Stagger equipped, a hit you dodged still drained your life. Now only hits that land do.
 
 ## What's new in v0.2.179
 
@@ -1065,7 +1072,7 @@ XP after 80 fills a second bar, much slower than levels. Every XP source counts 
 
 ## Abilities (Abilities tab)
 
-Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 113 in all, including a Class ability for each class stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
+Passive abilities you unlock through your own play and equip in the Abilities tab of the menu (K). 116 in all, including a Class ability for each class stat; many others also need points in a related stat. **Loadouts:** each character has 4 ability loadouts (buttons 1 to 4 at the top of the tab, or the **Next Ability Loadout** key, L by default). Loadout 1 is open from the start; 2 opens at level 11, 3 at level 33 and 4 at level 55 (config). The lit one is what you're wearing, and equipping or removing an ability changes it. Switching follows the normal rules (unlocked, enough AP and slots, not during a boss fight); anything that doesn't fit is left out and named in chat. Locked abilities are shaded with a padlock over their icon and their unlock requirements in amber; the **Hide locked** button hides them. Filter buttons above the list (All, Offense, Defense, Support, Mobility, Utility, Mining, Fishing, Building, Class, Events) narrow it down: pick one or more, and an ability shows if it fits any of them (many fit several, e.g. Guardian Aura is Defense, Support and Class).
 
 * **AP (Kingdom Hearts style):** each ability costs Ability Points. You have 1 AP, rising evenly to 30 at level 80, about one more every 2.8 levels. The Aptitude Ascension stat adds 0.5 AP per point past that cap; only whole AP can be spent, so a half waits for the next point. Strong abilities cost 4 to 6 AP so no build can stack all of them. Config: AbilityBaseAP, AbilityMaxAPFromLevels, AbilityFullAPLevel.
 * **Slots open one by one (9 max):** level 5, King Slime, level 30, your first mechanical boss, all three mechanical bosses, Plantera, Golem, level 80, Moon Lord.
@@ -1116,6 +1123,9 @@ Passive abilities you unlock through your own play and equip in the Abilities ta
 | Spellweaver | Combat | 3 | Hit with 3 different magic weapons within 6 s, and the third sets off a burst for 150% of its damage within 6 tiles (8 s cooldown) | Intelligence 12 + use magic weapons 3,000 times |
 | Soul Link | Utility | 3 | You take 30% of the damage your nearest ally within 40 tiles would take, and half of your life regeneration also heals them. Stops at 25% life or less. Multiplayer only | Devotion 12 + kill 300 enemies with an ally nearby |
 | Volatile Brew | Utility | 4 | Right-click with a buff potion, flask or healing potion to throw it (10 s cooldown). You and allies within 6 tiles get a buff or flask for half its time, and enemies get a matching debuff for 6 s. A healing potion heals its full amount and gives Potion Sickness. Anyone already sick heals 1% of it, and is sick for 1 s longer | The first 2 steps of the Witch Doctor's quest chain + Wisdom 10 + drink 150 buff potions |
+| Guard Dogs | Combat | 3 | When an enemy hits you, your minions all go for it for 4 s and deal +25% damage to it. Afterwards they go back to the target they had | Spirit 15 + kill 1,000 enemies with minions |
+| Mana Ward | Defense | 4 | A quarter of the damage you take comes out of your mana instead, at 2 mana for each life saved. It stops working when you run out of mana. Dodged hits cost nothing | Wisdom 15 + take 500 hits from enemies while holding a magic weapon |
+| Grudge | Combat | 2 | +8% damage to the last boss that killed you, until you beat it. Dying to a boss's minions or debuffs counts too. The chat tells you who you hold it against | Die to bosses 10 times |
 | Tamer | Utility | 3 | Your pet and your light pet each give a small bonus. Every pet has its own, and light pets help with things like mining, building and fishing | Use 15 different pets or light pets |
 | Demolitionist | Combat | 3 | Your explosives deal you 25% of their damage, have a 25% bigger blast and can't break blocks | Defeat Skeletron, and kill 300 enemies with explosives |
 | Brewmaster | Utility | 3 | Your buff potions last 50% longer and are 25% stronger, but only 4 at once: a new one replaces the oldest. Food, flasks, healing and mana potions, songs and buffs from other players don't count | Craft 100 potions, and drink 300 buff potions |

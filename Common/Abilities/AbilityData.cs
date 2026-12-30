@@ -43,6 +43,8 @@ namespace RPGLeveling.Common.Abilities
 		// 27 Dec (Damar)
 		Outbreak, BloodMagic, Deflect, RaiseDead, Pincushion, Payback, Spellweaver, SoulLink, VolatileBrew,
 		Tamer, Demolitionist, Brewmaster, MixedMagazine, Lancer,
+		// 30 Dec (Damar)
+		GuardDogs, ManaWard, Grudge,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -109,6 +111,9 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.VolatileBrew] = AbilityTag.Support | AbilityTag.Offense,
 			[AbilityId.Tamer] = AbilityTag.Utility,
 			[AbilityId.MixedMagazine] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.GuardDogs] = AbilityTag.Offense | AbilityTag.Class,
+			[AbilityId.ManaWard] = AbilityTag.Defense | AbilityTag.Class,
+			[AbilityId.Grudge] = AbilityTag.Offense,
 			[AbilityId.Lancer] = AbilityTag.Offense | AbilityTag.Class | AbilityTag.Mobility,
 			[AbilityId.Demolitionist] = AbilityTag.Offense | AbilityTag.Defense,
 			[AbilityId.Brewmaster] = AbilityTag.Utility | AbilityTag.Offense,
@@ -276,6 +281,12 @@ namespace RPGLeveling.Common.Abilities
 			Add(AbilityId.VolatileBrew, "Volatile Brew", U, 4, ItemID.ToxicFlask, "Right-click with a buff potion, flask or healing potion to throw it (10 second cooldown). You and allies within 6 tiles get a buff or flask for half its time, and enemies get a matching debuff for 6 seconds. A healing potion heals its full amount and gives Potion Sickness. Anyone already sick heals 1% of it, and is sick for 1 second longer",
 				new Requirement { Text = "Finish the first 2 steps of the Witch Doctor's quest chain", Target = 2, Current = a => a.Player.GetModPlayer<Quests.QuestPlayer>().StepsDone("totem") },
 				Requirement.Stat(StatType.Wisdom, 10), N("buffPotions", 150, "Drink 150 buff potions"));
+			Add(AbilityId.GuardDogs, "Guard Dogs", C, 3, ItemID.Bone, "When an enemy hits you, your minions all go for it for 4 seconds and deal +25% damage to it",
+				Requirement.Stat(StatType.Spirit, 15), N("minionKills", 1000, "Kill 1,000 enemies with minions"));
+			Add(AbilityId.ManaWard, "Mana Ward", D, 4, ItemID.CelestialCuffs, "A quarter of the damage you take comes out of your mana instead, at 2 mana for each life saved. It stops working when you run out of mana",
+				Requirement.Stat(StatType.Wisdom, 15), N("magicHitsTaken", 500, "Take 500 hits from enemies while holding a magic weapon"));
+			Add(AbilityId.Grudge, "Grudge", C, 2, ItemID.Tombstone, "+8% damage to the last boss that killed you, until you beat it",
+				N("bossDeaths", 10, "Die to bosses 10 times"));
 			Add(AbilityId.Tamer, "Tamer", U, 3, ItemID.DogWhistle, "Your pet and your light pet each give a small bonus. Every pet has its own, and light pets help with things like mining, building and fishing. With this equipped, a pet's item shows what it gives",
 				N("petsUsed", 15, "Use 15 different pets or light pets"));
 			Add(AbilityId.Demolitionist, "Demolitionist", C, 3, ItemID.Dynamite, "Your explosives deal you 25% of their damage, have a 25% bigger blast and can't break blocks",

@@ -1,5 +1,5 @@
 displayName = Vanilla RPG Experience: Calamity Support
 author = Damar
-version = 0.5
+version = 0.6
 side = Both
-modReferences = RPGLeveling@0.2.179, CalamityMod
+modReferences = RPGLeveling@0.2.180, CalamityMod

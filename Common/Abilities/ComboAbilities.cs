@@ -27,8 +27,6 @@ namespace RPGLeveling.Common.Abilities
 		public const float PaybackCap = 0.5f, PaybackPower = 5f, PaybackRange = 15 * 16f;
 		public float Stored { get; private set; }
 		public bool PaybackReady => Stored > 0f && Stored >= Player.statLifeMax2 * PaybackCap;
-		/// <summary>Set by Stagger, which turns the hit itself into 1 damage and drains the rest.</summary>
-		public int StaggeredHit;
 
 		// ---------- Spellweaver ----------
 		public const int WeaveWindow = 6 * 60, WeaveWait = 8 * 60, SpellsNeeded = 3;
@@ -164,8 +162,7 @@ namespace RPGLeveling.Common.Abilities
 
 		public override void OnHurt(Player.HurtInfo info)
 		{
-			int damage = Math.Max(info.Damage, StaggeredHit);
-			StaggeredHit = 0;
+			int damage = Math.Max(info.Damage, Player.GetModPlayer<TradeoffAbilitiesPlayer>().Staggered); // cleared there, right after this
 			if (Player.whoAmI != Main.myPlayer || info.PvP || !Has(AbilityId.Payback) || !FromEnemy(info.DamageSource))
 				return;
 			bool was = PaybackReady;

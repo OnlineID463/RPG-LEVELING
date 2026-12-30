@@ -376,6 +376,8 @@ namespace RPGLeveling.Common.Abilities
 				if (Player.statLife < Player.statLifeMax2 / 2) Add("lowLifeKills");
 				if (Player.GetModPlayer<TradeoffAbilitiesPlayer>().AlliesNear() > 0) Add("allyKills");
 				if (a >= 0 && a < NPCID.Sets.BelongsToInvasionGoblinArmy.Length && NPCID.Sets.BelongsToInvasionGoblinArmy[a]) Add("goblins");
+				if (boss || (c & 4) != 0)
+					Player.GetModPlayer<GuardAbilitiesPlayer>().BossDown(a);
 				if (boss || a == NPCID.PirateShip)
 				{
 					Add(AbilityData.BossKey(a));
@@ -467,7 +469,8 @@ namespace RPGLeveling.Common.Abilities
 		public override void ModifyHurt(ref Player.HurtModifiers modifiers)
 		{
 			if (Player.whoAmI == Main.myPlayer && !modifiers.PvP)
-				modifiers.ModifyHurtInfo += (ref Player.HurtInfo info) => info.Damage = NPCs.ModSupport.ChangeHit(Player, info.Damage);
+				modifiers.ModifyHurtInfo += (ref Player.HurtInfo info) => 
+					info.Damage = Player.GetModPlayer<GuardAbilitiesPlayer>().Ward(NPCs.ModSupport.ChangeHit(Player, info.Damage));
 		}
 
 		public override bool PreKill(double damage, int hitDirection, bool pvp, ref bool playSound, ref bool genDust, ref PlayerDeathReason damageSource)
