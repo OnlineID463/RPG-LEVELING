@@ -9,6 +9,7 @@ An add-on for [Vanilla RPG Experience](../../README.md) that adds support for th
 - **One fight, one boss's XP:** the Exo Mechs, Leviathan and Anahita, and the two halves of Astrum Deus share it.
 - **Revengeance and Death:** bosses get the bigger of the two health boosts instead of both. The extra damage from their level is halved.
 - **Boss Rush:** bosses keep Calamity's own Boss Rush health.
+- **Rogue weapons** use Deftness and the Throwing web, which the menus call Rogue. Spears, javelins, darts, teeth and other solid things count as javelins and bones. Bombs, grenades, flasks and anything else that bursts count as explosives. The rest count as knives and stars.
 - **Super Dummy:** no XP or weapon proficiency.
 
 Calamity's biomes don't have their own enemy levels yet.

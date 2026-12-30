@@ -691,11 +691,11 @@ namespace RPGLeveling.Common.UI
 			if (item == null || item.IsAir || item.damage <= 0 || item.ammo != AmmoID.None)
 				return "";
 			if (LevelPlayer.IsThrown(item))
-				return "Throwing";
+				return NPCs.ModSupport.ThrowingName;
 			DamageClass d = item.DamageType;
 			return d.CountsAsClass(DamageClass.Summon) ? "Summon" : d.CountsAsClass(DamageClass.Magic) ? "Magic"
 				: d.CountsAsClass(DamageClass.Ranged) ? "Ranged" : d.CountsAsClass(DamageClass.Melee) ? "Melee"
-				: d.CountsAsClass(DamageClass.Throwing) ? "Throwing" : "";
+				: d.CountsAsClass(DamageClass.Throwing) ? NPCs.ModSupport.ThrowingName : "";
 		}
 
 		private UIElement BuildCharacterTab()
@@ -757,7 +757,7 @@ namespace RPGLeveling.Common.UI
 			var classes = new (string, DamageClass)[]
 			{
 				("Melee", DamageClass.Melee), ("Ranged", DamageClass.Ranged), ("Magic", DamageClass.Magic),
-				("Summon", DamageClass.Summon), ("Throwing", DamageClass.Throwing),
+				("Summon", DamageClass.Summon), (NPCs.ModSupport.ThrowingName, DamageClass.Throwing),
 			};
 			var classLines = new List<(string, Func<string>)>();
 			foreach (var (name, dc) in classes)
@@ -850,7 +850,7 @@ namespace RPGLeveling.Common.UI
 			const float typesHeight = 196f;
 			var types = Card("By damage type", ItemID.AvengerEmblem, 2 * (col + gap), top, typesHeight,
 				new("Melee", Icons.Weapon(WeaponType.Melee)), new("Ranged", Icons.Weapon(WeaponType.Bows)), new("Magic", Icons.Weapon(WeaponType.Magic)),
-				new("Summon", Icons.Weapon(WeaponType.Minions)), new("Throwing", Icons.Weapon(WeaponType.Throwing)),
+				new("Summon", Icons.Weapon(WeaponType.Minions)), new(NPCs.ModSupport.ThrowingName, Icons.Weapon(WeaponType.Throwing)),
 				new("Boss damage", ItemID.SuspiciousLookingEye, 0f), new("Whip range", ItemID.BlandWhip, 100f));
 			types.RowTop = 47f;
 			types.Heads = new[] { "Dmg", "Crit", "Speed" };

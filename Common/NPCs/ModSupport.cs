@@ -17,6 +17,7 @@ namespace RPGLeveling.Common.NPCs
 	{
 		private static readonly Dictionary<int, (Func<int> Level, BossRole Role, float XPShare)> bosses = new();
 		private static readonly HashSet<int> dummies = new();
+		private static readonly Dictionary<int, int> thrownBranches = new();
 		private static readonly List<(Func<int> Extra, Func<bool> Beaten, string Boss)> capSteps = new();
 		private static readonly List<Func<NPC, float>> healthBoosts = new();
 		private static readonly List<Func<float>> damageShares = new();
@@ -47,7 +48,28 @@ namespace RPGLeveling.Common.NPCs
 			damageShares.Add(damageShare);
 		}
 
+		/// <summary>Which branch of the Throwing web a modded thrown weapon belongs to: 0 knives and stars, 1 javelins and
+		/// bones, 2 explosives. Weapons that aren't listed count as 0.</summary>
+		public static void SetThrownBranch(int itemType, int branch) => thrownBranches[itemType] = branch;
+
+		/// <summary>Shows another word for Throwing in the menus, for a mod with its own name for it ("Rogue").</summary>
+		public static void RenameThrowing(string name)
+		{
+			ThrowingName = name;
+			string Swap(string text) => text.Replace("Throwing", name).Replace("throwing", name.ToLowerInvariant());
+			var web = Proficiency.ProficiencyData.Trees[(int)Proficiency.WeaponType.Throwing];
+			for (int i = 0; i < web.Length; i++)
+				web[i] = web[i] with { Name = Swap(web[i].Name), Text = Swap(web[i].Text) };
+			var quickHands = Abilities.AbilityData.Get(Abilities.AbilityId.QuickHands);
+			quickHands.Effect = Swap(quickHands.Effect);
+		}
+
 		// ---------- What this mod asks ----------
+
+		/// <summary>The word the menus show for thrown weapons.</summary>
+		public static string ThrowingName { get; private set; } = "Throwing";
+
+		public static int ThrownBranch(int itemType) => thrownBranches.TryGetValue(itemType, out int branch) ? branch : 0;
 
 		/// <summary>The most levels any add-on adds to the max level.</summary>
 		public static int ExtraLevels
@@ -117,6 +139,8 @@ namespace RPGLeveling.Common.NPCs
 		{
 			bosses.Clear();
 			dummies.Clear();
+			thrownBranches.Clear();
+			ThrowingName = "Throwing";
 			capSteps.Clear();
 			healthBoosts.Clear();
 			damageShares.Clear();

@@ -2,13 +2,19 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.175)](release/RPGLeveling.tmod?raw=1)
-Playing with Calamity? Also get the [Calamity add-on (v0.1)](release/RPGLevelingCalamity.tmod?raw=1).
+### ⬇️ [Download RPGLeveling.tmod (v0.2.176)](release/RPGLeveling.tmod?raw=1)
+Playing with Calamity? Also get the [Calamity add-on (v0.2)](release/RPGLevelingCalamity.tmod?raw=1).
 Playing with Fargo's Souls? Also get the [Fargo's add-on (v0.2)](release/RPGLevelingFargos.tmod?raw=1).
 
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in v0.2.176
+
+- **Calamity add-on v0.2: Rogue weapons are sorted into the Throwing web's branches.** 85 are knives and stars, 31 are javelins and bones, 32 are explosives. Before, they all counted as knives and stars.
+- **The menus say "Rogue" instead of "Throwing" while the Calamity add-on is on:** the web, its nodes, the Overview and Quick Hands.
+- Without the add-on, nothing changes.
 
 ## What's new in v0.2.175
 

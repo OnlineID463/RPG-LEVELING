@@ -249,7 +249,7 @@ namespace RPGLeveling.Common.Proficiency
 					if (id is ItemID.Grenade or ItemID.StickyGrenade or ItemID.BouncyGrenade or ItemID.PartyGirlGrenade
 						or ItemID.Beenade or ItemID.MolotovCocktail) return 2;
 					if (id is ItemID.Javelin or ItemID.BoneJavelin or ItemID.Bone) return 1;
-					return 0;
+					return global::RPGLeveling.Common.NPCs.ModSupport.ThrownBranch(id); // 0 unless an add-on sorted it
 				case WeaponType.Magic:
 					// staves 0, tomes 1, magic guns 2, relics 3
 					if (id is ItemID.SpaceGun or ItemID.BeeGun or ItemID.ZapinatorGray or ItemID.LaserRifle or ItemID.ZapinatorOrange
@@ -282,7 +282,8 @@ namespace RPGLeveling.Common.Proficiency
 		}
 
 		/// <summary>Player-facing web name. The Minions slot holds the merged Summons web; Sentries is no longer used.</summary>
-		public static string Name(WeaponType t) => t == WeaponType.Minions ? "Summons" : t.ToString();
+		public static string Name(WeaponType t) => t == WeaponType.Minions ? "Summons"
+			: t == WeaponType.Throwing ? global::RPGLeveling.Common.NPCs.ModSupport.ThrowingName : t.ToString();
 
 		/// <summary>Webs shown and trained. Sentries merged into Summons (Damar, 20 Dec).</summary>
 		public static bool InUse(WeaponType t) => t != WeaponType.Sentries;
