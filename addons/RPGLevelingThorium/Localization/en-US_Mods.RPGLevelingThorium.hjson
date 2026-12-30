@@ -113,4 +113,9 @@ Buffs: {
 		DisplayName: Guardian Angel
 		Description: You take less damage
 	}
+
+	OverflowBuff: {
+		DisplayName: Overflow
+		Description: +6 defense
+	}
 }

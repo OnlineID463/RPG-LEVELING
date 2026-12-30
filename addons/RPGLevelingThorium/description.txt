@@ -6,4 +6,4 @@ Thorium support for Vanilla RPG Experience (RPGLeveling). Needs both mods. Not m
 - Devotion raises symphonic and radiant damage and makes your heals stronger. Wisdom raises symphonic crit chance.
 - Thrower weapons are sorted into the branches of the Throwing web.
 - Pitch Perfect works with Thorium's instruments.
-- Four abilities for Bards and Healers.
+- Nine abilities for Bards, Healers and Throwers.

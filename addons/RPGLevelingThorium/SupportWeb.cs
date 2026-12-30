@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
+using Mono.Cecil.Cil;
+using MonoMod.Cil;
 using RPGLeveling.Common.Abilities;
 using RPGLeveling.Common.Configs;
 using RPGLeveling.Common.NPCs;
@@ -141,6 +145,9 @@ namespace RPGLevelingThorium
 		/// <summary>Whether heals between players can be followed. Set in Load, so other systems can ask in PostSetupContent.</summary>
 		public static bool HealingFound { get; private set; }
 
+		/// <summary>Whether Sound Check can make empowerments last longer.</summary>
+		public static bool EmpowermentsFound { get; private set; }
+
 		public override void Load()
 		{
 			// Every heal from one player to another goes through this method, on the healer's own client. It returns the life healed.
@@ -153,7 +160,26 @@ namespace RPGLevelingThorium
 			}
 			else
 				Mod.Logger.Warn("Thorium's healing wasn't found, so healing gives no proficiency and the nodes about healing teammates do nothing.");
+
+			// bool ApplyEmpowerment(ThoriumPlayer bard, ThoriumPlayer target, byte type, byte level, short duration)
+			var empower = ModLoader.GetMod("ThoriumMod").Code.GetType("ThoriumMod.Empowerments.EmpowermentLoader")
+				?.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).FirstOrDefault(m => m.Name == "ApplyEmpowerment" && !m.IsGenericMethodDefinition
+					&& m.GetParameters() is { Length: 5 } p && typeof(ModPlayer).IsAssignableFrom(p[0].ParameterType) && p[4].ParameterType == typeof(short));
+			if (empower == null)
+				return;
+			MonoModHooks.Modify(empower, il =>
+			{
+				var c = new ILCursor(il);
+				c.Emit(OpCodes.Ldarg_0);
+				c.Emit(OpCodes.Ldarg, 4);
+				c.EmitDelegate(Lengthen);
+				c.Emit(OpCodes.Starg, 4);
+			});
+			EmpowermentsFound = true;
 		}
+
+		private static short Lengthen(ModPlayer bard, short duration) =>
+			bard?.Player.GetModPlayer<ThoriumAbilitiesPlayer>().LongEmpowerments == true ? (short)Math.Min(duration * 3 / 2, short.MaxValue) : duration;
 
 		public override void PostSetupContent()
 		{
@@ -179,11 +205,13 @@ namespace RPGLevelingThorium
 			bool rescue = target.statLife < target.statLifeMax2 * 0.05f;
 			if (teammate)
 				amount = ThoriumAbilities.Boost(healer, target, amount);
+			int before = target.statLife;
 			int healed = orig(target, amount, healer, healOverMax, statistics);
 			if (healed > 0 && teammate)
 			{
-				ThoriumAbilities.Healed(healer, healed, rescue);
-				healer.GetModPlayer<SupportPlayer>().HealedTeammate(target, healed);
+				bool toFull = before < target.statLifeMax2 && before + healed >= target.statLifeMax2;
+				ThoriumAbilities.Healed(healer, healed, rescue, toFull);
+				healer.GetModPlayer<SupportPlayer>().HealedTeammate(target, healed, toFull);
 			}
 			return healed;
 		}
@@ -198,7 +226,7 @@ namespace RPGLevelingThorium
 			thorium = null;
 			template = null;
 			giveInspiration = null;
-			HealingFound = false;
+			HealingFound = EmpowermentsFound = false;
 		}
 	}
 
@@ -278,15 +306,15 @@ namespace RPGLevelingThorium
 					+ Player.GetModPlayer<ThoriumAbilitiesPlayer>().FullHouseBonus;
 		}
 
-		public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone) => AfterHit(ModSupport.AddedWeaponMask(item.type), target);
+		public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone) => AfterHit(ModSupport.AddedWeaponMask(item.type), target, hit.Crit);
 
 		public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
 		{
 			if (proj.TryGetGlobalProjectile(out ProficiencyGlobalProjectile shot) && shot.Type == WeaponType.Added)
-				AfterHit(shot.Mask, target);
+				AfterHit(shot.Mask, target, hit.Crit);
 		}
 
-		private void AfterHit(int buckets, NPC target)
+		private void AfterHit(int buckets, NPC target, bool crit)
 		{
 			if (Player.whoAmI != Main.myPlayer)
 				return;
@@ -297,7 +325,11 @@ namespace RPGLevelingThorium
 			if (Has(buckets, SupportWeb.Bard))
 				Player.GetModPlayer<ThoriumAbilitiesPlayer>().HitWithInstrument(buckets, target);
 			if (Has(buckets, SupportWeb.Healer))
+			{
 				priestHits = Math.Min(priestHits + 1, 5);
+				if (crit)
+					Player.GetModPlayer<ThoriumAbilitiesPlayer>().RadiantCrit(teammates);
+			}
 			if (Has(buckets, SupportWeb.Bard) && ++hitsForOvation >= 10)
 			{
 				hitsForOvation = 0;
@@ -309,7 +341,7 @@ namespace RPGLevelingThorium
 		private static bool Has(int buckets, int bucket) => (buckets & 1 << bucket) != 0;
 
 		/// <summary>On the healer's own client, after a teammate really got life back.</summary>
-		internal void HealedTeammate(Player target, int healed)
+		internal void HealedTeammate(Player target, int healed, bool toFull)
 		{
 			// Healing earns what a hit with the same weapon would. A heal that reaches several teammates, or keeps ticking, counts
 			// once for each use of the weapon.
@@ -339,6 +371,8 @@ namespace RPGLevelingThorium
 			float angel = Node(SupportWeb.GuardianAngel);
 			if (angel > 0f)
 				((RPGLevelingThorium)Mod).Send(ThoriumMessage.Guard, target.whoAmI, angel);
+			if (toFull && ThoriumAbilities.Has(Player, ThoriumAbilities.Overflow))
+				((RPGLevelingThorium)Mod).Send(ThoriumMessage.Overflow, target.whoAmI);
 			if (ThoriumAbilities.Has(Player, ThoriumAbilities.BedsideManner) && Main.GameUpdateCount - soothed[target.whoAmI] >= 60)
 			{
 				soothed[target.whoAmI] = Main.GameUpdateCount;

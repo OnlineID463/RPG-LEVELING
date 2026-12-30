@@ -19,11 +19,16 @@ An add-on for [Vanilla RPG Experience](../../README.md) that adds support for th
 | Brass | Wrath, Titan, Ironskin |
 | Electronic | Shine, Rage, Swiftness |
 
-- **Four abilities** in the Abilities tab:
+- **Nine abilities** in the Abilities tab:
   - *Encore* (3 AP, Bard): running out of Inspiration for your instrument gives a quarter of it back. 20 second cooldown. Unlock: run out of Inspiration 100 times.
   - *Full House* (3 AP, Bard): +2% symphonic damage for each different empowerment on you, up to +10%. Unlock: play 1,000 notes.
   - *Triage* (3 AP, Healer): your heals are 25% stronger on allies below 30% life. Unlock: heal allies for 10,000 life.
   - *Bedside Manner* (2 AP, Healer): healing an ally also takes 1 second off their debuffs, at most once a second for each ally. Potion Sickness stays. Unlock: heal allies 500 times.
+  - *Sound Check* (2 AP, Bard): your first note after 5 seconds without playing gives empowerments that last 50% longer. Unlock: start playing after 5 seconds of silence 100 times.
+  - *Double Act* (3 AP, Bard and Healer): playing a note makes your next heal on an ally 20% stronger. Healing an ally makes your next note deal 20% more damage. Unlock: play 500 notes and heal allies 250 times.
+  - *Overflow* (3 AP, Healer): healing an ally to full life gives them +6 defense for 5 seconds. Unlock: heal allies to full life 100 times.
+  - *Self Care* (2 AP, Healer): with no allies nearby, your radiant critical hits heal you for 2 life, at most once a second. Unlock: land 300 radiant critical hits.
+  - *Good Arm* (2 AP, Thrower): Thorium's throwing exhaustion wears off 30% faster. Unlock: become exhausted 25 times.
 - **Overview** gets rows for Symphonic and Radiant damage.
 - **Boss Dummy:** no XP or weapon proficiency.
 

@@ -6,7 +6,7 @@ using Terraria.ModLoader;
 namespace RPGLevelingThorium
 {
 	/// <summary>What a healer tells the player they healed. Healer -> server -> that player.</summary>
-	public enum ThoriumMessage : byte { Guard, Soothe }
+	public enum ThoriumMessage : byte { Guard, Soothe, Overflow }
 
 	public class RPGLevelingThorium : Mod
 	{
@@ -21,6 +21,8 @@ namespace RPGLevelingThorium
 			{
 				if (kind == ThoriumMessage.Guard)
 					Main.LocalPlayer.GetModPlayer<SupportPlayer>().Guard(value);
+				else if (kind == ThoriumMessage.Overflow)
+					Main.LocalPlayer.GetModPlayer<ThoriumAbilitiesPlayer>().Overflow();
 				else
 					Main.LocalPlayer.GetModPlayer<ThoriumAbilitiesPlayer>().Soothe();
 			}
