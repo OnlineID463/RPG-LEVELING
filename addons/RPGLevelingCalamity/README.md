@@ -14,6 +14,9 @@ An add-on for [Vanilla RPG Experience](../../README.md) that adds support for th
   - Knives and stars: +4% stealth gain while moving (two nodes), +4% while standing still, +2 max stealth.
   - Javelins and bones: +3% stealth strike damage (two nodes), +2% stealth strike crit chance, +2 max stealth.
   - Explosives: keep 2 stealth after a stealth strike (two nodes), +4 defense for 3s after one, +3% stealth strike damage.
+- **Two abilities** in the Abilities tab:
+  - *Vanishing Act* (2 AP): a stealth strike gives +15% move speed for 2 s, and enemies are much less likely to target you for as long. Unlock: use 200 stealth strikes.
+  - *Cold Fury* (3 AP): using Rage or Adrenaline heals you for 8% of your max life. Unlock: beat 5 bosses in Revengeance or Death.
 - **Super Dummy:** no XP or weapon proficiency.
 
 ## Enemy levels

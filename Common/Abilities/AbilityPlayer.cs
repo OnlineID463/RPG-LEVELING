@@ -26,6 +26,8 @@ namespace RPGLeveling.Common.Abilities
 
 		public readonly Dictionary<string, long> Counters = new();
 		public readonly HashSet<AbilityId> Unlocked = new();
+		/// <summary>Unlocks from an add-on that isn't on now, kept for when it's back.</summary>
+		private readonly List<string> missingUnlocks = new();
 		public readonly List<AbilityId> Equipped = new();
 
 		private uint lastCombatTick;
@@ -281,29 +283,30 @@ namespace RPGLeveling.Common.Abilities
 		{
 			tag["abilityCounterKeys"] = Counters.Keys.ToList();
 			tag["abilityCounterValues"] = Counters.Values.ToList();
-			tag["abilitiesUnlocked"] = Unlocked.Select(a => a.ToString()).ToList();
-			tag["abilitiesEquipped"] = Equipped.Select(a => a.ToString()).ToList();
+			tag["abilitiesUnlocked"] = Unlocked.Select(AbilityData.SaveName).Concat(missingUnlocks).ToList();
+			tag["abilitiesEquipped"] = Equipped.Select(AbilityData.SaveName).ToList();
 			tag["abilityLoadout"] = ActiveLoadout;
 			for (int i = 0; i < LoadoutCount; i++)
-				tag["abilityLoadout" + i] = Loadouts[i].Select(a => a.ToString()).ToList();
+				tag["abilityLoadout" + i] = Loadouts[i].Select(AbilityData.SaveName).ToList();
 		}
 
 		public override void LoadData(TagCompound tag)
 		{
-			Counters.Clear(); Unlocked.Clear(); Equipped.Clear();
+			Counters.Clear(); Unlocked.Clear(); Equipped.Clear(); missingUnlocks.Clear();
 			var keys = tag.GetList<string>("abilityCounterKeys");
 			var values = tag.GetList<long>("abilityCounterValues");
 			for (int i = 0; i < Math.Min(keys.Count, values.Count); i++)
 				Counters[keys[i]] = values[i];
 			foreach (string s in tag.GetList<string>("abilitiesUnlocked"))
-				if (Enum.TryParse(s, out AbilityId a)) Unlocked.Add(a);
+				if (AbilityData.TryFind(s, out AbilityId a)) Unlocked.Add(a);
+				else if (s.Contains('/')) missingUnlocks.Add(s);
 			foreach (string s in tag.GetList<string>("abilitiesEquipped"))
-				if (Enum.TryParse(s, out AbilityId a) && !Equipped.Contains(a)) Equipped.Add(a);
+				if (AbilityData.TryFind(s, out AbilityId a) && !Equipped.Contains(a)) Equipped.Add(a);
 			Loadouts = NewLoadouts();
 			ActiveLoadout = Math.Clamp(tag.GetInt("abilityLoadout"), 0, LoadoutCount - 1);
 			for (int i = 0; i < LoadoutCount; i++)
 				foreach (string s in tag.GetList<string>("abilityLoadout" + i))
-					if (Enum.TryParse(s, out AbilityId a) && !Loadouts[i].Contains(a)) Loadouts[i].Add(a);
+					if (AbilityData.TryFind(s, out AbilityId a) && !Loadouts[i].Contains(a)) Loadouts[i].Add(a);
 			// Older saves have no loadouts: what's equipped becomes loadout 1.
 			RememberLoadout();
 		}
@@ -377,7 +380,10 @@ namespace RPGLeveling.Common.Abilities
 				{
 					Add(AbilityData.BossKey(a));
 					if (boss)
+					{
 						Player.GetModPlayer<Secrets.SecretPlayer>().OnBossCredit(a, b);
+						NPCs.ModSupport.TellBossBeaten(Player, a);
+					}
 					if (Player.statLife < Player.statLifeMax2 * 0.2f) Add("lowLifeBossKills");
 					if (boss && Player.GetModPlayer<TradeoffAbilitiesPlayer>().AlliesNear() > 0) Add("allyBossKills");
 					if (boss && b - LP.EffectiveLevel >= 5) Add("underBossKills");
@@ -455,6 +461,13 @@ namespace RPGLeveling.Common.Abilities
 					reboundCooldown = 90 * 60;
 				}
 			}
+		}
+
+		/// <summary>Add-ons' abilities change a hit first, while it's still whole: this class runs before Stagger and Soul Link.</summary>
+		public override void ModifyHurt(ref Player.HurtModifiers modifiers)
+		{
+			if (Player.whoAmI == Main.myPlayer && !modifiers.PvP)
+				modifiers.ModifyHurtInfo += (ref Player.HurtInfo info) => info.Damage = NPCs.ModSupport.ChangeHit(Player, info.Damage);
 		}
 
 		public override bool PreKill(double damage, int hitDirection, bool pvp, ref bool playSound, ref bool genDust, ref PlayerDeathReason damageSource)

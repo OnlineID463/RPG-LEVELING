@@ -6,6 +6,7 @@ An add-on for [Vanilla RPG Experience](../../README.md) that adds support for **
 - **Boss levels:** Trojan Squirrel 6, Escarghost 12, Tyrantlion 13, Cursed Coffin 14, Dragon Snatcher 17, Deviantt 29, Banished Baron 38, Lifelight 50, Champion of Timber 80, Terra 84, Earth 88, Nature 92, Life 96, Shadow 100, Spirit 103, Will 106, Eridanus 109, Abominationn 112, Mutant 115.
 - **Champions count as bosses**, so they give boss XP and gems.
 - **Eternity Mode:** bosses get the bigger of the two health boosts instead of both. The extra damage from their level is halved.
+- **An ability** in the Abilities tab, *Unbroken Will* (3 AP): once a minute, a hit for more than 40% of your max life deals 25% less damage. Unlock: beat the Champion of Will.
 - **Super Dummy:** no XP or weapon proficiency.
 
 Everything can be changed in **Settings > Mod Configuration > Fargo's Support**.

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using RPGLeveling.Common.Players;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace RPGLeveling.Common.Abilities
 {
@@ -66,10 +67,17 @@ namespace RPGLeveling.Common.Abilities
 		public AbilityCategory Category;
 		public int Cost, Icon;
 		public Requirement[] Needs;
+
+		/// <summary>An add-on's ability carries these itself. The key is its name in save files ("Mod/Name").</summary>
+		internal string AddonKey;
+		internal AbilityTag AddonTags;
+		internal bool AddonHardmode;
+		private bool FromAddon => AddonKey != null;
+
 		/// <summary>Can only be unlocked in Hardmode, so it stays hidden before then (Damar).</summary>
-		public bool Hardmode => HardmodeOnly.Contains(Id);
+		public bool Hardmode => FromAddon ? AddonHardmode : HardmodeOnly.Contains(Id);
 		/// <summary>The Abilities tab filters this ability shows under.</summary>
-		public AbilityTag Tags => TagsOf.TryGetValue(Id, out var t) ? t : AbilityTag.Utility;
+		public AbilityTag Tags => FromAddon ? AddonTags : TagsOf.TryGetValue(Id, out var t) ? t : AbilityTag.Utility;
 
 		private static readonly System.Collections.Generic.Dictionary<AbilityId, AbilityTag> TagsOf = new()
 		{
@@ -202,11 +210,13 @@ namespace RPGLeveling.Common.Abilities
 
 	public static class AbilityData
 	{
-		public static readonly int Count = Enum.GetValues<AbilityId>().Length;
-		public static readonly AbilityDef[] All = new AbilityDef[Count];
+		private static readonly int OwnCount = Enum.GetValues<AbilityId>().Length;
+
+		/// <summary>Every ability: this mod's, then any that add-ons bring. An add-on's ids follow the enum's.</summary>
+		public static AbilityDef[] All { get; private set; } = new AbilityDef[OwnCount];
 
 		/// <summary>Counter keys the client tracks. Boss and event keys are added when the server credits the player.</summary>
-		public static string BossKey(int npcType) => "boss_" + npcType;
+		public static string BossKey(int npcType) => "boss_" + (NPCLoader.GetNPC(npcType)?.FullName ?? npcType.ToString()); // a modded NPC's number can change
 		public static string EventKey(Systems.GameEvent e) => "event_" + e;
 
 		private static void Add(AbilityId id, string name, AbilityCategory cat, int cost, int icon, string effect, params Requirement[] needs)
@@ -410,5 +420,31 @@ namespace RPGLeveling.Common.Abilities
 		}
 
 		public static AbilityDef Get(AbilityId id) => All[(int)id];
+
+		// ---------- Add-ons' abilities (called through NPCs.ModSupport) ----------
+
+		internal static AbilityId AddFromAddon(AbilityDef def)
+		{
+			// Equipped abilities are sent as one byte each.
+			if (All.Length > byte.MaxValue)
+				throw new InvalidOperationException("Too many abilities.");
+			def.Id = (AbilityId)All.Length;
+			All = All.Append(def).ToArray();
+			return def.Id;
+		}
+
+		internal static void RemoveAddons() => All = All.Take(OwnCount).ToArray();
+
+		/// <summary>The name an ability has in save files.</summary>
+		public static string SaveName(AbilityId id) => Get(id).AddonKey ?? id.ToString();
+
+		public static bool TryFind(string saveName, out AbilityId id)
+		{
+			if (Enum.TryParse(saveName, out id) && (int)id >= 0 && (int)id < OwnCount)
+				return true;
+			int i = Array.FindIndex(All, d => d.AddonKey == saveName);
+			id = (AbilityId)Math.Max(i, 0);
+			return i >= 0;
+		}
 	}
 }

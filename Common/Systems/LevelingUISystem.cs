@@ -45,13 +45,20 @@ namespace RPGLeveling.Common.Systems
 			CycleLoadoutKey = KeybindLoader.RegisterKeybind(Mod, "CycleAbilityLoadout", "L");
 			if (!Main.dedServ)
 			{
-				menuInterface = new UserInterface();
-				Menu = new LevelingMenu();
-				Menu.Activate();
 				imbueInterface = new UserInterface();
 				Imbue = new ImbueMenu();
 				Imbue.Activate();
 			}
+		}
+
+		// Built last, so it shows what add-ons brought in.
+		public override void PostSetupRecipes()
+		{
+			if (Main.dedServ)
+				return;
+			menuInterface = new UserInterface();
+			Menu = new LevelingMenu();
+			Menu.Activate();
 		}
 
 		public override void Unload()

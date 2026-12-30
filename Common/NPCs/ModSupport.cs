@@ -22,6 +22,7 @@ namespace RPGLeveling.Common.NPCs
 		private static readonly List<Func<NPC, float>> healthBoosts = new();
 		private static readonly List<Func<float>> damageShares = new();
 		private static readonly List<int> effectIcons = new();
+		private static readonly List<Func<Player, int, int>> hitChanges = new();
 		private static readonly List<(string Name, Func<Player, bool> IsIn, Func<(int Min, int Max)> Range)> biomes = new();
 		private static readonly Dictionary<int, Func<(int Min, int Max)?>> enemies = new();
 
@@ -101,7 +102,37 @@ namespace RPGLeveling.Common.NPCs
 			return false;
 		}
 
+		/// <summary>
+		/// Adds an ability to the Abilities tab. The key names it in save files, so never change it. The add-on applies the
+		/// effect itself, asking AbilityPlayer.Has with the id this returns. Needs can count the add-on's own keys
+		/// (AbilityPlayer.Add), or AbilityData.BossKey for a boss.
+		/// </summary>
+		public static Abilities.AbilityId AddAbility(Mod mod, string key, string name, Abilities.AbilityCategory category, Abilities.AbilityTag tags,
+			int cost, int iconItem, string effect, bool hardmode, params Abilities.Requirement[] needs) =>
+			Abilities.AbilityData.AddFromAddon(new Abilities.AbilityDef
+			{
+				AddonKey = $"{mod.Name}/{key}", Name = name, Category = category, AddonTags = tags, Cost = cost, Icon = iconItem, Effect = effect,
+				AddonHardmode = hardmode, Needs = needs,
+			});
+
+		/// <summary>Runs on a player's own client when they get credit for a beaten boss (its NPC type). Titles are given with
+		/// TitlePlayer.Earn.</summary>
+		public static event Action<Player, int> BossBeaten;
+
+		/// <summary>Changes a hit a player is about to take, after defense and before Stagger and Soul Link see it. Gets the
+		/// player and the damage, and returns the new damage. Runs on that player's own client, never for PvP.</summary>
+		public static void AddHitChange(Func<Player, int, int> change) => hitChanges.Add(change);
+
 		// ---------- What this mod asks ----------
+
+		internal static int ChangeHit(Player player, int damage)
+		{
+			foreach (var change in hitChanges)
+				damage = Math.Max(1, change(player, damage));
+			return damage;
+		}
+
+		internal static void TellBossBeaten(Player player, int npcType) => BossBeaten?.Invoke(player, npcType);
 
 		private static readonly int FirstAddedEffect = Enum.GetValues<Proficiency.NodeEffect>().Length;
 
@@ -213,6 +244,9 @@ namespace RPGLeveling.Common.NPCs
 			effectIcons.Clear();
 			biomes.Clear();
 			enemies.Clear();
+			BossBeaten = null;
+			hitChanges.Clear();
+			Abilities.AbilityData.RemoveAddons();
 		}
 	}
 
