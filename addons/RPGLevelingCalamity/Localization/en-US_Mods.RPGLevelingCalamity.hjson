@@ -1,0 +1,199 @@
+Configs: {
+	CalamityConfig: {
+		DisplayName: Calamity Support
+
+		ExtraLevelsMoonLord: {
+			Label: Extra levels after the Moon Lord
+			Tooltip: The level cap is the max level plus this (80 + 10 = 90).
+		}
+
+		ExtraLevelsProvidence: {
+			Label: Extra levels after Providence
+			Tooltip: 80 + 20 = 100.
+		}
+
+		ExtraLevelsDevourer: {
+			Label: Extra levels after the Devourer of Gods
+			Tooltip: 80 + 30 = 110.
+		}
+
+		ExtraLevelsYharon: {
+			Label: Extra levels after Yharon
+			Tooltip: 80 + 40 = 120.
+		}
+
+		RevengeanceBossDamagePercent: {
+			Label: Extra boss damage kept in Revengeance and Death (%)
+			Tooltip: How much of the extra damage bosses get from their level still applies in Revengeance and Death. 100 = all of it, 0 = none.
+		}
+
+		BossLevels: {
+			Label: Boss levels
+			Tooltip: Recommended player level for each of Calamity's bosses.
+		}
+	}
+
+	CalamityBossLevels: {
+		Tooltip: ""
+
+		DesertScourge: {
+			Label: Desert Scourge
+			Tooltip: ""
+		}
+
+		GiantClam: {
+			Label: Giant Clam
+			Tooltip: ""
+		}
+
+		Crabulon: {
+			Label: Crabulon
+			Tooltip: ""
+		}
+
+		HiveMind: {
+			Label: Hive Mind
+			Tooltip: ""
+		}
+
+		Perforators: {
+			Label: Perforators
+			Tooltip: ""
+		}
+
+		SlimeGod: {
+			Label: Slime God
+			Tooltip: ""
+		}
+
+		Cryogen: {
+			Label: Cryogen
+			Tooltip: ""
+		}
+
+		AquaticScourge: {
+			Label: Aquatic Scourge
+			Tooltip: ""
+		}
+
+		CragmawMire: {
+			Label: Cragmaw Mire
+			Tooltip: ""
+		}
+
+		BrimstoneElemental: {
+			Label: Brimstone Elemental
+			Tooltip: ""
+		}
+
+		CalamitasClone: {
+			Label: Calamitas Clone
+			Tooltip: ""
+		}
+
+		GreatSandShark: {
+			Label: Great Sand Shark
+			Tooltip: ""
+		}
+
+		Leviathan: {
+			Label: Leviathan and Anahita
+			Tooltip: ""
+		}
+
+		AstrumAureus: {
+			Label: Astrum Aureus
+			Tooltip: ""
+		}
+
+		PlaguebringerGoliath: {
+			Label: Plaguebringer Goliath
+			Tooltip: ""
+		}
+
+		Ravager: {
+			Label: Ravager
+			Tooltip: ""
+		}
+
+		AstrumDeus: {
+			Label: Astrum Deus
+			Tooltip: ""
+		}
+
+		ProfanedGuardians: {
+			Label: Profaned Guardians
+			Tooltip: ""
+		}
+
+		Dragonfolly: {
+			Label: Dragonfolly
+			Tooltip: ""
+		}
+
+		Providence: {
+			Label: Providence
+			Tooltip: ""
+		}
+
+		CeaselessVoid: {
+			Label: Ceaseless Void
+			Tooltip: ""
+		}
+
+		StormWeaver: {
+			Label: Storm Weaver
+			Tooltip: ""
+		}
+
+		Signus: {
+			Label: Signus
+			Tooltip: ""
+		}
+
+		Polterghast: {
+			Label: Polterghast
+			Tooltip: ""
+		}
+
+		Mauler: {
+			Label: Mauler
+			Tooltip: ""
+		}
+
+		NuclearTerror: {
+			Label: Nuclear Terror
+			Tooltip: ""
+		}
+
+		OldDuke: {
+			Label: Old Duke
+			Tooltip: ""
+		}
+
+		DevourerOfGods: {
+			Label: Devourer of Gods
+			Tooltip: ""
+		}
+
+		Yharon: {
+			Label: Yharon
+			Tooltip: ""
+		}
+
+		ExoMechs: {
+			Label: Exo Mechs
+			Tooltip: ""
+		}
+
+		SupremeCalamitas: {
+			Label: Supreme Calamitas
+			Tooltip: ""
+		}
+
+		PrimordialWyrm: {
+			Label: Primordial Wyrm
+			Tooltip: ""
+		}
+	}
+}

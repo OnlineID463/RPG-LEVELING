@@ -53,9 +53,9 @@ namespace RPGLevelingFargos
 			}
 			if (ModLoader.TryGetMod("Fargowiltas", out Mod mutant) && mutant.TryFind("SuperDummyNPC", out ModNPC dummy))
 				ModSupport.AddDummy(dummy.Type);
-			ModSupport.ExtraMaxLevels = () => FargosConfig.Instance.ExtraLevels;
-			ModSupport.BossHealthAlready = npc => npc.TryGetGlobalNPC(out EternityHealth e) ? e.Boost : 1f;
-			ModSupport.BossDamageShare = () => Eternity ? FargosConfig.Instance.EternityBossDamagePercent / 100f : 1f;
+			ModSupport.AddCapStep(() => FargosConfig.Instance.ExtraLevels, () => true, null);
+			ModSupport.AddBossBoost(npc => npc.TryGetGlobalNPC(out EternityHealth e) ? e.Boost : 1f,
+				() => Eternity ? FargosConfig.Instance.EternityBossDamagePercent / 100f : 1f);
 		}
 
 		public override void Unload() => souls = null;

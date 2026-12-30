@@ -165,8 +165,8 @@ namespace RPGLeveling.Common.UI
 					subtitle.Recalculate();
 				}
 				subtitle.SetText(lp.AtMaxLevel ? "Max level"
-					: tier >= Progression.MaxTier ? $"Level cap {lp.CurrentLevelCap}"
-					: $"Cap {lp.CurrentLevelCap}  ·  next: {Progression.TierNames[tier + 1]}");
+					: tier >= Progression.MaxTier && NPCs.ModSupport.NextCapBoss == null ? $"Level cap {lp.CurrentLevelCap}"
+					: $"Cap {lp.CurrentLevelCap}  ·  next: {(tier >= Progression.MaxTier ? NPCs.ModSupport.NextCapBoss : Progression.TierNames[tier + 1])}");
 				xpBar.SetText("");
 				pointsBox.SetText(ReadOnly ? "" : lp.ResonanceEarned > 0
 					? $"Points [c/8CFF6A:{lp.UnspentPoints}]  ·  Asc. [c/8CFF6A:{lp.UnspentResonance}]"

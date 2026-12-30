@@ -1,0 +1,18 @@
+# Vanilla RPG Experience: Calamity Support
+
+An add-on for [Vanilla RPG Experience](../../README.md) that adds support for the **Calamity Mod**. It needs both mods. It isn't made or endorsed by the Calamity team and contains none of their code or art.
+
+- **Level cap 120, in steps:** 90 after the Moon Lord, 100 after Providence, 110 after the Devourer of Gods and 120 after Yharon. Ascension then starts at level 120. The caps before the Moon Lord stay the same.
+- **Boss levels before Hardmode:** Desert Scourge 9, Giant Clam 9, Crabulon 12, Hive Mind 17, Perforators 17, Slime God 28.
+- **Hardmode:** Cryogen 38, Aquatic Scourge 41, Cragmaw Mire 42, Brimstone Elemental 46, Calamitas Clone 51, Great Sand Shark 56, Leviathan and Anahita 57, Astrum Aureus 58, Plaguebringer Goliath 66, Ravager 70, Astrum Deus 76.
+- **After the Moon Lord:** Profaned Guardians 83, Dragonfolly 86, Providence 90, Ceaseless Void 92, Storm Weaver 93, Signus 94, Polterghast 96, Mauler 97, Nuclear Terror 97, Old Duke 98, Devourer of Gods 100, Yharon 110, Exo Mechs 117, Supreme Calamitas 120, Primordial Wyrm 120.
+- **One fight, one boss's XP:** the Exo Mechs, Leviathan and Anahita, and the two halves of Astrum Deus share it.
+- **Revengeance and Death:** bosses get the bigger of the two health boosts instead of both. The extra damage from their level is halved.
+- **Boss Rush:** bosses keep Calamity's own Boss Rush health.
+- **Super Dummy:** no XP or weapon proficiency.
+
+Calamity's biomes don't have their own enemy levels yet.
+
+Everything can be changed in **Settings > Mod Configuration > Calamity Support**. It can be on together with the Fargo's add-on: the higher level cap counts at each step.
+
+To build it, put this folder next to `RPGLeveling` in ModSources and build `RPGLeveling` first. Calamity has to be in your Mods folder.

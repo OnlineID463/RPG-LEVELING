@@ -15,27 +15,100 @@ namespace RPGLeveling.Common.NPCs
 	/// </summary>
 	public class ModSupport : ModSystem
 	{
-		private static readonly Dictionary<int, (Func<int> Level, BossRole Role)> bosses = new();
+		private static readonly Dictionary<int, (Func<int> Level, BossRole Role, float XPShare)> bosses = new();
 		private static readonly HashSet<int> dummies = new();
+		private static readonly List<(Func<int> Extra, Func<bool> Beaten, string Boss)> capSteps = new();
+		private static readonly List<Func<NPC, float>> healthBoosts = new();
+		private static readonly List<Func<float>> damageShares = new();
 
-		/// <summary>Levels added to the max level, for bosses that come after the Moon Lord.</summary>
-		public static Func<int> ExtraMaxLevels;
+		// ---------- What add-ons call ----------
 
-		/// <summary>How many times its normal health another mod has already given this boss (1 = none).</summary>
-		public static Func<NPC, float> BossHealthAlready;
-
-		/// <summary>The share of a boss's extra level damage that still applies (1 = all of it).</summary>
-		public static Func<float> BossDamageShare;
-
-		public static int ExtraLevels => ExtraMaxLevels?.Invoke() ?? 0;
-
-		/// <summary>Gives a modded NPC its own level, and says whether it's a boss, a boss's part or a miniboss.</summary>
-		public static void AddBoss(int type, BossRole role, Func<int> level) => bosses[type] = (level, role);
+		/// <summary>Gives a modded NPC its own level, and says whether it's a boss, a boss's part or a miniboss. Bosses fought
+		/// together, or that split, each give their share of one boss's XP.</summary>
+		public static void AddBoss(int type, BossRole role, Func<int> level, float xpShare = 1f) => bosses[type] = (level, role, xpShare);
 
 		/// <summary>Marks an NPC as a training dummy: no level, XP or proficiency.</summary>
 		public static void AddDummy(int type) => dummies.Add(type);
 
+		/// <summary>
+		/// Raises the level cap after the Moon Lord: once beaten() is true, the cap is the max level plus extra(). With several
+		/// steps, or several add-ons, the highest one reached counts. The boss is named to follow "beat", or null for a step
+		/// that comes with the Moon Lord.
+		/// </summary>
+		public static void AddCapStep(Func<int> extra, Func<bool> beaten, string boss) => capSteps.Add((extra, beaten, boss));
+
+		/// <summary>
+		/// For a mod with a mode that makes bosses harder. healthAlready: how many times its normal health the mod has already
+		/// given this boss (1 = none). damageShare: the share of our extra boss damage that still applies (1 = all of it).
+		/// </summary>
+		public static void AddBossBoost(Func<NPC, float> healthAlready, Func<float> damageShare)
+		{
+			healthBoosts.Add(healthAlready);
+			damageShares.Add(damageShare);
+		}
+
+		// ---------- What this mod asks ----------
+
+		/// <summary>The most levels any add-on adds to the max level.</summary>
+		public static int ExtraLevels
+		{
+			get
+			{
+				int most = 0;
+				foreach (var step in capSteps)
+					most = Math.Max(most, step.Extra());
+				return most;
+			}
+		}
+
+		/// <summary>The extra levels open in this world now. Only counts once the Moon Lord is beaten.</summary>
+		public static int ExtraLevelsNow
+		{
+			get
+			{
+				int most = 0;
+				foreach (var step in capSteps)
+					if (step.Extra() > most && step.Beaten())
+						most = step.Extra();
+				return most;
+			}
+		}
+
+		/// <summary>The boss that raises the cap next after the Moon Lord, or null.</summary>
+		public static string NextCapBoss
+		{
+			get
+			{
+				int now = ExtraLevelsNow, best = int.MaxValue;
+				string boss = null;
+				foreach (var step in capSteps)
+					if (step.Extra() > now && step.Extra() < best)
+						(best, boss) = (step.Extra(), step.Boss);
+				return boss;
+			}
+		}
+
+		public static float BossHealthAlready(NPC npc)
+		{
+			float most = 1f;
+			foreach (var boost in healthBoosts)
+				most = Math.Max(most, boost(npc));
+			return most;
+		}
+
+		public static float BossDamageShare
+		{
+			get
+			{
+				float least = 1f;
+				foreach (var share in damageShares)
+					least = Math.Min(least, share());
+				return least;
+			}
+		}
+
 		public static int? Level(int type) => bosses.TryGetValue(type, out var b) ? b.Level() : null;
+		public static float XPShare(int type) => bosses.TryGetValue(type, out var b) ? b.XPShare : 1f;
 		public static bool IsBoss(int type) => bosses.TryGetValue(type, out var b) && b.Role == BossRole.Boss;
 		public static bool IsPart(int type) => bosses.TryGetValue(type, out var b) && b.Role == BossRole.Part;
 		public static bool IsDummy(NPC npc) => npc.type == NPCID.TargetDummy || dummies.Contains(npc.type);
@@ -44,16 +117,16 @@ namespace RPGLeveling.Common.NPCs
 		{
 			bosses.Clear();
 			dummies.Clear();
-			ExtraMaxLevels = null;
-			BossHealthAlready = null;
-			BossDamageShare = null;
+			capSteps.Clear();
+			healthBoosts.Clear();
+			damageShares.Clear();
 		}
 	}
 
 	/// <summary>Tells a player running a mod we have an add-on for that the add-on is missing.</summary>
 	public class MissingAddonNotice : ModPlayer
 	{
-		private static readonly (string Mod, string Addon)[] Addons = { ("FargowiltasSouls", "RPGLevelingFargos") };
+		private static readonly (string Mod, string Addon)[] Addons = { ("FargowiltasSouls", "RPGLevelingFargos"), ("CalamityMod", "RPGLevelingCalamity") };
 
 		public override void OnEnterWorld()
 		{

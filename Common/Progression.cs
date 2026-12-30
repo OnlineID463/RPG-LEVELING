@@ -63,6 +63,7 @@ namespace RPGLeveling.Common
 			6 => "Plantera",
 			7 => "Golem",
 			8 => "the Lunatic Cultist",
+			>= MaxTier => NPCs.ModSupport.NextCapBoss ?? "the Moon Lord",
 			_ => "the Moon Lord",
 		};
 
@@ -73,8 +74,10 @@ namespace RPGLeveling.Common
 		public static int LevelCap(int tier)
 		{
 			var cfg = LevelingConfig.Instance;
-			if (!cfg.ProgressionLevelCap || tier >= MaxTier)
+			if (!cfg.ProgressionLevelCap)
 				return MaxLevel;
+			if (tier >= MaxTier)
+				return cfg.MaxLevel + NPCs.ModSupport.ExtraLevelsNow;
 			return Math.Clamp((int)Math.Round(LevelCapByTier[tier] * cfg.MaxLevel / 80.0), 1, cfg.MaxLevel);
 		}
 

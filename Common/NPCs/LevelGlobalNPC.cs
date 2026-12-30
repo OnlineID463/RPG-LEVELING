@@ -63,9 +63,7 @@ namespace RPGLeveling.Common.NPCs
 		private float LevelHealth(NPC npc)
 		{
 			float ours = MobLevels.HealthFor(npc, Level);
-			if (ModSupport.BossHealthAlready == null || !IsBossLike(npc))
-				return ours;
-			float already = ModSupport.BossHealthAlready(npc);
+			float already = IsBossLike(npc) ? ModSupport.BossHealthAlready(npc) : 1f;
 			return already > 1f ? Math.Max(1f, ours / already) : ours;
 		}
 
@@ -298,6 +296,7 @@ namespace RPGLeveling.Common.NPCs
 				xp = LevelPlayer.XPToNext(Level) * Cfg.BossXPPercentOfLevel / 100.0 * Cfg.BossXPMultiplier;
 				if (npc.type is NPCID.Retinazer or NPCID.Spazmatism)
 					xp /= 2;
+				xp *= ModSupport.XPShare(npc.type);
 			}
 			else
 			{

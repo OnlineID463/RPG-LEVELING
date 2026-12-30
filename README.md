@@ -2,12 +2,21 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.173)](release/RPGLeveling.tmod?raw=1)
-Playing with Fargo's Souls? Also get the [Fargo's add-on (v0.1)](release/RPGLevelingFargos.tmod?raw=1).
+### ⬇️ [Download RPGLeveling.tmod (v0.2.174)](release/RPGLeveling.tmod?raw=1)
+Playing with Calamity? Also get the [Calamity add-on (v0.1)](release/RPGLevelingCalamity.tmod?raw=1).
+Playing with Fargo's Souls? Also get the [Fargo's add-on (v0.2)](release/RPGLevelingFargos.tmod?raw=1).
 
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in v0.2.174
+
+- **New add-on for the Calamity Mod, [RPGLevelingCalamity](addons/RPGLevelingCalamity/README.md).** Every Calamity boss has its own level. After the Moon Lord the level cap rises in steps: 90, then 100 after Providence, 110 after the Devourer of Gods and 120 after Yharon.
+- **The level cap texts name the next boss after the Moon Lord too**, when an add-on raises the cap further.
+- **The Fargo's add-on is now v0.2.** Nothing about it plays differently, but v0.1 doesn't work with this version, so update both.
+- **For modders:** `ModSupport.cs` now takes cap steps (`AddCapStep`) and health and damage boosts (`AddBossBoost`) from several add-ons at once. Bosses can share one boss's XP.
+- Without an add-on, nothing changes.
 
 ## What's new in v0.2.173
 

@@ -166,8 +166,8 @@ namespace RPGLeveling.Common
 			bool boss = global::RPGLeveling.Common.NPCs.LevelGlobalNPC.IsBossLike(npc);
 			float damage = key != null ? BossFactor(LevelingConfig.Instance.BossDamage, key, level) : DamageMultiplier(level, boss);
 			// An add-on can ask for less of our extra damage, for a mod that already makes bosses harder.
-			if (damage > 1f && (boss || key != null) && global::RPGLeveling.Common.NPCs.ModSupport.BossDamageShare is { } share)
-				damage = 1f + (damage - 1f) * share();
+			if (damage > 1f && (boss || key != null))
+				damage = 1f + (damage - 1f) * global::RPGLeveling.Common.NPCs.ModSupport.BossDamageShare;
 			return damage;
 		}
 
