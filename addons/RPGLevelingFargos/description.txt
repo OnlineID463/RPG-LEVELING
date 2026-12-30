@@ -4,3 +4,4 @@ Fargo's Souls: Returnal support for Vanilla RPG Experience (RPGLeveling). Needs 
 - Fargo's bosses get their own levels, from 6 to 115. The Champions count as bosses.
 - In Eternity Mode, bosses get the bigger of the two health boosts instead of both, and half of their extra level damage.
 - The Super Dummy gives no XP or weapon proficiency.
+- Three abilities: Unbroken Will, Crowd Control and Enchanter.

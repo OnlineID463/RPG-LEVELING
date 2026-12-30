@@ -1,5 +1,5 @@
 displayName = Vanilla RPG Experience: Fargo's Support
 author = Damar
-version = 0.4
+version = 0.5
 side = Both
 modReferences = RPGLeveling@0.2.180, FargowiltasSouls

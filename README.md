@@ -4,12 +4,16 @@
 
 ### ⬇️ [Download RPGLeveling.tmod (v0.2.182)](release/RPGLeveling.tmod?raw=1)
 Playing with Calamity? Also get the [Calamity add-on (v0.6)](release/RPGLevelingCalamity.tmod?raw=1).
-Playing with Fargo's Souls? Also get the [Fargo's add-on (v0.4)](release/RPGLevelingFargos.tmod?raw=1).
+Playing with Fargo's Souls? Also get the [Fargo's add-on (v0.5)](release/RPGLevelingFargos.tmod?raw=1).
 Playing with Thorium? Also get the [Thorium add-on (v0.3)](release/RPGLevelingThorium.tmod?raw=1).
 
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
+
+## What's new in the Fargo's add-on v0.5
+
+- **New ability, Enchanter (3 AP, Hardmode):** +1.5% damage for each different Enchantment you're wearing, up to +12%. The ones inside a Force, the Soul of Terraria or the Soul of Eternity count too. It unlocks after beating 4 different Champions.
 
 ## What's new in v0.2.182
 

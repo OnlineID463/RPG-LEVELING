@@ -25,7 +25,7 @@ namespace RPGLevelingFargos
 			new[] { "LifeChampion" }, new[] { "ShadowChampion" }, new[] { "SpiritChampion" }, new[] { "WillChampion" },
 		};
 
-		public static AbilityId? UnbrokenWill, CrowdControl;
+		public static AbilityId? UnbrokenWill, CrowdControl, Enchanter;
 		public const string SwarmKey = "fargosSwarmSummons";
 
 		/// <summary>NPC types, or -1.</summary>
@@ -54,6 +54,12 @@ namespace RPGLevelingFargos
 			ModSupport.AddHitChange((player, damage) => player.GetModPlayer<FargosPlayer>().TakeHit(damage));
 
 			string[][] keys = Champions.Select(forms => forms.Select(f => AbilityData.BossKey(TypeOf(souls, f))).ToArray()).ToArray();
+			if (FargosEnchantments.Find(souls))
+				Enchanter = ModSupport.AddAbility(Mod, "Enchanter", "Enchanter", AbilityCategory.Combat, AbilityTag.Offense, 3, ItemID.CrystalBall,
+					"+1.5% damage for each different Enchantment you're wearing, up to +12%. The ones inside a Force, the Soul of Terraria or the Soul of Eternity count too", true,
+					new Requirement { Text = "Beat 4 different Champions", Target = 4, Current = a => keys.Count(forms => forms.Any(k => a.Count(k) > 0)) });
+			else
+				Mod.Logger.Warn("Fargo's Enchantments weren't found, so Enchanter is left out.");
 			ModSupport.BossBeaten += (player, type) =>
 			{
 				player.GetModPlayer<FargosPlayer>().BeatSwarm();
@@ -76,7 +82,8 @@ namespace RPGLevelingFargos
 
 		public override void Unload()
 		{
-			UnbrokenWill = CrowdControl = null;
+			UnbrokenWill = CrowdControl = Enchanter = null;
+			FargosEnchantments.Clear();
 			MutantBoss = MutantTownie = -1;
 		}
 	}
