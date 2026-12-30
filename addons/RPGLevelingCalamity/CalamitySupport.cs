@@ -163,7 +163,12 @@ namespace RPGLevelingCalamity
 
 		// The cap is asked for many times a tick, so Calamity is only asked once a tick.
 		private static uint askedAt = uint.MaxValue;
-		private static bool providence, devourer, yharon;
+		private static bool providence, devourer, yharon, aureus, aquaticScourge, polterghast;
+
+		public static bool Providence { get { Ask(); return providence; } }
+		public static bool Aureus { get { Ask(); return aureus; } }
+		public static bool AquaticScourge { get { Ask(); return aquaticScourge; } }
+		public static bool Polterghast { get { Ask(); return polterghast; } }
 
 		private static void Ask()
 		{
@@ -173,6 +178,9 @@ namespace RPGLevelingCalamity
 			providence = Down("providence");
 			devourer = Down("devourerofgods");
 			yharon = Down("yharon");
+			aureus = Down("astrumaureus");
+			aquaticScourge = Down("aquaticscourge");
+			polterghast = Down("polterghast");
 		}
 
 		public override void ClearWorld() => askedAt = uint.MaxValue;

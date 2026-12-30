@@ -31,6 +31,11 @@ Configs: {
 			Label: Boss levels
 			Tooltip: Recommended player level for each of Calamity's bosses.
 		}
+
+		EnemyLevels: {
+			Label: Enemy levels
+			Tooltip: Level ranges of enemies in Calamity's biomes and in Acid Rain, and of late enemies in other biomes
+		}
 	}
 
 	CalamityBossLevels: {
@@ -193,6 +198,290 @@ Configs: {
 
 		PrimordialWyrm: {
 			Label: Primordial Wyrm
+			Tooltip: ""
+		}
+	}
+
+	CalamityEnemyLevels: {
+		Tooltip: ""
+
+		SulphurousSeaMin: {
+			Label: Sulphurous Sea: lowest
+			Tooltip: ""
+		}
+
+		SulphurousSeaMax: {
+			Label: Sulphurous Sea: highest
+			Tooltip: ""
+		}
+
+		SulphurousSeaHardmodeMin: {
+			Label: Sulphurous Sea, Hardmode: lowest
+			Tooltip: ""
+		}
+
+		SulphurousSeaHardmodeMax: {
+			Label: Sulphurous Sea, Hardmode: highest
+			Tooltip: ""
+		}
+
+		SunkenSeaMin: {
+			Label: Sunken Sea: lowest
+			Tooltip: ""
+		}
+
+		SunkenSeaMax: {
+			Label: Sunken Sea: highest
+			Tooltip: ""
+		}
+
+		SunkenSeaHardmodeMin: {
+			Label: Sunken Sea, Hardmode: lowest
+			Tooltip: ""
+		}
+
+		SunkenSeaHardmodeMax: {
+			Label: Sunken Sea, Hardmode: highest
+			Tooltip: ""
+		}
+
+		BrimstoneCragsMin: {
+			Label: Brimstone Crags: lowest
+			Tooltip: ""
+		}
+
+		BrimstoneCragsMax: {
+			Label: Brimstone Crags: highest
+			Tooltip: ""
+		}
+
+		BrimstoneCragsHardmodeMin: {
+			Label: Brimstone Crags, Hardmode: lowest
+			Tooltip: ""
+		}
+
+		BrimstoneCragsHardmodeMax: {
+			Label: Brimstone Crags, Hardmode: highest
+			Tooltip: ""
+		}
+
+		BrimstoneCragsPostProvidenceMin: {
+			Label: Brimstone Crags, after Providence: lowest
+			Tooltip: ""
+		}
+
+		BrimstoneCragsPostProvidenceMax: {
+			Label: Brimstone Crags, after Providence: highest
+			Tooltip: ""
+		}
+
+		AstralInfectionMin: {
+			Label: Astral Infection: lowest
+			Tooltip: ""
+		}
+
+		AstralInfectionMax: {
+			Label: Astral Infection: highest
+			Tooltip: ""
+		}
+
+		AstralInfectionPostAureusMin: {
+			Label: Astral Infection, after Astrum Aureus: lowest
+			Tooltip: ""
+		}
+
+		AstralInfectionPostAureusMax: {
+			Label: Astral Infection, after Astrum Aureus: highest
+			Tooltip: ""
+		}
+
+		SulphuricDepthsMin: {
+			Label: Sulphuric Depths (Abyss 1): lowest
+			Tooltip: ""
+		}
+
+		SulphuricDepthsMax: {
+			Label: Sulphuric Depths (Abyss 1): highest
+			Tooltip: ""
+		}
+
+		SulphuricDepthsHardmodeMin: {
+			Label: Sulphuric Depths (Abyss 1), Hardmode: lowest
+			Tooltip: ""
+		}
+
+		SulphuricDepthsHardmodeMax: {
+			Label: Sulphuric Depths (Abyss 1), Hardmode: highest
+			Tooltip: ""
+		}
+
+		MurkyWatersMin: {
+			Label: Murky Waters (Abyss 2): lowest
+			Tooltip: ""
+		}
+
+		MurkyWatersMax: {
+			Label: Murky Waters (Abyss 2): highest
+			Tooltip: ""
+		}
+
+		MurkyWatersHardmodeMin: {
+			Label: Murky Waters (Abyss 2), Hardmode: lowest
+			Tooltip: ""
+		}
+
+		MurkyWatersHardmodeMax: {
+			Label: Murky Waters (Abyss 2), Hardmode: highest
+			Tooltip: ""
+		}
+
+		ThermalVentsMin: {
+			Label: Thermal Vents (Abyss 3): lowest
+			Tooltip: ""
+		}
+
+		ThermalVentsMax: {
+			Label: Thermal Vents (Abyss 3): highest
+			Tooltip: ""
+		}
+
+		ThermalVentsHardmodeMin: {
+			Label: Thermal Vents (Abyss 3), Hardmode: lowest
+			Tooltip: ""
+		}
+
+		ThermalVentsHardmodeMax: {
+			Label: Thermal Vents (Abyss 3), Hardmode: highest
+			Tooltip: ""
+		}
+
+		ThermalVentsPostMoonLordMin: {
+			Label: Thermal Vents (Abyss 3), after the Moon Lord: lowest
+			Tooltip: ""
+		}
+
+		ThermalVentsPostMoonLordMax: {
+			Label: Thermal Vents (Abyss 3), after the Moon Lord: highest
+			Tooltip: ""
+		}
+
+		TheVoidMin: {
+			Label: The Void (Abyss 4): lowest
+			Tooltip: ""
+		}
+
+		TheVoidMax: {
+			Label: The Void (Abyss 4): highest
+			Tooltip: ""
+		}
+
+		TheVoidHardmodeMin: {
+			Label: The Void (Abyss 4), Hardmode: lowest
+			Tooltip: ""
+		}
+
+		TheVoidHardmodeMax: {
+			Label: The Void (Abyss 4), Hardmode: highest
+			Tooltip: ""
+		}
+
+		TheVoidPostMoonLordMin: {
+			Label: The Void (Abyss 4), after the Moon Lord: lowest
+			Tooltip: ""
+		}
+
+		TheVoidPostMoonLordMax: {
+			Label: The Void (Abyss 4), after the Moon Lord: highest
+			Tooltip: ""
+		}
+
+		AcidRainMin: {
+			Label: Acid Rain: lowest
+			Tooltip: ""
+		}
+
+		AcidRainMax: {
+			Label: Acid Rain: highest
+			Tooltip: ""
+		}
+
+		AcidRainPostAquaticScourgeMin: {
+			Label: Acid Rain, after the Aquatic Scourge: lowest
+			Tooltip: ""
+		}
+
+		AcidRainPostAquaticScourgeMax: {
+			Label: Acid Rain, after the Aquatic Scourge: highest
+			Tooltip: ""
+		}
+
+		AcidRainPostPolterghastMin: {
+			Label: Acid Rain, after Polterghast: lowest
+			Tooltip: ""
+		}
+
+		AcidRainPostPolterghastMax: {
+			Label: Acid Rain, after Polterghast: highest
+			Tooltip: ""
+		}
+
+		PlagueMin: {
+			Label: Plague enemies: lowest
+			Tooltip: ""
+		}
+
+		PlagueMax: {
+			Label: Plague enemies: highest
+			Tooltip: ""
+		}
+
+		ProfanedMin: {
+			Label: Profaned enemies: lowest
+			Tooltip: ""
+		}
+
+		ProfanedMax: {
+			Label: Profaned enemies: highest
+			Tooltip: ""
+		}
+
+		DraconicSwarmerMin: {
+			Label: Draconic Swarmer: lowest
+			Tooltip: ""
+		}
+
+		DraconicSwarmerMax: {
+			Label: Draconic Swarmer: highest
+			Tooltip: ""
+		}
+
+		PhantomSpiritMin: {
+			Label: Phantom Spirit: lowest
+			Tooltip: ""
+		}
+
+		PhantomSpiritMax: {
+			Label: Phantom Spirit: highest
+			Tooltip: ""
+		}
+
+		BloomSlimeMin: {
+			Label: Bloom Slime: lowest
+			Tooltip: ""
+		}
+
+		BloomSlimeMax: {
+			Label: Bloom Slime: highest
+			Tooltip: ""
+		}
+
+		OverloadedSoldierPostMoonLordMin: {
+			Label: Overloaded Soldier, after the Moon Lord: lowest
+			Tooltip: ""
+		}
+
+		OverloadedSoldierPostMoonLordMax: {
+			Label: Overloaded Soldier, after the Moon Lord: highest
 			Tooltip: ""
 		}
 	}

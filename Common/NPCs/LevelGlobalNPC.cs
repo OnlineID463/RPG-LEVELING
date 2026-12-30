@@ -158,6 +158,8 @@ namespace RPGLeveling.Common.NPCs
 			int? bossLevel = MobLevels.BossLevel(npc);
 			if (bossLevel.HasValue)
 				Level = bossLevel.Value;
+			else if (source is not EntitySource_Parent { Entity: NPC } && ModSupport.EnemyLevel(npc.type) is int own)
+				Level = own; // an add-on gave this enemy its own level
 			else if (Cfg.EnableEventXP && global::RPGLeveling.Common.Systems.EventXP.EventOf(npc) is var ev && ev != global::RPGLeveling.Common.Systems.GameEvent.None)
 				Level = global::RPGLeveling.Common.Systems.EventXP.EventLevel(ev) + Main.rand.Next(-2, 3); // events have a level of their own
 			else if (source is EntitySource_Parent { Entity: NPC parent } && LevelOf(parent) > 0)

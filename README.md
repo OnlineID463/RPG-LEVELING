@@ -2,15 +2,22 @@
 
 > **Made with AI:** this mod's code was written with AI assistance (Claude by Anthropic), directed and playtested by Damar.
 
-### ⬇️ [Download RPGLeveling.tmod (v0.2.177)](release/RPGLeveling.tmod?raw=1)
-Playing with Calamity? Also get the [Calamity add-on (v0.3)](release/RPGLevelingCalamity.tmod?raw=1).
+### ⬇️ [Download RPGLeveling.tmod (v0.2.178)](release/RPGLeveling.tmod?raw=1)
+Playing with Calamity? Also get the [Calamity add-on (v0.4)](release/RPGLevelingCalamity.tmod?raw=1).
 Playing with Fargo's Souls? Also get the [Fargo's add-on (v0.2)](release/RPGLevelingFargos.tmod?raw=1).
 
 Then see [Install](#install) for where to put it on Windows, Linux or macOS.
 
 Built and load-tested against tModLoader v2026.10.3.1 (the current stable release). Every number below can be changed in-game in **Settings > Mod Configuration > Leveling: World Settings**, except the per-node and per-gem values, which live in two data files (`Common/Proficiency/ProficiencyData.cs`, `Content/Imbues/ImbueData.cs`) plus a "power" multiplier in the config.
 
-## What's new in 0.2.177
+## What's new in v0.2.178
+
+- **Calamity's biomes have their own enemy levels** with the Calamity add-on 0.4: the Sulphurous Sea, Sunken Sea, Brimstone Crags, Astral Infection and all four Abyss layers. The biome banner shows their names and levels.
+- **Acid Rain and late enemies too:** Acid Rain grows in three steps up to level 98. Plague and Profaned enemies, Draconic Swarmers, Phantom Spirits, Bloom Slimes and Overloaded Soldiers have their own levels, so there are ordinary enemies to fight between level 80 and 120.
+- Vanilla biomes keep their levels, with or without the add-on.
+- **For add-on makers:** `ModSupport.AddBiome` and `ModSupport.AddEnemy`.
+
+## What's new in v0.2.177
 
 - **Stealth in the Rogue web:** with the Calamity add-on 0.3, 12 small nodes in the Rogue web give stealth bonuses instead of ones that mostly repeat. Knives and stars fill stealth faster, javelins and bones hit harder with stealth strikes, explosives keep some stealth and add defense after a strike. Points already spent on those nodes stay.
 - **Without the add-on** nothing changes.

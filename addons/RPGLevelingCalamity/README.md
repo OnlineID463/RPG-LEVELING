@@ -16,7 +16,22 @@ An add-on for [Vanilla RPG Experience](../../README.md) that adds support for th
   - Explosives: keep 2 stealth after a stealth strike (two nodes), +4 defense for 3s after one, +3% stealth strike damage.
 - **Super Dummy:** no XP or weapon proficiency.
 
-Calamity's biomes don't have their own enemy levels yet.
+## Enemy levels
+
+| Biome | Before Hardmode | Hardmode | Later |
+|---|---|---|---|
+| Sulphurous Sea | 8-12 | 38-43 | |
+| Sunken Sea | 10-14 | 42-47 | |
+| Brimstone Crags | 26-31 | 50-55 | 90-95 after Providence |
+| Astral Infection | | 46-51 | 58-63 after Astrum Aureus |
+| Sulphuric Depths (Abyss 1) | 22-27 | 42-47 | |
+| Murky Waters (Abyss 2) | 27-31 | 50-55 | |
+| Thermal Vents (Abyss 3) | 40-45 | 64-69 | 80-85 after the Moon Lord |
+| The Void (Abyss 4) | 60-65 | 74-79 | 86-92 after the Moon Lord |
+
+- **Acid Rain:** 10-14, then 42-46 after the Aquatic Scourge and 95-98 after Polterghast.
+- **Wherever they spawn:** Plague enemies 64-68, Profaned enemies 82-87, Draconic Swarmers 84-88, Phantom Spirits 88-93, Bloom Slimes 92-95. Overloaded Soldiers are 82-86 once the Moon Lord is beaten.
+- On the surface at night, biome levels go up by 3 like in vanilla biomes.
 
 Everything can be changed in **Settings > Mod Configuration > Calamity Support**. It can be on together with the Fargo's add-on: the higher level cap counts at each step.
 

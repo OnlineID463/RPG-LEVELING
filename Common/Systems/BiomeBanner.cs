@@ -75,6 +75,7 @@ namespace RPGLeveling.Common.Systems
 
 		private static string BiomeName(MobLevels.Biome b) => b switch
 		{
+			>= MobLevels.Biome.FirstAdded => NPCs.ModSupport.BiomeName(b - MobLevels.Biome.FirstAdded),
 			MobLevels.Biome.LunarPillars => "Celestial Pillars",
 			MobLevels.Biome.Temple => "Jungle Temple",
 			MobLevels.Biome.Mushroom => "Glowing Mushroom",

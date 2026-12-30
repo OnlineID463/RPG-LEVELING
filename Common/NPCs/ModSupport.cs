@@ -22,12 +22,24 @@ namespace RPGLeveling.Common.NPCs
 		private static readonly List<Func<NPC, float>> healthBoosts = new();
 		private static readonly List<Func<float>> damageShares = new();
 		private static readonly List<int> effectIcons = new();
+		private static readonly List<(string Name, Func<Player, bool> IsIn, Func<(int Min, int Max)> Range)> biomes = new();
+		private static readonly Dictionary<int, Func<(int Min, int Max)?>> enemies = new();
 
 		// ---------- What add-ons call ----------
 
 		/// <summary>Gives a modded NPC its own level, and says whether it's a boss, a boss's part or a miniboss. Bosses fought
 		/// together, or that split, each give their share of one boss's XP.</summary>
 		public static void AddBoss(int type, BossRole role, Func<int> level, float xpShare = 1f) => bosses[type] = (level, role, xpShare);
+
+		/// <summary>
+		/// Adds a modded biome with its own enemy levels, also shown on the biome banner. Biomes are asked in the order they were
+		/// added, after the Dungeon, the Temple and the Pillars and before every other vanilla biome.
+		/// </summary>
+		public static void AddBiome(string name, Func<Player, bool> isIn, Func<(int Min, int Max)> range) => biomes.Add((name, isIn, range));
+
+		/// <summary>Gives an ordinary enemy its own level range wherever it spawns, or null for the normal rules. One spawned by
+		/// another NPC still takes that NPC's level.</summary>
+		public static void AddEnemy(int type, Func<(int Min, int Max)?> range) => enemies[type] = range;
 
 		/// <summary>Marks an NPC as a training dummy: no level, XP or proficiency.</summary>
 		public static void AddDummy(int type) => dummies.Add(type);
@@ -163,6 +175,26 @@ namespace RPGLeveling.Common.NPCs
 			}
 		}
 
+		/// <summary>The added biome this player is in, or -1.</summary>
+		public static int BiomeOf(Player p)
+		{
+			for (int i = 0; i < biomes.Count; i++)
+				if (biomes[i].IsIn(p))
+					return i;
+			return -1;
+		}
+
+		public static string BiomeName(int biome) => biomes[biome].Name;
+		public static (int Min, int Max) BiomeRange(int biome) => biomes[biome].Range();
+
+		/// <summary>A level from an enemy's own range, or null if it follows the normal rules.</summary>
+		public static int? EnemyLevel(int type)
+		{
+			if (!enemies.TryGetValue(type, out var range) || range() is not (int min, int max))
+				return null;
+			return Main.rand.Next(Math.Min(min, max), Math.Max(min, max) + 1);
+		}
+
 		public static int? Level(int type) => bosses.TryGetValue(type, out var b) ? b.Level() : null;
 		public static float XPShare(int type) => bosses.TryGetValue(type, out var b) ? b.XPShare : 1f;
 		public static bool IsBoss(int type) => bosses.TryGetValue(type, out var b) && b.Role == BossRole.Boss;
@@ -179,6 +211,8 @@ namespace RPGLeveling.Common.NPCs
 			healthBoosts.Clear();
 			damageShares.Clear();
 			effectIcons.Clear();
+			biomes.Clear();
+			enemies.Clear();
 		}
 	}
 

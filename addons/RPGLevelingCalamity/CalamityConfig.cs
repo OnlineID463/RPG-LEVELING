@@ -38,6 +38,8 @@ namespace RPGLevelingCalamity
 		public int RevengeanceBossDamagePercent;
 
 		public CalamityBossLevels BossLevels = new();
+
+		public CalamityEnemyLevels EnemyLevels = new();
 	}
 
 	/// <summary>Levels of Calamity's bosses and minibosses, in the order they're usually fought.</summary>
@@ -80,5 +82,71 @@ namespace RPGLevelingCalamity
 		[DefaultValue(117)] [Range(1, 200)] public int ExoMechs;
 		[DefaultValue(120)] [Range(1, 200)] public int SupremeCalamitas;
 		[DefaultValue(120)] [Range(1, 200)] public int PrimordialWyrm;
+	}
+
+	/// <summary>Level ranges of Calamity's biomes, Acid Rain and the late enemies it adds to vanilla biomes.</summary>
+	public class CalamityEnemyLevels
+	{
+		// The config menu compares tables by value.
+		public override bool Equals(object obj) => obj is CalamityEnemyLevels other && JsonConvert.SerializeObject(this) == JsonConvert.SerializeObject(other);
+
+		public override int GetHashCode() => JsonConvert.SerializeObject(this).GetHashCode();
+
+		[DefaultValue(8)] [Range(1, 200)] public int SulphurousSeaMin;
+		[DefaultValue(12)] [Range(1, 200)] public int SulphurousSeaMax;
+		[DefaultValue(38)] [Range(1, 200)] public int SulphurousSeaHardmodeMin;
+		[DefaultValue(43)] [Range(1, 200)] public int SulphurousSeaHardmodeMax;
+		[DefaultValue(10)] [Range(1, 200)] public int SunkenSeaMin;
+		[DefaultValue(14)] [Range(1, 200)] public int SunkenSeaMax;
+		[DefaultValue(42)] [Range(1, 200)] public int SunkenSeaHardmodeMin;
+		[DefaultValue(47)] [Range(1, 200)] public int SunkenSeaHardmodeMax;
+		[DefaultValue(26)] [Range(1, 200)] public int BrimstoneCragsMin;
+		[DefaultValue(31)] [Range(1, 200)] public int BrimstoneCragsMax;
+		[DefaultValue(50)] [Range(1, 200)] public int BrimstoneCragsHardmodeMin;
+		[DefaultValue(55)] [Range(1, 200)] public int BrimstoneCragsHardmodeMax;
+		[DefaultValue(90)] [Range(1, 200)] public int BrimstoneCragsPostProvidenceMin;
+		[DefaultValue(95)] [Range(1, 200)] public int BrimstoneCragsPostProvidenceMax;
+		[DefaultValue(46)] [Range(1, 200)] public int AstralInfectionMin;
+		[DefaultValue(51)] [Range(1, 200)] public int AstralInfectionMax;
+		[DefaultValue(58)] [Range(1, 200)] public int AstralInfectionPostAureusMin;
+		[DefaultValue(63)] [Range(1, 200)] public int AstralInfectionPostAureusMax;
+		[DefaultValue(22)] [Range(1, 200)] public int SulphuricDepthsMin;
+		[DefaultValue(27)] [Range(1, 200)] public int SulphuricDepthsMax;
+		[DefaultValue(42)] [Range(1, 200)] public int SulphuricDepthsHardmodeMin;
+		[DefaultValue(47)] [Range(1, 200)] public int SulphuricDepthsHardmodeMax;
+		[DefaultValue(27)] [Range(1, 200)] public int MurkyWatersMin;
+		[DefaultValue(31)] [Range(1, 200)] public int MurkyWatersMax;
+		[DefaultValue(50)] [Range(1, 200)] public int MurkyWatersHardmodeMin;
+		[DefaultValue(55)] [Range(1, 200)] public int MurkyWatersHardmodeMax;
+		[DefaultValue(40)] [Range(1, 200)] public int ThermalVentsMin;
+		[DefaultValue(45)] [Range(1, 200)] public int ThermalVentsMax;
+		[DefaultValue(64)] [Range(1, 200)] public int ThermalVentsHardmodeMin;
+		[DefaultValue(69)] [Range(1, 200)] public int ThermalVentsHardmodeMax;
+		[DefaultValue(80)] [Range(1, 200)] public int ThermalVentsPostMoonLordMin;
+		[DefaultValue(85)] [Range(1, 200)] public int ThermalVentsPostMoonLordMax;
+		[DefaultValue(60)] [Range(1, 200)] public int TheVoidMin;
+		[DefaultValue(65)] [Range(1, 200)] public int TheVoidMax;
+		[DefaultValue(74)] [Range(1, 200)] public int TheVoidHardmodeMin;
+		[DefaultValue(79)] [Range(1, 200)] public int TheVoidHardmodeMax;
+		[DefaultValue(86)] [Range(1, 200)] public int TheVoidPostMoonLordMin;
+		[DefaultValue(92)] [Range(1, 200)] public int TheVoidPostMoonLordMax;
+		[DefaultValue(10)] [Range(1, 200)] public int AcidRainMin;
+		[DefaultValue(14)] [Range(1, 200)] public int AcidRainMax;
+		[DefaultValue(42)] [Range(1, 200)] public int AcidRainPostAquaticScourgeMin;
+		[DefaultValue(46)] [Range(1, 200)] public int AcidRainPostAquaticScourgeMax;
+		[DefaultValue(95)] [Range(1, 200)] public int AcidRainPostPolterghastMin;
+		[DefaultValue(98)] [Range(1, 200)] public int AcidRainPostPolterghastMax;
+		[DefaultValue(64)] [Range(1, 200)] public int PlagueMin;
+		[DefaultValue(68)] [Range(1, 200)] public int PlagueMax;
+		[DefaultValue(82)] [Range(1, 200)] public int ProfanedMin;
+		[DefaultValue(87)] [Range(1, 200)] public int ProfanedMax;
+		[DefaultValue(84)] [Range(1, 200)] public int DraconicSwarmerMin;
+		[DefaultValue(88)] [Range(1, 200)] public int DraconicSwarmerMax;
+		[DefaultValue(88)] [Range(1, 200)] public int PhantomSpiritMin;
+		[DefaultValue(93)] [Range(1, 200)] public int PhantomSpiritMax;
+		[DefaultValue(92)] [Range(1, 200)] public int BloomSlimeMin;
+		[DefaultValue(95)] [Range(1, 200)] public int BloomSlimeMax;
+		[DefaultValue(82)] [Range(1, 200)] public int OverloadedSoldierPostMoonLordMin;
+		[DefaultValue(86)] [Range(1, 200)] public int OverloadedSoldierPostMoonLordMax;
 	}
 }

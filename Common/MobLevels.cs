@@ -13,6 +13,8 @@ namespace RPGLeveling.Common
 		{
 			Forest, Desert, Snow, Ocean, Sky, Underground, Caverns, Mushroom,
 			Corruption, Crimson, Hallow, Jungle, UndergroundJungle, Dungeon, Underworld, Temple, LunarPillars,
+			/// <summary>Add-ons' biomes are this plus their number in ModSupport.</summary>
+			FirstAdded = 1000,
 		}
 
 		public static Biome DetectBiome(Player p)
@@ -20,6 +22,7 @@ namespace RPGLeveling.Common
 			if (p.ZoneTowerSolar || p.ZoneTowerVortex || p.ZoneTowerNebula || p.ZoneTowerStardust) return Biome.LunarPillars;
 			if (p.ZoneLihzhardTemple) return Biome.Temple;
 			if (p.ZoneDungeon) return Biome.Dungeon;
+			if (NPCs.ModSupport.BiomeOf(p) is int added and >= 0) return Biome.FirstAdded + added;
 			if (p.ZoneUnderworldHeight) return Biome.Underworld;
 			if (p.ZoneCorrupt) return Biome.Corruption;
 			if (p.ZoneCrimson) return Biome.Crimson;
@@ -39,6 +42,8 @@ namespace RPGLeveling.Common
 		/// the Underground Jungle and the Pillars use the Underworld.</summary>
 		public static (int Min, int Max) BiomeRange(Biome biome)
 		{
+			if (biome >= Biome.FirstAdded)
+				return Fix(NPCs.ModSupport.BiomeRange(biome - Biome.FirstAdded));
 			var cfg = LevelingConfig.Instance;
 			if (Main.hardMode)
 				return Fix(cfg.HardmodeBiomes.Range(biome));
