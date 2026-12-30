@@ -10,6 +10,10 @@ An add-on for [Vanilla RPG Experience](../../README.md) that adds support for th
 - **Revengeance and Death:** bosses get the bigger of the two health boosts instead of both. The extra damage from their level is halved.
 - **Boss Rush:** bosses keep Calamity's own Boss Rush health.
 - **Rogue weapons** use Deftness and the Throwing web, which the menus call Rogue. Spears, javelins, darts, teeth and other solid things count as javelins and bones. Bombs, grenades, flasks and anything else that bursts count as explosives. The rest count as knives and stars.
+- **Stealth nodes:** 12 small nodes in the Rogue web give a stealth bonus, each with its own branch's weapons only. You need stealth from Calamity's Rogue armour to use them.
+  - Knives and stars: +4% stealth gain while moving (two nodes), +4% while standing still, +2 max stealth.
+  - Javelins and bones: +3% stealth strike damage (two nodes), +2% stealth strike crit chance, +2 max stealth.
+  - Explosives: keep 2 stealth after a stealth strike (two nodes), +4 defense for 3s after one, +3% stealth strike damage.
 - **Super Dummy:** no XP or weapon proficiency.
 
 Calamity's biomes don't have their own enemy levels yet.

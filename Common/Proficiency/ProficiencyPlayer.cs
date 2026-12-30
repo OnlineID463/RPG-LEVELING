@@ -182,7 +182,7 @@ namespace RPGLeveling.Common.Proficiency
 		/// <summary>Buckets of the held item (cached per item type).</summary>
 		public int HeldMask => ProficiencyData.BucketMask(Player.HeldItem);
 
-		private static readonly int EffectCount = (int)Enum.GetValues<NodeEffect>().Max() + 1;
+		private static int EffectCount => NPCs.ModSupport.EffectCount;
 		private float[] valueCache, subCache;
 		private readonly int[] statBonus = new int[StatInfo.Count];
 		private float valueCachePower;

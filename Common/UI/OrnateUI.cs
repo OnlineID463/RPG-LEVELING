@@ -506,6 +506,7 @@ namespace RPGLeveling.Common.UI
 			NodeEffect.RodMoveSpeed => ItemID.FlipperPotion,
 			NodeEffect.FishFinder => ItemID.FishFinder,
 			NodeEffect.StatPoint => ItemID.LifeCrystal,
+			_ when NPCs.ModSupport.EffectIcon(e) is int added and > 0 => added,
 			_ => ItemID.FallenStar,
 		};
 

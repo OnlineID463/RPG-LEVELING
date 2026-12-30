@@ -21,6 +21,7 @@ namespace RPGLeveling.Common.NPCs
 		private static readonly List<(Func<int> Extra, Func<bool> Beaten, string Boss)> capSteps = new();
 		private static readonly List<Func<NPC, float>> healthBoosts = new();
 		private static readonly List<Func<float>> damageShares = new();
+		private static readonly List<int> effectIcons = new();
 
 		// ---------- What add-ons call ----------
 
@@ -64,7 +65,40 @@ namespace RPGLeveling.Common.NPCs
 			quickHands.Effect = Swap(quickHands.Effect);
 		}
 
+		/// <summary>Makes a node bonus of the add-on's own, drawn with this item's icon. The add-on reads it with
+		/// ProficiencyPlayer.SubValue and applies it itself. Call it before SwapSubNode.</summary>
+		public static Proficiency.NodeEffect AddNodeEffect(int iconItem)
+		{
+			effectIcons.Add(iconItem);
+			return (Proficiency.NodeEffect)(FirstAddedEffect + effectIcons.Count - 1);
+		}
+
+		/// <summary>
+		/// Gives a sub node another bonus: the outermost one in this web and weapon bucket that still gives the old effect.
+		/// It keeps its place, cost and points spent. False if there is none left.
+		/// </summary>
+		public static bool SwapSubNode(Proficiency.WeaponType web, int bucket, Proficiency.NodeEffect old, Proficiency.NodeEffect effect, float value, string text)
+		{
+			var tree = Proficiency.ProficiencyData.Trees[(int)web];
+			for (int i = tree.Length - 1; i >= 0; i--)
+				if (Proficiency.ProficiencyData.IsSub(web, i) && tree[i].Bucket == bucket && tree[i].Effect == old)
+				{
+					tree[i] = tree[i] with { Effect = effect, PerRank = value, Text = text };
+					return true;
+				}
+			return false;
+		}
+
 		// ---------- What this mod asks ----------
+
+		private static readonly int FirstAddedEffect = Enum.GetValues<Proficiency.NodeEffect>().Length;
+
+		/// <summary>How many node effects there are, add-ons' own included.</summary>
+		public static int EffectCount => FirstAddedEffect + effectIcons.Count;
+
+		/// <summary>The icon of an add-on's node effect, or 0 if it isn't one.</summary>
+		public static int EffectIcon(Proficiency.NodeEffect effect) =>
+			(int)effect >= FirstAddedEffect && (int)effect < EffectCount ? effectIcons[(int)effect - FirstAddedEffect] : 0;
 
 		/// <summary>The word the menus show for thrown weapons.</summary>
 		public static string ThrowingName { get; private set; } = "Throwing";
@@ -144,6 +178,7 @@ namespace RPGLeveling.Common.NPCs
 			capSteps.Clear();
 			healthBoosts.Clear();
 			damageShares.Clear();
+			effectIcons.Clear();
 		}
 	}
 
