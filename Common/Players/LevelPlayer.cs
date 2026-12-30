@@ -617,13 +617,13 @@ namespace RPGLeveling.Common.Players
 			if (item.damage > 0)
 				damage.Flat += EdgeFor(item);
 			// Vanilla throwing weapons count as ranged, so give Throwing to them too.
-			if (item.DamageType != DamageClass.Throwing && IsThrown(item))
+			if (!item.DamageType.CountsAsClass(DamageClass.Throwing) && IsThrown(item))
 				damage += Pow(StatType.Throwing) * 0.02f * Cfg.StatPowerMultiplier;
 		}
 
 		public override void ModifyWeaponCrit(Item item, ref float crit)
 		{
-			if (item.DamageType != DamageClass.Throwing && IsThrown(item))
+			if (!item.DamageType.CountsAsClass(DamageClass.Throwing) && IsThrown(item))
 				crit += Pow(StatType.Throwing) * 1f * Cfg.StatPowerMultiplier;
 		}
 
