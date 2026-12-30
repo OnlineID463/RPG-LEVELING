@@ -27,7 +27,8 @@ namespace RPGLeveling
 			Rescue,
 			DeflectShot,
 			SoulLink,
-			QuestParty
+			QuestParty,
+			TagTeam
 		}
 
 		public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -39,6 +40,9 @@ namespace RPGLeveling
 					// Client -> server: the Party Girl's last chain step was picked up.
 					if (Main.netMode == NetmodeID.Server)
 						Common.Quests.QuestParty.Plan();
+					break;
+				case MessageType.TagTeam:
+					Common.Abilities.TagTeamPlayer.Receive(reader, whoAmI);
 					break;
 				case MessageType.Secret:
 					Common.Secrets.SecretNet.Receive(reader, whoAmI);

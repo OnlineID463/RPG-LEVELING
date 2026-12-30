@@ -44,7 +44,7 @@ namespace RPGLeveling.Common.Abilities
 		Outbreak, BloodMagic, Deflect, RaiseDead, Pincushion, Payback, Spellweaver, SoulLink, VolatileBrew,
 		Tamer, Demolitionist, Brewmaster, MixedMagazine, Lancer,
 		// 30 Dec (Damar)
-		GuardDogs, ManaWard, Grudge,
+		GuardDogs, ManaWard, Grudge, TagTeam,
 	}
 
 	/// <summary>One unlock condition, such as "kill 1,000 enemies" or "Endurance 20". Progress is read from the player.</summary>
@@ -188,6 +188,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Relentless] = AbilityTag.Offense,
 			[AbilityId.Overkill] = AbilityTag.Offense,
 			[AbilityId.WarBand] = AbilityTag.Offense,
+			[AbilityId.TagTeam] = AbilityTag.Offense,
 			[AbilityId.LuckyStrike] = AbilityTag.Offense,
 			[AbilityId.IronWill] = AbilityTag.Defense,
 			[AbilityId.Stagger] = AbilityTag.Defense,
@@ -201,7 +202,7 @@ namespace RPGLeveling.Common.Abilities
 			[AbilityId.Sunspot] = AbilityTag.Events | AbilityTag.Offense,
 		};
 		/// <summary>Only exists in multiplayer: hidden and unusable in single player (Damar).</summary>
-		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand or AbilityId.FieldMedic or AbilityId.Rescuer or AbilityId.SoulLink;
+		public bool MultiplayerOnly => Id is AbilityId.LastManStanding or AbilityId.WarBand or AbilityId.TagTeam or AbilityId.FieldMedic or AbilityId.Rescuer or AbilityId.SoulLink;
 
 		private static readonly System.Collections.Generic.HashSet<AbilityId> HardmodeOnly = new()
 		{
@@ -287,6 +288,8 @@ namespace RPGLeveling.Common.Abilities
 				Requirement.Stat(StatType.Wisdom, 15), N("magicHitsTaken", 500, "Take 500 hits from enemies while holding a magic weapon"));
 			Add(AbilityId.Grudge, "Grudge", C, 2, ItemID.Tombstone, "+8% damage to the last boss that killed you, until you beat it",
 				N("bossDeaths", 10, "Die to bosses 10 times"));
+			Add(AbilityId.TagTeam, "Tag Team", C, 2, ItemID.TeamDye, "+2% damage to an enemy for each other player who hit it in the last 3 seconds (up to 3 players)",
+				N("allyKills", 300, "Kill 300 enemies with an ally nearby"));
 			Add(AbilityId.Tamer, "Tamer", U, 3, ItemID.DogWhistle, "Your pet and your light pet each give a small bonus. Every pet has its own, and light pets help with things like mining, building and fishing. With this equipped, a pet's item shows what it gives",
 				N("petsUsed", 15, "Use 15 different pets or light pets"));
 			Add(AbilityId.Demolitionist, "Demolitionist", C, 3, ItemID.Dynamite, "Your explosives deal you 25% of their damage, have a 25% bigger blast and can't break blocks",
